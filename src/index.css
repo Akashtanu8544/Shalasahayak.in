@@ -1,0 +1,186 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ==========================================================================
+   ShalaSahayak.in — Reusable Design Tokens (Shared Across All Subdomains)
+   Theme: Airy Honeycomb Canvas + Elevated White Icon Tiles + Emerald-Navy Banner
+   ========================================================================== */
+:root {
+  /* 60% Airy Light Canvas */
+  --bg-canvas: #f7fafc;
+  --bg-subtle: #eff4f8;
+
+  /* 30% Pure Elevated Tile Surfaces & Whisper Borders */
+  --bg-surface: #ffffff;
+  --bg-surface-hover: #fcfdfe;
+  --border-subtle: #e6edf3;
+  --border-strong: #cddae5;
+  --tile-shadow: 0 2px 10px -2px rgba(15, 23, 42, 0.045), 0 1px 3px rgba(15, 23, 42, 0.025);
+  --tile-shadow-hover: 0 10px 24px -8px rgba(11, 59, 53, 0.12), 0 2px 6px rgba(15, 23, 42, 0.04);
+
+  /* Signature Dark Emerald-to-Navy Banner Tokens */
+  --banner-from: #0b4139;
+  --banner-via: #0e2f3c;
+  --banner-to: #0f172a;
+  --banner-title: #f6c445;
+  --banner-subtitle: #c8efe5;
+
+  /* Typography Ink Hierarchy */
+  --text-primary: #111827;
+  --text-secondary: #4b5563;
+  --text-muted: #6b7280;
+
+  /* 10% Institutional Emerald-Navy & Warm Gold Accent Budget */
+  --accent-primary: #0f5247;
+  --accent-primary-hover: #0b3f36;
+  --accent-primary-soft: #e9f5f2;
+  --accent-heritage: #b4692c;
+  --accent-heritage-soft: #fdf4ea;
+
+  /* Radii & Spacing Tokens */
+  --radius-card: 1rem;
+  --radius-control: 0.625rem;
+  --header-height: 3.5rem;
+
+  /* Typography Families */
+  --font-sans: "Plus Jakarta Sans", "Noto Sans Devanagari", system-ui, -apple-system, sans-serif;
+  --font-hindi: "Noto Sans Devanagari", "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Whisper-soft hexagonal honeycomb pattern stroke */
+  --hex-stroke: rgba(15, 118, 110, 0.055);
+}
+
+.dark {
+  /* 60% Calm Deep Slate-Teal Canvas */
+  --bg-canvas: #09111d;
+  --bg-subtle: #0f1a2b;
+
+  /* 30% Elevated Dark Tile Surfaces */
+  --bg-surface: #121e30;
+  --bg-surface-hover: #17263d;
+  --border-subtle: #1e2e45;
+  --border-strong: #2f4564;
+  --tile-shadow: 0 2px 10px -2px rgba(2, 6, 23, 0.35);
+  --tile-shadow-hover: 0 12px 26px -8px rgba(2, 6, 23, 0.55);
+
+  /* Banner stays cohesive in Dark Mode */
+  --banner-from: #0a3630;
+  --banner-via: #0e2636;
+  --banner-to: #0d1626;
+  --banner-title: #fbcf58;
+  --banner-subtitle: #b8e6da;
+
+  /* Optically Compensated Typography Ink */
+  --text-primary: #f1f5f9;
+  --text-secondary: #cbd5e1;
+  --text-muted: #94a3b8;
+
+  /* 10% Optically Lifted Accents (WCAG AA >= 4.5:1) */
+  --accent-primary: #4fd1b5;
+  --accent-primary-hover: #6ee0c8;
+  --accent-primary-soft: #123332;
+  --accent-heritage: #f0b365;
+  --accent-heritage-soft: #2a2219;
+
+  --hex-stroke: rgba(148, 163, 184, 0.055);
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+    scroll-behavior: smooth;
+    text-rendering: optimizeLegibility;
+  }
+
+  html[lang="hi"] {
+    font-family: var(--font-hindi);
+    line-height: 1.6;
+  }
+
+  .dark body {
+    letter-spacing: 0.008em;
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent-primary);
+    outline-offset: 2px;
+  }
+}
+
+/* Signature Subtle Hexagonal Honeycomb Surface Canvas */
+.honeycomb-canvas {
+  background-color: var(--bg-canvas);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='98' viewBox='0 0 56 98'%3E%3Cg fill='none' stroke='%230f766e' stroke-opacity='0.065' stroke-width='1'%3E%3Cpath d='M28 66L0 50L0 16L28 0L56 16L56 50L28 66ZM28 100L0 84L0 50L28 34L56 50L56 84L28 100Z'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: 56px 98px;
+}
+
+.dark .honeycomb-canvas {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='98' viewBox='0 0 56 98'%3E%3Cg fill='none' stroke='%2394a3b8' stroke-opacity='0.065' stroke-width='1'%3E%3Cpath d='M28 66L0 50L0 16L28 0L56 16L56 50L28 66ZM28 100L0 84L0 50L28 34L56 50L56 84L28 100Z'/%3E%3C/g%3E%3C/svg%3E");
+}
+
+/* Signature Dark Emerald-to-Navy Header Banner */
+.desk-banner {
+  background: linear-gradient(95deg, var(--banner-from) 0%, var(--banner-via) 52%, var(--banner-to) 100%);
+}
+
+/* Elevated Square Icon Launcher Tile */
+.icon-tile {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-card);
+  box-shadow: var(--tile-shadow);
+  transition: transform 150ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 150ms cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 150ms ease;
+}
+
+.icon-tile:hover {
+  transform: translateY(-2px);
+  border-color: var(--border-strong);
+  box-shadow: var(--tile-shadow-hover);
+}
+
+.icon-tile:active {
+  transform: translateY(0);
+}
+
+.font-mono-tabular {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.ad-slot-frame {
+  contain: layout style;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

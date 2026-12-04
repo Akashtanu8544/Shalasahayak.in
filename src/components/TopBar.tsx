@@ -1,0 +1,372 @@
+import { useEffect, useMemo, useRef, useState } from 'react';
+import {
+  ArrowUpRight,
+  Calculator,
+  FileText,
+  Languages,
+  Layers,
+  Moon,
+  School,
+  Search,
+  Sun,
+  X,
+} from 'lucide-react';
+import { CIRCULARS, GUIDES } from '../data/circularsAndGuides';
+import { UI_COPY } from '../data/i18n';
+import { QUICK_PORTALS } from '../data/portalsAndTools';
+import { SUBDOMAINS } from '../data/subdomains';
+import type {
+  CalculatorId,
+  CircularItem,
+  GuideItem,
+  Language,
+  SubdomainId,
+  ThemeMode,
+  WorkspaceToolId,
+} from '../types/portal';
+
+interface TopBarProps {
+  lang: Language;
+  theme: ThemeMode;
+  onToggleLang: () => void;
+  onToggleTheme: () => void;
+  onSelectSubdomain: (id: SubdomainId) => void;
+  onOpenCalculator: (id: CalculatorId) => void;
+  onOpenWorkspace: (id: WorkspaceToolId) => void;
+  onOpenCircular: (item: CircularItem) => void;
+  onOpenGuide: (item: GuideItem) => void;
+}
+
+export function TopBar({
+  lang,
+  theme,
+  onToggleLang,
+  onToggleTheme,
+  onSelectSubdomain,
+  onOpenCalculator,
+  onOpenWorkspace,
+  onOpenCircular,
+  onOpenGuide,
+}: TopBarProps) {
+  const copy = UI_COPY[lang];
+  const [query, setQuery] = useState('');
+  const [isOpen, setIsOpen] = useState(false);
+  const containerRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (
+        e.key === '/' &&
+        document.activeElement?.tagName !== 'INPUT' &&
+        document.activeElement?.tagName !== 'TEXTAREA'
+      ) {
+        e.preventDefault();
+        inputRef.current?.focus();
+        setIsOpen(true);
+      } else if (e.key === 'Escape') {
+        setIsOpen(false);
+        inputRef.current?.blur();
+      }
+    };
+
+    const handleClickOutside = (e: MouseEvent) => {
+      if (containerRef.current && !containerRef.current.contains(e.target as Node)) {
+        setIsOpen(false);
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown);
+      document.removeEventListener('mousedown', handleClickOutside);
+    };
+  }, []);
+
+  const normalizedQuery = query.trim().toLowerCase();
+
+  const results = useMemo(() => {
+    if (!normalizedQuery) {
+      return { subdomains: [], portals: [], circulars: [], guides: [], total: 0 };
+    }
+
+    const matches = (fields: (string | undefined)[]) =>
+      fields.some((f) => f && f.toLowerCase().includes(normalizedQuery));
+
+    const subdomains = SUBDOMAINS.filter(
+      (s) =>
+        s.id !== 'main' &&
+        matches([s.title.en, s.title.hi, s.navLabel.en, s.navLabel.hi, s.host, ...s.keywords])
+    ).slice(0, 4);
+
+    const portals = QUICK_PORTALS.filter((p) =>
+      matches([p.name.en, p.name.hi, p.subtitle.en, p.subtitle.hi, p.hostDisplay, ...p.keywords])
+    ).slice(0, 6);
+
+    const circulars = CIRCULARS.filter((c) =>
+      matches([c.title.en, c.title.hi, c.orderNo, c.department.en, c.department.hi, ...c.keywords])
+    ).slice(0, 4);
+
+    const guides = GUIDES.filter((g) =>
+      matches([g.title.en, g.title.hi, ...g.keywords])
+    ).slice(0, 4);
+
+    return {
+      subdomains,
+      portals,
+      circulars,
+      guides,
+      total: subdomains.length + portals.length + circulars.length + guides.length,
+    };
+  }, [normalizedQuery]);
+
+  const clearAndClose = () => {
+    setQuery('');
+    setIsOpen(false);
+  };
+
+  return (
+    <header className="sticky top-0 z-40 h-14 border-b border-white/10 bg-[#0b453c] text-white shadow-xs">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-2 focus:z-50 focus:rounded-md focus:bg-[var(--banner-title)] focus:px-3 focus:py-2 focus:text-sm focus:font-semibold focus:text-slate-950"
+      >
+        {copy.skipToContent}
+      </a>
+
+      <div className="mx-auto flex h-full max-w-6xl items-center justify-between gap-3 px-4 sm:gap-6 sm:px-6">
+        {/* Zone 1: Brand Wordmark */}
+        <button
+          type="button"
+          onClick={() => onSelectSubdomain('main')}
+          className="flex shrink-0 items-center gap-2.5 text-left whitespace-nowrap transition-opacity hover:opacity-90"
+        >
+          <span
+            aria-hidden="true"
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white text-[#0b453c] shadow-xs"
+          >
+            <School className="h-4.5 w-4.5" />
+          </span>
+          <span className="text-base font-bold tracking-tight text-white sm:text-[17px]">
+            {copy.brandName}
+          </span>
+        </button>
+
+        {/* Zone 2: Instant Search Input */}
+        <div ref={containerRef} className="relative flex-1 max-w-xl">
+          <div className="relative flex items-center">
+            <Search
+              aria-hidden="true"
+              className="pointer-events-none absolute left-3 h-4 w-4 text-emerald-100/75"
+            />
+            <input
+              ref={inputRef}
+              type="search"
+              value={query}
+              onFocus={() => setIsOpen(true)}
+              onChange={(e) => {
+                setQuery(e.target.value);
+                setIsOpen(true);
+              }}
+              placeholder={copy.searchPlaceholder}
+              aria-label={copy.searchAriaLabel}
+              className="h-9 w-full rounded-xl border border-white/15 bg-white/10 pl-9 pr-12 text-sm text-white placeholder:text-emerald-100/70 transition-colors focus:border-[var(--banner-title)] focus:bg-white/15 focus:outline-none"
+            />
+            {query ? (
+              <button
+                type="button"
+                onClick={() => {
+                  setQuery('');
+                  inputRef.current?.focus();
+                }}
+                aria-label={copy.searchClear}
+                className="absolute right-2 flex h-7 w-7 items-center justify-center rounded text-emerald-100 hover:text-white"
+              >
+                <X className="h-3.5 w-3.5" />
+              </button>
+            ) : (
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute right-2.5 hidden rounded border border-white/20 px-1.5 py-0.5 font-mono-tabular text-[11px] text-emerald-100/80 sm:inline-block"
+              >
+                /
+              </span>
+            )}
+          </div>
+
+          {isOpen && normalizedQuery.length > 0 && (
+            <div
+              role="region"
+              aria-label={copy.searchResultsHeading}
+              className="absolute left-0 right-0 top-[calc(100%+0.5rem)] z-50 max-h-[70vh] overflow-y-auto rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-primary)] shadow-xl"
+            >
+              {results.total === 0 ? (
+                <div className="px-4 py-6 text-center">
+                  <p className="text-sm font-medium">{copy.searchEmptyTitle}</p>
+                  <p className="mt-1 text-xs text-[var(--text-muted)]">{copy.searchEmptyHint}</p>
+                </div>
+              ) : (
+                <div className="divide-y divide-[var(--border-subtle)] py-1">
+                  {results.portals.length > 0 && (
+                    <div className="px-2 py-2">
+                      <p className="px-2 pb-1 text-xs font-medium text-[var(--text-muted)]">
+                        {copy.catPortalsAndTools}
+                      </p>
+                      {results.portals.map((item) =>
+                        item.type === 'external' && item.url ? (
+                          <a
+                            key={item.id}
+                            href={item.url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            onClick={clearAndClose}
+                            className="flex items-center justify-between gap-3 rounded-lg px-2.5 py-2 hover:bg-[var(--bg-subtle)]"
+                          >
+                            <div className="min-w-0">
+                              <p className="truncate text-sm font-semibold">{item.name[lang]}</p>
+                              <p className="truncate font-mono-tabular text-xs text-[var(--text-muted)]">
+                                {item.hostDisplay}
+                              </p>
+                            </div>
+                            <ArrowUpRight className="h-4 w-4 shrink-0 text-[var(--accent-heritage)]" />
+                          </a>
+                        ) : (
+                          <button
+                            key={item.id}
+                            type="button"
+                            onClick={() => {
+                              if (item.type === 'workspace' && item.workspaceId) {
+                                onOpenWorkspace(item.workspaceId);
+                              } else if (item.toolId) {
+                                onOpenCalculator(item.toolId);
+                              }
+                              clearAndClose();
+                            }}
+                            className="flex w-full items-center justify-between gap-3 rounded-lg px-2.5 py-2 text-left hover:bg-[var(--bg-subtle)]"
+                          >
+                            <div className="min-w-0">
+                              <p className="truncate text-sm font-semibold">{item.name[lang]}</p>
+                              <p className="truncate text-xs text-[var(--text-muted)]">
+                                {item.subtitle[lang]}
+                              </p>
+                            </div>
+                            {item.type === 'workspace' ? (
+                              <Layers className="h-4 w-4 shrink-0 text-[var(--accent-primary)]" />
+                            ) : (
+                              <Calculator className="h-4 w-4 shrink-0 text-[var(--accent-primary)]" />
+                            )}
+                          </button>
+                        )
+                      )}
+                    </div>
+                  )}
+
+                  {results.subdomains.length > 0 && (
+                    <div className="px-2 py-2">
+                      <p className="px-2 pb-1 text-xs font-medium text-[var(--text-muted)]">
+                        {copy.catSubdomains}
+                      </p>
+                      {results.subdomains.map((desk) => (
+                        <button
+                          key={desk.id}
+                          type="button"
+                          onClick={() => {
+                            onSelectSubdomain(desk.id);
+                            clearAndClose();
+                          }}
+                          className="flex w-full items-center justify-between gap-3 rounded-lg px-2.5 py-2 text-left hover:bg-[var(--bg-subtle)]"
+                        >
+                          <div className="min-w-0">
+                            <p className="truncate text-sm font-semibold">{desk.title[lang]}</p>
+                            <p className="truncate font-mono-tabular text-xs text-[var(--text-muted)]">
+                              {desk.host}
+                            </p>
+                          </div>
+                          <ArrowUpRight className="h-4 w-4 shrink-0 text-[var(--accent-primary)]" />
+                        </button>
+                      ))}
+                    </div>
+                  )}
+
+                  {results.circulars.length > 0 && (
+                    <div className="px-2 py-2">
+                      <p className="px-2 pb-1 text-xs font-medium text-[var(--text-muted)]">
+                        {copy.catCirculars}
+                      </p>
+                      {results.circulars.map((circ) => (
+                        <button
+                          key={circ.id}
+                          type="button"
+                          onClick={() => {
+                            onOpenCircular(circ);
+                            clearAndClose();
+                          }}
+                          className="flex w-full items-center justify-between gap-3 rounded-lg px-2.5 py-2 text-left hover:bg-[var(--bg-subtle)]"
+                        >
+                          <div className="min-w-0">
+                            <p className="truncate text-sm font-medium">{circ.title[lang]}</p>
+                            <p className="truncate font-mono-tabular text-xs text-[var(--text-muted)]">
+                              {circ.orderNo}
+                            </p>
+                          </div>
+                          <FileText className="h-4 w-4 shrink-0 text-[var(--text-muted)]" />
+                        </button>
+                      ))}
+                    </div>
+                  )}
+
+                  {results.guides.length > 0 && (
+                    <div className="px-2 py-2">
+                      <p className="px-2 pb-1 text-xs font-medium text-[var(--text-muted)]">
+                        {copy.catGuides}
+                      </p>
+                      {results.guides.map((guide) => (
+                        <button
+                          key={guide.id}
+                          type="button"
+                          onClick={() => {
+                            onOpenGuide(guide);
+                            clearAndClose();
+                          }}
+                          className="flex w-full items-center justify-between gap-3 rounded-lg px-2.5 py-2 text-left hover:bg-[var(--bg-subtle)]"
+                        >
+                          <p className="truncate text-sm font-medium">{guide.title[lang]}</p>
+                          <FileText className="h-4 w-4 shrink-0 text-[var(--accent-primary)]" />
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+
+        {/* Zone 3: Icon-First Language & Theme Toggles */}
+        <div className="flex shrink-0 items-center gap-1.5">
+          <button
+            type="button"
+            onClick={onToggleLang}
+            aria-label={copy.langSwitchAria}
+            title={copy.langSwitchAria}
+            className="flex h-9 items-center gap-1.5 rounded-xl border border-white/15 bg-white/10 px-2.5 text-xs font-semibold text-white whitespace-nowrap shrink-0 transition-colors hover:bg-white/20"
+          >
+            <Languages className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>{lang === 'en' ? 'HI' : 'EN'}</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={onToggleTheme}
+            aria-label={theme === 'dark' ? copy.themeToLightAria : copy.themeToDarkAria}
+            title={theme === 'dark' ? copy.themeToLightAria : copy.themeToDarkAria}
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-white/15 bg-white/10 text-white transition-colors hover:bg-white/20"
+          >
+            {theme === 'dark' ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+          </button>
+        </div>
+      </div>
+    </header>
+  );
+}

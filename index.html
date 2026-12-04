@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ShalaSahayak – Rajasthan School Portals, Tools &amp; Guides</title>
+    <meta
+      name="description"
+      content="Calm, fast home base for Rajasthan teachers, school heads, and PEEOs. Access ShalaDarpan, IFMS 3.0, PayManager, MDM calculators, circulars, and guides."
+    />
+    <link rel="canonical" href="https://shalasahayak.in/" />
+    <meta name="robots" content="index, follow" />
+    <meta name="theme-color" content="#0B4139" />
+
+    <!-- OpenGraph Social Metadata -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="ShalaSahayak" />
+    <meta property="og:url" content="https://shalasahayak.in/" />
+    <meta property="og:locale" content="en_IN" />
+    <meta property="og:locale:alternate" content="hi_IN" />
+    <meta property="og:title" content="ShalaSahayak – Rajasthan School Portals, Tools &amp; Guides" />
+    <meta
+      property="og:description"
+      content="Calm, fast home base for Rajasthan teachers, school heads, and PEEOs. Access ShalaDarpan, IFMS 3.0, PayManager, MDM calculators, circulars, and guides."
+    />
+
+    <!-- Twitter / X Social Card -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="ShalaSahayak – Rajasthan School Portals, Tools &amp; Guides" />
+    <meta
+      name="twitter:description"
+      content="Calm, fast home base for Rajasthan teachers, school heads, and PEEOs. Access ShalaDarpan, IFMS 3.0, PayManager, MDM calculators, circulars, and guides."
+    />
+
+    <!-- Bilingual Typography: Plus Jakarta Sans + Noto Sans Devanagari + IBM Plex Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Structured Data: WebSite & BreadcrumbList JSON-LD -->
+    <script type="application/ld+json" id="ld-website">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebSite",
+        "name": "ShalaSahayak",
+        "alternateName": "शाला सहायक",
+        "url": "https://shalasahayak.in/",
+        "description": "Independent utility hub for Rajasthan Education Department teachers, school heads, PEEOs, and staff.",
+        "inLanguage": ["en-IN", "hi-IN"],
+        "potentialAction": {
+          "@type": "SearchAction",
+          "target": "https://shalasahayak.in/?q={search_term_string}",
+          "query-input": "required name=search_term_string"
+        }
+      }
+    </script>
+    <script type="application/ld+json" id="ld-breadcrumb">
+      {
+        "@context": "https://schema.org",
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Main Hub",
+            "item": "https://shalasahayak.in/"
+          }
+        ]
+      }
+    </script>
+
+    <!-- Prevent light/dark flash on initial load -->
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem('shalasahayak_theme');
+          var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+          if (saved === 'dark' || (!saved && prefersDark)) {
+            document.documentElement.classList.add('dark');
+          }
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body class="bg-[var(--bg-canvas)] text-[var(--text-primary)] antialiased selection:bg-[var(--accent-primary)] selection:text-white">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

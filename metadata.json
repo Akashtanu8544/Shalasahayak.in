@@ -1,0 +1,6 @@
+{
+  "name": "ShalaSahayak — Rajasthan School Utility & Portal Hub",
+  "description": "Calm, minimalistic bilingual home base for Rajasthan Education Department teachers, school heads, PEEOs, and staff — uniting official portals, calculators, circulars, and guides.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
