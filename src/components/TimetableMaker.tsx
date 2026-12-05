@@ -3,6 +3,7 @@ import {
   ArrowLeft,
   Building2,
   CheckCircle2,
+  Database,
   FileDown,
   FileSpreadsheet,
   GraduationCap,
@@ -13,6 +14,7 @@ import {
   Trash2,
   Users,
 } from 'lucide-react';
+import { useSchoolData } from '../context/SchoolDataContext';
 import type { Language } from '../types/portal';
 import { exportCsvFile, exportTablePdf, printBilingualPdfSheet } from '../utils/pdfExport';
 
@@ -282,8 +284,11 @@ function generateRajasthanTimetable(
 }
 
 export function TimetableMaker({ lang, onBack }: TimetableMakerProps) {
-  const [schoolName, setSchoolName] = useState('Govt. Senior Secondary School, Rajasthan');
-  const [session, setSession] = useState('2026-27');
+  const { employees: dbEmployees, schoolProfile } = useSchoolData();
+  const [schoolName, setSchoolName] = useState(
+    schoolProfile.schoolName || 'Govt. Senior Secondary School, Rajasthan'
+  );
+  const [session, setSession] = useState(schoolProfile.session || '2026-27');
   const [classes, setClasses] = useState<string[]>(DEFAULT_CLASSES);
   const [periodsCount, setPeriodsCount] = useState(8);
   const [recessAfter, setRecessAfter] = useState(4);
@@ -292,6 +297,21 @@ export function TimetableMaker({ lang, onBack }: TimetableMakerProps) {
   const [selectedClass, setSelectedClass] = useState<string>(DEFAULT_CLASSES[0]);
   const [selectedTeacherId, setSelectedTeacherId] = useState<string>(INITIAL_TEACHERS[0].id);
   const [seed, setSeed] = useState(0);
+
+  const handleImportFromLocalDb = () => {
+    if (dbEmployees.length === 0) return;
+    if (schoolProfile.schoolName) setSchoolName(schoolProfile.schoolName);
+    const mapped: TeacherEntry[] = dbEmployees.map((emp, idx) => ({
+      id: `db-tt-${emp.id}`,
+      name: emp.name || emp.empId,
+      subject: emp.subject,
+      tier: emp.subject ? inferSubjectTier(emp.subject) : 'medium',
+      classes: [...classes],
+      classTeacherOf: idx < classes.length ? classes[idx] : '',
+    }));
+    setTeachers(mapped);
+    if (mapped[0]) setSelectedTeacherId(mapped[0].id);
+  };
 
   // Add Teacher form state
   const [newName, setNewName] = useState('');
@@ -986,10 +1006,23 @@ export function TimetableMaker({ lang, onBack }: TimetableMakerProps) {
 
         {/* Active Teachers Mapping Table */}
         <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 shadow-[var(--tile-shadow)] lg:col-span-8">
-          <div className="flex items-center justify-between">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="text-sm font-bold text-[var(--text-primary)]">
               {lang === 'hi' ? `मैप किए गए शिक्षक (${teachers.length})` : `Mapped Teachers (${teachers.length})`}
             </h2>
+            <button
+              type="button"
+              onClick={handleImportFromLocalDb}
+              disabled={dbEmployees.length === 0}
+              className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-emerald-500/40 bg-emerald-50 px-3 text-xs font-semibold text-emerald-800 hover:bg-emerald-100 disabled:opacity-45 dark:bg-emerald-950/40 dark:text-emerald-300"
+            >
+              <Database className="h-3.5 w-3.5" />
+              <span>
+                {lang === 'hi'
+                  ? `लोकल डेटाबेस से शिक्षक लोड (${dbEmployees.length})`
+                  : `Load Staff from Local DB (${dbEmployees.length})`}
+              </span>
+            </button>
           </div>
 
           <div className="mt-3 overflow-x-auto">

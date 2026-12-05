@@ -9,16 +9,44 @@ export interface BilingualText {
 export type SubdomainId =
   | 'main'
   | 'peeo'
-  | 'exam'
   | 'teacher'
-  | 'mdm'
-  | 'udise'
+  | 'exam'
+  | 'shivira'
   | 'tools'
-  | 'shivira';
+  | 'useful'
+  | 'incharge'
+  | 'mdm'
+  | 'blogs'
+  | 'videos';
 
 export type CalculatorId = 'mdm' | 'age-retirement' | 'salary' | 'exam-grade';
 
-export type WorkspaceToolId = 'timetable' | 'increment' | 'fixation';
+export type WorkspaceToolId =
+  | 'data-hub'
+  | 'timetable'
+  | 'increment'
+  | 'fixation'
+  | 'class-teacher-order'
+  | 'school-verification'
+  | 'lesson-plan'
+  | 'fixation-form'
+  | 'eighth-cpc'
+  | 'exam-board-seating'
+  | 'exam-local-seating'
+  | 'exam-duty-roster'
+  | 'shivira-holidays'
+  | 'shivira-activities'
+  | 'sd-ict'
+  | 'sd-attendance'
+  | 'sd-marks'
+  | 'sd-admission'
+  | 'invitation-maker'
+  | 'application-maker'
+  | 'incharge-lado'
+  | 'incharge-ftb'
+  | 'incharge-udise'
+  | 'blogs-hub'
+  | 'videos-hub';
 
 export type LegalSectionId = 'privacy' | 'terms' | 'contact' | 'disclaimer';
 
@@ -46,7 +74,62 @@ export type TileIconKey =
   | 'bar-chart'
   | 'table'
   | 'trending-up'
-  | 'file-spreadsheet';
+  | 'file-spreadsheet'
+  | 'youtube'
+  | 'mail'
+  | 'sparkles'
+  | 'users'
+  | 'bus'
+  | 'cpu';
+
+/**
+ * Local Employee Record (imported from Excel / CSV / JSON).
+ * Missing fields MUST remain undefined / empty string — never auto-fabricated.
+ */
+export interface ImportedEmployee {
+  id: string;
+  empId: string;
+  name: string;
+  post: string;
+  subject: string;
+  payLevel: string;
+  basicPay: string;
+  joiningDate: string;
+  dob: string;
+  school: string;
+  mobile: string;
+  gpfPran: string;
+  status: string;
+}
+
+/**
+ * Local Student Record (imported from Excel / CSV / JSON).
+ * Missing fields MUST remain empty string — never auto-fabricated.
+ */
+export interface ImportedStudent {
+  id: string;
+  srNo: string;
+  rollNo: string;
+  name: string;
+  className: string;
+  section: string;
+  fatherName: string;
+  motherName: string;
+  dob: string;
+  gender: string;
+  category: string;
+  penAadhaar: string;
+  distanceKm: string;
+}
+
+export interface SchoolProfile {
+  schoolName: string;
+  peeoName: string;
+  udiseCode: string;
+  block: string;
+  district: string;
+  session: string;
+}
 
 export interface SubdomainWorkflow {
   id: string;

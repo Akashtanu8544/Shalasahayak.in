@@ -1,12 +1,15 @@
 import {
   Award,
+  BookOpen,
+  Briefcase,
   CalendarDays,
-  Database,
+  Cpu,
   GraduationCap,
   Home,
   School,
   Utensils,
   Wrench,
+  Youtube,
 } from 'lucide-react';
 import { SUBDOMAINS } from '../data/subdomains';
 import type { Language, SubdomainId } from '../types/portal';
@@ -24,18 +27,24 @@ function renderNavIcon(id: SubdomainId) {
       return <Home className={cls} aria-hidden="true" />;
     case 'peeo':
       return <School className={cls} aria-hidden="true" />;
-    case 'exam':
-      return <Award className={cls} aria-hidden="true" />;
     case 'teacher':
       return <GraduationCap className={cls} aria-hidden="true" />;
-    case 'mdm':
-      return <Utensils className={cls} aria-hidden="true" />;
-    case 'udise':
-      return <Database className={cls} aria-hidden="true" />;
-    case 'tools':
-      return <Wrench className={cls} aria-hidden="true" />;
+    case 'exam':
+      return <Award className={cls} aria-hidden="true" />;
     case 'shivira':
       return <CalendarDays className={cls} aria-hidden="true" />;
+    case 'tools':
+      return <Cpu className={cls} aria-hidden="true" />;
+    case 'useful':
+      return <Wrench className={cls} aria-hidden="true" />;
+    case 'incharge':
+      return <Briefcase className={cls} aria-hidden="true" />;
+    case 'mdm':
+      return <Utensils className={cls} aria-hidden="true" />;
+    case 'blogs':
+      return <BookOpen className={cls} aria-hidden="true" />;
+    case 'videos':
+      return <Youtube className={cls} aria-hidden="true" />;
   }
 }
 

@@ -39,7 +39,7 @@ interface MainHubViewProps {
   onOpenGuide: (item: GuideItem) => void;
 }
 
-const FILTER_DESKS: Array<'all' | SubdomainId> = ['all', 'peeo', 'mdm', 'udise', 'exam', 'teacher', 'shivira'];
+const FILTER_DESKS: Array<'all' | SubdomainId> = ['all', 'peeo', 'teacher', 'exam', 'shivira', 'incharge', 'mdm'];
 
 export function MainHubView({
   lang,
@@ -245,7 +245,19 @@ export function MainHubView({
         </div>
 
         <div className="grid grid-cols-2 gap-3.5 sm:grid-cols-3 sm:gap-4 md:grid-cols-4 lg:grid-cols-5">
-          {/* 3 Flagship Interactive PDF Workspaces */}
+          {/* Local Data Hub + Flagship Interactive PDF Workspaces */}
+          <IconTile
+            label={lang === 'hi' ? 'डेटाबेस / पार्सर' : 'Data Hub / Parser'}
+            icon="database"
+            tone="teal"
+            onClick={() => onOpenWorkspace('data-hub')}
+          />
+          <IconTile
+            label={lang === 'hi' ? '8वां वेतन कैलकुलेटर' : '8th Pay Calc'}
+            icon="sparkles"
+            tone="orange"
+            onClick={() => onOpenWorkspace('eighth-cpc')}
+          />
           <IconTile
             label={lang === 'hi' ? 'समय-सारणी मेकर' : 'Timetable Maker'}
             icon="table"
@@ -265,7 +277,7 @@ export function MainHubView({
             onClick={() => onOpenWorkspace('fixation')}
           />
 
-          {/* 7 Subdomain Desks */}
+          {/* All 10 ShalaSahayak Modules */}
           {deskCards.map((desk) => (
             <IconTile
               key={desk.id}

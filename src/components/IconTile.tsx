@@ -5,23 +5,29 @@ import {
   Bell,
   BookOpen,
   Briefcase,
+  Bus,
   Calculator,
   CalendarDays,
   Clock,
+  Cpu,
   Database,
   FileCheck2,
   FileSpreadsheet,
   Globe,
   GraduationCap,
   Landmark,
+  Mail,
   Percent,
   School,
   ShieldCheck,
+  Sparkles,
   Table2,
   TrendingUp,
+  Users,
   Utensils,
   Wallet,
   Wrench,
+  Youtube,
 } from 'lucide-react';
 import type { TileIconKey, TileTone } from '../types/portal';
 
@@ -112,6 +118,18 @@ function renderTileIcon(icon: TileIconKey, className: string) {
       return <TrendingUp className={className} />;
     case 'file-spreadsheet':
       return <FileSpreadsheet className={className} />;
+    case 'youtube':
+      return <Youtube className={className} />;
+    case 'mail':
+      return <Mail className={className} />;
+    case 'sparkles':
+      return <Sparkles className={className} />;
+    case 'users':
+      return <Users className={className} />;
+    case 'bus':
+      return <Bus className={className} />;
+    case 'cpu':
+      return <Cpu className={className} />;
   }
 }
 

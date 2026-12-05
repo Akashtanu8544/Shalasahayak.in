@@ -1,15 +1,26 @@
 import { useEffect, useState } from 'react';
+import { AutomationScriptsWorkspace } from './components/AutomationScriptsWorkspace';
 import { CalculatorDrawer } from './components/CalculatorDrawer';
+import { DataHubWorkspace } from './components/DataHubWorkspace';
 import { DocumentReaderDrawer, type ActiveDocument } from './components/DocumentReaderDrawer';
+import { EighthCpcCalculator } from './components/EighthCpcCalculator';
+import { ExamWorkspace } from './components/ExamWorkspace';
 import { FixationArrearCalculator } from './components/FixationArrearCalculator';
 import { Footer } from './components/Footer';
+import { InchargeWorkspace } from './components/InchargeWorkspace';
 import { IncrementMaker } from './components/IncrementMaker';
 import { LegalDrawer } from './components/LegalDrawer';
 import { MainHubView } from './components/MainHubView';
+import { PeeoOrderMaker } from './components/PeeoOrderMaker';
+import { ResourcesWorkspace } from './components/ResourcesWorkspace';
+import { ShiviraWorkspace } from './components/ShiviraWorkspace';
 import { SubdomainNav } from './components/SubdomainNav';
 import { SubdomainView } from './components/SubdomainView';
+import { TeacherToolsWorkspace } from './components/TeacherToolsWorkspace';
 import { TimetableMaker } from './components/TimetableMaker';
 import { TopBar } from './components/TopBar';
+import { UsefulToolsWorkspace } from './components/UsefulToolsWorkspace';
+import { SchoolDataProvider } from './context/SchoolDataContext';
 import { getSubdomainById, SUBDOMAINS } from './data/subdomains';
 import type {
   CalculatorId,
@@ -51,7 +62,7 @@ function readInitialSubdomain(): SubdomainId {
   return 'main';
 }
 
-export default function App() {
+function AppShell() {
   const [lang, setLang] = useState<Language>(readInitialLanguage);
   const [theme, setTheme] = useState<ThemeMode>(readInitialTheme);
   const [activeSubdomainId, setActiveSubdomainId] = useState<SubdomainId>(readInitialSubdomain);
@@ -109,6 +120,127 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
+  const closeWorkspace = () => setActiveWorkspace(null);
+
+  const renderWorkspace = () => {
+    switch (activeWorkspace) {
+      case 'data-hub':
+        return <DataHubWorkspace lang={lang} onBack={closeWorkspace} />;
+      case 'timetable':
+        return <TimetableMaker lang={lang} onBack={closeWorkspace} />;
+      case 'increment':
+        return <IncrementMaker lang={lang} onBack={closeWorkspace} />;
+      case 'fixation':
+        return <FixationArrearCalculator lang={lang} onBack={closeWorkspace} />;
+      case 'class-teacher-order':
+      case 'school-verification':
+        return (
+          <PeeoOrderMaker
+            key={activeWorkspace}
+            lang={lang}
+            initialTab={activeWorkspace === 'class-teacher-order' ? 'class-teacher' : 'verification'}
+            onBack={closeWorkspace}
+            onOpenDataHub={() => handleOpenWorkspace('data-hub')}
+          />
+        );
+      case 'eighth-cpc':
+        return (
+          <EighthCpcCalculator
+            lang={lang}
+            onBack={closeWorkspace}
+            onOpenDataHub={() => handleOpenWorkspace('data-hub')}
+          />
+        );
+      case 'lesson-plan':
+      case 'fixation-form':
+        return (
+          <TeacherToolsWorkspace
+            key={activeWorkspace}
+            lang={lang}
+            initialTab={activeWorkspace}
+            onBack={closeWorkspace}
+            onOpenWorkspace={handleOpenWorkspace}
+          />
+        );
+      case 'exam-board-seating':
+      case 'exam-local-seating':
+      case 'exam-duty-roster':
+        return (
+          <ExamWorkspace
+            key={activeWorkspace}
+            lang={lang}
+            initialTab={
+              activeWorkspace === 'exam-board-seating'
+                ? 'board-seating'
+                : activeWorkspace === 'exam-local-seating'
+                  ? 'local-seating'
+                  : 'duty-roster'
+            }
+            onBack={closeWorkspace}
+            onOpenDataHub={() => handleOpenWorkspace('data-hub')}
+          />
+        );
+      case 'shivira-holidays':
+      case 'shivira-activities':
+        return (
+          <ShiviraWorkspace
+            key={activeWorkspace}
+            lang={lang}
+            initialTab={activeWorkspace === 'shivira-holidays' ? 'holidays' : 'activities'}
+            onBack={closeWorkspace}
+          />
+        );
+      case 'sd-ict':
+      case 'sd-attendance':
+      case 'sd-marks':
+      case 'sd-admission':
+        return (
+          <AutomationScriptsWorkspace
+            key={activeWorkspace}
+            lang={lang}
+            initialTab={activeWorkspace}
+            onBack={closeWorkspace}
+            onOpenDataHub={() => handleOpenWorkspace('data-hub')}
+          />
+        );
+      case 'invitation-maker':
+      case 'application-maker':
+        return (
+          <UsefulToolsWorkspace
+            key={activeWorkspace}
+            lang={lang}
+            initialTab={activeWorkspace}
+            onBack={closeWorkspace}
+            onOpenDataHub={() => handleOpenWorkspace('data-hub')}
+          />
+        );
+      case 'incharge-lado':
+      case 'incharge-ftb':
+      case 'incharge-udise':
+        return (
+          <InchargeWorkspace
+            key={activeWorkspace}
+            lang={lang}
+            initialTab={activeWorkspace}
+            onBack={closeWorkspace}
+            onOpenDataHub={() => handleOpenWorkspace('data-hub')}
+          />
+        );
+      case 'blogs-hub':
+      case 'videos-hub':
+        return (
+          <ResourcesWorkspace
+            key={activeWorkspace}
+            lang={lang}
+            initialTab={activeWorkspace === 'blogs-hub' ? 'blogs' : 'videos'}
+            onBack={closeWorkspace}
+          />
+        );
+      default:
+        return null;
+    }
+  };
+
   return (
     <div className="honeycomb-canvas flex min-h-screen flex-col text-[var(--text-primary)]">
       <TopBar
@@ -142,12 +274,8 @@ export default function App() {
       />
 
       <main id="main-content" className="flex-1">
-        {activeWorkspace === 'timetable' ? (
-          <TimetableMaker lang={lang} onBack={() => setActiveWorkspace(null)} />
-        ) : activeWorkspace === 'increment' ? (
-          <IncrementMaker lang={lang} onBack={() => setActiveWorkspace(null)} />
-        ) : activeWorkspace === 'fixation' ? (
-          <FixationArrearCalculator lang={lang} onBack={() => setActiveWorkspace(null)} />
+        {activeWorkspace ? (
+          renderWorkspace()
         ) : activeSubdomainId === 'main' ? (
           <MainHubView
             lang={lang}
@@ -198,5 +326,13 @@ export default function App() {
         onClose={() => setActiveLegal(null)}
       />
     </div>
+  );
+}
+
+export default function App() {
+  return (
+    <SchoolDataProvider>
+      <AppShell />
+    </SchoolDataProvider>
   );
 }

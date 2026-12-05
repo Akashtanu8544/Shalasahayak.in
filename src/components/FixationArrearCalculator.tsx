@@ -1,12 +1,14 @@
 import { useMemo, useState } from 'react';
 import {
   ArrowLeft,
+  Database,
   FileDown,
   FileSpreadsheet,
   Printer,
   RotateCcw,
   Sparkles,
 } from 'lucide-react';
+import { useSchoolData } from '../context/SchoolDataContext';
 import {
   calculateSuggestedFixationPay,
   getNextIncrementPay,
@@ -53,10 +55,28 @@ function formatInrWhole(n: number): string {
 }
 
 export function FixationArrearCalculator({ lang, onBack }: FixationArrearCalculatorProps) {
+  const { employees: dbEmployees, schoolProfile } = useSchoolData();
   const [empName, setEmpName] = useState('Sh. Mukesh Kumar Sharma');
   const [empId, setEmpId] = useState('RJJAI2022114508');
   const [designation, setDesignation] = useState('Teacher Grade III (L-10)');
-  const [schoolName, setSchoolName] = useState('Govt. Sr. Sec. School, Jaipur');
+  const [schoolName, setSchoolName] = useState(
+    schoolProfile.schoolName || 'Govt. Sr. Sec. School, Jaipur'
+  );
+
+  const handleSelectDbEmployee = (id: string) => {
+    const emp = dbEmployees.find((e) => e.id === id);
+    if (!emp) return;
+    // STRICT BLANK-FIELD RULE: copy exact available values; missing values stay blank
+    setEmpName(emp.name);
+    setEmpId(emp.empId);
+    setDesignation(emp.post);
+    setSchoolName(emp.school || schoolProfile.schoolName);
+    if (emp.payLevel && RAJASTHAN_PAY_MATRIX.some((m) => m.level === emp.payLevel)) {
+      setOldLevel(emp.payLevel);
+      setNewLevel(emp.payLevel);
+    }
+    setOldBasic(emp.basicPay);
+  };
 
   const [reason, setReason] = useState<FixationReason>('probation');
   const [fixationDate, setFixationDate] = useState('2024-07-15');
@@ -424,9 +444,31 @@ export function FixationArrearCalculator({ lang, onBack }: FixationArrearCalcula
         <div className="space-y-4 lg:col-span-5">
           {/* Card 1: Employee & Fixation Period */}
           <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 shadow-[var(--tile-shadow)]">
-            <h2 className="text-sm font-bold text-[var(--text-primary)]">
-              {lang === 'hi' ? '1. कार्मिक व स्थिरीकरण अवधि' : '1. Employee & Fixation Window'}
-            </h2>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h2 className="text-sm font-bold text-[var(--text-primary)]">
+                {lang === 'hi' ? '1. कार्मिक व स्थिरीकरण अवधि' : '1. Employee & Fixation Window'}
+              </h2>
+              {dbEmployees.length > 0 && (
+                <div className="flex items-center gap-1.5">
+                  <Database className="h-3.5 w-3.5 text-emerald-600" />
+                  <select
+                    defaultValue=""
+                    onChange={(e) => handleSelectDbEmployee(e.target.value)}
+                    aria-label="Select Employee from Local DB"
+                    className="h-7 max-w-[175px] rounded-lg border border-emerald-500/40 bg-emerald-50/70 px-2 text-[11px] font-semibold text-emerald-900 dark:bg-emerald-950/50 dark:text-emerald-200"
+                  >
+                    <option value="">
+                      {lang === 'hi' ? 'डेटाबेस से चुनें...' : 'Pick Local DB...'}
+                    </option>
+                    {dbEmployees.map((e) => (
+                      <option key={e.id} value={e.id}>
+                        {e.name || e.empId}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              )}
+            </div>
             <div className="mt-3.5 grid grid-cols-1 gap-3 sm:grid-cols-2">
               <input
                 type="text"

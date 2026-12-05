@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowUpRight,
   Calculator,
+  Database,
   FileText,
   Languages,
   Layers,
@@ -11,6 +12,7 @@ import {
   Sun,
   X,
 } from 'lucide-react';
+import { useSchoolData } from '../context/SchoolDataContext';
 import { CIRCULARS, GUIDES } from '../data/circularsAndGuides';
 import { UI_COPY } from '../data/i18n';
 import { QUICK_PORTALS } from '../data/portalsAndTools';
@@ -49,6 +51,8 @@ export function TopBar({
   onOpenGuide,
 }: TopBarProps) {
   const copy = UI_COPY[lang];
+  const { employees, students } = useSchoolData();
+  const dbTotal = employees.length + students.length;
   const [query, setQuery] = useState('');
   const [isOpen, setIsOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -343,8 +347,24 @@ export function TopBar({
           )}
         </div>
 
-        {/* Zone 3: Icon-First Language & Theme Toggles */}
+        {/* Zone 3: Local DB + Icon-First Language & Theme Toggles */}
         <div className="flex shrink-0 items-center gap-1.5">
+          <button
+            type="button"
+            onClick={() => onOpenWorkspace('data-hub')}
+            aria-label={lang === 'hi' ? 'लोकल डेटाबेस हब' : 'Open Local Data Hub'}
+            title={lang === 'hi' ? 'लोकल डेटाबेस हब' : 'Local Data Hub (Excel / CSV Parser)'}
+            className="flex h-9 items-center gap-1.5 rounded-xl border border-[#f6c445]/45 bg-[#f6c445]/15 px-2.5 text-xs font-semibold text-[#f6c445] whitespace-nowrap shrink-0 transition-colors hover:bg-[#f6c445]/25"
+          >
+            <Database className="h-3.5 w-3.5" aria-hidden="true" />
+            <span className="hidden sm:inline">{lang === 'hi' ? 'डेटा' : 'DB'}</span>
+            {dbTotal > 0 && (
+              <span className="rounded bg-[#f6c445] px-1 font-mono-tabular text-[10px] font-bold text-slate-950">
+                {dbTotal}
+              </span>
+            )}
+          </button>
+
           <button
             type="button"
             onClick={onToggleLang}

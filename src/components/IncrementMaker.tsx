@@ -1,6 +1,7 @@
 import { useMemo, useRef, useState } from 'react';
 import {
   ArrowLeft,
+  Database,
   Download,
   FileDown,
   FileSpreadsheet,
@@ -11,6 +12,7 @@ import {
   Upload,
 } from 'lucide-react';
 import * as XLSX from 'xlsx';
+import { useSchoolData } from '../context/SchoolDataContext';
 import { getNextIncrementPay, RAJASTHAN_PAY_MATRIX } from '../data/rajasthanPayMatrix';
 import type { Language } from '../types/portal';
 import { exportCsvFile, exportTablePdf, printBilingualPdfSheet } from '../utils/pdfExport';
@@ -115,12 +117,44 @@ function normalizeLevel(raw: unknown): string {
 }
 
 export function IncrementMaker({ lang, onBack }: IncrementMakerProps) {
-  const [peeoOffice, setPeeoOffice] = useState('Office of PEEO, Govt. Sr. Sec. School, Jaipur');
+  const { employees: dbEmployees, schoolProfile } = useSchoolData();
+  const [peeoOffice, setPeeoOffice] = useState(
+    schoolProfile.peeoName || schoolProfile.schoolName || 'Office of PEEO, Govt. Sr. Sec. School, Jaipur'
+  );
   const [orderNo, setOrderNo] = useState('PEEO/INC/2026-27/104');
   const [effectiveDate, setEffectiveDate] = useState('2026-07-01');
   const [staff, setStaff] = useState<StaffRecord[]>(SAMPLE_STAFF);
   const [uploadStatus, setUploadStatus] = useState<string>('');
   const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const handleLoadFromLocalDb = () => {
+    if (dbEmployees.length === 0) return;
+    if (schoolProfile.peeoName || schoolProfile.schoolName) {
+      setPeeoOffice(schoolProfile.peeoName || schoolProfile.schoolName);
+    }
+    const mapped: StaffRecord[] = dbEmployees.map((emp, idx) => {
+      const parsedBasic = Number(emp.basicPay);
+      const hasBasic = emp.basicPay.trim() !== '' && Number.isFinite(parsedBasic) && parsedBasic > 0;
+      const lvl = emp.payLevel ? normalizeLevel(emp.payLevel) : '';
+      const statusLower = emp.status.toLowerCase();
+      return {
+        id: `db-${emp.id}-${idx}`,
+        empId: emp.empId,
+        name: emp.name,
+        post: emp.post,
+        level: lvl || 'L-10',
+        currentBasic: hasBasic ? Math.round(parsedBasic) : 0,
+        joiningDate: emp.joiningDate,
+        onProbation: statusLower.includes('prob') || statusLower.includes('fixed'),
+      };
+    });
+    setStaff(mapped);
+    setUploadStatus(
+      lang === 'hi'
+        ? `लोकल डेटाबेस से ${mapped.length} कार्मिक लोड हो गए।`
+        : `Loaded ${mapped.length} staff from Local Data Hub (missing values kept blank/0).`
+    );
+  };
 
   // Manual Add State
   const [newEmpId, setNewEmpId] = useState('');
@@ -497,7 +531,7 @@ export function IncrementMaker({ lang, onBack }: IncrementMakerProps) {
               className="hidden"
             />
           </div>
-          <div className="mt-3 flex items-center gap-2">
+          <div className="mt-3 flex flex-wrap items-center gap-2">
             <button
               type="button"
               onClick={() => fileInputRef.current?.click()}
@@ -505,6 +539,15 @@ export function IncrementMaker({ lang, onBack }: IncrementMakerProps) {
             >
               <Upload className="h-3.5 w-3.5" />
               {lang === 'hi' ? 'फ़ाइल अपलोड करें' : 'Upload File'}
+            </button>
+            <button
+              type="button"
+              onClick={handleLoadFromLocalDb}
+              disabled={dbEmployees.length === 0}
+              className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-emerald-500/40 bg-emerald-50 px-3 text-xs font-semibold text-emerald-800 hover:bg-emerald-100 disabled:opacity-45 dark:bg-emerald-950/40 dark:text-emerald-300"
+            >
+              <Database className="h-3.5 w-3.5" />
+              <span>DB ({dbEmployees.length})</span>
             </button>
             <button
               type="button"

@@ -73,7 +73,7 @@ export const CIRCULARS: CircularItem[] = [
     id: 'circ-udise-apaar-sync',
     orderNo: 'SMSA/UDISE+/2026-27/804',
     dateISO: '2026-11-28',
-    subdomainId: 'udise',
+    subdomainId: 'incharge',
     department: { en: 'Rajasthan Council of School Education (RCScE)', hi: 'राजस्थान स्कूल शिक्षा परिषद (RCScE)' },
     title: {
       en: 'UDISE+ Student Progression Completion & APAAR Consent Verification',
@@ -348,7 +348,7 @@ export const GUIDES: GuideItem[] = [
   {
     id: 'guide-udise-progression',
     slug: 'udise-plus-student-progression-and-pen',
-    subdomainId: 'udise',
+    subdomainId: 'incharge',
     readMinutes: 4,
     updatedISO: '2026-11-27',
     title: {
