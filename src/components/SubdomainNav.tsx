@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import { SUBDOMAINS } from '../data/subdomains';
 import type { Language, SubdomainId } from '../types/portal';
+import { getSubdomainHref, isPlainLeftClick } from '../utils/routes';
 
 interface SubdomainNavProps {
   activeSubdomain: SubdomainId;
@@ -58,11 +59,17 @@ export function SubdomainNav({ activeSubdomain, lang, onSelectSubdomain }: Subdo
         <ul className="no-scrollbar flex items-center gap-1 overflow-x-auto sm:gap-2">
           {SUBDOMAINS.map((desk) => {
             const isActive = desk.id === activeSubdomain;
+            const href = getSubdomainHref(desk.id);
             return (
               <li key={desk.id} className="shrink-0">
-                <button
-                  type="button"
-                  onClick={() => onSelectSubdomain(desk.id)}
+                <a
+                  href={href}
+                  onClick={(e) => {
+                    if (isPlainLeftClick(e)) {
+                      e.preventDefault();
+                      onSelectSubdomain(desk.id);
+                    }
+                  }}
                   aria-current={isActive ? 'page' : undefined}
                   className={`relative flex h-11 items-center gap-1.5 px-2.5 text-xs whitespace-nowrap shrink-0 transition-colors duration-150 sm:px-3 sm:text-[13px] ${
                     isActive
@@ -78,7 +85,7 @@ export function SubdomainNav({ activeSubdomain, lang, onSelectSubdomain }: Subdo
                       className="absolute bottom-0 left-2 right-2 h-[2px] bg-[var(--accent-primary)]"
                     />
                   )}
-                </button>
+                </a>
               </li>
             );
           })}

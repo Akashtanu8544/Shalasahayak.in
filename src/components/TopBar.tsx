@@ -26,6 +26,14 @@ import type {
   ThemeMode,
   WorkspaceToolId,
 } from '../types/portal';
+import {
+  getCalculatorHref,
+  getCircularHref,
+  getGuideHref,
+  getSubdomainHref,
+  getWorkspaceHref,
+  isPlainLeftClick,
+} from '../utils/routes';
 
 interface TopBarProps {
   lang: Language;
@@ -141,9 +149,14 @@ export function TopBar({
 
       <div className="mx-auto flex h-full max-w-6xl items-center justify-between gap-3 px-4 sm:gap-6 sm:px-6">
         {/* Zone 1: Brand Wordmark */}
-        <button
-          type="button"
-          onClick={() => onSelectSubdomain('main')}
+        <a
+          href="/"
+          onClick={(e) => {
+            if (isPlainLeftClick(e)) {
+              e.preventDefault();
+              onSelectSubdomain('main');
+            }
+          }}
           className="flex shrink-0 items-center gap-2.5 text-left whitespace-nowrap transition-opacity hover:opacity-90"
         >
           <span
@@ -155,7 +168,7 @@ export function TopBar({
           <span className="text-base font-bold tracking-tight text-white sm:text-[17px]">
             {copy.brandName}
           </span>
-        </button>
+        </a>
 
         {/* Zone 2: Instant Search Input */}
         <div ref={containerRef} className="relative flex-1 max-w-xl">
@@ -217,35 +230,47 @@ export function TopBar({
                       <p className="px-2 pb-1 text-xs font-medium text-[var(--text-muted)]">
                         {copy.catPortalsAndTools}
                       </p>
-                      {results.portals.map((item) =>
-                        item.type === 'external' && item.url ? (
+                      {results.portals.map((item) => {
+                        if (item.type === 'external' && item.url) {
+                          return (
+                            <a
+                              key={item.id}
+                              href={item.url}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              onClick={clearAndClose}
+                              className="flex items-center justify-between gap-3 rounded-lg px-2.5 py-2 hover:bg-[var(--bg-subtle)]"
+                            >
+                              <div className="min-w-0">
+                                <p className="truncate text-sm font-semibold">{item.name[lang]}</p>
+                                <p className="truncate font-mono-tabular text-xs text-[var(--text-muted)]">
+                                  {item.hostDisplay}
+                                </p>
+                              </div>
+                              <ArrowUpRight className="h-4 w-4 shrink-0 text-[var(--accent-heritage)]" />
+                            </a>
+                          );
+                        }
+                        const internalHref =
+                          item.type === 'workspace' && item.workspaceId
+                            ? getWorkspaceHref(item.workspaceId)
+                            : item.toolId
+                              ? getCalculatorHref(item.toolId)
+                              : '/';
+                        return (
                           <a
                             key={item.id}
-                            href={item.url}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            onClick={clearAndClose}
-                            className="flex items-center justify-between gap-3 rounded-lg px-2.5 py-2 hover:bg-[var(--bg-subtle)]"
-                          >
-                            <div className="min-w-0">
-                              <p className="truncate text-sm font-semibold">{item.name[lang]}</p>
-                              <p className="truncate font-mono-tabular text-xs text-[var(--text-muted)]">
-                                {item.hostDisplay}
-                              </p>
-                            </div>
-                            <ArrowUpRight className="h-4 w-4 shrink-0 text-[var(--accent-heritage)]" />
-                          </a>
-                        ) : (
-                          <button
-                            key={item.id}
-                            type="button"
-                            onClick={() => {
-                              if (item.type === 'workspace' && item.workspaceId) {
-                                onOpenWorkspace(item.workspaceId);
-                              } else if (item.toolId) {
-                                onOpenCalculator(item.toolId);
+                            href={internalHref}
+                            onClick={(e) => {
+                              if (isPlainLeftClick(e)) {
+                                e.preventDefault();
+                                if (item.type === 'workspace' && item.workspaceId) {
+                                  onOpenWorkspace(item.workspaceId);
+                                } else if (item.toolId) {
+                                  onOpenCalculator(item.toolId);
+                                }
+                                clearAndClose();
                               }
-                              clearAndClose();
                             }}
                             className="flex w-full items-center justify-between gap-3 rounded-lg px-2.5 py-2 text-left hover:bg-[var(--bg-subtle)]"
                           >
@@ -260,9 +285,9 @@ export function TopBar({
                             ) : (
                               <Calculator className="h-4 w-4 shrink-0 text-[var(--accent-primary)]" />
                             )}
-                          </button>
-                        )
-                      )}
+                          </a>
+                        );
+                      })}
                     </div>
                   )}
 
@@ -272,12 +297,15 @@ export function TopBar({
                         {copy.catSubdomains}
                       </p>
                       {results.subdomains.map((desk) => (
-                        <button
+                        <a
                           key={desk.id}
-                          type="button"
-                          onClick={() => {
-                            onSelectSubdomain(desk.id);
-                            clearAndClose();
+                          href={getSubdomainHref(desk.id)}
+                          onClick={(e) => {
+                            if (isPlainLeftClick(e)) {
+                              e.preventDefault();
+                              onSelectSubdomain(desk.id);
+                              clearAndClose();
+                            }
                           }}
                           className="flex w-full items-center justify-between gap-3 rounded-lg px-2.5 py-2 text-left hover:bg-[var(--bg-subtle)]"
                         >
@@ -288,7 +316,7 @@ export function TopBar({
                             </p>
                           </div>
                           <ArrowUpRight className="h-4 w-4 shrink-0 text-[var(--accent-primary)]" />
-                        </button>
+                        </a>
                       ))}
                     </div>
                   )}
@@ -299,12 +327,15 @@ export function TopBar({
                         {copy.catCirculars}
                       </p>
                       {results.circulars.map((circ) => (
-                        <button
+                        <a
                           key={circ.id}
-                          type="button"
-                          onClick={() => {
-                            onOpenCircular(circ);
-                            clearAndClose();
+                          href={getCircularHref(circ.id)}
+                          onClick={(e) => {
+                            if (isPlainLeftClick(e)) {
+                              e.preventDefault();
+                              onOpenCircular(circ);
+                              clearAndClose();
+                            }
                           }}
                           className="flex w-full items-center justify-between gap-3 rounded-lg px-2.5 py-2 text-left hover:bg-[var(--bg-subtle)]"
                         >
@@ -315,7 +346,7 @@ export function TopBar({
                             </p>
                           </div>
                           <FileText className="h-4 w-4 shrink-0 text-[var(--text-muted)]" />
-                        </button>
+                        </a>
                       ))}
                     </div>
                   )}
@@ -326,18 +357,21 @@ export function TopBar({
                         {copy.catGuides}
                       </p>
                       {results.guides.map((guide) => (
-                        <button
+                        <a
                           key={guide.id}
-                          type="button"
-                          onClick={() => {
-                            onOpenGuide(guide);
-                            clearAndClose();
+                          href={getGuideHref(guide.slug)}
+                          onClick={(e) => {
+                            if (isPlainLeftClick(e)) {
+                              e.preventDefault();
+                              onOpenGuide(guide);
+                              clearAndClose();
+                            }
                           }}
                           className="flex w-full items-center justify-between gap-3 rounded-lg px-2.5 py-2 text-left hover:bg-[var(--bg-subtle)]"
                         >
                           <p className="truncate text-sm font-medium">{guide.title[lang]}</p>
                           <FileText className="h-4 w-4 shrink-0 text-[var(--accent-primary)]" />
-                        </button>
+                        </a>
                       ))}
                     </div>
                   )}
@@ -349,9 +383,14 @@ export function TopBar({
 
         {/* Zone 3: Local DB + Icon-First Language & Theme Toggles */}
         <div className="flex shrink-0 items-center gap-1.5">
-          <button
-            type="button"
-            onClick={() => onOpenWorkspace('data-hub')}
+          <a
+            href={getWorkspaceHref('data-hub')}
+            onClick={(e) => {
+              if (isPlainLeftClick(e)) {
+                e.preventDefault();
+                onOpenWorkspace('data-hub');
+              }
+            }}
             aria-label={lang === 'hi' ? 'लोकल डेटाबेस हब' : 'Open Local Data Hub'}
             title={lang === 'hi' ? 'लोकल डेटाबेस हब' : 'Local Data Hub (Excel / CSV Parser)'}
             className="flex h-9 items-center gap-1.5 rounded-xl border border-[#f6c445]/45 bg-[#f6c445]/15 px-2.5 text-xs font-semibold text-[#f6c445] whitespace-nowrap shrink-0 transition-colors hover:bg-[#f6c445]/25"
@@ -363,7 +402,7 @@ export function TopBar({
                 {dbTotal}
               </span>
             )}
-          </button>
+          </a>
 
           <button
             type="button"

@@ -1,0 +1,3230 @@
+import { CIRCULARS, GUIDES } from './circularsAndGuides';
+import { CALCULATORS } from './portalsAndTools';
+import { getSubdomainById } from './subdomains';
+import type { BilingualText, CalculatorId, Language, LegalSectionId, SubdomainId, WorkspaceToolId } from '../types/portal';
+import {
+  getCalculatorHref,
+  getSubdomainHref,
+  getWorkspaceHref,
+  type AppRoute,
+} from '../utils/routes';
+
+export interface PageFaqItem {
+  question: BilingualText;
+  answer: BilingualText;
+}
+
+export interface PageBlogStep {
+  heading: BilingualText;
+  body: BilingualText;
+}
+
+export interface PageSeedComment {
+  id: string;
+  author: string;
+  role: BilingualText;
+  district: string;
+  category: 'suggestion' | 'question' | 'feedback';
+  dateISO: string;
+  text: BilingualText;
+  helpful: number;
+}
+
+export interface RelatedPageLink {
+  label: BilingualText;
+  href: string;
+  tag: BilingualText;
+}
+
+export interface PageRichContent {
+  seoTitle: BilingualText;
+  seoDescription: BilingualText;
+  schemaType: 'WebApplication' | 'Article' | 'CollectionPage' | 'WebPage';
+  readMinutes: number;
+  updatedISO: string;
+  blogHeadline: BilingualText;
+  overviewParagraphs: { en: string[]; hi: string[] };
+  prerequisites: { en: string[]; hi: string[] };
+  steps: PageBlogStep[];
+  rulesAndNotes: { en: string[]; hi: string[] };
+  faqs: PageFaqItem[];
+  seedComments: PageSeedComment[];
+  relatedLinks: RelatedPageLink[];
+}
+
+interface TopicSpec {
+  title: BilingualText;
+  seoDesc: BilingualText;
+  schemaType: 'WebApplication' | 'Article' | 'CollectionPage' | 'WebPage';
+  departmentRef: BilingualText;
+  overviewEn: string[];
+  overviewHi: string[];
+  prereqEn: string[];
+  prereqHi: string[];
+  steps: PageBlogStep[];
+  rulesEn: string[];
+  rulesHi: string[];
+  faqs: PageFaqItem[];
+  related: RelatedPageLink[];
+  seedAuthor1?: string;
+  seedDistrict1?: string;
+  seedText1?: BilingualText;
+  seedAuthor2?: string;
+  seedDistrict2?: string;
+  seedText2?: BilingualText;
+}
+
+function buildContentFromSpec(spec: TopicSpec): PageRichContent {
+  return {
+    seoTitle: {
+      en: `${spec.title.en} – ShalaSahayak`,
+      hi: `${spec.title.hi} – शाला सहायक`,
+    },
+    seoDescription: spec.seoDesc,
+    schemaType: spec.schemaType,
+    readMinutes: Math.max(4, Math.min(8, spec.steps.length + 1)),
+    updatedISO: '2026-12-04',
+    blogHeadline: {
+      en: `Complete Step-by-Step Guide: ${spec.title.en}`,
+      hi: `संपूर्ण चरणबद्ध मार्गदर्शिका: ${spec.title.hi}`,
+    },
+    overviewParagraphs: {
+      en: spec.overviewEn,
+      hi: spec.overviewHi,
+    },
+    prerequisites: {
+      en: spec.prereqEn,
+      hi: spec.prereqHi,
+    },
+    steps: spec.steps,
+    rulesAndNotes: {
+      en: spec.rulesEn,
+      hi: spec.rulesHi,
+    },
+    faqs: spec.faqs,
+    seedComments: [
+      {
+        id: 'seed-1',
+        author: spec.seedAuthor1 ?? 'Ramesh Kumar Sharma',
+        role: { en: 'Senior Teacher (GSSS)', hi: 'वरिष्ठ अध्यापक (रा.उ.मा.वि.)' },
+        district: spec.seedDistrict1 ?? 'Jaipur',
+        category: 'feedback',
+        dateISO: '2026-11-28',
+        text: spec.seedText1 ?? {
+          en: `Very clean layout for ${spec.title.en}. Exporting the Hindi/English PDF directly without formatting issues saved our school office hours during submission.`,
+          hi: `${spec.title.hi} बहुत सरल और उपयोगी है। बिना किसी फ़ॉर्मेटिंग त्रुटि के सीधे हिंदी/अंग्रेज़ी PDF प्रिंट निकल जाने से विद्यालय कार्यालय के समय की भारी बचत हुई।`,
+        },
+        helpful: 14,
+      },
+      {
+        id: 'seed-2',
+        author: spec.seedAuthor2 ?? 'Sunita Meena',
+        role: { en: 'PEEO / Principal', hi: 'पीईईओ / प्रधानाचार्य' },
+        district: spec.seedDistrict2 ?? 'Alwar',
+        category: 'suggestion',
+        dateISO: '2026-12-02',
+        text: spec.seedText2 ?? {
+          en: 'Importing our staff Excel sheet once in the Local Data Hub and reusing it across orders without uploading sensitive files to any external server is a great safeguard.',
+          hi: 'लोकल डेटाबेस हब में एक बार स्टाफ़ एक्सेल शीट इम्पोर्ट करके सभी आदेशों में बिना सर्वर अपलोड किए उपयोग करना बेहद सुरक्षित व सुविधाजनक है।',
+        },
+        helpful: 9,
+      },
+    ],
+    relatedLinks: spec.related,
+  };
+}
+
+const WORKSPACE_SPECS: Record<WorkspaceToolId, TopicSpec> = {
+  'data-hub': {
+    title: {
+      en: 'Local School Data Hub & Excel/CSV Parser',
+      hi: 'लोकल विद्यालय डेटाबेस हब एवं Excel/CSV पार्सर',
+    },
+    seoDesc: {
+      en: 'Import Rajasthan school employee & student Excel, CSV, or JSON files locally into your browser to auto-fill PEEO orders, timetables, arrears, and exam sheets.',
+      hi: 'राजस्थान विद्यालय कार्मिक व विद्यार्थी Excel, CSV या JSON फाइल ब्राउज़र में लोकल इम्पोर्ट करें और सभी आदेश व प्रपत्र स्वतः भरें।',
+    },
+    schemaType: 'WebApplication',
+    departmentRef: { en: 'ShalaDarpan & UDISE+ Local Data Standard', hi: 'शाला दर्पण एवं यू-डाइस+ लोकल डेटा मानक' },
+    overviewEn: [
+      'The ShalaSahayak Local Data Hub & Parser is the foundational data layer designed specifically for Rajasthan government school offices, PEEOs, Principals, and ShalaDarpan operators. Instead of retyping teacher names, Employee IDs (RJ...), Pay Matrix levels, or student SR numbers across ten different registers, you import your exported ShalaDarpan or UDISE+ spreadsheet once and every module on ShalaSahayak becomes instantly autofill-ready.',
+      'Privacy and accuracy come first: every uploaded .xlsx, .xls, .csv, .tsv, or .json file is parsed strictly inside your own device browser and saved to localStorage. Nothing is ever sent to a remote server. Equally important is our Strict Blank-Field Policy—if a column such as GPF/PRAN, Mobile Number, or PEN is missing in your source file, ShalaSahayak keeps that field strictly blank rather than inventing placeholder values.',
+    ],
+    overviewHi: [
+      'शाला सहायक लोकल डेटाबेस हब एवं पार्सर राजस्थान के राजकीय विद्यालयों, पीईईओ कार्यालयों, प्रधानाचार्यों और शाला दर्पण प्रभारियों के लिए तैयार किया गया एकीकृत डेटा आधार है। बार-बार शिक्षकों के नाम, एम्प्लॉयी आईडी (RJ...), पे-मैट्रिक्स लेवल या विद्यार्थियों के एसआर नंबर टाइप करने के बजाय आप अपनी शाला दर्पण या यू-डाइस+ एक्सेल शीट को केवल एक बार इम्पोर्ट कर सकते हैं।',
+      'गोपनीयता और सटीकता सर्वोच्च प्राथमिकता है: आपकी अपलोड की गई .xlsx, .xls, .csv, .tsv या .json फाइल पूरी तरह आपके ब्राउज़र में ही प्रोसेस होकर लोकल स्टोरेज में सहेजी जाती है—कोई भी डेटा बाहरी सर्वर पर नहीं जाता। साथ ही, यदि आपकी मूल शीट में कोई कॉलम (जैसे GPF/PRAN, मोबाइल या PEN) उपलब्ध नहीं है, तो वह फ़ील्ड पूर्णतः रिक्त ही रखा जाता है।',
+    ],
+    prereqEn: [
+      'ShalaDarpan Staff Format-3A / Employee Excel or CSV export (Employee ID, Name, Post, Subject, Pay Level, Basic Pay, DOB).',
+      'ShalaDarpan Format-9 or UDISE+ Student Excel/CSV export (SR No, Roll No, Name, Class, Section, Father Name, Gender, Category, PEN).',
+      'School Profile basics: School Name, PEEO Office Name, 11-digit UDISE Code, Block, District, and Academic Session.',
+    ],
+    prereqHi: [
+      'शाला दर्पण प्रपत्र-3A / कार्मिक एक्सेल या CSV फाइल (Employee ID, नाम, पद, विषय, पे-लेवल, मूल वेतन, जन्मतिथि)।',
+      'शाला दर्पण प्रपत्र-9 या यू-डाइस+ विद्यार्थी एक्सेल/CSV फाइल (SR No, रोल नंबर, नाम, कक्षा, वर्ग, पिता का नाम, लिंग, श्रेणी, PEN)।',
+      'विद्यालय प्रोफ़ाइल विवरण: विद्यालय का नाम, पीईईओ कार्यालय, 11-अंकीय UDISE कोड, ब्लॉक, जिला और शैक्षणिक सत्र।',
+    ],
+    steps: [
+      {
+        heading: { en: 'Step 1: Set Up Your School Profile Tab', hi: 'चरण 1: विद्यालय प्रोफ़ाइल टैब सहेजें' },
+        body: {
+          en: 'Open the School Profile tab inside the Local Data Hub and enter your official School Name, PEEO Office title, 11-digit UDISE code, Block, District, and active session (e.g., 2026-27). Every PDF header across PEEO Increment Orders, Timetables, Exam Seating Plans, and Invitations automatically inherits this letterhead.',
+          hi: 'लोकल डेटाबेस हब में स्कूल प्रोफ़ाइल टैब खोलें और विद्यालय का आधिकारिक नाम, पीईईओ कार्यालय, 11-अंकीय UDISE कोड, ब्लॉक, जिला व सत्र (जैसे 2026-27) दर्ज करें। सभी आदेशों व PDF शीर्षकों में यह विवरण स्वतः जुड़ जाएगा।',
+        },
+      },
+      {
+        heading: { en: 'Step 2: Import Employee Master File (.xlsx / .csv / .json)', hi: 'चरण 2: कार्मिक मास्टर फाइल इम्पोर्ट करें' },
+        body: {
+          en: 'Switch to the Employees tab and upload your staff spreadsheet. The smart column parser recognizes both English and Hindi headers (such as "Employee ID / कार्मिक आईडी", "Basic Pay / मूल वेतन", "Post / पद"). Choose Merge to add new records or Replace to refresh the entire roster cleanly.',
+          hi: 'कार्मिक (Employees) टैब चुनें और अपनी स्टाफ़ एक्सेल/CSV फाइल अपलोड करें। स्मार्ट पार्सर अंग्रेज़ी व हिंदी दोनों शीर्षकों को स्वतः पहचान लेता है। नया डेटा जोड़ने हेतु Merge या पूरी सूची बदलने हेतु Replace विकल्प चुनें।',
+        },
+      },
+      {
+        heading: { en: 'Step 3: Import Student Register (.xlsx / .csv)', hi: 'चरण 3: विद्यार्थी नामांकन फाइल इम्पोर्ट करें' },
+        body: {
+          en: 'Open the Students tab and upload your class-wise enrollment list exported from ShalaDarpan or UDISE+. Once saved locally, Exam Board/Local Seating Plans, Lado/Scholarship filters, FTB Textbook Demand, and Transport Voucher eligibility sheets populate with one click.',
+          hi: 'विद्यार्थी (Students) टैब में शाला दर्पण या यू-डाइस+ से डाउनलोड की गई कक्षावार सूची अपलोड करें। इससे परीक्षा बैठक व्यवस्था, लाडो/छात्रवृत्ति, FTB और ट्रांसपोर्ट वाउचर सूचियां एक क्लिक में तैयार हो जाती हैं।',
+        },
+      },
+      {
+        heading: { en: 'Step 4: Verify Missing Fields & Export Master PDF/CSV', hi: 'चरण 4: रिक्त फ़ील्ड जांचें व मास्टर PDF/CSV निर्यात करें' },
+        body: {
+          en: 'Review the live table preview. Any column absent from your uploaded file appears cleanly blank so you can audit missing PENs, DOBs, or Basic Pay entries immediately. Use the built-in PDF, Hindi Print, or CSV export buttons to archive your cleaned master register.',
+          hi: 'लाइव तालिका में डेटा जांचें। आपकी फाइल में अनुपस्थित कॉलम स्पष्ट रूप से रिक्त दिखेंगे जिससे आप अधूरे PEN, जन्मतिथि या मूल वेतन का तुरंत सत्यापन कर सकें। अंत में PDF या CSV बैकअप डाउनलोड करें।',
+        },
+      },
+    ],
+    rulesEn: [
+      '100% Client-Side Storage: Data stays in your browser localStorage on your own PC or Android device.',
+      'Strict Blank-Field Integrity: Missing attributes from uploaded Excel/CSV files are never guessed or auto-fabricated.',
+      'Clear Data Anytime: Click Clear Database on shared cyber-cafe or school lab computers after downloading your PDFs.',
+    ],
+    rulesHi: [
+      '100% लोकल स्टोरेज: आपका डेटा केवल आपके कंप्यूटर या मोबाइल ब्राउज़र में सुरक्षित रहता है।',
+      'सख्त रिक्त-फ़ील्ड नियम: अपलोड की गई फाइल में अनुपस्थित कॉलम को कभी अनुमान से नहीं भरा जाता।',
+      'सुरक्षित क्लियर विकल्प: साझा कंप्यूटर या लैब में कार्य पूर्ण होने के बाद एक क्लिक में लोकल डेटा हटाया जा सकता है।',
+    ],
+    faqs: [
+      {
+        question: { en: 'Is my uploaded staff or student Excel file sent to any online server?', hi: 'क्या मेरी अपलोड की गई कार्मिक या छात्र एक्सेल फाइल किसी सर्वर पर भेजी जाती है?' },
+        answer: {
+          en: 'No. ShalaSahayak parses all .xlsx, .csv, .tsv, and .json files entirely inside your browser using JavaScript and stores the parsed records locally in your browser localStorage.',
+          hi: 'नहीं। शाला सहायक सभी एक्सेल, CSV व JSON फाइलों को पूरी तरह आपके ब्राउज़र के भीतर ही प्रोसेस करता है और डेटा केवल आपके डिवाइस के localStorage में सहेजता है।',
+        },
+      },
+      {
+        question: { en: 'What happens if my Excel sheet does not have GPF, Mobile, or PEN columns?', hi: 'यदि मेरी एक्सेल शीट में GPF, मोबाइल या PEN कॉलम न हों तो क्या होगा?' },
+        answer: {
+          en: 'Following our strict blank-field rule, any column missing from your uploaded file remains completely blank across all generated tables and PDF orders—no dummy values are ever inserted.',
+          hi: 'हमारे सख्त रिक्त-फ़ील्ड नियम के अनुसार जो कॉलम आपकी फाइल में नहीं हैं, वे सभी प्रपत्रों व PDF में पूर्णतः रिक्त रहेंगे—कोई काल्पनिक मान नहीं जोड़ा जाता।',
+        },
+      },
+      {
+        question: { en: 'Which modules automatically read data from the Local Data Hub?', hi: 'कौन-से मॉड्यूल लोकल डेटाबेस हब से स्वतः डेटा लेते हैं?' },
+        answer: {
+          en: 'PEEO Annual Increment Maker, School Time Table, Class Teacher Order, School Verification, 8th CPC & Fixation Arrear Calculators, Exam Seating & Duty Roster, ShalaDarpan Auto Scripts, Applications, and Incharge modules (Lado, FTB, UDISE+/Transport) all sync directly with your Local DB.',
+          hi: 'पीईईओ वेतन वृद्धि, समय-सारणी, कक्षाध्यापक आदेश, सत्यापन, 8वां वेतन व एरियर कैलकुलेटर, परीक्षा बैठक व ड्यूटी रोस्टर, शाला दर्पण ऑटो टूल्स, प्रार्थना-पत्र तथा कार्य प्रभारी (लाडो, FTB, UDISE+) सभी लोकल डेटाबेस से जुड़ते हैं।',
+        },
+      },
+      {
+        question: { en: 'Can I test the platform before uploading my school spreadsheet?', hi: 'क्या मैं अपनी वास्तविक फाइल अपलोड किए बिना पोर्टल का परीक्षण कर सकता हूँ?' },
+        answer: {
+          en: 'Yes. Use the Sample CSV Download button to view the ideal column structure, or click Load Demo Data to explore every module with realistic Rajasthan sample records, and clear it anytime.',
+          hi: 'हाँ। आप सैंपल CSV डाउनलोड कर कॉलम प्रारूप देख सकते हैं या Load Demo Data पर क्लिक कर सभी मॉड्यूल का परीक्षण कर सकते हैं और बाद में उसे हटा सकते हैं।',
+        },
+      },
+      {
+        question: { en: 'Will my saved data stay intact if I refresh the browser?', hi: 'क्या ब्राउज़र रीफ्रेश करने पर मेरा सहेजा गया डेटा सुरक्षित रहेगा?' },
+        answer: {
+          en: 'Yes, data persists across page reloads and across all individual .html pages on the same browser until you explicitly click Clear Database or clear your browser site data.',
+          hi: 'हाँ, जब तक आप स्वयं Clear Database न दबाएँ या ब्राउज़र डेटा न हटाएँ, यह डेटा सभी .html पृष्ठों पर सुरक्षित बना रहता है।',
+        },
+      },
+    ],
+    related: [
+      { label: { en: 'PEEO Annual Increment Maker', hi: 'वार्षिक वेतन वृद्धि आदेश' }, href: getWorkspaceHref('increment'), tag: { en: 'PEEO', hi: 'पीईईओ' } },
+      { label: { en: 'School Time Table Maker', hi: 'समय-सारणी मेकर' }, href: getWorkspaceHref('timetable'), tag: { en: 'PEEO', hi: 'पीईईओ' } },
+      { label: { en: 'Board Exam Seating Plan', hi: 'बोर्ड बैठक व्यवस्था' }, href: getWorkspaceHref('exam-board-seating'), tag: { en: 'Exam', hi: 'परीक्षा' } },
+      { label: { en: 'Lado & Scholarship Auto Script', hi: 'लाडो / छात्रवृत्ति ऑटो' }, href: getWorkspaceHref('incharge-lado'), tag: { en: 'Incharge', hi: 'प्रभारी' } },
+    ],
+  },
+  timetable: {
+    title: {
+      en: 'Rajasthan School Time Table Maker (Teacher, Class & School Wise)',
+      hi: 'राजस्थान विद्यालय समय-सारणी मेकर (शिक्षक, कक्षा एवं विद्यालय वार)',
+    },
+    seoDesc: {
+      en: 'Auto-generate clash-free Class-wise, Teacher-wise, and School Master Time Tables following Rajasthan Govt rules: Class Teacher in Period 1 and hard subjects first.',
+      hi: 'राजस्थान सरकारी नियमों (प्रथम कालांश कक्षाध्यापक व कठिन विषय पहले) के अनुसार स्वतः कक्षावार, शिक्षकवार व संपूर्ण विद्यालय समय-सारणी PDF बनाएँ।',
+    },
+    schemaType: 'WebApplication',
+    departmentRef: { en: 'Rajasthan Shivira & Academic Timetable Rules', hi: 'राजस्थान शिविरा एवं विद्यालय समय-सारणी नियम' },
+    overviewEn: [
+      'Preparing an error-free, zero-clash school timetable at the start of every academic session or after staff transfers is one of the most time-consuming tasks for Rajasthan Principals and Vice Principals. The ShalaSahayak Auto Time Table Maker automates the entire scheduling matrix—generating Class-wise, Teacher-wise, and complete School Master timetables from a single teacher-subject-class mapping.',
+      'Unlike generic schedulers, our engine is coded specifically for Rajasthan Education Department pedagogical guidelines: every assigned Class Teacher is automatically locked into Period 1 for attendance and daily discipline, while cognitively demanding core subjects (Mathematics, Science, English, Physics, Chemistry, Accounts) are prioritized into morning periods before midday recess.',
+    ],
+    overviewHi: [
+      'नए शैक्षणिक सत्र के प्रारंभ में या शिक्षकों के स्थानांतरण के बाद बिना किसी टकराव (Zero-Clash) के विद्यालय समय-सारणी तैयार करना प्रधानाचार्य एवं समय-सारणी प्रभारी के लिए चुनौतीपूर्ण कार्य होता है। शाला सहायक ऑटो समय-सारणी मेकर केवल शिक्षक, विषय और कक्षा मैपिंग के आधार पर कक्षावार, शिक्षकवार तथा मास्टर स्कूल समय-सारणी स्वतः तैयार कर देता है।',
+      'यह इंजन विशेष रूप से राजस्थान शिक्षा विभाग के नियमों पर आधारित है: प्रत्येक कक्षा के कक्षाध्यापक को प्रथम कालांश (Period 1) स्वतः आवंटित होता है तथा कठिन विषयों (गणित, विज्ञान, अंग्रेज़ी, भौतिकी, रसायन आदि) को मध्यांतर से पूर्व के प्रारंभिक कालांशों में प्राथमिकता दी जाती है।',
+    ],
+    prereqEn: [
+      'List of active classes/sections (e.g., Class VI to XII) and daily period count (typically 8 periods).',
+      'Teacher roster (can be loaded in 1 click from your Local Data Hub) with assigned subjects and Class Teacher designation.',
+      'Weekly period allocation per subject as per RBSE / Rajasthan Education Department curriculum norms.',
+    ],
+    prereqHi: [
+      'विद्यालय की सक्रिय कक्षाएँ व वर्ग (जैसे कक्षा 6 से 12) तथा दैनिक कालांशों की संख्या (सामान्यतः 8 कालांश)।',
+      'शिक्षकों की सूची (लोकल डेटाबेस हब से 1 क्लिक में लोड करें), उनके विषय और कक्षाध्यापक प्रभार।',
+      'माध्यमिक शिक्षा बोर्ड / विभाग के मानकों के अनुसार प्रत्येक विषय के साप्ताहिक कालांश।',
+    ],
+    steps: [
+      {
+        heading: { en: 'Step 1: Load Staff from Local DB or Enter Teacher Mapping', hi: 'चरण 1: लोकल डेटाबेस से स्टाफ़ लोड करें या मैपिंग भरें' },
+        body: {
+          en: 'Click "Load from Local DB" to import your school teachers instantly, or add teachers manually with their primary subject, classes taught, and weekly periods. Mark the Class Teacher toggle for each class so the algorithm locks Period 1 automatically.',
+          hi: 'लोकल डेटाबेस से अपने शिक्षकों को तुरंत लोड करें अथवा शिक्षक का नाम, विषय और कक्षाएँ दर्ज करें। प्रत्येक कक्षा के लिए कक्षाध्यापक (Class Teacher) का चयन करें ताकि प्रथम कालांश स्वतः लॉक हो सके।',
+        },
+      },
+      {
+        heading: { en: 'Step 2: Configure Rajasthan Priority Rules (Hard Subjects First)', hi: 'चरण 2: राजस्थान नियम (कठिन विषय पहले) सत्यापित करें' },
+        body: {
+          en: 'Confirm the period count (8 periods with Recess after Period 4) and keep the Hard Subject Morning Priority active. Mathematics, Science, and English are scheduled in Periods 2–4, while Languages, Social Science, SUPW, and Games are balanced across later periods.',
+          hi: 'दैनिक कालांश (8 कालांश, चौथे कालांश के बाद मध्यांतर) तथा कठिन विषय प्राथमिकता चालू रखें। गणित, विज्ञान और अंग्रेज़ी कालांश 2 से 4 में और हिंदी, सामाजिक, कला व खेल बाद के कालांशों में व्यवस्थित होते हैं।',
+        },
+      },
+      {
+        heading: { en: 'Step 3: Auto-Generate Clash-Free Schedule', hi: 'चरण 3: टकराव-रहित समय-सारणी स्वतः जनरेट करें' },
+        body: {
+          en: 'Click Generate Timetable. The conflict-resolution solver verifies that no teacher is double-booked in the same period across different classes and tracks each teacher’s daily workload balance.',
+          hi: 'समय-सारणी जनरेट करें बटन पर क्लिक करें। एल्गोरिद्म यह सुनिश्चित करता है कि एक ही कालांश में किसी भी शिक्षक के दो वर्ग न टकराएँ और सभी शिक्षकों का कार्यभार संतुलित रहे।',
+        },
+      },
+      {
+        heading: { en: 'Step 4: Switch Views & Export School, Class & Teacher PDFs', hi: 'चरण 4: विद्यालय, कक्षा व शिक्षक वार PDF निर्यात करें' },
+        body: {
+          en: 'Toggle seamlessly between School Master View, Individual Class View, and Individual Teacher Workload View. Click PDF Download or Bilingual Hindi Print to obtain clean A4 landscape sheets ready for the staffroom notice board and Principal signature.',
+          hi: 'मास्टर स्कूल व्यू, कक्षावार व्यू और शिक्षकवार व्यू के बीच स्विच करें। स्टाफ़ कक्ष व कक्षा नोटिस बोर्ड पर लगाने हेतु एक क्लिक में A4 लैंडस्केप PDF या हिंदी प्रिंट प्राप्त करें।',
+        },
+      },
+    ],
+    rulesEn: [
+      'Period 1 Rule: Class Teacher is always assigned Period 1 for daily roll call and ShalaDarpan attendance marking.',
+      'Cognitive Load Rule: Core hard subjects (Maths, Science, English) are prioritized before Lunch/Recess.',
+      'Zero Double-Booking: The solver checks every slot diagonally and vertically so no teacher clash can occur.',
+    ],
+    rulesHi: [
+      'प्रथम कालांश नियम: दैनिक उपस्थिति एवं शाला दर्पण हाज़िरी हेतु कक्षाध्यापक को सदैव प्रथम कालांश दिया जाता है।',
+      'कठिन विषय नियम: गणित, विज्ञान व अंग्रेज़ी जैसे प्रमुख विषय मध्यांतर से पूर्व रखे जाते हैं।',
+      'शून्य टकराव गारंटी: एल्गोरिद्म प्रत्येक कालांश की जाँच कर किसी भी शिक्षक के डबल-बुकिंग टकराव को रोकता है।',
+    ],
+    faqs: [
+      {
+        question: { en: 'How does the Timetable Maker enforce Rajasthan Government rules?', hi: 'समय-सारणी मेकर राजस्थान सरकारी नियमों का पालन कैसे करता है?' },
+        answer: {
+          en: 'It automatically places the designated Class Teacher in Period 1 for every class and assigns high-focus subjects like Mathematics, Science, and English to morning periods (Periods 2–4) before recess.',
+          hi: 'यह प्रत्येक कक्षा के कक्षाध्यापक को प्रथम कालांश में लॉक करता है तथा गणित, विज्ञान व अंग्रेज़ी जैसे कठिन विषयों को मध्यांतर से पहले के कालांशों में प्राथमिकता देता है।',
+        },
+      },
+      {
+        question: { en: 'Can I export separate PDFs for each Class and each Teacher?', hi: 'क्या मैं विद्यालय, कक्षावार और शिक्षकवार अलग-अलग PDF निकाल सकता हूँ?' },
+        answer: {
+          en: 'Yes. Switch between the School Master, Class-wise, and Teacher-wise tabs and click PDF or Print to export clean A4 sheets with signature blocks for the Timetable In-charge and Principal.',
+          hi: 'हाँ। आप स्कूल मास्टर, कक्षावार और शिक्षकवार टैब में स्विच करके प्रत्येक दृश्य का अलग A4 PDF या हिंदी प्रिंट निकाल सकते हैं।',
+        },
+      },
+      {
+        question: { en: 'What if a teacher teaches multiple subjects or classes?', hi: 'यदि एक शिक्षक एक से अधिक विषय या कक्षाएँ पढ़ाता है तो क्या करें?' },
+        answer: {
+          en: 'Simply add multiple class-subject assignments under the same teacher name. The conflict checker automatically tracks that teacher across all classes so no two periods overlap.',
+          hi: 'आप उसी शिक्षक के नाम के अंतर्गत एकाधिक कक्षा-विषय मैपिंग जोड़ सकते हैं। सिस्टम सभी कक्षाओं में उस शिक्षक की उपलब्धता जांचकर टकराव से बचाता है।',
+        },
+      },
+      {
+        question: { en: 'Can I import my teachers directly from ShalaDarpan Excel?', hi: 'क्या मैं शाला दर्पण एक्सेल से शिक्षकों को सीधे इम्पोर्ट कर सकता हूँ?' },
+        answer: {
+          en: 'Yes! Upload your staff Excel or CSV file once in the Local Data Hub, then click "Load from Local DB" inside the Timetable Maker.',
+          hi: 'हाँ! एक बार लोकल डेटाबेस हब में अपनी स्टाफ़ एक्सेल/CSV अपलोड करें और फिर समय-सारणी मेकर में Load from Local DB क्लिक करें।',
+        },
+      },
+      {
+        question: { en: 'Does the tool support Hindi medium subjects and printing?', hi: 'क्या यह टूल हिंदी माध्यम के विषयों और हिंदी प्रिंट को सपोर्ट करता है?' },
+        answer: {
+          en: 'Yes. Switch the top-bar language toggle to Hindi (HI) and use the Hindi Print/PDF button for crisp Noto Sans Devanagari printouts.',
+          hi: 'हाँ। ऊपर दिए गए भाषा बटन से हिंदी (HI) चुनें और हिंदी प्रिंट बटन द्वारा स्पष्ट देवनागरी प्रिंट निकालें।',
+        },
+      },
+    ],
+    related: [
+      { label: { en: 'Class Teacher Order Maker', hi: 'कक्षाध्यापक आदेश मेकर' }, href: getWorkspaceHref('class-teacher-order'), tag: { en: 'PEEO', hi: 'पीईईओ' } },
+      { label: { en: 'Lesson Plan Maker (5E)', hi: 'पाठ योजना मेकर (5E)' }, href: getWorkspaceHref('lesson-plan'), tag: { en: 'Teacher', hi: 'शिक्षक' } },
+      { label: { en: 'PEEO Annual Increment Order', hi: 'वार्षिक वेतन वृद्धि आदेश' }, href: getWorkspaceHref('increment'), tag: { en: 'PEEO', hi: 'पीईईओ' } },
+      { label: { en: 'Local Data Hub & Parser', hi: 'लोकल डेटाबेस हब' }, href: getWorkspaceHref('data-hub'), tag: { en: 'Data', hi: 'डेटा' } },
+    ],
+  },
+  increment: {
+    title: {
+      en: 'PEEO Annual Increment Order Maker (1st July Rajasthan Pay Matrix)',
+      hi: 'पीईईओ वार्षिक वेतन वृद्धि आदेश मेकर (1 जुलाई राजस्थान पे-मैट्रिक्स)',
+    },
+    seoDesc: {
+      en: 'Auto-generate official 1st July Annual Increment Orders for PEEO/DDO schools using Rajasthan 7th Pay Matrix (L-1 to L-16) from Excel/CSV or Local DB with PDF export.',
+      hi: 'राजस्थान 7वें वेतन मैट्रिक्स (L-1 से L-16) के अनुसार एक्सेल/लोकल डेटाबेस से 1 जुलाई वार्षिक वेतन वृद्धि आदेश स्वतः तैयार करें व PDF डाउनलोड करें।',
+    },
+    schemaType: 'WebApplication',
+    departmentRef: { en: 'Rajasthan Civil Services (Revised Pay) Rules 2017 — 1 July Increment', hi: 'राजस्थान सिविल सेवा (संशोधित वेतन) नियम 2017 — 1 जुलाई वेतन वृद्धि' },
+    overviewEn: [
+      'Every July, PEEOs, Principals, and DDO clerks across Rajasthan prepare Annual Grade Increment Orders for dozens of subordinate schools and employees under Rajasthan Civil Services (Revised Pay) Rules, 2017. Manually looking up the exact next vertical cell in Pay Matrix Levels L-1 through L-16 and checking probation/EOL eligibility is prone to clerical mistakes.',
+      'The ShalaSahayak PEEO Annual Increment Order Maker streamlines the entire workflow. Simply pull your employee list from the Local Data Hub or upload your IFMS 3.0 / PayManager Excel sheet—our Rajasthan 7th Pay Matrix engine automatically locates each employee’s current cell, calculates the next 3% rounded Pay Matrix cell effective 1st July, flags probationers or ineligible staff, and formats an official signed-ready Increment Order PDF.',
+    ],
+    overviewHi: [
+      'प्रत्येक वर्ष जुलाई माह में राजस्थान के सभी पीईईओ, प्रधानाचार्य एवं डीडीओ कार्यालयों को अधीनस्थ विद्यालयों के कार्मिकों के वार्षिक वेतन वृद्धि (1 जुलाई) आदेश जारी करने होते हैं। राजस्थान सिविल सेवा (संशोधित वेतन) नियम 2017 की पे-मैट्रिक्स तालिका (L-1 से L-16) में प्रत्येक कार्मिक का अगला सेल вручную देखकर सूची तैयार करने में त्रुटि की संभावना रहती है।',
+      'शाला सहायक पीईईओ वार्षिक वेतन वृद्धि आदेश मेकर इस संपूर्ण प्रक्रिया को स्वचालित बना देता है। लोकल डेटाबेस हब या एक्सेल शीट से कार्मिक डेटा लोड करते ही यह टूल प्रत्येक कार्मिक का वर्तमान पे-लेवल व मूल वेतन पहचानकर 1 जुलाई से देय अगला पे-मैट्रिक्स सेल स्वतः निकालता है और आधिकारिक आदेश PDF तैयार करता है।',
+    ],
+    prereqEn: [
+      'Employee list with Employee ID, Name, Post, Pay Level (L-1 to L-16), and Current Basic Pay (as of 30 June).',
+      'Probation status / Date of Joining (employees must complete 6 months regular service after confirmation to be eligible for 1 July increment).',
+      'PEEO Office Dispatch Number, Order Date, and School/Office Name.',
+    ],
+    prereqHi: [
+      'कार्मिक सूची जिसमें Employee ID, नाम, पद, पे-लेवल (L-1 से L-16) और 30 जून को वर्तमान मूल वेतन अंकित हो।',
+      'परिवीक्षाकाल स्थिति / कार्यग्रहण तिथि (स्थायीकरण के बाद न्यूनतम 6 माह नियमित सेवा पूर्ण होना आवश्यक)।',
+      'पीईईओ कार्यालय क्रमांक, आदेश दिनांक और कार्यालय का नाम।',
+    ],
+    steps: [
+      {
+        heading: { en: 'Step 1: Import Staff from Local DB or Upload Excel/CSV', hi: 'चरण 1: लोकल डेटाबेस या एक्सेल से कार्मिक लोड करें' },
+        body: {
+          en: 'Click "Sync from Local DB" or drag-and-drop your PayManager/IFMS staff Excel sheet. The tool extracts Employee ID, Name, Post, Pay Matrix Level, and Current Basic Pay automatically while keeping any unavailable columns cleanly blank.',
+          hi: 'लोकल डेटाबेस से सिंक करें या अपनी पे-मैनेजर/IFMS एक्सेल शीट अपलोड करें। टूल स्वतः कार्मिक आईडी, नाम, पद, पे-लेवल और वर्तमान मूल वेतन भर देगा।',
+        },
+      },
+      {
+        heading: { en: 'Step 2: Verify Automatic Pay Matrix Cell Jump (3% Rule)', hi: 'चरण 2: स्वचालित पे-मैट्रिक्स सेल वृद्धि जांचें' },
+        body: {
+          en: 'Check the calculated "New Basic Pay (w.e.f. 1 July)" column. The engine looks up the exact official Rajasthan 7th Pay Commission table cell rather than blindly adding 3%, ensuring 100% accuracy for IFMS 3.0 salary bill matching.',
+          hi: 'गणना किए गए नए मूल वेतन (1 जुलाई से प्रभावी) कॉलम की जाँच करें। यह सीधे राजस्थान 7वें वेतन आयोग की आधिकारिक पे-मैट्रिक्स तालिका से अगला सटीक सेल चुनता है।',
+        },
+      },
+      {
+        heading: { en: 'Step 3: Review Probation / Ineligible Flags & Dispatch Details', hi: 'चरण 3: परिवीक्षाकाल पात्रता एवं क्रमांक दर्ज करें' },
+        body: {
+          en: 'Mark any staff member currently under probation or extraordinary leave (EOL) without medical certificate so they are excluded or annotated properly. Enter your official PEEO Dispatch No. and Date.',
+          hi: 'परिवीक्षाकाल या बिना चिकित्सा प्रमाण-पत्र असाधारण अवकाश (EOL) पर रहे कार्मिकों की स्थिति जांचें। इसके बाद पीईईओ आदेश क्रमांक व दिनांक दर्ज करें।',
+        },
+      },
+      {
+        heading: { en: 'Step 4: Export Official Order PDF & CSV Backup', hi: 'चरण 4: आधिकारिक आदेश PDF व CSV डाउनलोड करें' },
+        body: {
+          en: 'Download the formatted Increment Order PDF or trigger the Bilingual Hindi Print layout containing office letterhead, official endorsement lines (प्रतिलिपि सूचनार्थ), and PEEO signature block ready for service book entry.',
+          hi: 'पीईईओ लेटरहेड, प्रतिलिपि सूचनार्थ व हस्ताक्षर ब्लॉक सहित आधिकारिक आदेश PDF डाउनलोड करें या हिंदी प्रिंट निकालकर सेवा पुस्तिका में संलग्न करें।',
+        },
+      },
+    ],
+    rulesEn: [
+      'Uniform Increment Date: Under Rajasthan Revised Pay Rules 2017, annual increment falls due on 1st July every year.',
+      '6-Month Qualifying Rule: An employee completing at least 6 months in the regular pay matrix before 1 July is eligible.',
+      'IFMS 3.0 Cross-Check: Always match final Basic Pay figures with IFMS 3.0 Employee Pay Detail before generating July salary bills.',
+    ],
+    rulesHi: [
+      'समान वेतन वृद्धि तिथि: राजस्थान संशोधित वेतन नियम 2017 के तहत वार्षिक वेतन वृद्धि प्रत्येक वर्ष 1 जुलाई को देय होती है।',
+      '6 माह पात्रता नियम: 1 जुलाई से पूर्व नियमित वेतन श्रृंखला में न्यूनतम 6 माह की सेवा पूर्ण करने वाले कार्मिक पात्र होते हैं।',
+      'IFMS 3.0 मिलान: जुलाई वेतन बिल बनाने से पहले IFMS 3.0 पोर्टल पर नए मूल वेतन का मिलान अवश्य करें।',
+    ],
+    faqs: [
+      {
+        question: { en: 'Does this calculator use the official Rajasthan 7th Pay Matrix table?', hi: 'क्या यह कैलकुलेटर आधिकारिक राजस्थान 7वीं पे-मैट्रिक्स तालिका का उपयोग करता है?' },
+        answer: {
+          en: 'Yes. It contains the exact Rajasthan Pay Matrix cells from Level L-1 to L-16 so the next basic pay always matches official treasury and IFMS 3.0 figures.',
+          hi: 'हाँ। इसमें लेवल L-1 से L-16 तक की सटीक राजस्थान पे-मैट्रिक्स तालिका शामिल है जिससे नया मूल वेतन IFMS 3.0 व कोषागार मानकों से मेल खाता है।',
+        },
+      },
+      {
+        question: { en: 'How are Probationer Trainees handled in the increment order?', hi: 'परिवीक्षाकाल (Probation) कार्मिकों का निस्तारण कैसे किया जाता है?' },
+        answer: {
+          en: 'Probationer trainees receiving fixed remuneration are not eligible for regular annual increments until confirmation and fixation. You can mark their status as Probation so they are clearly excluded from the pay jump.',
+          hi: 'नियत पारिश्रमिक प्राप्त करने वाले परिवीक्षाधीन कार्मिक स्थायीकरण व स्थिरीकरण के बाद ही वार्षिक वेतन वृद्धि के पात्र होते हैं। आप उनकी स्थिति Probation चिह्नित कर सकते हैं।',
+        },
+      },
+      {
+        question: { en: 'Can I generate the order in Hindi for our PEEO office dispatch register?', hi: 'क्या मैं पीईईओ कार्यालय जावक रजिस्टर के लिए हिंदी में आदेश प्रिंट कर सकता हूँ?' },
+        answer: {
+          en: 'Yes. Switch the portal language to Hindi (HI) and click the Hindi Print / PDF button to produce a crisp Devanagari official order with endorsement copies.',
+          hi: 'हाँ। भाषा को हिंदी (HI) में बदलकर हिंदी प्रिंट/PDF बटन दबाएँ, जिससे स्पष्ट देवनागरी में आधिकारिक आदेश प्राप्त हो जाएगा।',
+        },
+      },
+      {
+        question: { en: 'What if some employees are missing Employee ID in my uploaded CSV?', hi: 'यदि मेरी अपलोड CSV में कुछ कार्मिकों की Employee ID नहीं हो तो क्या होगा?' },
+        answer: {
+          en: 'Those cells remain strictly blank so you can immediately spot and fill them manually before printing the final order.',
+          hi: 'वे कॉलम पूर्णतः रिक्त रहेंगे ताकि आप अंतिम आदेश प्रिंट करने से पहले उन्हें आसानी से पहचानकर भर सकें।',
+        },
+      },
+      {
+        question: { en: 'Can I also prepare a Pay Fixation Arrear Sheet after increment?', hi: 'क्या मैं वेतन वृद्धि या फ़िक्सेशन के बाद एरियर शीट भी बना सकता हूँ?' },
+        answer: {
+          en: 'Yes! Open the Auto Fixation Arrear Calculator directly from the Teacher Desk or related links below to build a month-by-month Due & Drawn arrear sheet PDF.',
+          hi: 'हाँ! नीचे दिए गए लिंक से सीधे ऑटो फ़िक्सेशन एरियर कैलकुलेटर खोलकर माहवार देय-आहरित एरियर शीट PDF तैयार कर सकते हैं।',
+        },
+      },
+    ],
+    related: [
+      { label: { en: 'Auto Fixation Arrear Calculator', hi: 'स्थिरीकरण एरियर कैलकुलेटर' }, href: getWorkspaceHref('fixation'), tag: { en: 'Teacher', hi: 'शिक्षक' } },
+      { label: { en: 'Fixation Form Maker', hi: 'फ़िक्सेशन फॉर्म मेकर' }, href: getWorkspaceHref('fixation-form'), tag: { en: 'Teacher', hi: 'शिक्षक' } },
+      { label: { en: '8th Pay Salary Calculator', hi: '8वां वेतन कैलकुलेटर' }, href: getWorkspaceHref('eighth-cpc'), tag: { en: 'Teacher', hi: 'शिक्षक' } },
+      { label: { en: 'Local Data Hub & Parser', hi: 'लोकल डेटाबेस हब' }, href: getWorkspaceHref('data-hub'), tag: { en: 'Data', hi: 'डेटा' } },
+    ],
+  },
+  fixation: {
+    title: {
+      en: 'Auto Fixation Salary Arrear Calculator (Due & Drawn Sheet PDF)',
+      hi: 'ऑटो फ़िक्सेशन वेतन एरियर कैलकुलेटर (देय-आहरित शीट PDF)',
+    },
+    seoDesc: {
+      en: 'Generate month-by-month Rajasthan Probation, ACP, or DPC Fixation Due & Drawn Salary Arrear Sheets with historical DA %, HRA slabs, NPS/GPF deductions & PDF export.',
+      hi: 'राजस्थान परिवीक्षाकाल, ACP या DPC स्थिरीकरण की माहवार देय-आहरित वेतन एरियर शीट ऐतिहासिक डीए %, एचआरए व कटौतियों सहित स्वतः बनाएँ व PDF डाउनलोड करें।',
+    },
+    schemaType: 'WebApplication',
+    departmentRef: { en: 'Rajasthan Finance Dept DA History & Due/Drawn Arrear Format', hi: 'राजस्थान वित्त विभाग महंगाई भत्ता इतिहास एवं देय-आहरित एरियर प्रारूप' },
+    overviewEn: [
+      'When a Rajasthan government teacher completes their 2-year probation period, receives 9/18/27-year ACP selection grade, or gets a retrospective DPC promotion, the DDO office must attach an accurate month-by-month Due & Drawn Arrear Sheet to the IFMS 3.0 / PayManager arrear bill. Calculating partial first-month pro-rata days, July annual increments, and changing semi-annual DA rates (42%, 46%, 50%, 53%, 55%, etc.) manually in spreadsheets frequently leads to treasury objections.',
+      'The ShalaSahayak Auto Fixation Salary Arrear Calculator automates the entire timeline from your Fixation Effective Date to your Bill End Date. It computes exact pro-rata day fractions, applies Rajasthan Finance Department DA % slabs chronologically, steps up July annual increments automatically, deducts applicable GPF/NPS/SI differences, and outputs a clean treasury-ready Due & Drawn Arrear Sheet PDF.',
+    ],
+    overviewHi: [
+      'जब राजस्थान के किसी शिक्षक का 2 वर्षीय परिवीक्षाकाल पूर्ण होता है, 9/18/27 वर्षीय ACP चयनित वेतनमान स्वीकृत होता है अथवा पूर्व तिथि से DPC पदोन्नति मिलती है, तो एरियर बिल के साथ सटीक माहवार देय-आहरित (Due & Drawn) एरियर शीट संलग्न करना अनिवार्य होता है। आंशिक माह के दिनों, 1 जुलाई की वार्षिक वेतन वृद्धि और समय-समय पर बदले महंगाई भत्ते (42%, 46%, 50%, 53%, 55% आदि) की मैन्युअल गणना में त्रुटि होने पर कोषागार आपत्ति लग जाती है।',
+      'शाला सहायक ऑटो फ़िक्सेशन वेतन एरियर कैलकुलेटर आपकी स्थिरीकरण तिथि से अंतिम तिथि तक की संपूर्ण माहवार तालिका स्वतः तैयार करता है—जिसमें आनुपातिक दिन, ऐतिहासिक डीए दरें, 1 जुलाई वेतन वृद्धि, एचआरए और शुद्ध देय अंतर शामिल होता है—और प्रिंट-रेडी PDF प्रदान करता है।',
+    ],
+    prereqEn: [
+      'Official Fixation / Confirmation / ACP / DPC Order showing Effective Date, Old Pay Level/Basic (or Fixed Probation Pay), and New Pay Level/Basic.',
+      'HRA Slab applicable to the posting location (9% for general towns/villages, 18% for X/Y cities like Jaipur, Jodhpur, Kota, Ajmer, Bikaner).',
+      'Employee details (auto-fillable in 1 click from your Local Data Hub).',
+    ],
+    prereqHi: [
+      'आधिकारिक स्थिरीकरण / स्थायीकरण / ACP / DPC आदेश जिसमें प्रभावी तिथि, पूर्व मूल वेतन/नियत पारिश्रमिक तथा नया पे-लेवल व मूल वेतन दर्ज हो।',
+      'पदस्थापन स्थान का एचआरए स्लैब (सामान्य क्षेत्र हेतु 9%, प्रमुख नगर जैसे जयपुर, जोधपुर, कोटा, अजमेर, बीकानेर हेतु 18%)।',
+      'कार्मिक विवरण (लोकल डेटाबेस हब से 1 क्लिक में ऑटो-फ़िल करें)।',
+    ],
+    steps: [
+      {
+        heading: { en: 'Step 1: Pick Employee from Local DB & Select Fixation Mode', hi: 'चरण 1: कार्मिक चुनें व फ़िक्सेशन प्रकार तय करें' },
+        body: {
+          en: 'Select an employee from your Local Data Hub (or enter Name, Employee ID, and Post manually). Choose Probation Confirmation (Fixed Pay to Regular Pay Matrix) or ACP/DPC Promotion (Old Basic to New Basic).',
+          hi: 'लोकल डेटाबेस से कार्मिक चुनें (अथवा विवरण दर्ज करें)। परिवीक्षाकाल स्थायीकरण या ACP/DPC पदोन्नति विकल्प का चयन करें।',
+        },
+      },
+      {
+        heading: { en: 'Step 2: Enter Fixation Date, End Date & Pay Matrix Levels', hi: 'चरण 2: स्थिरीकरण तिथि, अवधि व पे-लेवल भरें' },
+        body: {
+          en: 'Input the exact Fixation Effective Date and Arrear End Date. Select Old/Drawn Basic (or fixed remuneration) and New/Due Pay Level & Basic Pay, plus applicable HRA % (9% or 18%) and July increment setting.',
+          hi: 'सटीक स्थिरीकरण प्रारंभ तिथि और एरियर अंतिम तिथि भरें। आहरित (Drawn) व देय (Due) मूल वेतन, एचआरए % तथा 1 जुलाई वेतन वृद्धि विकल्प निर्धारित करें।',
+        },
+      },
+      {
+        heading: { en: 'Step 3: Review Month-by-Month Due, Drawn & Difference Table', hi: 'चरण 3: माहवार देय, आहरित व अंतर तालिका जांचें' },
+        body: {
+          en: 'Inspect every monthly row generated automatically—showing exact working days for partial start/end months, applied Rajasthan DA %, HRA, Gross Due, Gross Drawn, Net Cash Difference, and GPF/NPS share.',
+          hi: 'स्वतः बनी माहवार तालिका में आंशिक माह के दिन, राजस्थान डीए %, एचआरए, कुल देय, कुल आहरित और शुद्ध अंतर राशि का सूक्ष्म मिलान करें।',
+        },
+      },
+      {
+        heading: { en: 'Step 4: Export Arrear Sheet PDF, Hindi Print or Excel/CSV', hi: 'चरण 4: एरियर शीट PDF, हिंदी प्रिंट या CSV डाउनलोड करें' },
+        body: {
+          en: 'Download the landscape A4 Arrear Sheet PDF complete with Grand Totals and DDO/Accountant/Employee signature blocks for direct attachment with your IFMS 3.0 arrear claim.',
+          hi: 'महायोग व डीडीओ/लेखाकार/कार्मिक हस्ताक्षर ब्लॉक सहित A4 लैंडस्केप एरियर शीट PDF डाउनलोड करें और IFMS 3.0 बिल के साथ संलग्न करें।',
+        },
+      },
+    ],
+    rulesEn: [
+      'Partial Month Formula: Pro-rata pay is computed accurately as (Monthly Pay × Eligible Days) / Actual Days in that Calendar Month (28, 29, 30, or 31).',
+      'Rajasthan DA Progression: Historical DA rates are applied month-wise; always double-check any retrospective DA freeze/order dates.',
+      'Verify final GPF/NPS deduction head (GPF-2004 / GPF-SAB / NPS) with your DDO before bill submission.',
+    ],
+    rulesHi: [
+      'आंशिक माह सूत्र: आंशिक माह का वेतन (मासिक वेतन × पात्र दिन) / उस माह के कुल कैलेंडर दिन (28, 29, 30 या 31) के अनुसार निकाला जाता है।',
+      'महंगाई भत्ता क्रम: प्रत्येक माह में लागू ऐतिहासिक डीए दर का उपयोग होता है; अंतिम बिल से पूर्व वित्त विभाग के आदेशों से पुष्टि करें।',
+      'बिल प्रस्तुत करने से पूर्व डीडीओ से GPF-2004 / GPF-SAB कटौती मद की पुष्टि अवश्य करें।',
+    ],
+    faqs: [
+      {
+        question: { en: 'Does this arrear calculator handle partial-month fixation dates (like 14th or 21st of a month)?', hi: 'क्या यह कैलकुलेटर माह के मध्य की स्थिरीकरण तिथि (जैसे 14 या 21 तारीख) की सटीक गणना करता है?' },
+        answer: {
+          en: 'Yes. It calculates exact calendar days for both the starting and ending months using actual month lengths (28/29/30/31 days) to compute accurate pro-rata Due and Drawn amounts.',
+          hi: 'हाँ। यह प्रारंभिक व अंतिम आंशिक माह के सटीक कैलेंडर दिनों (28/29/30/31) के आधार पर आनुपातिक देय और आहरित राशि की गणना करता है।',
+        },
+      },
+      {
+        question: { en: 'Are 1st July annual increments applied automatically in multi-year arrears?', hi: 'क्या बहु-वर्षीय एरियर में 1 जुलाई की वार्षिक वेतन वृद्धि स्वतः जुड़ती है?' },
+        answer: {
+          en: 'Yes. When your arrear span crosses 1st July (after completing 6 months qualifying service), the calculator steps up Basic Pay along the Rajasthan 7th Pay Matrix automatically.',
+          hi: 'हाँ। जब एरियर अवधि 1 जुलाई से आगे बढ़ती है, तो कैलकुलेटर राजस्थान पे-मैट्रिक्स के अनुसार अगली सेल पर मूल वेतन स्वतः अपडेट करता है।',
+        },
+      },
+      {
+        question: { en: 'Can I calculate Probation Confirmation Arrears from Fixed Pay (₹23,700 / ₹26,500 / ₹31,100)?', hi: 'क्या मैं नियत पारिश्रमिक (₹23,700 / ₹26,500 / ₹31,100) से स्थायीकरण एरियर निकाल सकता हूँ?' },
+        answer: {
+          en: 'Yes. Simply choose Probation Fixation mode and enter your drawn fixed remuneration; the sheet computes exact arrears against your new regular Basic + DA + HRA.',
+          hi: 'हाँ। परिवीक्षाकाल स्थिरीकरण विकल्प चुनकर अपना आहरित नियत पारिश्रमिक दर्ज करें; शीट नए मूल वेतन + डीए + एचआरए के विरुद्ध सटीक एरियर निकाल देगी।',
+        },
+      },
+      {
+        question: { en: 'Can I export the arrear table to CSV/Excel as well as PDF?', hi: 'क्या मैं एरियर शीट को PDF के साथ CSV/Excel में भी निर्यात कर सकता हूँ?' },
+        answer: {
+          en: 'Yes. Every arrear report includes one-click PDF Download, Bilingual Hindi Print, and UTF-8 CSV download compatible with Microsoft Excel and LibreOffice Calc.',
+          hi: 'हाँ। प्रत्येक एरियर रिपोर्ट के लिए एक क्लिक में PDF डाउनलोड, हिंदी प्रिंट और एक्सेल-संगत CSV निर्यात उपलब्ध है।',
+        },
+      },
+      {
+        question: { en: 'Where can I generate the official Pay Fixation Proforma Form to attach with this arrear sheet?', hi: 'इस एरियर शीट के साथ लगाने हेतु आधिकारिक फ़िक्सेशन फॉर्म कहाँ से बनाएं?' },
+        answer: {
+          en: 'Open the Fixation Form Maker linked directly below to generate the signed Pay Fixation Proforma & Option Form PDF.',
+          hi: 'नीचे दिए गए फ़िक्सेशन फॉर्म मेकर लिंक पर जाकर आधिकारिक वेतन स्थिरीकरण प्रपत्र व विकल्प प्रपत्र PDF तैयार करें।',
+        },
+      },
+    ],
+    related: [
+      { label: { en: 'Fixation Form Maker', hi: 'फ़िक्सेशन फॉर्म मेकर' }, href: getWorkspaceHref('fixation-form'), tag: { en: 'Teacher', hi: 'शिक्षक' } },
+      { label: { en: '8th Pay Salary Calculator', hi: '8वां वेतन कैलकुलेटर' }, href: getWorkspaceHref('eighth-cpc'), tag: { en: 'Teacher', hi: 'शिक्षक' } },
+      { label: { en: '7th Pay Salary Estimator', hi: '7वां वेतन कैलकुलेटर' }, href: getCalculatorHref('salary'), tag: { en: 'Calc', hi: 'कैलकुलेटर' } },
+      { label: { en: 'PEEO Annual Increment Order', hi: 'वार्षिक वेतन वृद्धि आदेश' }, href: getWorkspaceHref('increment'), tag: { en: 'PEEO', hi: 'पीईईओ' } },
+    ],
+  },
+  'eighth-cpc': {
+    title: {
+      en: '8th Pay Commission (8th CPC) Salary Comparison Calculator Rajasthan',
+      hi: '8वां वेतन आयोग (8th CPC) वेतन तुलना कैलकुलेटर राजस्थान',
+    },
+    seoDesc: {
+      en: 'Compare current 7th CPC salary vs projected 8th Pay Commission salary for Rajasthan teachers (L-1 to L-16) with fitment factors 1.92x–3.00x, DA %, HRA & PDF slip.',
+      hi: 'राजस्थान शिक्षकों (L-1 से L-16) हेतु वर्तमान 7वें बनाम संभावित 8वें वेतन आयोग की 1.92x–3.00x फ़िटमेंट फ़ैक्टर, डीए, एचआरए और इन-हैंड वृद्धि की तुलना करें व PDF निकालें।',
+    },
+    schemaType: 'WebApplication',
+    departmentRef: { en: '7th vs Projected 8th Central / Rajasthan Pay Commission Projection', hi: '7वां बनाम संभावित 8वां वेतन आयोग तुलनात्मक विश्लेषण' },
+    overviewEn: [
+      'Teachers and state government employees across Rajasthan actively track how the upcoming 8th Pay Commission (8th CPC) fitment factor could impact their monthly Basic Pay, Gross Salary, and Net In-Hand Take-Home Pay. The ShalaSahayak 8th CPC Comparison Calculator provides a clear, side-by-side breakdown contrasting your exact current 7th Pay Commission pay against projected 8th CPC figures across Pay Matrix Levels L-1 to L-16.',
+      'Unlike oversimplified estimators that multiply only Basic Pay, this calculator models the complete salary structure: merging existing DA into the revised Basic Pay rounded to the nearest ₹100, selecting projected starting 8th CPC DA (0%, 3%, or 4%), adjusting HRA slabs (10% Z-class / 20% Y-class / custom), factoring GPF-SAB, SI, RGHS, and TDS deductions, and highlighting exact Monthly and Annual In-Hand Gain with one-click PDF Slip export.',
+    ],
+    overviewHi: [
+      'राजस्थान के शिक्षक एवं राज्य कर्मचारी आगामी 8वें वेतन आयोग (8th CPC) के संभावित फ़िटमेंट फ़ैक्टर का अपने मूल वेतन, सकल वेतन और शुद्ध इन-हैंड वेतन पर पड़ने वाले प्रभाव को जानना चाहते हैं। शाला सहायक 8वां वेतन आयोग तुलना कैलकुलेटर लेवल L-1 से L-16 तक आपके वर्तमान 7वें वेतन और संभावित 8वें वेतन का स्पष्ट तुलनात्मक विवरण प्रस्तुत करता है।',
+      'यह कैलकुलेटर केवल मूल वेतन को गुणा करने तक सीमित नहीं है, बल्कि पूर्ण वेतन संरचना दिखाता है—फ़िटमेंट फ़ैक्टर (1.92x से 3.00x, डिफ़ॉल्ट 2.22x) से ₹100 के गुणक में नया मूल वेतन, प्रारंभिक डीए (0%/3%/4%), एचआरए (10%/20%/कस्टम), GPF-SAB, SI, RGHS व आयकर कटौतियाँ तथा मासिक व वार्षिक शुद्ध लाभ सहित PDF तुलना पर्ची प्रदान करता है।',
+    ],
+    prereqEn: [
+      'Your current Rajasthan 7th Pay Matrix Level (e.g., L-10 for Teacher Grade III, L-11 for Senior Teacher Grade II, L-12 for Lecturer).',
+      'Your current Basic Pay (₹) and active DA % (e.g., 55% or 60%).',
+      'Monthly deductions from your latest PayManager/IFMS 3.0 pay slip: GPF-SAB, SI, RGHS, and Income Tax/TDS.',
+    ],
+    prereqHi: [
+      'आपका वर्तमान राजस्थान 7वां पे-मैट्रिक्स लेवल (जैसे तृतीय श्रेणी शिक्षक L-10, वरिष्ठ अध्यापक L-11, व्याख्याता L-12)।',
+      'वर्तमान मूल वेतन (₹) और लागू महंगाई भत्ता प्रतिशत (जैसे 55% या 60%)।',
+      'नवीनतम वेतन पर्ची से मासिक कटौतियाँ: GPF-SAB, राज्य बीमा (SI), RGHS और आयकर (TDS)।',
+    ],
+    steps: [
+      {
+        heading: { en: 'Step 1: Select Pay Matrix Level or Pick Employee from Local DB', hi: 'चरण 1: पे-लेवल चुनें या लोकल डेटाबेस से कार्मिक चुनें' },
+        body: {
+          en: 'Choose your Rajasthan Pay Level (L-1 to L-16) from the dropdown or pick an imported employee from your Local Data Hub to auto-fill Basic Pay instantly. You can also enter any custom Basic Pay manually.',
+          hi: 'ड्रॉपडाउन से अपना पे-मैट्रिक्स लेवल (L-1 से L-16) चुनें या लोकल डेटाबेस से कार्मिक का चयन करें। आप चाहें तो मैन्युअल रूप से भी अपना सटीक मूल वेतन दर्ज कर सकते हैं।',
+        },
+      },
+      {
+        heading: { en: 'Step 2: Set Current 7th CPC DA %, HRA & Deductions', hi: 'चरण 2: वर्तमान 7वां डीए %, एचआरए व कटौतियाँ भरें' },
+        body: {
+          en: 'Use the quick DA % chips (50%, 53%, 55%, 60% or custom) and select your HRA category (10% Z, 20% Y, or custom 9%/18%). Enter current GPF-SAB, SI, RGHS, and Income Tax deductions.',
+          hi: 'त्वरित डीए बटन (50%, 53%, 55%, 60%) चुनें तथा एचआरए श्रेणी निर्धारित करें। वर्तमान GPF-SAB, SI, RGHS व आयकर कटौती दर्ज करें।',
+        },
+      },
+      {
+        heading: { en: 'Step 3: Choose Projected 8th CPC Fitment Factor & Starting DA', hi: 'चरण 3: 8वां वेतन फ़िटमेंट फ़ैक्टर एवं प्रारंभिक डीए चुनें' },
+        body: {
+          en: 'Test popular discussed fitment factors from 1.92x up to 3.00x (default 2.22x) or type a custom multiplier. Select the starting 8th CPC DA rate (typically 0% or 3% upon reset).',
+          hi: 'चर्चित फ़िटमेंट फ़ैक्टर (1.92x से 3.00x, डिफ़ॉल्ट 2.22x) चुनें अथवा कस्टम गुणक दर्ज करें। नए वेतन आयोग लागू होने पर प्रारंभिक डीए (0%, 3% या 4%) का चयन करें।',
+        },
+      },
+      {
+        heading: { en: 'Step 4: Analyze Monthly/Annual Gain & Print Comparison Slip PDF', hi: 'चरण 4: मासिक/वार्षिक लाभ देखें व तुलना पर्ची PDF प्रिंट करें' },
+        body: {
+          en: 'Review the highlighted Monthly & Annual In-Hand Gain card and the line-by-line Salary Breakdown Comparison Table. Click Print / PDF Slip to save or share your personalized 7th vs 8th CPC comparison report.',
+          hi: 'हाइलाइट कार्ड में अनुमानित मासिक व वार्षिक शुद्ध वृद्धि तथा घटक-वार तुलना तालिका देखें। अंत में तुलना पर्ची PDF डाउनलोड या प्रिंट करें।',
+        },
+      },
+    ],
+    rulesEn: [
+      'Projection Disclaimer: 8th CPC calculations are analytical projections based on discussed fitment factors (1.92x–3.00x). Final pay fixation will follow official Central & Rajasthan Government notifications.',
+      'Rounding Convention: Projected 8th CPC Basic Pay is rounded to the nearest ₹100 cell following Pay Commission matrix methodology.',
+      'DA Reset Rule: When a new Pay Commission takes effect, accumulated DA merges into Basic Pay and new DA typically starts from 0% (or 3% on first revision).',
+    ],
+    rulesHi: [
+      'अनुमान सूचना: 8वें वेतन आयोग की गणनाएँ चर्चित फ़िटमेंट फ़ैक्टर (1.92x–3.00x) पर आधारित अनुमान हैं। अंतिम वेतन मान केंद्र व राजस्थान सरकार की आधिकारिक अधिसूचना के अनुसार ही मान्य होंगे।',
+      'पूर्णांक नियम: नया मूल वेतन वेतन आयोग मैट्रिक्स पद्धति के अनुसार निकटतम ₹100 में पूर्णांकित किया जाता है।',
+      'डीए समायोजन: नया वेतन आयोग लागू होने पर पूर्व महंगाई भत्ता मूल वेतन में समाहित हो जाता है और नया डीए सामान्यतः 0% से प्रारंभ होता है।',
+    ],
+    faqs: [
+      {
+        question: { en: 'Which fitment factor is most discussed for the 8th Pay Commission?', hi: '8वें वेतन आयोग के लिए कौन-सा फ़िटमेंट फ़ैक्टर सबसे अधिक चर्चा में है?' },
+        answer: {
+          en: 'Employee associations and analysts commonly compare scenarios between 1.92x, 2.08x, 2.22x, 2.57x, and 2.86x. Our calculator lets you compare every scenario instantly including custom factors.',
+          hi: 'कर्मचारी संगठनों व विशेषज्ञों द्वारा सामान्यतः 1.92x, 2.08x, 2.22x, 2.57x और 2.86x पर चर्चा की जाती है। आप इस कैलकुलेटर में हर विकल्प व कस्टम फ़ैक्टर की जांच कर सकते हैं।',
+        },
+      },
+      {
+        question: { en: 'How is projected 8th CPC Basic Pay calculated from 7th CPC Basic Pay?', hi: '7वें वेतन के मूल वेतन से 8वें वेतन का अनुमानित मूल वेतन कैसे निकाला जाता है?' },
+        answer: {
+          en: 'Your current 7th CPC Basic Pay is multiplied by the selected fitment factor (e.g., ₹38,000 × 2.22 = ₹84,360) and rounded to the nearest ₹100 cell (₹84,400).',
+          hi: 'वर्तमान 7वें मूल वेतन को चयनित फ़िटमेंट फ़ैक्टर से गुणा किया जाता है (उदा. ₹38,000 × 2.22 = ₹84,360) और निकटतम ₹100 में पूर्णांकित (₹84,400) किया जाता है।',
+        },
+      },
+      {
+        question: { en: 'Why does DA appear lower in the 8th CPC column than in 7th CPC?', hi: '8वें वेतन कॉलम में महंगाई भत्ता 7वें वेतन की तुलना में कम क्यों दिखता है?' },
+        answer: {
+          en: 'Because whenever a new Pay Commission is implemented, existing DA (55%–60%) is merged into the fitment factor to create the higher Basic Pay, and DA resets to 0% (or initial 3%).',
+          hi: 'क्योंकि नया वेतन आयोग लागू होने पर पुराना महंगाई भत्ता (55%–60%) फ़िटमेंट फ़ैक्टर के माध्यम से नए मूल वेतन में समाहित हो जाता है और नया डीए शून्य (0%) से पुनः शुरू होता है।',
+        },
+      },
+      {
+        question: { en: 'Does this tool cover Rajasthan Teacher Grade III (L-10), Grade II (L-11), and Lecturer (L-12)?', hi: 'क्या इसमें राजस्थान तृतीय श्रेणी (L-10), वरिष्ठ अध्यापक (L-11) व व्याख्याता (L-12) शामिल हैं?' },
+        answer: {
+          en: 'Yes. All Rajasthan Pay Matrix Levels from L-1 up to L-16 (including L-10, L-11, L-12, L-14, L-16) are preloaded with entry pay references and manual override.',
+          hi: 'हाँ। इसमें L-1 से लेकर L-16 तक के सभी राजस्थान पे-मैट्रिक्स लेवल (L-10, L-11, L-12, L-14, L-16 सहित) शामिल हैं।',
+        },
+      },
+      {
+        question: { en: 'Can I download a printable comparison slip to share with colleagues?', hi: 'क्या मैं सहकर्मियों से साझा करने हेतु तुलना पर्ची PDF डाउनलोड कर सकता हूँ?' },
+        answer: {
+          en: 'Yes. Click the Print / PDF Slip button at the top right to export a crisp bilingual comparison sheet.',
+          hi: 'हाँ। ऊपर दाईं ओर दिए गए तुलना पर्ची प्रिंट / PDF बटन से आप तुरंत प्रिंट या PDF सहेज सकते हैं।',
+        },
+      },
+    ],
+    related: [
+      { label: { en: '7th Pay Salary Estimator', hi: '7वां वेतन कैलकुलेटर' }, href: getCalculatorHref('salary'), tag: { en: 'Calc', hi: 'कैलकुलेटर' } },
+      { label: { en: 'Auto Fixation Arrear Calculator', hi: 'स्थिरीकरण एरियर कैलकुलेटर' }, href: getWorkspaceHref('fixation'), tag: { en: 'Teacher', hi: 'शिक्षक' } },
+      { label: { en: 'PEEO Annual Increment Maker', hi: 'वार्षिक वेतन वृद्धि आदेश' }, href: getWorkspaceHref('increment'), tag: { en: 'PEEO', hi: 'पीईईओ' } },
+      { label: { en: 'Age & 60-Yr Retirement Calculator', hi: 'आयु व सेवानिवृत्ति कैलकुलेटर' }, href: getCalculatorHref('age-retirement'), tag: { en: 'Calc', hi: 'कैलकुलेटर' } },
+    ],
+  },
+  'class-teacher-order': {
+    title: {
+      en: 'PEEO / Principal Class Teacher Allotment Order Maker',
+      hi: 'पीईईओ / प्रधानाचार्य कक्षाध्यापक नियुक्ति आदेश मेकर',
+    },
+    seoDesc: {
+      en: 'Generate official Rajasthan school Class Teacher Allotment Orders with room numbers, responsibilities, and Local DB staff sync in printable Hindi/English PDF.',
+      hi: 'लोकल डेटाबेस से शिक्षकों को चुनकर कक्ष संख्या व दायित्वों सहित आधिकारिक कक्षाध्यापक नियुक्ति आदेश PDF तैयार करें।',
+    },
+    schemaType: 'WebApplication',
+    departmentRef: { en: 'Rajasthan School Session Administration Order Format', hi: 'राजस्थान विद्यालय सत्रारंभ प्रशासनिक आदेश प्रारूप' },
+    overviewEn: [
+      'At the start of every session in Rajasthan Government Schools, the Principal or Headmaster issues a formal Class Teacher Allotment Order assigning each class and section to a responsible teacher along with classroom numbers and ShalaDarpan daily attendance duties. Keeping a signed hard copy in the School Order Register is mandatory during PEEO/CBEO inspections.',
+      'This dedicated order maker pulls your teaching staff straight from the Local Data Hub, lets you map every class from Balvatika/Class I through Class XII, includes standard Rajasthan departmental duties (daily ShalaDarpan attendance, student diary, scholarship/UDISE verification, PTM outreach), and exports a crisp office order PDF.',
+    ],
+    overviewHi: [
+      'राजस्थान के राजकीय विद्यालयों में प्रत्येक शैक्षणिक सत्र के प्रारंभ में संस्थाप्रधान द्वारा कक्षाध्यापक नियुक्ति का आधिकारिक आदेश जारी कर आदेश पंजिका में संधारित करना अनिवार्य होता है। पीईईओ व सीबीईओ निरीक्षण के दौरान यह आदेश पंजिका जांची जाती है।',
+      'यह टूल लोकल डेटाबेस से आपके विद्यालय के शिक्षकों को सीधे लोड करता है, बालवाटिका से कक्षा 12 तक कक्षाध्यापक व कक्ष संख्या मैप करने की सुविधा देता है और विभागीय दायित्वों सहित प्रिंट-रेडी आदेश PDF तैयार करता है।',
+    ],
+    prereqEn: [
+      'School Profile saved in Local Data Hub (School Name, UDISE Code, Block, District, Session).',
+      'Staff list with Teacher Name and Post (auto-filled from Local DB).',
+      'Office Dispatch Number, Order Date, and Room Numbers for each class.',
+    ],
+    prereqHi: [
+      'लोकल डेटाबेस में विद्यालय प्रोफ़ाइल (विद्यालय नाम, UDISE कोड, ब्लॉक, जिला व सत्र)।',
+      'शिक्षकों की सूची (नाम व पद — लोकल डेटाबेस से स्वतः लोड)।',
+      'आदेश क्रमांक, दिनांक और प्रत्येक कक्षा की कक्ष संख्या।',
+    ],
+    steps: [
+      {
+        heading: { en: 'Step 1: Sync Staff from Local Data Hub', hi: 'चरण 1: लोकल डेटाबेस से स्टाफ़ सिंक करें' },
+        body: {
+          en: 'Click "Sync from Local DB" to populate the teacher dropdown across every class row, or type teacher names directly.',
+          hi: 'लोकल डेटाबेस सिंक बटन दबाकर सभी कक्षाओं के लिए शिक्षक ड्रॉपडाउन तैयार करें अथवा नाम मैन्युअल दर्ज करें।',
+        },
+      },
+      {
+        heading: { en: 'Step 2: Map Classes, Sections & Room Numbers', hi: 'चरण 2: कक्षा, वर्ग व कक्ष संख्या दर्ज करें' },
+        body: {
+          en: 'Assign a Class Teacher and Classroom Number to each active class/section. Add or remove rows according to your school level (PS, UPS, Secondary, or Senior Secondary).',
+          hi: 'प्रत्येक सक्रिय कक्षा/वर्ग के लिए कक्षाध्यापक और कक्ष संख्या चुनें। अपने विद्यालय स्तर (प्राथमिक, उच्च प्राथमिक, उ.मा.वि.) के अनुसार पंक्तियाँ जोड़ें या हटाएँ।',
+        },
+      },
+      {
+        heading: { en: 'Step 3: Enter Order Dispatch Number & Remarks', hi: 'चरण 3: आदेश क्रमांक व निर्देश भरें' },
+        body: {
+          en: 'Fill in the Office Order Dispatch Number, Date, and any special instructions regarding ShalaDarpan attendance timing or register maintenance.',
+          hi: 'कार्यालय आदेश क्रमांक, दिनांक एवं शाला दर्पण उपस्थिति व पंजिका संधारण संबंधी निर्देश दर्ज करें।',
+        },
+      },
+      {
+        heading: { en: 'Step 4: Export Official Order PDF / Hindi Print', hi: 'चरण 4: आधिकारिक आदेश PDF / हिंदी प्रिंट निकालें' },
+        body: {
+          en: 'Export the cleanly formatted A4 Order PDF with Principal signature and staff acknowledgement columns.',
+          hi: 'संस्थाप्रधान हस्ताक्षर व कार्मिक पावती कॉलम सहित साफ A4 आदेश PDF या हिंदी प्रिंट डाउनलोड करें।',
+        },
+      },
+    ],
+    rulesEn: [
+      'Class Teacher must take Period 1 daily for student roll call and ShalaDarpan attendance.',
+      'Obtain dated signatures of all assigned teachers on the office copy of the order.',
+    ],
+    rulesHi: [
+      'प्रत्येक कक्षाध्यापक को प्रथम कालांश में दैनिक उपस्थिति एवं शाला दर्पण प्रविष्टि करनी होती है।',
+      'कार्यालय प्रति पर सभी संबंधित कक्षाध्यापकों के दिनांक सहित हस्ताक्षर अवश्य लें।',
+    ],
+    faqs: [
+      {
+        question: { en: 'Can I sync Class Teacher assignments with the Timetable Maker?', hi: 'क्या कक्षाध्यापक सूची को समय-सारणी मेकर के साथ उपयोग किया जा सकता है?' },
+        answer: {
+          en: 'Yes! Both modules read from the exact same Local Data Hub staff roster so your school orders stay 100% consistent.',
+          hi: 'हाँ! दोनों मॉड्यूल एक ही लोकल डेटाबेस से जुड़ते हैं जिससे विद्यालय के सभी आदेशों में एकरूपता रहती है।',
+        },
+      },
+      {
+        question: { en: 'Does the printed order include an acknowledgement signature column?', hi: 'क्या प्रिंट किए गए आदेश में शिक्षकों के हस्ताक्षर हेतु स्थान होता है?' },
+        answer: {
+          en: 'Yes, the exported PDF and Hindi Print view include clean signature blocks for the Principal/PEEO and staff acknowledgement.',
+          hi: 'हाँ, निर्यात PDF व हिंदी प्रिंट में संस्थाप्रधान हस्ताक्षर तथा कार्मिक पावती कॉलम शामिल होते हैं।',
+        },
+      },
+      {
+        question: { en: 'Can Primary and Upper Primary schools customize the class list?', hi: 'क्या प्राथमिक व उच्च प्राथमिक विद्यालय अपनी कक्षाएँ कस्टमाइज़ कर सकते हैं?' },
+        answer: {
+          en: 'Yes, you can add or remove any class row (Balvatika through Class XII) in seconds.',
+          hi: 'हाँ, आप बालवाटिका से कक्षा 12 तक अपनी आवश्यकतानुसार पंक्तियाँ जोड़ या हटा सकते हैं।',
+        },
+      },
+      {
+        question: { en: 'Is the order available in both English and Hindi?', hi: 'क्या यह आदेश अंग्रेज़ी और हिंदी दोनों भाषाओं में निकलता है?' },
+        answer: {
+          en: 'Yes. Toggle EN/HI in the top bar and use Print / Hindi PDF for Devanagari output.',
+          hi: 'हाँ। ऊपर दिए गए EN/HI बटन से भाषा चुनें और हिंदी प्रिंट बटन का उपयोग करें।',
+        },
+      },
+    ],
+    related: [
+      { label: { en: 'School Time Table Maker', hi: 'समय-सारणी मेकर' }, href: getWorkspaceHref('timetable'), tag: { en: 'PEEO', hi: 'पीईईओ' } },
+      { label: { en: 'School Data Verification Order', hi: 'विद्यालय डेटा सत्यापन आदेश' }, href: getWorkspaceHref('school-verification'), tag: { en: 'PEEO', hi: 'पीईईओ' } },
+      { label: { en: 'PEEO Annual Increment Maker', hi: 'वार्षिक वेतन वृद्धि आदेश' }, href: getWorkspaceHref('increment'), tag: { en: 'PEEO', hi: 'पीईईओ' } },
+      { label: { en: 'Local Data Hub & Parser', hi: 'लोकल डेटाबेस हब' }, href: getWorkspaceHref('data-hub'), tag: { en: 'Data', hi: 'डेटा' } },
+    ],
+  },
+  'school-verification': {
+    title: {
+      en: 'School Data Verification & Audit Order Maker',
+      hi: 'विद्यालय डेटा सत्यापन एवं ऑडिट आदेश मेकर',
+    },
+    seoDesc: {
+      en: 'Audit ShalaDarpan, UDISE+, Staff & Student PEN completeness from your Local Data Hub and export official PEEO/Principal Data Verification Orders to PDF.',
+      hi: 'लोकल डेटाबेस से शाला दर्पण, यू-डाइस+, स्टाफ़ व छात्र PEN पूर्णता की जांच कर आधिकारिक डेटा सत्यापन आदेश PDF तैयार करें।',
+    },
+    schemaType: 'WebApplication',
+    departmentRef: { en: 'PEEO / CBEO ShalaDarpan & UDISE+ Verification Protocol', hi: 'पीईईओ / सीबीईओ शाला दर्पण एवं यू-डाइस+ सत्यापन मानक' },
+    overviewEn: [
+      'Before locking ShalaDarpan Format-9, UDISE+ Certification, or PEEO cluster reports, school heads must verify that every teacher and student record is complete and assign verification responsibility formally. The School Data Verification Order Maker scans your locally imported database, highlights blank/missing fields transparently, and prepares a formal Verification Certificate & Duty Order PDF.',
+      'Because ShalaSahayak strictly preserves blank fields whenever source data is missing, this tool acts as an instant pre-audit detector—showing exactly how many students lack PEN/Aadhaar entries or how many staff records lack GPF/PRAN numbers before you certify on government portals.',
+    ],
+    overviewHi: [
+      'शाला दर्पण प्रपत्र-9, यू-डाइस+ सर्टिफिकेशन या पीईईओ क्लस्टर रिपोर्ट लॉक करने से पूर्व संस्थाप्रधान को सभी कार्मिक व विद्यार्थी अभिलेखों का सत्यापन कराना होता है। विद्यालय डेटा सत्यापन आदेश मेकर आपके लोकल डेटाबेस को स्कैन कर अधूरे कॉलम स्पष्ट रूप से दिखाता है और आधिकारिक सत्यापन आदेश PDF तैयार करता है।',
+      'चूँकि शाला सहायक अनुपस्थित फ़ील्ड को पूर्णतः रिक्त रखता है, यह टूल पोर्टल लॉक करने से पहले ही छूटे हुए PEN, जन्मतिथि या GPF विवरण पकड़ने में मदद करता है।',
+    ],
+    prereqEn: [
+      'Imported Employee & Student records in Local Data Hub.',
+      'Verification Committee / In-charge names and deadline date.',
+    ],
+    prereqHi: [
+      'लोकल डेटाबेस हब में इम्पोर्ट किया गया कार्मिक एवं विद्यार्थी डेटा।',
+      'सत्यापन प्रभारी का नाम और पूर्णता की अंतिम तिथि।',
+    ],
+    steps: [
+      {
+        heading: { en: 'Step 1: Load Live Audit Summary from Local DB', hi: 'चरण 1: लोकल डेटाबेस से लाइव ऑडिट सारांश देखें' },
+        body: {
+          en: 'Open the Verification tab to inspect automatic counts of total staff, total students, and blank-field audit alerts (missing PEN, DOB, or Pay Level).',
+          hi: 'सत्यापन टैब खोलकर कुल कार्मिक, कुल विद्यार्थी तथा रिक्त फ़ील्ड (अधूरे PEN, जन्मतिथि या पे-लेवल) की स्वचालित गणना देखें।',
+        },
+      },
+      {
+        heading: { en: 'Step 2: Tick Completed Verification Checkpoints', hi: 'चरण 2: पूर्ण सत्यापन बिंदु चिह्नित करें' },
+        body: {
+          en: 'Check off ShalaDarpan Format-3A, Format-9, UDISE+ GP/EP/SF, APAAR Consent, and Physical SR Register alignment.',
+          hi: 'शाला दर्पण प्रपत्र-3A, प्रपत्र-9, यू-डाइस+ GP/EP/SF, अपार सहमति और भौतिक एसआर रजिस्टर मिलान चिह्नित करें।',
+        },
+      },
+      {
+        heading: { en: 'Step 3: Assign Verifying Officer & Export Signed PDF', hi: 'चरण 3: सत्यापन अधिकारी भरें व PDF डाउनलोड करें' },
+        body: {
+          en: 'Enter Dispatch No., Verifying In-charge name, and export the Verification Certificate / Order PDF for your PEEO inspection file.',
+          hi: 'आदेश क्रमांक व सत्यापन प्रभारी का नाम भरकर पीईईओ निरीक्षण फ़ाइल हेतु सत्यापन प्रमाण-पत्र/आदेश PDF डाउनलोड करें।',
+        },
+      },
+    ],
+    rulesEn: [
+      'Never certify UDISE+ or ShalaDarpan profiles while Dropbox students or blank PEN fields remain unresolved.',
+      'Keep a hard copy signed by both Data In-charge and Principal in the School Audit File.',
+    ],
+    rulesHi: [
+      'ड्रॉपबॉक्स छात्र या रिक्त PEN शेष रहते हुए कभी भी यू-डाइस+ फाइनल सर्टिफाई न करें।',
+      'प्रभारी व संस्थाप्रधान द्वारा हस्ताक्षरित प्रति विद्यालय ऑडिट फ़ाइल में सुरक्षित रखें।',
+    ],
+    faqs: [
+      {
+        question: { en: 'How does the tool detect incomplete records?', hi: 'यह टूल अधूरे अभिलेखों की पहचान कैसे करता है?' },
+        answer: {
+          en: 'It inspects every locally imported student and employee row and counts strictly blank fields such as missing PEN, DOB, Employee ID, or Pay Level.',
+          hi: 'यह प्रत्येक इम्पोर्ट की गई छात्र व कार्मिक पंक्ति में रिक्त PEN, जन्मतिथि, एम्प्लॉयी आईडी या पे-लेवल की सटीक गिनती करता है।',
+        },
+      },
+      {
+        question: { en: 'Can PEEOs use this for subordinate schools in their cluster?', hi: 'क्या पीईईओ इसे अपने अधीनस्थ विद्यालयों की जांच हेतु उपयोग कर सकते हैं?' },
+        answer: {
+          en: 'Yes. PEEOs can import cluster spreadsheets or issue standard verification orders with deadlines to all subordinate school heads.',
+          hi: 'हाँ। पीईईओ अपने पंचायत क्षेत्र के सभी अधीनस्थ विद्यालयों हेतु सत्यापन आदेश व जांच सूची PDF जारी कर सकते हैं।',
+        },
+      },
+      {
+        question: { en: 'Is PDF and Hindi print supported?', hi: 'क्या PDF और हिंदी प्रिंट उपलब्ध है?' },
+        answer: {
+          en: 'Yes, both direct PDF download and crisp Hindi Devanagari print output are built in.',
+          hi: 'हाँ, सीधा PDF डाउनलोड और स्पष्ट हिंदी देवनागरी प्रिंट दोनों उपलब्ध हैं।',
+        },
+      },
+    ],
+    related: [
+      { label: { en: 'Local Data Hub & Parser', hi: 'लोकल डेटाबेस हब' }, href: getWorkspaceHref('data-hub'), tag: { en: 'Data', hi: 'डेटा' } },
+      { label: { en: 'UDISE+ & Transport Voucher', hi: 'UDISE+ / ट्रांसपोर्ट वाउचर' }, href: getWorkspaceHref('incharge-udise'), tag: { en: 'Incharge', hi: 'प्रभारी' } },
+      { label: { en: 'Class Teacher Order Maker', hi: 'कक्षाध्यापक आदेश मेकर' }, href: getWorkspaceHref('class-teacher-order'), tag: { en: 'PEEO', hi: 'पीईईओ' } },
+      { label: { en: 'PEEO Desk Hub', hi: 'पीईईओ डेस्क' }, href: getSubdomainHref('peeo'), tag: { en: 'Desk', hi: 'डेस्क' } },
+    ],
+  },
+  'lesson-plan': {
+    title: {
+      en: '5E Rajasthan Daily Lesson Plan Maker (PDF Export)',
+      hi: '5E राजस्थान दैनिक पाठ योजना मेकर (PDF निर्यात)',
+    },
+    seoDesc: {
+      en: 'Create structured 5E model daily lesson plans (Engage, Explore, Explain, Elaborate, Evaluate) for Rajasthan schools with teacher auto-fill & printable PDF.',
+      hi: 'राजस्थान विद्यालयों के लिए 5E मॉडल (Engage, Explore, Explain, Elaborate, Evaluate) दैनिक पाठ योजना तैयार करें व PDF डाउनलोड करें।',
+    },
+    schemaType: 'WebApplication',
+    departmentRef: { en: 'NCERT / RSCERT Udaipur 5E Pedagogical Lesson Plan Standard', hi: 'NCERT / RSCERT उदयपुर 5E दैनिक पाठ योजना मानक' },
+    overviewEn: [
+      'Under RSCERT Udaipur and Rajasthan Education Department classroom supervision guidelines, teachers maintain structured daily lesson plans aligned with Learning Outcomes (LOs) and the constructivist 5E teaching cycle: Engage, Explore, Explain, Elaborate, and Evaluate. The ShalaSahayak Lesson Plan Maker turns this daily paperwork into a crisp, 2-minute workflow.',
+      'Select your name directly from the Local Data Hub, enter Class, Subject, Chapter/Topic, Learning Outcomes, and Teaching-Learning Material (TLM), fill or customize the 5E classroom stages, and export a neat A4 Teacher Diary / Lesson Plan PDF ready for inspection or classroom folders.',
+    ],
+    overviewHi: [
+      'RSCERT उदयपुर एवं राजस्थान शिक्षा विभाग के शिक्षण मानकों के अनुसार शिक्षकों को सीखने के प्रतिफल (Learning Outcomes) तथा रचनात्मक 5E मॉडल (संलग्न, अन्वेषण, व्याख्या, विस्तार, मूल्यांकन) पर आधारित दैनिक पाठ योजना संधारित करनी होती है। शाला सहायक पाठ योजना मेकर इस कार्य को अत्यंत सरल व व्यवस्थित बना देता है।',
+      'लोकल डेटाबेस से अपना नाम चुनें, कक्षा, विषय, प्रकरण, शिक्षण सहायक सामग्री (TLM) और 5E चरण भरकर तुरंत निरीक्षण-योग्य A4 पाठ योजना PDF प्राप्त करें।',
+    ],
+    prereqEn: [
+      'Class, Subject, Textbook Chapter/Topic, and Period Duration (35–40 minutes).',
+      'Targeted RSCERT Learning Outcome code or statement and TLM / Black-board aids.',
+    ],
+    prereqHi: [
+      'कक्षा, विषय, पाठ/प्रकरण तथा कालांश अवधि (35–40 मिनट)।',
+      'लक्षित सीखने का प्रतिफल (Learning Outcome) और शिक्षण सहायक सामग्री (TLM)।',
+    ],
+    steps: [
+      {
+        heading: { en: 'Step 1: Auto-Fill Teacher & Class Header', hi: 'चरण 1: शिक्षक व कक्षा विवरण भरें' },
+        body: {
+          en: 'Pick your teacher profile from the Local Data Hub (or enter Name & School) and specify Class, Subject, Date, and Topic.',
+          hi: 'लोकल डेटाबेस से अपना नाम चुनें तथा कक्षा, विषय, दिनांक व प्रकरण दर्ज करें।',
+        },
+      },
+      {
+        heading: { en: 'Step 2: Define Learning Outcomes & TLM', hi: 'चरण 2: सीखने के प्रतिफल व TLM लिखें' },
+        body: {
+          en: 'Specify clear measurable learning outcomes, previous knowledge check, and classroom aids such as charts, models, ICT smart board, or textbook diagrams.',
+          hi: 'स्पष्ट सीखने के प्रतिफल, पूर्व ज्ञान परीक्षण और प्रयुक्त सहायक सामग्री (चार्ट, मॉडल, स्मार्ट बोर्ड आदि) का उल्लेख करें।',
+        },
+      },
+      {
+        heading: { en: 'Step 3: Complete the 5E Instructional Stages', hi: 'चरण 3: 5E शिक्षण चरण पूर्ण करें' },
+        body: {
+          en: 'Customize Engage (warm-up question), Explore (hands-on activity), Explain (core concept), Elaborate (real-life application), and Evaluate (quick oral/written check & homework).',
+          hi: 'संलग्न (Engage), अन्वेषण (Explore), व्याख्या (Explain), विस्तार (Elaborate) और मूल्यांकन (Evaluate) एवं गृहकार्य बिंदु दर्ज करें।',
+        },
+      },
+      {
+        heading: { en: 'Step 4: Export Printable Teacher Diary PDF', hi: 'चरण 4: शिक्षक डायरी PDF निर्यात करें' },
+        body: {
+          en: 'Click PDF Download or Hindi Print to generate a formatted single-page A4 Lesson Plan with Teacher and Principal sign-off lines.',
+          hi: 'शिक्षक एवं संस्थाप्रधान हस्ताक्षर पंक्ति सहित एक-पृष्ठ A4 पाठ योजना PDF या हिंदी प्रिंट डाउनलोड करें।',
+        },
+      },
+    ],
+    rulesEn: [
+      'Aligned with NEP 2020 and RSCERT Udaipur competency-based learning outcomes.',
+      'Supports both English-medium (MGGS) and Hindi-medium Rajasthan Government schools.',
+    ],
+    rulesHi: [
+      'राष्ट्रीय शिक्षा नीति 2020 एवं RSCERT उदयपुर दक्षता-आधारित शिक्षण के अनुरूप।',
+      'महात्मा गांधी अंग्रेज़ी माध्यम (MGGS) और हिंदी माध्यम दोनों विद्यालयों के लिए उपयुक्त।',
+    ],
+    faqs: [
+      {
+        question: { en: 'Is this Lesson Plan format suitable for MGGS (Mahatma Gandhi English Medium Schools)?', hi: 'क्या यह पाठ योजना प्रारूप महात्मा गांधी अंग्रेज़ी माध्यम विद्यालयों (MGGS) के लिए उपयुक्त है?' },
+        answer: {
+          en: 'Yes! Use English mode (EN) for crisp MGGS 5E Lesson Plan PDFs or Hindi mode (HI) for Hindi-medium government schools.',
+          hi: 'हाँ! MGGS के लिए अंग्रेज़ी मोड (EN) तथा हिंदी माध्यम विद्यालयों के लिए हिंदी मोड (HI) में PDF प्रिंट निकाल सकते हैं।',
+        },
+      },
+      {
+        question: { en: 'What are the 5 stages in the 5E Lesson Plan model?', hi: '5E पाठ योजना मॉडल के 5 चरण कौन-से हैं?' },
+        answer: {
+          en: 'The five stages are Engage (hook & prior knowledge), Explore (student inquiry/activity), Explain (concept teaching), Elaborate (extension & practice), and Evaluate (formative check & homework).',
+          hi: 'इसके 5 चरण हैं: Engage (संलग्न करना), Explore (अन्वेषण), Explain (व्याख्या), Elaborate (विस्तार) और Evaluate (मूल्यांकन)।',
+        },
+      },
+      {
+        question: { en: 'Can I also prepare my School Timetable on ShalaSahayak?', hi: 'क्या मैं शाला सहायक पर विद्यालय समय-सारणी भी बना सकता हूँ?' },
+        answer: {
+          en: 'Yes, use the School Time Table Maker linked below to generate teacher-wise and class-wise timetables.',
+          hi: 'हाँ, नीचे दिए गए समय-सारणी मेकर से शिक्षकवार व कक्षावार समय-सारणी PDF बना सकते हैं।',
+        },
+      },
+    ],
+    related: [
+      { label: { en: 'School Time Table Maker', hi: 'समय-सारणी मेकर' }, href: getWorkspaceHref('timetable'), tag: { en: 'PEEO', hi: 'पीईईओ' } },
+      { label: { en: 'Shivira Monthly Activities', hi: 'मासिक शिविरा गतिविधियां' }, href: getWorkspaceHref('shivira-activities'), tag: { en: 'Shivira', hi: 'शिविरा' } },
+      { label: { en: 'Official Application Maker', hi: 'प्रार्थना-पत्र मेकर' }, href: getWorkspaceHref('application-maker'), tag: { en: 'Useful', hi: 'उपयोगी' } },
+      { label: { en: 'Teacher Desk Hub', hi: 'शिक्षक डेस्क' }, href: getSubdomainHref('teacher'), tag: { en: 'Desk', hi: 'डेस्क' } },
+    ],
+  },
+  'fixation-form': {
+    title: {
+      en: 'Rajasthan Pay Fixation Form & Option Proforma Maker (PDF)',
+      hi: 'राजस्थान वेतन स्थिरीकरण फॉर्म एवं विकल्प प्रपत्र मेकर (PDF)',
+    },
+    seoDesc: {
+      en: 'Prepare official Rajasthan Pay Fixation Proforma & Option Forms for Probation Confirmation, 9/18/27 ACP, or DPC Promotion with auto Local DB fill and PDF print.',
+      hi: 'परिवीक्षाकाल स्थायीकरण, 9/18/27 ACP या DPC पदोन्नति हेतु आधिकारिक राजस्थान वेतन स्थिरीकरण प्रपत्र व विकल्प फॉर्म PDF तैयार करें।',
+    },
+    schemaType: 'WebApplication',
+    departmentRef: { en: 'Rajasthan Civil Services (Revised Pay) Rules 2017 — Fixation Proforma', hi: 'राजस्थान सिविल सेवा (संशोधित वेतन) नियम 2017 — स्थिरीकरण प्रपत्र' },
+    overviewEn: [
+      'Every Probation Confirmation, 9/18/27-year ACP Selection Grade, or DPC Promotion case in Rajasthan requires a formal Pay Fixation Proforma & Employee Option Form signed by the employee and countersigned by the DDO/PEEO before treasury audit and service book entry.',
+      'This tool auto-fills Employee ID, Name, Post, DOB, Date of Joining, and Current Pay Level directly from your Local Data Hub (leaving any missing field blank), computes the proposed Pay Matrix cell, and outputs a clean, official Fixation Statement PDF ready for filing alongside your Due/Drawn Arrear Sheet.',
+    ],
+    overviewHi: [
+      'राजस्थान में परिवीक्षाकाल स्थायीकरण, 9/18/27 वर्षीय ACP चयनित वेतनमान या DPC पदोन्नति के प्रत्येक प्रकरण में कार्मिक व डीडीओ द्वारा हस्ताक्षरित आधिकारिक वेतन स्थिरीकरण प्रपत्र (Fixation Proforma) एवं विकल्प प्रपत्र सेवा पुस्तिका व बिल के साथ संलग्न करना अनिवार्य होता है।',
+      'यह टूल लोकल डेटाबेस से कार्मिक विवरण स्वतः भरता है, प्रस्तावित पे-मैट्रिक्स सेल की पुष्टि करता है और सेवा पुस्तिका व कोषागार हेतु मानक स्थिरीकरण प्रपत्र PDF तैयार करता है।',
+    ],
+    prereqEn: [
+      'Sanction Order Number & Date (Confirmation / ACP / DPC order).',
+      'Employee details (ID, Post, DOB, Joining Date, Existing Pay Level & Basic Pay).',
+      'Proposed Pay Matrix Level, Effective Date, and Date of Next Annual Increment (DNI).',
+    ],
+    prereqHi: [
+      'स्वीकृति आदेश क्रमांक व दिनांक (स्थायीकरण / ACP / DPC आदेश)।',
+      'कार्मिक विवरण (ID, पद, जन्मतिथि, कार्यग्रहण तिथि, वर्तमान पे-लेवल व मूल वेतन)।',
+      'प्रस्तावित पे-लेवल, प्रभावी तिथि तथा आगामी वार्षिक वेतन वृद्धि तिथि (DNI)।',
+    ],
+    steps: [
+      {
+        heading: { en: 'Step 1: Select Employee & Fixation Event Type', hi: 'चरण 1: कार्मिक व स्थिरीकरण प्रकार चुनें' },
+        body: {
+          en: 'Pick the employee from your Local Data Hub and choose Probation Confirmation, ACP (9/18/27), or DPC Promotion.',
+          hi: 'लोकल डेटाबेस से कार्मिक चुनें और परिवीक्षाकाल स्थायीकरण, ACP (9/18/27) या DPC पदोन्नति विकल्प चुनें।',
+        },
+      },
+      {
+        heading: { en: 'Step 2: Enter Order Reference, Existing Pay & Proposed Pay', hi: 'चरण 2: आदेश संदर्भ, पूर्व वेतन व प्रस्तावित वेतन भरें' },
+        body: {
+          en: 'Fill in Order No., Order Date, Effective Fixation Date, Old Pay Level/Basic, and New Pay Matrix Level/Basic along with the Date of Next Increment (1 July).',
+          hi: 'आदेश क्रमांक, दिनांक, प्रभावी स्थिरीकरण तिथि, पूर्व वेतन एवं नया पे-मैट्रिक्स लेवल व मूल वेतन तथा आगामी वेतन वृद्धि तिथि (1 जुलाई) भरें।',
+        },
+      },
+      {
+        heading: { en: 'Step 3: Verify Declaration & Export Signed Proforma PDF', hi: 'चरण 3: घोषणा जांचें व प्रपत्र PDF निर्यात करें' },
+        body: {
+          en: 'Preview the formal fixation statement with employee undertaking and DDO verification block, then export to PDF or Bilingual Hindi Print.',
+          hi: 'कार्मिक घोषणा व डीडीओ सत्यापन ब्लॉक सहित प्रपत्र का पूर्वावलोकन करें और PDF या हिंदी प्रिंट निकालें।',
+        },
+      },
+    ],
+    rulesEn: [
+      'Attach a copy of the official confirmation/ACP/DPC order and service book page copy with the fixation form.',
+      'For arrears arising from retrospective fixation, pair this form with the Auto Fixation Arrear Calculator PDF.',
+    ],
+    rulesHi: [
+      'स्थिरीकरण प्रपत्र के साथ स्वीकृति आदेश व सेवा पुस्तिका की प्रमाणित प्रति संलग्न करें।',
+      'पूर्व तिथि से स्थिरीकरण पर देय एरियर हेतु ऑटो फ़िक्सेशन एरियर कैलकुलेटर से देय-आहरित शीट साथ लगाएँ।',
+    ],
+    faqs: [
+      {
+        question: { en: 'What is the difference between Fixation Form Maker and Salary Arrear Maker?', hi: 'फ़िक्सेशन फॉर्म मेकर और वेतन एरियर मेकर में क्या अंतर है?' },
+        answer: {
+          en: 'The Fixation Form Maker generates the official Pay Fixation Statement & Option Proforma for the service book, whereas the Salary Arrear Maker computes the month-by-month Due & Drawn cash arrear table.',
+          hi: 'फ़िक्सेशन फॉर्म मेकर सेवा पुस्तिका हेतु आधिकारिक वेतन स्थिरीकरण प्रपत्र बनाता है, जबकि वेतन एरियर मेकर माहवार देय-आहरित अंतर राशि की एरियर शीट तैयार करता है।',
+        },
+      },
+      {
+        question: { en: 'Does it support both Probation Confirmation and 9/18/27 ACP fixation?', hi: 'क्या यह परिवीक्षाकाल स्थायीकरण और 9/18/27 ACP दोनों का समर्थन करता है?' },
+        answer: {
+          en: 'Yes. You can switch between Probation Confirmation, ACP Selection Grade, and DPC Promotion modes seamlessly.',
+          hi: 'हाँ। आप परिवीक्षाकाल स्थायीकरण, ACP चयनित वेतनमान और DPC पदोन्नति तीनों के लिए प्रपत्र बना सकते हैं।',
+        },
+      },
+      {
+        question: { en: 'Will unavailable employee fields stay blank?', hi: 'क्या अनुपस्थित कार्मिक फ़ील्ड रिक्त रहेंगे?' },
+        answer: {
+          en: 'Yes, any attribute missing from your uploaded Local DB record remains cleanly blank for manual verification.',
+          hi: 'हाँ, लोकल डेटाबेस में अनुपस्थित कोई भी कॉलम सत्यापन हेतु पूर्णतः रिक्त रहेगा।',
+        },
+      },
+    ],
+    related: [
+      { label: { en: 'Auto Fixation Arrear Calculator', hi: 'वेतन एरियर मेकर' }, href: getWorkspaceHref('fixation'), tag: { en: 'Teacher', hi: 'शिक्षक' } },
+      { label: { en: 'PEEO Annual Increment Maker', hi: 'वार्षिक वेतन वृद्धि आदेश' }, href: getWorkspaceHref('increment'), tag: { en: 'PEEO', hi: 'पीईईओ' } },
+      { label: { en: '8th Pay Salary Calculator', hi: '8वां वेतन कैलकुलेटर' }, href: getWorkspaceHref('eighth-cpc'), tag: { en: 'Teacher', hi: 'शिक्षक' } },
+      { label: { en: 'Teacher Desk Hub', hi: 'शिक्षक डेस्क' }, href: getSubdomainHref('teacher'), tag: { en: 'Desk', hi: 'डेस्क' } },
+    ],
+  },
+  'exam-board-seating': {
+    title: {
+      en: 'RBSE Board Exam Seating Arrangement Maker (Zig-Zag Anti-Copying PDF)',
+      hi: 'बोर्ड परीक्षा बैठक व्यवस्था मेकर (ज़िग-ज़ैग सीटिंग प्लान PDF)',
+    },
+    seoDesc: {
+      en: 'Generate anti-copying zig-zag RBSE Class 10, 12, 8 & 5 Board Exam Room Seating Plans automatically from roll ranges or Local DB with door-notice PDF export.',
+      hi: 'राजस्थान बोर्ड (कक्षा 5, 8, 10, 12) परीक्षा हेतु रोल नंबर रेंज या लोकल डेटाबेस से स्वतः ज़िग-ज़ैग बैठक व्यवस्था चार्ट व कक्ष स्लिप PDF तैयार करें।',
+    },
+    schemaType: 'WebApplication',
+    departmentRef: { en: 'RBSE Ajmer & DIET Board Examination Centre Guidelines', hi: 'माध्यमिक शिक्षा बोर्ड (RBSE) एवं डाइट परीक्षा केंद्र निर्देश' },
+    overviewEn: [
+      'Exam Centre Superintendents and Exam In-charges across Rajasthan need accurate, tamper-proof room seating charts for RBSE Class 10/12 and DIET Class 5/8 Board Examinations. Standard seating requires 24 examinees per room arranged in an anti-copying zig-zag (serpentine) roll-number sequence across columns so consecutive roll numbers never sit side-by-side.',
+      'The ShalaSahayak Board Seating Arrangement Maker computes the complete room-by-room matrix in seconds. Enter your starting Roll Number, total candidates (or import students straight from your Local Data Hub), room count, rows and columns per room, and instantly print A4 room charts and main gate summary sheets.',
+    ],
+    overviewHi: [
+      'राजस्थान माध्यमिक शिक्षा बोर्ड (कक्षा 10 व 12) एवं डाइट (कक्षा 5 व 8) बोर्ड परीक्षा केंद्रों पर केंद्राधीक्षक व परीक्षा प्रभारी को नकल-रोधी ज़िग-ज़ैग क्रम में कक्षवार बैठक व्यवस्था चार्ट तैयार करना होता है। सामान्यतः प्रति कक्ष 24 परीक्षार्थियों को स्तंभों में सर्पिलाकार (Zig-Zag) क्रम में बैठाया जाता है ताकि क्रमागत रोल नंबर आमने-सामने या पास-पास न आएँ।',
+      'शाला सहायक बोर्ड बैठक व्यवस्था मेकर प्रारंभिक रोल नंबर या लोकल डेटाबेस से सेकंडों में सभी कक्षों की ज़िग-ज़ैग बैठक योजना, कक्ष द्वार पर्ची और मुख्य नोटिस बोर्ड सारांश PDF तैयार कर देता है।',
+    ],
+    prereqEn: [
+      'RBSE/DIET Centre Code, Exam Name, Subject/Date, and Roll Number Range (or Student list in Local DB).',
+      'Number of examination rooms and standard rows × columns per room (e.g., 6 rows × 4 columns = 24 seats).',
+    ],
+    prereqHi: [
+      'परीक्षा केंद्र कोड, परीक्षा का नाम, विषय/दिनांक और रोल नंबर श्रृंखला (या लोकल डेटाबेस विद्यार्थी सूची)।',
+      'परीक्षा कक्षों की संख्या तथा प्रति कक्ष पंक्तियाँ व स्तंभ (जैसे 6 पंक्ति × 4 स्तंभ = 24 सीटें)।',
+    ],
+    steps: [
+      {
+        heading: { en: 'Step 1: Enter Centre Details & Roll Number Source', hi: 'चरण 1: केंद्र विवरण व रोल नंबर स्रोत चुनें' },
+        body: {
+          en: 'Enter Centre Name/Code, Exam Title, and either a continuous Roll Number range or click Sync from Local DB to pull real roll numbers and student names.',
+          hi: 'परीक्षा केंद्र का नाम/कोड व परीक्षा शीर्षक भरें। रोल नंबर रेंज दर्ज करें या लोकल डेटाबेस से वास्तविक छात्र रोल नंबर सिंक करें।',
+        },
+      },
+      {
+        heading: { en: 'Step 2: Configure Room Capacity & Zig-Zag Layout', hi: 'चरण 2: कक्ष क्षमता व ज़िग-ज़ैग लेआउट सेट करें' },
+        body: {
+          en: 'Set rows and columns per room (default 6×4 = 24 per room as per RBSE norms). The serpentine zig-zag algorithm alternates top-to-bottom and bottom-to-top across columns automatically.',
+          hi: 'आरबीएसई मानकों के अनुसार प्रति कक्ष पंक्ति व स्तंभ (डिफ़ॉल्ट 6×4 = 24) चुनें। ज़िग-ज़ैग एल्गोरिद्म स्वतः क्रम बदलते हुए सीटें आवंटित कर देता है।',
+        },
+      },
+      {
+        heading: { en: 'Step 3: Inspect Room-by-Room Matrix & Export PDF', hi: 'चरण 3: कक्षवार मैट्रिक्स जांचें व PDF डाउनलोड करें' },
+        body: {
+          en: 'Preview every room’s desk grid and the consolidated Centre Summary table, then click PDF or Print to paste clean charts outside each room door.',
+          hi: 'प्रत्येक कक्ष की बेंच ग्रिड और केंद्र सारांश तालिका का मिलान कर कक्ष के बाहर चस्पा करने हेतु PDF या हिंदी प्रिंट निकालें।',
+        },
+      },
+    ],
+    rulesEn: [
+      'Standard RBSE norm allocates 24 candidates per room (1 candidate per single desk or opposite ends of a long bench).',
+      'Keep one copy on the Exam Centre Notice Board and one copy on each room door before entry bell.',
+    ],
+    rulesHi: [
+      'माध्यमिक शिक्षा बोर्ड के मानकों के अनुसार प्रति कक्ष सामान्यतः 24 परीक्षार्थी बैठाए जाते हैं।',
+      'प्रवेश घंटी से पूर्व केंद्र मुख्य सूचना पट्ट व प्रत्येक कक्ष के द्वार पर बैठक चार्ट चस्पा करें।',
+    ],
+    faqs: [
+      {
+        question: { en: 'Why is zig-zag (serpentine) seating used in RBSE Board Exams?', hi: 'बोर्ड परीक्षा में ज़िग-ज़ैग (सर्पिलाकार) बैठक व्यवस्था क्यों अपनाई जाती है?' },
+        answer: {
+          en: 'Zig-zag ordering prevents adjacent roll numbers from sitting right next to each other across columns and makes invigilator question-paper distribution fast and systematic.',
+          hi: 'ज़िग-ज़ैग क्रम से क्रमागत रोल नंबर एक-दूसरे के बगल में नहीं बैठते और वीक्षक के लिए प्रश्न-पत्र वितरण व जाँच अत्यंत व्यवस्थित रहती है।',
+        },
+      },
+      {
+        question: { en: 'Can I also make dual-class shared bench seating for Half-Yearly/Annual local exams?', hi: 'क्या मैं अर्द्धवार्षिक व वार्षिक स्थानीय परीक्षाओं हेतु दो-कक्षा संयुक्त बेंच प्लान भी बना सकता हूँ?' },
+        answer: {
+          en: 'Yes! Switch to the Local Exam Seating Arrangement page linked below to pair two different classes on each shared bench automatically.',
+          hi: 'हाँ! नीचे दिए गए स्थानीय परीक्षा बैठक व्यवस्था पृष्ठ पर जाकर प्रत्येक बेंच पर दो अलग-अलग कक्षाओं के छात्रों को स्वतः बैठा सकते हैं।',
+        },
+      },
+      {
+        question: { en: 'Does it work with my uploaded ShalaDarpan student list?', hi: 'क्या यह मेरी अपलोड की गई शाला दर्पण विद्यार्थी सूची के साथ कार्य करता है?' },
+        answer: {
+          en: 'Yes, click Sync from Local DB to populate actual roll numbers cleanly without retyping.',
+          hi: 'हाँ, लोकल डेटाबेस से एक क्लिक में सभी वास्तविक रोल नंबर लोड हो जाते हैं।',
+        },
+      },
+    ],
+    related: [
+      { label: { en: 'Local Exam Seating Arrangement', hi: 'स्थानीय परीक्षा बैठक व्यवस्था' }, href: getWorkspaceHref('exam-local-seating'), tag: { en: 'Exam', hi: 'परीक्षा' } },
+      { label: { en: 'Exam Duty Roster Maker', hi: 'वीक्षक ड्यूटी रोस्टर' }, href: getWorkspaceHref('exam-duty-roster'), tag: { en: 'Exam', hi: 'परीक्षा' } },
+      { label: { en: 'Exam Percentage & CCE Grade', hi: 'परीक्षा प्रतिशत व ग्रेड' }, href: getCalculatorHref('exam-grade'), tag: { en: 'Calc', hi: 'कैलकुलेटर' } },
+      { label: { en: 'Exam Desk Hub', hi: 'परीक्षा डेस्क' }, href: getSubdomainHref('exam'), tag: { en: 'Desk', hi: 'डेस्क' } },
+    ],
+  },
+  'exam-local-seating': {
+    title: {
+      en: 'Local Exam Seating Arrangement Maker (Dual-Class Shared Bench PDF)',
+      hi: 'स्थानीय परीक्षा बैठक व्यवस्था मेकर (दो-कक्षा संयुक्त बेंच PDF)',
+    },
+    seoDesc: {
+      en: 'Auto-pair two different classes (e.g., Class 9 + Class 11) on shared benches for Rajasthan Half-Yearly and Annual school exams with printable room charts.',
+      hi: 'अर्द्धवार्षिक व वार्षिक विद्यालय परीक्षाओं के लिए एक बेंच पर दो अलग कक्षाओं (जैसे कक्षा 9 + 11) की संयुक्त बैठक योजना PDF तैयार करें।',
+    },
+    schemaType: 'WebApplication',
+    departmentRef: { en: 'Rajasthan Local Half-Yearly & Annual School Exam Norms', hi: 'राजस्थान स्थानीय अर्द्धवार्षिक एवं वार्षिक परीक्षा व्यवस्था' },
+    overviewEn: [
+      'During Half-Yearly and Annual school examinations (Classes I–IX and XI), Rajasthan schools commonly seat two students from different classes on opposite sides of the same bench—for example, Class IX on the left seat and Class XI on the right seat—so students taking the same question paper never share a desk.',
+      'The ShalaSahayak Local Exam Seating Arrangement Maker automatically pairs Class A (Left) and Class B (Right) roll numbers across rooms and benches, supports direct import from your Local Data Hub student register, and exports crisp printable room seating charts in PDF.',
+    ],
+    overviewHi: [
+      'अर्द्धवार्षिक एवं वार्षिक स्थानीय परीक्षाओं (कक्षा 1 से 9 एवं 11) में एक ही बेंच पर दो अलग-अलग कक्षाओं के विद्यार्थियों (जैसे बाएँ कक्षा 9 और दाएँ कक्षा 11) को बैठाया जाता है ताकि समान प्रश्न-पत्र वाले छात्र एक साथ न बैठें।',
+      'शाला सहायक स्थानीय परीक्षा बैठक मेकर लोकल डेटाबेस से स्वतः बाएँ व दाएँ कक्षाओं के रोल नंबर जोड़े बनाकर कक्षवार बेंच चार्ट PDF तैयार करता है।',
+    ],
+    prereqEn: [
+      'Two paired classes (Class A Left Seat & Class B Right Seat) with student counts or Local DB student lists.',
+      'Room count and benches per room.',
+    ],
+    prereqHi: [
+      'दो चयनित कक्षाएँ (बायाँ व दायाँ वर्ग) और छात्रों की संख्या या लोकल डेटाबेस सूची।',
+      'कक्षों की संख्या तथा प्रति कक्ष बेंच संख्या।',
+    ],
+    steps: [
+      {
+        heading: { en: 'Step 1: Select Class A (Left) & Class B (Right)', hi: 'चरण 1: बायाँ वर्ग (कक्षा A) व दायाँ वर्ग (कक्षा B) चुनें' },
+        body: {
+          en: 'Choose the two classes sharing benches (e.g., Class 9 & Class 11 or Class 6 & Class 7) and sync their students from your Local Data Hub or enter roll ranges.',
+          hi: 'बेंच साझा करने वाली दो कक्षाएँ (जैसे कक्षा 9 व 11) चुनें और लोकल डेटाबेस से छात्र लोड करें या रोल नंबर रेंज भरें।',
+        },
+      },
+      {
+        heading: { en: 'Step 2: Set Benches per Room & Generate Plan', hi: 'चरण 2: प्रति कक्ष बेंच संख्या तय करें' },
+        body: {
+          en: 'Enter available benches per room (e.g., 12 or 15 benches = 24–30 students). The tool balances both classes automatically across all rooms.',
+          hi: 'प्रति कक्ष उपलब्ध बेंच संख्या भरें (जैसे 12 या 15 बेंच)। टूल दोनों कक्षाओं को सभी कक्षों में स्वतः वितरित कर देता है।',
+        },
+      },
+      {
+        heading: { en: 'Step 3: Print Room Charts & Summary PDF', hi: 'चरण 3: कक्ष चार्ट व सारांश PDF प्रिंट करें' },
+        body: {
+          en: 'Download the clean bench-by-bench PDF or Bilingual Hindi Print sheet for room doors and invigilator folders.',
+          hi: 'कक्ष द्वार व वीक्षक फ़ोल्डर के लिए बेंच-वार बैठक योजना PDF या हिंदी प्रिंट डाउनलोड करें।',
+        },
+      },
+    ],
+    rulesEn: [
+      'Always pair classes with non-identical question papers on shared benches.',
+      'Verify total examinee count matches the ShalaDarpan attendance register before exam morning.',
+    ],
+    rulesHi: [
+      'एक बेंच पर सदैव भिन्न प्रश्न-पत्र वाली दो कक्षाओं के छात्रों को ही बैठाएँ।',
+      'परीक्षा से पूर्व कुल परीक्षार्थी संख्या का शाला दर्पण नामांकन से मिलान अवश्य करें।',
+    ],
+    faqs: [
+      {
+        question: { en: 'What if Class A has more students than Class B?', hi: 'यदि कक्षा A में कक्षा B की तुलना में अधिक विद्यार्थी हों तो क्या होगा?' },
+        answer: {
+          en: 'Once the smaller class finishes, remaining students of the larger class are placed one per bench automatically so same-class students never share a desk.',
+          hi: 'छोटी कक्षा समाप्त होने के बाद शेष छात्रों को एक बेंच पर एक ही छात्र के क्रम में बैठाया जाता है ताकि समान कक्षा के छात्र साथ न बैठें।',
+        },
+      },
+      {
+        question: { en: 'Can I export room seating charts as PDF?', hi: 'क्या मैं कक्ष बैठक चार्ट PDF में डाउनलोड कर सकता हूँ?' },
+        answer: {
+          en: 'Yes, click PDF Download or Hindi Print for clean room-wise seating sheets.',
+          hi: 'हाँ, एक क्लिक में कक्षवार बैठक चार्ट PDF या हिंदी प्रिंट प्राप्त होता है।',
+        },
+      },
+    ],
+    related: [
+      { label: { en: 'Board Exam Seating Plan', hi: 'बोर्ड बैठक व्यवस्था' }, href: getWorkspaceHref('exam-board-seating'), tag: { en: 'Exam', hi: 'परीक्षा' } },
+      { label: { en: 'Exam Duty Roster Maker', hi: 'वीक्षक ड्यूटी रोस्टर' }, href: getWorkspaceHref('exam-duty-roster'), tag: { en: 'Exam', hi: 'परीक्षा' } },
+      { label: { en: 'SD Marks Auto Update', hi: 'शालादर्पण अंक अपडेट' }, href: getWorkspaceHref('sd-marks'), tag: { en: 'SD Tools', hi: 'शालादर्पण' } },
+      { label: { en: 'Exam Desk Hub', hi: 'परीक्षा डेस्क' }, href: getSubdomainHref('exam'), tag: { en: 'Desk', hi: 'डेस्क' } },
+    ],
+  },
+  'exam-duty-roster': {
+    title: {
+      en: 'Exam Invigilator & Reliever Duty Roster Maker (Zero-Clash PDF)',
+      hi: 'परीक्षा वीक्षक एवं रिलीवर ड्यूटी रोस्टर मेकर (PDF आदेश)',
+    },
+    seoDesc: {
+      en: 'Auto-rotate exam invigilators and relievers across dates and rooms without clashes or repeat room bias. Syncs with Local Staff DB and exports signed Duty Order PDF.',
+      hi: 'परीक्षा तिथियों व कक्षों के लिए बिना टकराव स्वचालित वीक्षक व रिलीवर ड्यूटी रोस्टर बनाएँ और हस्ताक्षर-युक्त आदेश PDF डाउनलोड करें।',
+    },
+    schemaType: 'WebApplication',
+    departmentRef: { en: 'RBSE & School Exam Invigilation Rotation Norms', hi: 'बोर्ड व विद्यालय परीक्षा वीक्षण कार्य वितरण नियम' },
+    overviewEn: [
+      'Assigning fair, zero-clash invigilation and reliever duties across multiple exam dates and rooms is a sensitive administrative task. Under RBSE and Directorate norms, invigilators should rotate rooms daily so the same teacher is not repeatedly posted in the same room, and subject teachers should avoid invigilating their own board paper.',
+      'The ShalaSahayak Exam Duty Roster Maker pulls your teaching staff straight from the Local Data Hub, rotates teachers fairly across rooms and shifts across all exam dates, reserves relievers automatically, and produces an official signed-ready Invigilation Duty Order PDF.',
+    ],
+    overviewHi: [
+      'परीक्षा के दौरान सभी कक्षों व तिथियों के लिए निष्पक्ष एवं टकराव-रहित वीक्षक व रिलीवर ड्यूटी लगाना संवेदनशील कार्य है। विभागीय निर्देशानुसार एक ही वीक्षक को प्रतिदिन समान कक्ष न देकर चक्रीय (Rotation) पद्धति से ड्यूटी लगाई जानी चाहिए।',
+      'शाला सहायक परीक्षा ड्यूटी रोस्टर मेकर लोकल डेटाबेस से स्टाफ़ लोड कर सभी परीक्षा तिथियों व कक्षों में स्वचालित चक्रीय वीक्षक व रिलीवर ड्यूटी चार्ट और आधिकारिक आदेश PDF तैयार करता है।',
+    ],
+    prereqEn: [
+      'Available Invigilator staff list (auto-synced from Local Data Hub).',
+      'Exam dates/shifts and total active examination rooms.',
+    ],
+    prereqHi: [
+      'उपलब्ध वीक्षक कार्मिक सूची (लोकल डेटाबेस से स्वतः सिंक)।',
+      'परीक्षा तिथियाँ/पारियाँ और सक्रिय परीक्षा कक्षों की संख्या।',
+    ],
+    steps: [
+      {
+        heading: { en: 'Step 1: Sync Staff & Enter Exam Dates/Rooms', hi: 'चरण 1: स्टाफ़ सिंक करें व परीक्षा तिथियाँ भरें' },
+        body: {
+          en: 'Load teachers from Local DB, enter the active exam room numbers, and list your exam dates or shifts.',
+          hi: 'लोकल डेटाबेस से शिक्षकों को लोड करें तथा परीक्षा कक्ष संख्या और परीक्षा तिथियाँ दर्ज करें।',
+        },
+      },
+      {
+        heading: { en: 'Step 2: Generate Auto-Rotating Zero-Clash Duty Matrix', hi: 'चरण 2: चक्रीय ड्यूटी मैट्रिक्स जनरेट करें' },
+        body: {
+          en: 'Click Generate Roster. The engine rotates teachers across rooms every exam day and assigns spare staff to Reliever / Reserve duty evenly.',
+          hi: 'रोस्टर जनरेट करें दबाएँ। सिस्टम प्रतिदिन कक्ष बदलकर सभी शिक्षकों को समान रूप से वीक्षक व रिलीवर ड्यूटी आवंटित करता है।',
+        },
+      },
+      {
+        heading: { en: 'Step 3: Export Official Duty Order PDF', hi: 'चरण 3: आधिकारिक ड्यूटी आदेश PDF निर्यात करें' },
+        body: {
+          en: 'Download the Duty Roster PDF with acknowledgement signature columns for every staff member and Centre Superintendent sign-off.',
+          hi: 'कार्मिक हस्ताक्षर कॉलम व केंद्राधीक्षक अनुमोदन सहित ड्यूटी आदेश PDF या हिंदी प्रिंट निकालें।',
+        },
+      },
+    ],
+    rulesEn: [
+      'Ensure teachers whose own subject board paper is scheduled on a given day are swapped to Reserve/Office duty.',
+      'Maintain signed duty attendance daily for RBSE remuneration bills.',
+    ],
+    rulesHi: [
+      'जिस तिथि को संबंधित विषय की बोर्ड परीक्षा हो, उस विषय अध्यापक को उस कक्ष में वीक्षण से मुक्त रखें।',
+      'पारिश्रमिक बिल हेतु प्रतिदिन हस्ताक्षरित ड्यूटी उपस्थिति सुरक्षित रखें।',
+    ],
+    faqs: [
+      {
+        question: { en: 'Does the roster avoid posting the same teacher in the same room every day?', hi: 'क्या रोस्टर प्रतिदिन एक ही शिक्षक को समान कक्ष में लगाने से बचता है?' },
+        answer: {
+          en: 'Yes. The cyclic rotation algorithm shifts room assignments automatically on every consecutive exam date.',
+          hi: 'हाँ। चक्रीय रोटेशन एल्गोरिद्म प्रत्येक अगली परीक्षा तिथि पर कक्ष स्वतः बदल देता है।',
+        },
+      },
+      {
+        question: { en: 'How are Relievers assigned?', hi: 'रिलीवर ड्यूटी कैसे आवंटित होती है?' },
+        answer: {
+          en: 'After all active examination rooms receive an invigilator, remaining available staff are automatically assigned as Relievers / Reserve.',
+          hi: 'सभी सक्रिय कक्षों में वीक्षक आवंटित होने के बाद शेष उपलब्ध कार्मिकों को स्वतः रिलीवर/रिज़र्व ड्यूटी दी जाती है।',
+        },
+      },
+    ],
+    related: [
+      { label: { en: 'Board Exam Seating Plan', hi: 'बोर्ड बैठक व्यवस्था' }, href: getWorkspaceHref('exam-board-seating'), tag: { en: 'Exam', hi: 'परीक्षा' } },
+      { label: { en: 'Local Exam Seating Plan', hi: 'स्थानीय परीक्षा बैठक' }, href: getWorkspaceHref('exam-local-seating'), tag: { en: 'Exam', hi: 'परीक्षा' } },
+      { label: { en: 'Local Data Hub & Parser', hi: 'लोकल डेटाबेस हब' }, href: getWorkspaceHref('data-hub'), tag: { en: 'Data', hi: 'डेटा' } },
+      { label: { en: 'Exam Desk Hub', hi: 'परीक्षा डेस्क' }, href: getSubdomainHref('exam'), tag: { en: 'Desk', hi: 'डेस्क' } },
+    ],
+  },
+  'shivira-holidays': {
+    title: {
+      en: 'Rajasthan Shivira Annual Holidays & All Sundays Auto PDF Generator',
+      hi: 'राजस्थान शिविरा वार्षिक अवकाश एवं सभी रविवार ऑटो PDF जनरेटर',
+    },
+    seoDesc: {
+      en: 'Download a complete Rajasthan Shivira Annual Holiday Calendar PDF including EVERY Sunday of the year (52/53 Sundays), Gazetted Holidays, Summer & Winter vacations.',
+      hi: 'पूरे वर्ष के सभी रविवार (52/53 रविवार), राजपत्रित अवकाश, ग्रीष्मकालीन व शीतकालीन अवकाश सहित संपूर्ण शिविरा अवकाश सूची PDF डाउनलोड करें।',
+    },
+    schemaType: 'WebApplication',
+    departmentRef: { en: 'Directorate of Secondary Education Bikaner — Shivira Panchang', hi: 'माध्यमिक शिक्षा निदेशालय बीकानेर — शिविरा पंचांग' },
+    overviewEn: [
+      'Every academic year, Rajasthan school heads, MDM in-charges, and clerks need a consolidated master list of ALL school holidays—including every single Sunday of the year plus Gazetted holidays, Diwali/Mid-Term breaks, Winter Vacation, and Summer Vacation—to calculate exact monthly working days, MDM cooking-cost budgets, and attendance register closures.',
+      'The ShalaSahayak Shivira Annual Holidays Generator programmatically enumerates all 52 or 53 Sundays for your chosen year (2026 or 2027), merges them chronologically with Rajasthan Shivira Gazetted Holidays and official school vacations, lets you filter by month or category, and exports a clean, notice-board-ready Full-Year Holiday PDF in one click.',
+    ],
+    overviewHi: [
+      'प्रत्येक शैक्षणिक सत्र में राजस्थान के संस्थाप्रधानों, एमडीएम प्रभारियों व लिपिकों को पूरे वर्ष के सभी अवकाशों—जिसमें वर्ष के प्रत्येक रविवार (52/53 रविवार), राजपत्रित अवकाश, मध्यावधि (दीपावली), शीतकालीन व ग्रीष्मकालीन अवकाश शामिल हों—की एकीकृत सूची की आवश्यकता होती है ताकि सटीक कार्यदिवस व पोषाहार गणना की जा सके।',
+      'शाला सहायक शिविरा वार्षिक अवकाश जनरेटर चयनित वर्ष के सभी रविवार स्वतः गणना कर राजस्थान शिविरा राजपत्रित व सत्रांत अवकाशों के साथ क्रमबद्ध करता है और एक क्लिक में प्रिंट-रेडी वार्षिक अवकाश PDF प्रदान करता है।',
+    ],
+    prereqEn: [
+      'Select Calendar Year (2026 or 2027) and optionally add your District Collector’s 2 local holidays.',
+      'Cross-verify moon-sighting festival dates against latest Rajasthan GAD notifications.',
+    ],
+    prereqHi: [
+      'कैलेंडर वर्ष (2026 या 2027) चुनें तथा जिला कलेक्टर द्वारा घोषित 2 स्थानीय अवकाश जोड़ें।',
+      'चाँद दिखने पर आधारित पर्वों की तिथि नवीनतम सामान्य प्रशासन विभाग आदेश से सत्यापित करें।',
+    ],
+    steps: [
+      {
+        heading: { en: 'Step 1: Choose Year (2026 / 2027) & Filter Options', hi: 'चरण 1: वर्ष (2026/2027) व फ़िल्टर चुनें' },
+        body: {
+          en: 'Select the year to automatically enumerate all 52/53 Sundays alongside Gazetted Holidays, Winter Break, Diwali Mid-Term, and Summer Vacation.',
+          hi: 'वर्ष का चयन करते ही उस वर्ष के सभी 52/53 रविवार, राजपत्रित अवकाश, दीपावली, शीतकालीन व ग्रीष्मकालीन अवकाश स्वतः सूचीबद्ध हो जाते हैं।',
+        },
+      },
+      {
+        heading: { en: 'Step 2: Review Month-by-Month Working Days & Sundays', hi: 'चरण 2: माहवार रविवार व कार्यदिवस जांचें' },
+        body: {
+          en: 'Inspect the summary counters showing total Sundays, Gazetted Holidays, Vacation days, and exact remaining teaching days for MDM and register planning.',
+          hi: 'सारांश कार्ड में कुल रविवार, राजपत्रित अवकाश, दीर्घ अवकाश और एमडीएम हेतु शेष कार्यदिवसों की सटीक संख्या देखें।',
+        },
+      },
+      {
+        heading: { en: 'Step 3: Export Full-Year Holidays + Sundays PDF', hi: 'चरण 3: संपूर्ण वर्ष अवकाश (रविवार सहित) PDF डाउनलोड करें' },
+        body: {
+          en: 'Click "Export All Holidays PDF" or "Hindi Print" to generate a crisp chronological A4 table suitable for your School Office Wall, Attendance Register cover, and Staff WhatsApp group.',
+          hi: 'एक क्लिक में संपूर्ण वर्ष के सभी रविवार व अवकाशों की क्रमबद्ध A4 PDF या हिंदी प्रिंट निकालें।',
+        },
+      },
+    ],
+    rulesEn: [
+      'Includes every calendar Sunday programmatically (never misses a 5th Sunday).',
+      'Local Collector Holidays (2 per district) and Institution Head discretionary holidays (2 per session) can be noted separately.',
+    ],
+    rulesHi: [
+      'वर्ष का प्रत्येक रविवार (5वें रविवार सहित) प्रोग्राम द्वारा सटीक रूप से सम्मिलित किया जाता है।',
+      'जिला कलेक्टर द्वारा घोषित 2 स्थानीय अवकाश तथा संस्थाप्रधान के 2 ऐच्छिक अवकाश अलग से जोड़े जा सकते हैं।',
+    ],
+    faqs: [
+      {
+        question: { en: 'Does the exported PDF automatically include ALL Sundays of the entire year?', hi: 'क्या निर्यात PDF में पूरे वर्ष के सभी रविवार स्वतः शामिल होते हैं?' },
+        answer: {
+          en: 'Yes! Every single Sunday from January 1 to December 31 (52 or 53 Sundays) is automatically calculated and listed chronologically alongside Rajasthan Shivira holidays.',
+          hi: 'हाँ! 1 जनवरी से 31 दिसंबर तक के सभी 52 या 53 रविवार स्वतः गणना होकर शिविरा अवकाशों के साथ क्रमवार PDF में शामिल होते हैं।',
+        },
+      },
+      {
+        question: { en: 'How does this help with Monthly MDM Working Day calculation?', hi: 'यह मासिक एमडीएम कार्यदिवस गणना में कैसे सहायक है?' },
+        answer: {
+          en: 'By filtering any month you immediately see exact Sundays and Gazetted holidays in that month, giving you the exact active MDM feeding days.',
+          hi: 'किसी भी माह को फ़िल्टर करने पर उस माह के कुल रविवार व अवकाश तुरंत दिखते हैं, जिससे सटीक एमडीएम कार्यदिवस निकल आते हैं।',
+        },
+      },
+      {
+        question: { en: 'Where can I view Monthly Shivira Activities & Saturday No-Bag-Day themes?', hi: 'मासिक शिविरा गतिविधियाँ और शनिवार नो-बैग-डे थीम कहाँ देखें?' },
+        answer: {
+          en: 'Open the Shivira Monthly Activities Planner linked directly below.',
+          hi: 'नीचे दिए गए मासिक शिविरा गतिविधियाँ प्लानर लिंक पर क्लिक करें।',
+        },
+      },
+    ],
+    related: [
+      { label: { en: 'Shivira Monthly Activities', hi: 'मासिक शिविरा गतिविधियां' }, href: getWorkspaceHref('shivira-activities'), tag: { en: 'Shivira', hi: 'शिविरा' } },
+      { label: { en: 'MDM / PM POSHAN Calculator', hi: 'एमडीएम कैलकुलेटर' }, href: getCalculatorHref('mdm'), tag: { en: 'MDM', hi: 'एमडीएम' } },
+      { label: { en: 'Shivira Planning Guide', hi: 'शिविरा योजना गाइड' }, href: '/guide/shivira-panchang-monthly-school-planning.html', tag: { en: 'Guide', hi: 'गाइड' } },
+      { label: { en: 'Shivira Desk Hub', hi: 'शिविरा डेस्क' }, href: getSubdomainHref('shivira'), tag: { en: 'Desk', hi: 'डेस्क' } },
+    ],
+  },
+  'shivira-activities': {
+    title: {
+      en: 'Shivira Monthly Activities & Saturday No-Bag-Day Planner (PDF)',
+      hi: 'शिविरा मासिक गतिविधियां एवं शनिवार नो-बैग-डे प्लानर (PDF)',
+    },
+    seoDesc: {
+      en: 'Plan month-wise Rajasthan Shivira school activities, PTM, Amavasya SMC meetings, and 1st–5th Saturday No-Bag-Day themes with printable PDF schedules.',
+      hi: 'राजस्थान शिविरा पंचांग के अनुसार माहवार विद्यालय गतिविधियां, पीटीएम, अमावस्या एसएमसी बैठक व शनिवार नो-बैग-डे थीम प्लानर PDF प्राप्त करें।',
+    },
+    schemaType: 'WebApplication',
+    departmentRef: { en: 'Rajasthan Shivira Panchang & No-Bag-Day Circulars', hi: 'राजस्थान शिविरा पंचांग एवं नो-बैग-डे परिपत्र' },
+    overviewEn: [
+      'Rajasthan government schools follow a structured monthly co-curricular calendar defined by the Shivira Panchang—covering Praveshotsav, PTM, Amavasya SMC/SDMC meetings, Bal Sabha, National Days, and the five thematic No-Bag-Day Saturdays (Rajasthan ko Pahchano, Bhasha Kaushal Vikas, Khelega Rajasthan Badhega Rajasthan, Main Vaigyanik Banunga, and Bal Sabha Mere Apno ke Saath).',
+      'Use this interactive planner to browse every month’s scheduled activities, assign house/activity in-charges, and export a neat monthly activity wall-chart PDF for your school notice board.',
+    ],
+    overviewHi: [
+      'राजस्थान के राजकीय विद्यालय शिविरा पंचांग के अनुसार मासिक सह-शैक्षणिक गतिविधियाँ—प्रवेशोत्सव, पीटीएम, अमावस्या एसएमसी/एसडीएमसी बैठक, बाल सभा एवं पाँच शनिवार नो-बैग-डे थीम (राजस्थान को पहचानो, भाषा कौशल विकास, खेलेगा राजस्थान बढ़ेगा राजस्थान, मैं वैज्ञानिक बनूँगा, बाल सभा मेरे अपनों के साथ)—आयोजित करते हैं।',
+      'इस प्लानर से किसी भी माह की गतिविधियाँ देखें और विद्यालय नोटिस बोर्ड हेतु मासिक कार्ययोजना PDF डाउनलोड करें।',
+    ],
+    prereqEn: [
+      'Active academic month selection and school activity in-charge list.',
+    ],
+    prereqHi: [
+      'सक्रिय शैक्षणिक माह का चयन एवं गतिविधि प्रभारियों की सूची।',
+    ],
+    steps: [
+      {
+        heading: { en: 'Step 1: Select Month in the Shivira Planner', hi: 'चरण 1: शिविरा प्लानर में माह चुनें' },
+        body: {
+          en: 'Pick any month from July to June to view mandatory Shivira observances, PTM windows, SMC meetings, and exams.',
+          hi: 'जुलाई से जून तक किसी भी माह का चयन कर अनिवार्य शिविरा दिवस, पीटीएम, एसएमसी व परीक्षा कार्यक्रम देखें।',
+        },
+      },
+      {
+        heading: { en: 'Step 2: Review Saturday No-Bag-Day Themes (1st to 5th Saturday)', hi: 'चरण 2: शनिवार नो-बैग-डे थीम (प्रथम से पाँचवाँ शनिवार) देखें' },
+        body: {
+          en: 'Verify the exact activity theme for each Saturday of the month across Ankur, Pravesh, Disha, Kshitij, and Unnati student groups.',
+          hi: 'अंकुर, प्रवेश, दिशा, क्षितिज और उन्नति छात्र समूहों हेतु प्रत्येक शनिवार की निर्धारित थीम जांचें।',
+        },
+      },
+      {
+        heading: { en: 'Step 3: Export Monthly Activity Chart PDF', hi: 'चरण 3: मासिक गतिविधि चार्ट PDF डाउनलोड करें' },
+        body: {
+          en: 'Print or download the PDF to display in the staff room and keep in your Co-Curricular Activity Register.',
+          hi: 'स्टाफ़ कक्ष में चस्पा करने व गतिविधि पंजिका में रखने हेतु PDF या हिंदी प्रिंट निकालें।',
+        },
+      },
+    ],
+    rulesEn: [
+      'Maintain photo and brief minutes in the No-Bag-Day Register every Saturday.',
+      'Issue SMC/SDMC meeting notice at least 3 days prior to Amavasya.',
+    ],
+    rulesHi: [
+      'प्रत्येक शनिवार की नो-बैग-डे गतिविधि का संक्षिप्त विवरण व फ़ोटो पंजिका में संधारित करें।',
+      'अमावस्या एसएमसी बैठक की सूचना कम से कम 3 दिवस पूर्व जारी करें।',
+    ],
+    faqs: [
+      {
+        question: { en: 'What are the 5 Saturday No-Bag-Day themes in Rajasthan schools?', hi: 'राजस्थान विद्यालयों की 5 शनिवार नो-बैग-डे थीम कौन-सी हैं?' },
+        answer: {
+          en: '1st Saturday: Rajasthan ko Pahchano; 2nd Saturday: Bhasha Kaushal Vikas; 3rd Saturday: Khelega Rajasthan Badhega Rajasthan; 4th Saturday: Main Vaigyanik Banunga; 5th Saturday: Bal Sabha Mere Apno ke Saath.',
+          hi: 'प्रथम शनिवार: राजस्थान को पहचानो; द्वितीय: भाषा कौशल विकास; तृतीय: खेलेगा राजस्थान बढ़ेगा राजस्थान; चतुर्थ: मैं वैज्ञानिक बनूँगा; पंचम: बाल सभा मेरे अपनों के साथ।',
+        },
+      },
+      {
+        question: { en: 'Can I download all yearly holidays including Sundays from here?', hi: 'क्या मैं यहीं से पूरे वर्ष के रविवार सहित अवकाश PDF डाउनलोड कर सकता हूँ?' },
+        answer: {
+          en: 'Yes, click the Annual Holidays + Sundays PDF page linked below.',
+          hi: 'हाँ, नीचे दिए गए वार्षिक अवकाश (रविवार सहित) PDF पृष्ठ पर क्लिक करें।',
+        },
+      },
+    ],
+    related: [
+      { label: { en: 'Annual Holidays + Sundays PDF', hi: 'वार्षिक अवकाश (रविवार सहित)' }, href: getWorkspaceHref('shivira-holidays'), tag: { en: 'Shivira', hi: 'शिविरा' } },
+      { label: { en: 'Invitation Card Maker', hi: 'निमंत्रण पत्र मेकर' }, href: getWorkspaceHref('invitation-maker'), tag: { en: 'Useful', hi: 'उपयोगी' } },
+      { label: { en: 'Lesson Plan Maker (5E)', hi: 'पाठ योजना मेकर' }, href: getWorkspaceHref('lesson-plan'), tag: { en: 'Teacher', hi: 'शिक्षक' } },
+      { label: { en: 'Shivira Desk Hub', hi: 'शिविरा डेस्क' }, href: getSubdomainHref('shivira'), tag: { en: 'Desk', hi: 'डेस्क' } },
+    ],
+  },
+  'sd-ict': {
+    title: {
+      en: 'ShalaDarpan Smart ICT Lab Auto Helper & Log PDF',
+      hi: 'शाला दर्पण स्मार्ट ICT लैब ऑटो हेल्पर एवं लॉग PDF',
+    },
+    seoDesc: {
+      en: 'Prepare daily ShalaDarpan Smart ICT Lab & Smart Classroom entry batches, copy safe autofill helper scripts, and export signed ICT Lab Register PDFs.',
+      hi: 'शाला दर्पण स्मार्ट ICT लैब व स्मार्ट क्लास दैनिक प्रविष्टि बैच, हेल्पर स्क्रिप्ट और हस्ताक्षरित ICT लॉग रजिस्टर PDF तैयार करें।',
+    },
+    schemaType: 'WebApplication',
+    departmentRef: { en: 'ShalaDarpan Smart Classroom / ICT Lab Daily Reporting', hi: 'शाला दर्पण स्मार्ट क्लासरूम / ICT लैब दैनिक रिपोर्टिंग' },
+    overviewEn: [
+      'Schools equipped with Smart Classrooms and ICT Labs in Rajasthan must update daily ICT usage logs, active computer/interactive panel status, and class-wise digital periods on the ShalaDarpan portal. Preparing accurate staging data offline before logging in prevents portal session timeouts.',
+      'This tool lets ICT In-charges stage daily lab entries, generate a transparent browser console autofill snippet for authorized ShalaDarpan sessions, and print a physical ICT Lab Usage Register PDF for inspection.',
+    ],
+    overviewHi: [
+      'राजस्थान के स्मार्ट क्लासरूम एवं ICT लैब युक्त विद्यालयों को शाला दर्पण पोर्टल पर दैनिक ICT उपयोग, स्मार्ट बोर्ड व कंप्यूटर स्थिति और कक्षावार डिजिटल कालांश दर्ज करने होते हैं। लॉगिन से पहले ऑफ़लाइन डेटा तैयार करने से पोर्टल टाइमआउट की समस्या से बचा जा सकता है।',
+      'यह टूल ICT प्रभारी को दैनिक प्रविष्टि तैयार करने, पारदर्शी ऑटो-फ़िल हेल्पर स्क्रिप्ट कॉपी करने और भौतिक ICT लैब रजिस्टर PDF प्रिंट करने की सुविधा देता है।',
+    ],
+    prereqEn: [
+      'Active Smart Classroom / ICT Lab period schedule, teacher name, and functional hardware counts.',
+      'Authorized ShalaDarpan school login session (never share passwords on any third-party site).',
+    ],
+    prereqHi: [
+      'सक्रिय स्मार्ट क्लास/ICT लैब कालांश विवरण, शिक्षक नाम व कार्यशील उपकरण संख्या।',
+      'अधिकृत शाला दर्पण विद्यालय लॉगिन सत्र (कभी भी किसी बाहरी साइट पर पासवर्ड साझा न करें)।',
+    ],
+    steps: [
+      {
+        heading: { en: 'Step 1: Stage Daily Smart ICT Class Sessions', hi: 'चरण 1: दैनिक स्मार्ट ICT सत्र डेटा भरें' },
+        body: {
+          en: 'Enter Date, Class, Subject, Digital Content Topic, Student Count, and Teacher Name (synced from Local DB).',
+          hi: 'दिनांक, कक्षा, विषय, डिजिटल विषय-वस्तु, छात्र संख्या और शिक्षक नाम (लोकल डेटाबेस से सिंक) दर्ज करें।',
+        },
+      },
+      {
+        heading: { en: 'Step 2: Copy Transparent Helper Script or Verify Table', hi: 'चरण 2: हेल्पर स्क्रिप्ट कॉपी करें या तालिका जांचें' },
+        body: {
+          en: 'Review the clean, readable helper snippet generated from your staged rows and verify every entry before submitting on ShalaDarpan.',
+          hi: 'अपने डेटा से बनी पारदर्शी हेल्पर स्क्रिप्ट जांचें और शाला दर्पण पर प्रविष्टि से पूर्व हर पंक्ति का सत्यापन करें।',
+        },
+      },
+      {
+        heading: { en: 'Step 3: Print Signed Physical ICT Lab Register PDF', hi: 'चरण 3: हस्ताक्षरित ICT लैब रजिस्टर PDF निकालें' },
+        body: {
+          en: 'Export the ICT Lab Daily Log PDF with ICT In-charge and Principal signatures for school inspection records.',
+          hi: 'निरीक्षण अभिलेख हेतु ICT प्रभारी व प्रधानाचार्य हस्ताक्षर सहित दैनिक लॉग PDF डाउनलोड करें।',
+        },
+      },
+    ],
+    rulesEn: [
+      'ShalaSahayak never asks for ShalaDarpan passwords or OTPs—all scripts run transparently only in your own authorized browser tab.',
+      'Always click final Save/Submit manually on official portals after verifying autofilled values.',
+    ],
+    rulesHi: [
+      'शाला सहायक कभी भी शाला दर्पण पासवर्ड या OTP नहीं माँगता।',
+      'आधिकारिक पोर्टल पर ऑटो-फ़िल मानों की जाँच के बाद ही स्वयं अंतिम Save/Submit करें।',
+    ],
+    faqs: [
+      {
+        question: { en: 'Does this tool need my ShalaDarpan login ID or password?', hi: 'क्या इस टूल को मेरी शाला दर्पण आईडी या पासवर्ड चाहिए?' },
+        answer: {
+          en: 'Never. All staging tables and helper scripts are created locally in your browser without requiring any government login credentials.',
+          hi: 'कभी नहीं। सभी बैच तालिकाएँ व हेल्पर स्क्रिप्ट पूरी तरह आपके ब्राउज़र में बिना किसी पासवर्ड के तैयार होती हैं।',
+        },
+      },
+      {
+        question: { en: 'Can I also export a printed ICT Lab Register for physical inspection?', hi: 'क्या मैं भौतिक निरीक्षण हेतु ICT लैब रजिस्टर PDF प्रिंट कर सकता हूँ?' },
+        answer: {
+          en: 'Yes, click PDF Download or Hindi Print to get a ready-to-file inspection log.',
+          hi: 'हाँ, एक क्लिक में निरीक्षण-योग्य ICT लॉग PDF या हिंदी प्रिंट प्राप्त होता है।',
+        },
+      },
+    ],
+    related: [
+      { label: { en: 'SD Staff Attendance Auto', hi: 'स्टाफ़ उपस्थिति ऑटो' }, href: getWorkspaceHref('sd-attendance'), tag: { en: 'SD Tools', hi: 'शालादर्पण' } },
+      { label: { en: 'SD Marks Auto Update', hi: 'अंक ऑटो अपडेट' }, href: getWorkspaceHref('sd-marks'), tag: { en: 'SD Tools', hi: 'शालादर्पण' } },
+      { label: { en: 'SD Admission Auto Filler', hi: 'प्रवेश ऑटो फ़िलर' }, href: getWorkspaceHref('sd-admission'), tag: { en: 'SD Tools', hi: 'शालादर्पण' } },
+      { label: { en: 'SD Tools Desk', hi: 'शालादर्पण टूल्स' }, href: getSubdomainHref('tools'), tag: { en: 'Desk', hi: 'डेस्क' } },
+    ],
+  },
+  'sd-attendance': {
+    title: {
+      en: 'ShalaDarpan Staff Attendance Auto Helper & Daily Register PDF',
+      hi: 'शाला दर्पण कार्मिक उपस्थिति ऑटो हेल्पर एवं दैनिक रजिस्टर PDF',
+    },
+    seoDesc: {
+      en: 'Mark daily staff Present, CL, PL, Official Duty, or Training status from your Local Staff DB, copy ShalaDarpan autofill script, and print Daily Attendance PDF.',
+      hi: 'लोकल डेटाबेस से दैनिक कार्मिक उपस्थिति (उपस्थित, CL, PL, राजकीय कार्य) तैयार कर शाला दर्पण हेल्पर स्क्रिप्ट व दैनिक रजिस्टर PDF निकालें।',
+    },
+    schemaType: 'WebApplication',
+    departmentRef: { en: 'ShalaDarpan Daily Staff Attendance Module', hi: 'शाला दर्पण दैनिक कार्मिक उपस्थिति मॉड्यूल' },
+    overviewEn: [
+      'Every morning before the ShalaDarpan attendance deadline, schools mark Present, CL, PL, Medical, Official Duty, or Training status for all posted staff. Using your synced Local Data Hub roster, you can mark exceptions in seconds, generate a clean batch helper script, and archive a daily signed Staff Attendance Sheet PDF.',
+    ],
+    overviewHi: [
+      'प्रत्येक कार्यदिवस पर शाला दर्पण पर निर्धारित समय से पूर्व सभी कार्मिकों की उपस्थिति (Present, CL, PL, राजकीय कार्य, प्रशिक्षण आदि) दर्ज करनी होती है। लोकल डेटाबेस से जुड़े इस टूल द्वारा आप सेकंडों में उपस्थिति सूची, हेल्पर स्क्रिप्ट और दैनिक हस्ताक्षरित शीट PDF तैयार कर सकते हैं।',
+    ],
+    prereqEn: [
+      'Staff list imported in Local Data Hub (Employee ID, Name, Post).',
+      'Approved daily leave / official duty applications.',
+    ],
+    prereqHi: [
+      'लोकल डेटाबेस हब में इम्पोर्ट की गई कार्मिक सूची।',
+      'दैनिक स्वीकृत अवकाश व राजकीय कार्य आवेदन।',
+    ],
+    steps: [
+      {
+        heading: { en: 'Step 1: Sync School Staff Roster', hi: 'चरण 1: विद्यालय कार्मिक सूची सिंक करें' },
+        body: {
+          en: 'All staff members default to Present; toggle only the staff on CL, PL, Medical, or Official Duty.',
+          hi: 'सभी कार्मिक डिफ़ॉल्ट रूप से उपस्थित रहते हैं; केवल अवकाश या राजकीय कार्य पर रहे कार्मिकों की स्थिति बदलें।',
+        },
+      },
+      {
+        heading: { en: 'Step 2: Copy Helper Script & Verify on ShalaDarpan', hi: 'चरण 2: हेल्पर स्क्रिप्ट कॉपी कर शाला दर्पण पर सत्यापित करें' },
+        body: {
+          en: 'Copy the clean attendance helper script for your authorized ShalaDarpan Staff Attendance tab and verify every row before locking.',
+          hi: 'अपने अधिकृत शाला दर्पण टैब हेतु उपस्थिति हेल्पर स्क्रिप्ट कॉपी करें और लॉक करने से पूर्व मिलान करें।',
+        },
+      },
+      {
+        heading: { en: 'Step 3: Export Daily Attendance Register PDF', hi: 'चरण 3: दैनिक उपस्थिति रजिस्टर PDF डाउनलोड करें' },
+        body: {
+          en: 'Save or print the dated Staff Attendance PDF with Principal sign-off.',
+          hi: 'संस्थाप्रधान हस्ताक्षर सहित दिनांकित दैनिक उपस्थिति PDF सहेजें।',
+        },
+      },
+    ],
+    rulesEn: [
+      'Cross-check Staff Window online leave requests before marking attendance.',
+      'No passwords or login cookies are ever accessed by ShalaSahayak.',
+    ],
+    rulesHi: [
+      'उपस्थिति दर्ज करने से पहले स्टाफ़ विंडो पर ऑनलाइन अवकाश आवेदन अवश्य जांच लें।',
+      'शाला सहायक कभी भी किसी पोर्टल का पासवर्ड या लॉगिन डेटा नहीं मांगता।',
+    ],
+    faqs: [
+      {
+        question: { en: 'Can I mark Official Duty (OD) and Training separately from CL?', hi: 'क्या मैं राजकीय कार्य (OD) व प्रशिक्षण को CL से अलग चिह्नित कर सकता हूँ?' },
+        answer: {
+          en: 'Yes. Each employee row supports Present, CL, PL, Medical, Official Duty, and Training statuses.',
+          hi: 'हाँ। प्रत्येक कार्मिक के लिए Present, CL, PL, Medical, Official Duty और Training विकल्प उपलब्ध हैं।',
+        },
+      },
+      {
+        question: { en: 'Where do I upload my school staff list once?', hi: 'विद्यालय की स्टाफ़ सूची एक बार कहाँ अपलोड करनी है?' },
+        answer: {
+          en: 'Upload your Excel/CSV file once in the Local Data Hub (`DB` button in the top bar) and it automatically syncs here.',
+          hi: 'ऊपर दिए गए DB (लोकल डेटाबेस हब) में एक बार एक्सेल/CSV अपलोड करें और वह यहाँ स्वतः लोड हो जाएगी।',
+        },
+      },
+    ],
+    related: [
+      { label: { en: 'Local Data Hub & Parser', hi: 'लोकल डेटाबेस हब' }, href: getWorkspaceHref('data-hub'), tag: { en: 'Data', hi: 'डेटा' } },
+      { label: { en: 'Official Application Maker', hi: 'प्रार्थना-पत्र मेकर' }, href: getWorkspaceHref('application-maker'), tag: { en: 'Useful', hi: 'उपयोगी' } },
+      { label: { en: 'SD Smart ICT Auto', hi: 'स्मार्ट ICT ऑटो' }, href: getWorkspaceHref('sd-ict'), tag: { en: 'SD Tools', hi: 'शालादर्पण' } },
+      { label: { en: 'Staff Window Leave Guide', hi: 'स्टाफ विंडो अवकाश गाइड' }, href: '/guide/staff-window-online-cl-pl-leave.html', tag: { en: 'Guide', hi: 'गाइड' } },
+    ],
+  },
+  'sd-marks': {
+    title: {
+      en: 'ShalaDarpan Exam Marks Auto Update Helper & Green Sheet PDF',
+      hi: 'शाला दर्पण परीक्षा अंक ऑटो अपडेट हेल्पर एवं ग्रीन शीट PDF',
+    },
+    seoDesc: {
+      en: 'Stage class-wise exam & sessional marks from your Local Student DB, copy ShalaDarpan marks autofill script, and print signed Verification Green Sheet PDFs.',
+      hi: 'लोकल डेटाबेस से कक्षावार परीक्षा व सत्रांक तैयार कर शाला दर्पण अंक ऑटो अपडेट स्क्रिप्ट व हस्ताक्षरित सत्यापन शीट PDF निकालें।',
+    },
+    schemaType: 'WebApplication',
+    departmentRef: { en: 'ShalaDarpan Result & Sessional Marks Entry Protocol', hi: 'शाला दर्पण परीक्षा परिणाम एवं सत्रांक प्रविष्टि निर्देश' },
+    overviewEn: [
+      'Entering Test-1, Test-2, Half-Yearly, Annual, or Board Sessional marks for 40–60 students per class directly on a slow portal often leads to dropped entries or accidental typos. Staging your marks cleanly offline with ShalaSahayak lets subject teachers double-check totals, mark Absent (-1/AB) properly instead of zero, generate a transparent batch helper script, and print a signed hard-copy verification sheet before locking ShalaDarpan.',
+    ],
+    overviewHi: [
+      'प्रथम/द्वितीय परख, अर्द्धवार्षिक, वार्षिक अथवा बोर्ड सत्रांक की प्रविष्टि सीधे धीमे पोर्टल पर करने से कई बार सत्र समाप्त होने या टाइपिंग त्रुटि का जोखिम रहता है। शाला सहायक पर ऑफ़लाइन अंक तैयार कर विषय अध्यापक पूर्ण मिलान कर सकते हैं, अनुपस्थित छात्रों को सही चिह्नित कर सकते हैं और हस्ताक्षरित सत्यापन शीट PDF निकाल सकते हैं।',
+    ],
+    prereqEn: [
+      'Class-wise student roster imported in Local Data Hub (SR No, Roll No, Name).',
+      'Evaluated subject answer-sheet award list.',
+    ],
+    prereqHi: [
+      'लोकल डेटाबेस हब में कक्षावार विद्यार्थी सूची (SR No, रोल नंबर, नाम)।',
+      'मूल्यांकित विषयवार अंक तालिका (Award List)।',
+    ],
+    steps: [
+      {
+        heading: { en: 'Step 1: Sync Class Students from Local DB', hi: 'चरण 1: लोकल डेटाबेस से कक्षा छात्र लोड करें' },
+        body: {
+          en: 'Filter your class and enter Exam Type (Test/Half-Yearly/Annual/Sessional), Subject, and Maximum Marks.',
+          hi: 'कक्षा चुनें तथा परीक्षा प्रकार, विषय और पूर्णांक दर्ज करें।',
+        },
+      },
+      {
+        heading: { en: 'Step 2: Enter Marks & Validate Out-of-Range Entries', hi: 'चरण 2: अंक दर्ज करें व त्रुटि जांचें' },
+        body: {
+          en: 'Enter obtained marks or AB for absent students. The staging table computes percentages and flags any mark exceeding maximum marks automatically.',
+          hi: 'प्राप्तांक या अनुपस्थित (AB) दर्ज करें। सिस्टम स्वतः प्रतिशत निकालता है और पूर्णांक से अधिक अंक होने पर सचेत करता है।',
+        },
+      },
+      {
+        heading: { en: 'Step 3: Print Signed Verification Sheet & Copy Helper Script', hi: 'चरण 3: हस्ताक्षरित सत्यापन शीट PDF व स्क्रिप्ट लें' },
+        body: {
+          en: 'Export the signed PDF award sheet for the school exam file and copy the helper script for your authorized ShalaDarpan Result tab.',
+          hi: 'विद्यालय परीक्षा फ़ाइल हेतु हस्ताक्षरित PDF शीट डाउनलोड करें और शाला दर्पण परिणाम टैब हेतु हेल्पर स्क्रिप्ट कॉपी करें।',
+        },
+      },
+    ],
+    rulesEn: [
+      'Never enter 0 for an absent student—always use the portal’s Absent marking.',
+      'Obtain Class Teacher and Principal verification before Final Lock on ShalaDarpan.',
+    ],
+    rulesHi: [
+      'अनुपस्थित छात्र के लिए कभी भी 0 न भरें—नियमानुसार अनुपस्थित विकल्प ही चुनें।',
+      'शाला दर्पण पर फाइनल लॉक से पूर्व विषय अध्यापक व संस्थाप्रधान द्वारा हार्ड कॉपी का मिलान करें।',
+    ],
+    faqs: [
+      {
+        question: { en: 'Can I calculate exact RBSE divisions and CCE grades from marks?', hi: 'क्या मैं अंकों से सटीक बोर्ड श्रेणी व सीसीई ग्रेड भी निकाल सकता हूँ?' },
+        answer: {
+          en: 'Yes! Use the Exam Percentage & CCE Grade Calculator linked below.',
+          hi: 'हाँ! नीचे दिए गए परीक्षा प्रतिशत व सीसीई ग्रेड कैलकुलेटर का उपयोग करें।',
+        },
+      },
+      {
+        question: { en: 'Is the verification sheet printable in Hindi?', hi: 'क्या सत्यापन शीट हिंदी में प्रिंट हो सकती है?' },
+        answer: {
+          en: 'Yes, click Hindi Print / PDF for Devanagari output.',
+          hi: 'हाँ, हिंदी प्रिंट/PDF बटन से देवनागरी प्रिंट उपलब्ध है।',
+        },
+      },
+    ],
+    related: [
+      { label: { en: 'Exam Percentage & CCE Grade', hi: 'परीक्षा प्रतिशत व ग्रेड' }, href: getCalculatorHref('exam-grade'), tag: { en: 'Calc', hi: 'कैलकुलेटर' } },
+      { label: { en: 'ShalaDarpan Marks Entry Guide', hi: 'अंक प्रविष्टि गाइड' }, href: '/guide/shaladarpan-exam-marks-and-sessional-entry.html', tag: { en: 'Guide', hi: 'गाइड' } },
+      { label: { en: 'SD Admission Auto Filler', hi: 'प्रवेश ऑटो फ़िलर' }, href: getWorkspaceHref('sd-admission'), tag: { en: 'SD Tools', hi: 'शालादर्पण' } },
+      { label: { en: 'SD Tools Desk', hi: 'शालादर्पण टूल्स' }, href: getSubdomainHref('tools'), tag: { en: 'Desk', hi: 'डेस्क' } },
+    ],
+  },
+  'sd-admission': {
+    title: {
+      en: 'ShalaDarpan New Admission Auto Filler & SR Queue PDF',
+      hi: 'शाला दर्पण नवीन प्रवेश ऑटो फ़िलर एवं एसआर कतार PDF',
+    },
+    seoDesc: {
+      en: 'Stage new student admissions from your Local Data Hub Excel/CSV, verify SR No, DOB, Father/Mother names, copy autofill helper script, and print Admission Register PDF.',
+      hi: 'लोकल डेटाबेस से नवीन छात्र प्रवेश विवरण जांचें, ऑटो फ़िलर हेल्पर स्क्रिप्ट कॉपी करें और प्रवेश पंजिका PDF डाउनलोड करें।',
+    },
+    schemaType: 'WebApplication',
+    departmentRef: { en: 'ShalaDarpan New Admission (Praveshotsav) Workflow', hi: 'शाला दर्पण नवीन प्रवेश (प्रवेशोत्सव) प्रक्रिया' },
+    overviewEn: [
+      'During Praveshotsav and new academic session admissions, school operators enter dozens of student profiles—SR Number, Student Name, Father/Mother Name, DOB, Gender, Category, and PEN—into ShalaDarpan. Staging the entire batch cleanly from your Local Data Hub allows you to verify Aadhaar/TC spelling accuracy first, export an Admission Register PDF, and speed up form filling cleanly.',
+    ],
+    overviewHi: [
+      'प्रवेशोत्सव व नए सत्र के दौरान शाला दर्पण पर बड़ी संख्या में नवीन विद्यार्थियों के एसआर नंबर, नाम, माता-पिता का नाम, जन्मतिथि, श्रेणी व PEN दर्ज करने होते हैं। लोकल डेटाबेस से पहले ऑफ़लाइन सत्यापन कर लेने से नाम व जन्मतिथि की त्रुटियाँ नहीं होतीं और प्रवेश पंजिका PDF भी साथ में तैयार हो जाती है।',
+    ],
+    prereqEn: [
+      'Verified Student Admission Form / TC / Birth Certificate details imported into Local Data Hub.',
+      'Allotted School Scholar Register (SR) numbers.',
+    ],
+    prereqHi: [
+      'लोकल डेटाबेस में सत्यापित प्रवेश फॉर्म / टीसी / जन्म प्रमाण-पत्र विवरण।',
+      'विद्यालय द्वारा आवंटित नवीन एसआर (Scholar Register) नंबर।',
+    ],
+    steps: [
+      {
+        heading: { en: 'Step 1: Load Student Admission Queue from Local DB', hi: 'चरण 1: लोकल डेटाबेस से प्रवेश सूची लोड करें' },
+        body: {
+          en: 'Sync new admission records and verify that missing fields (like Mother Name or PEN) remain visibly blank for quick correction.',
+          hi: 'नवीन प्रवेश रिकॉर्ड सिंक करें और किसी भी रिक्त फ़ील्ड (माता का नाम, PEN आदि) की जांच कर लें।',
+        },
+      },
+      {
+        heading: { en: 'Step 2: Copy Autofill Queue Script & Verify', hi: 'चरण 2: ऑटो फ़िलर स्क्रिप्ट कॉपी करें व जांचें' },
+        body: {
+          en: 'Use the generated queue helper on your authorized ShalaDarpan New Admission page and double-check DOB and Category before saving.',
+          hi: 'अधिकृत शाला दर्पण नवीन प्रवेश पृष्ठ पर स्क्रिप्ट का उपयोग करें और सहेजने से पूर्व जन्मतिथि व श्रेणी का मिलान करें।',
+        },
+      },
+      {
+        heading: { en: 'Step 3: Export Admission Summary Register PDF', hi: 'चरण 3: प्रवेश पंजिका सारांश PDF डाउनलोड करें' },
+        body: {
+          en: 'Print the Admission Summary PDF to match against your physical Scholar Register.',
+          hi: 'भौतिक एसआर रजिस्टर से मिलान हेतु प्रवेश सारांश PDF प्रिंट करें।',
+        },
+      },
+    ],
+    rulesEn: [
+      'Always match Student Name and DOB with Aadhaar/TC to avoid future APAAR ID and Board exam correction hurdles.',
+      'Check exact admission cutoff age using the Age & Retirement Calculator.',
+    ],
+    rulesHi: [
+      'भविष्य में अपार आईडी व बोर्ड परीक्षा त्रुटि से बचने हेतु नाम व जन्मतिथि का आधार/टीसी से सटीक मिलान करें।',
+      'न्यूनतम प्रवेश आयु की पुष्टि हेतु आयु कैलकुलेटर का उपयोग करें।',
+    ],
+    faqs: [
+      {
+        question: { en: 'How do I check exact student age for Class 1 / Balvatika admission?', hi: 'कक्षा 1 या बालवाटिका प्रवेश हेतु सटीक आयु कैसे जांचें?' },
+        answer: {
+          en: 'Open the Service Age & Cutoff Calculator linked below and set the reference date to 31 March or 1 April as per the current session circular.',
+          hi: 'नीचे दिए गए आयु कैलकुलेटर में संदर्भ तिथि 31 मार्च या सत्र परिपत्र के अनुसार तिथि चुनकर सटीक आयु निकालें।',
+        },
+      },
+      {
+        question: { en: 'Does the admission helper fill blank columns with fake data?', hi: 'क्या प्रवेश हेल्पर रिक्त कॉलम में कोई काल्पनिक डेटा भरता है?' },
+        answer: {
+          en: 'No. Missing data always stays strictly blank so you never submit wrong student information.',
+          hi: 'नहीं। अनुपस्थित विवरण सदैव रिक्त रहता है ताकि कोई गलत प्रविष्टि न हो।',
+        },
+      },
+    ],
+    related: [
+      { label: { en: 'Age Cutoff Calculator', hi: 'आयु गणना कैलकुलेटर' }, href: getCalculatorHref('age-retirement'), tag: { en: 'Calc', hi: 'कैलकुलेटर' } },
+      { label: { en: 'UDISE+ Progression Guide', hi: 'UDISE+ प्रोग्रेशन गाइड' }, href: '/guide/udise-plus-student-progression-and-pen.html', tag: { en: 'Guide', hi: 'गाइड' } },
+      { label: { en: 'Local Data Hub & Parser', hi: 'लोकल डेटाबेस हब' }, href: getWorkspaceHref('data-hub'), tag: { en: 'Data', hi: 'डेटा' } },
+      { label: { en: 'SD Tools Desk', hi: 'शालादर्पण टूल्स' }, href: getSubdomainHref('tools'), tag: { en: 'Desk', hi: 'डेस्क' } },
+    ],
+  },
+  'invitation-maker': {
+    title: {
+      en: 'School Event Invitation Card Maker (Annual Day, Republic Day & PTM PDF)',
+      hi: 'विद्यालय समारोह निमंत्रण पत्र मेकर (वार्षिकोत्सव, गणतंत्र दिवस व पीटीएम PDF)',
+    },
+    seoDesc: {
+      en: 'Design and print dignified bilingual Rajasthan school invitation cards for Annual Day, Independence/Republic Day, Bhamashah Samman, and PTM in instant PDF.',
+      hi: 'वार्षिकोत्सव, गणतंत्र दिवस, भामाशाह सम्मान एवं अभिभावक बैठक हेतु सुंदर हिंदी/अंग्रेज़ी विद्यालय निमंत्रण पत्र डिज़ाइन कर तुरंत PDF डाउनलोड करें।',
+    },
+    schemaType: 'WebApplication',
+    departmentRef: { en: 'Rajasthan School Cultural & Community Outreach Events', hi: 'राजस्थान विद्यालय सांस्कृतिक समारोह एवं सामुदायिक सहभागिता' },
+    overviewEn: [
+      'Whether hosting Republic Day (26 January), Independence Day (15 August), Annual Function & Bhamashah Samman Samaroh, Farewell, or Parent-Teacher Meetings (PTM), schools need formal, clean invitation cards ready for both WhatsApp sharing and A4/A5 printing without paying DTP operators.',
+      'The ShalaSahayak Invitation Card Maker automatically pulls your School Name and PEEO letterhead from the Local Data Hub, offers clean formal Rajasthan templates with Chief Guest, Presiding Guest, Venue, Date/Time, and RSVP blocks, and exports crisp bilingual print/PDF cards.',
+    ],
+    overviewHi: [
+      'गणतंत्र दिवस, स्वतंत्रता दिवस, वार्षिकोत्सव एवं भामाशाह सम्मान समारोह, विदाई समारोह अथवा अभिभावक बैठक (PTM) के अवसर पर विद्यालयों को व्हाट्सएप साझा करने व प्रिंट निकालने हेतु शालीन निमंत्रण पत्रों की आवश्यकता होती है।',
+      'शाला सहायक निमंत्रण पत्र मेकर लोकल डेटाबेस से विद्यालय नाम स्वतः लेकर मुख्य अतिथि, अध्यक्ष, कार्यक्रम स्थल, दिनांक व दर्शनाभिलाषी विवरण सहित आकर्षक हिंदी/अंग्रेज़ी निमंत्रण कार्ड PDF तैयार कर देता है।',
+    ],
+    prereqEn: [
+      'Event Title, Date, Time, Venue, Chief Guest, and Presiding Guest details.',
+      'School Profile name & contact details.',
+    ],
+    prereqHi: [
+      'समारोह का नाम, दिनांक, समय, स्थान, मुख्य अतिथि व अध्यक्ष के नाम।',
+      'विद्यालय नाम एवं निवेदक विवरण।',
+    ],
+    steps: [
+      {
+        heading: { en: 'Step 1: Pick Event Preset & Language (EN / HI)', hi: 'चरण 1: समारोह प्रकार व भाषा चुनें' },
+        body: {
+          en: 'Choose Annual Function, Republic Day, Independence Day, Bhamashah Samman, or PTM and toggle EN/HI as needed.',
+          hi: 'वार्षिकोत्सव, गणतंत्र दिवस, भामाशाह सम्मान या पीटीएम टेम्पलेट चुनें और अपनी आवश्यकतानुसार हिंदी/अंग्रेज़ी भाषा चुनें।',
+        },
+      },
+      {
+        heading: { en: 'Step 2: Enter Guests, Schedule & School Details', hi: 'चरण 2: अतिथि, समय व विद्यालय विवरण भरें' },
+        body: {
+          en: 'Customize Chief Guest, Special Guests, Program Date, Time, Venue, and Host/Principal name—watch the live card preview update instantly.',
+          hi: 'मुख्य अतिथि, विशिष्ट अतिथि, दिनांक, समय, स्थान व प्रधानाचार्य/स्टाफ़ नाम भरें और लाइव पूर्वावलोकन देखें।',
+        },
+      },
+      {
+        heading: { en: 'Step 3: Print or Download High-Resolution PDF Card', hi: 'चरण 3: हाई-रिज़ॉल्यूशन निमंत्रण कार्ड PDF डाउनलोड करें' },
+        body: {
+          en: 'Export as PDF for WhatsApp community groups or print directly on ivory/parchment card paper.',
+          hi: 'व्हाट्सएप समूहों में भेजने या प्रिंट निकालने हेतु निमंत्रण पत्र PDF डाउनलोड करें।',
+        },
+      },
+    ],
+    rulesEn: [
+      'Follow Rajasthan protocol order when listing elected representatives, SMC Chairperson, and Bhamashahs.',
+    ],
+    rulesHi: [
+      'जनप्रतिनिधियों, एसएमसी अध्यक्ष एवं भामाशाहों के नाम प्रोटोकॉल क्रम में अंकित करें।',
+    ],
+    faqs: [
+      {
+        question: { en: 'Can I make a Hindi invitation card for Bhamashah Samman & Annual Day?', hi: 'क्या मैं भामाशाह सम्मान व वार्षिकोत्सव हेतु हिंदी में निमंत्रण पत्र बना सकता हूँ?' },
+        answer: {
+          en: 'Yes! Switch to Hindi (HI) and use the Hindi Print/PDF button for crisp Devanagari typography.',
+          hi: 'हाँ! हिंदी (HI) मोड में स्पष्ट देवनागरी फ़ॉन्ट के साथ निमंत्रण पत्र PDF प्रिंट किया जा सकता है।',
+        },
+      },
+      {
+        question: { en: 'Is the generated PDF free of watermarks?', hi: 'क्या तैयार PDF बिना किसी वॉटरमार्क के डाउनलोड होता है?' },
+        answer: {
+          en: 'Yes, all ShalaSahayak PDF exports are clean and completely free for Rajasthan schools.',
+          hi: 'हाँ, सभी PDF पूर्णतः स्वच्छ और राजस्थान के विद्यालयों हेतु निःशुल्क हैं।',
+        },
+      },
+    ],
+    related: [
+      { label: { en: 'Official Application Maker', hi: 'प्रार्थना-पत्र मेकर' }, href: getWorkspaceHref('application-maker'), tag: { en: 'Useful', hi: 'उपयोगी' } },
+      { label: { en: 'Shivira Monthly Activities', hi: 'मासिक शिविरा गतिविधियां' }, href: getWorkspaceHref('shivira-activities'), tag: { en: 'Shivira', hi: 'शिविरा' } },
+      { label: { en: 'Local Data Hub & Parser', hi: 'लोकल डेटाबेस हब' }, href: getWorkspaceHref('data-hub'), tag: { en: 'Data', hi: 'डेटा' } },
+      { label: { en: 'Useful Tools Desk', hi: 'उपयोगी टूल्स' }, href: getSubdomainHref('useful'), tag: { en: 'Desk', hi: 'डेस्क' } },
+    ],
+  },
+  'application-maker': {
+    title: {
+      en: 'Official Rajasthan Teacher Application Maker (CL, PL, Medical, Joining, NOC PDF)',
+      hi: 'विभागीय प्रार्थना-पत्र मेकर (CL, PL, मेडिकल, कार्यग्रहण व NOC PDF)',
+    },
+    seoDesc: {
+      en: 'Generate formal Rajasthan Education Department applications for CL, PL, Medical Leave, Joining Report, and NOC auto-filled from Local DB with instant PDF print.',
+      hi: 'लोकल डेटाबेस से ऑटो-फ़िल होकर आकस्मिक अवकाश (CL), PL, मेडिकल, कार्यग्रहण (Joining) व NOC प्रार्थना-पत्र तुरंत PDF में तैयार करें।',
+    },
+    schemaType: 'WebApplication',
+    departmentRef: { en: 'Rajasthan Service Rules (RSR) Official Application Formats', hi: 'राजस्थान सेवा नियम (RSR) आधिकारिक प्रार्थना-पत्र प्रारूप' },
+    overviewEn: [
+      'Even though leave requests are submitted online on ShalaDarpan Staff Window, Rajasthan schools and PEEO offices still require properly formatted signed hard copies for Casual Leave (CL), Privilege Leave (PL), Medical Leave, Joining Reports, and Higher-Education/Passport NOCs in personal files and attendance folders.',
+      'Pick your name from the Local Data Hub, choose the application type, fill in dates and reason, and immediately print a clean, official bilingual letter in standard Rajasthan government office phrasing.',
+    ],
+    overviewHi: [
+      'शाला दर्पण स्टाफ़ विंडो पर ऑनलाइन आवेदन के साथ-साथ व्यक्तिगत पत्रावली व कार्यालय रिकॉर्ड हेतु आकस्मिक अवकाश (CL), उपार्जित अवकाश (PL), चिकित्सा अवकाश, कार्यग्रहण रिपोर्ट (Joining) और NOC के हस्ताक्षरित प्रार्थना-पत्र प्रस्तुत करना आवश्यक होता है।',
+      'लोकल डेटाबेस से अपना नाम चुनें, आवेदन प्रकार व तिथियाँ भरें और मानक विभागीय भाषा में तुरंत प्रिंट-रेडी प्रार्थना-पत्र PDF प्राप्त करें।',
+    ],
+    prereqEn: [
+      'Employee details (auto-filled from Local DB: Name, Post, Employee ID, School).',
+      'Leave start/end dates, headquarters permission requirement, and addressing authority (Principal/PEEO/CBEO).',
+    ],
+    prereqHi: [
+      'कार्मिक विवरण (लोकल डेटाबेस से स्वतः लोड: नाम, पद, Employee ID, विद्यालय)।',
+      'अवकाश प्रारंभ व समाप्ति तिथि, मुख्यालय छोड़ने की अनुमति और अधिकारी पदनाम (प्रधानाचार्य/पीईईओ/सीबीईओ)।',
+    ],
+    steps: [
+      {
+        heading: { en: 'Step 1: Select Application Type & Employee', hi: 'चरण 1: प्रार्थना-पत्र प्रकार व कार्मिक चुनें' },
+        body: {
+          en: 'Pick CL, PL, Medical Leave, Joining Report, or NOC and select your employee record from the Local Data Hub.',
+          hi: 'CL, PL, मेडिकल अवकाश, कार्यग्रहण या NOC चुनें तथा लोकल डेटाबेस से अपना नाम चुनें।',
+        },
+      },
+      {
+        heading: { en: 'Step 2: Enter Dates, Reason & HQ Leave Status', hi: 'चरण 2: तिथियाँ, कारण व मुख्यालय अनुमति भरें' },
+        body: {
+          en: 'Set From/To dates, total days, reason, and whether Headquarters Leave permission is requested.',
+          hi: 'दिनांक से-तक, कुल दिन, कारण तथा मुख्यालय छोड़ने की अनुमति संबंधी विवरण भरें।',
+        },
+      },
+      {
+        heading: { en: 'Step 3: Print or Export Official Application PDF', hi: 'चरण 3: आधिकारिक प्रार्थना-पत्र PDF प्रिंट करें' },
+        body: {
+          en: 'Review the live official letter preview and click Print / PDF to sign and submit to your Principal or PEEO.',
+          hi: 'लाइव पूर्वावलोकन जांचें और हस्ताक्षर कर जमा करने हेतु PDF या हिंदी प्रिंट निकालें।',
+        },
+      },
+    ],
+    rulesEn: [
+      'Always submit the corresponding leave request on ShalaDarpan Staff Window as well.',
+      'Attach Sickness & Fitness certificates when submitting Medical Leave Joining Reports under RSR.',
+    ],
+    rulesHi: [
+      'ऑफ़लाइन पत्र के साथ शाला दर्पण स्टाफ़ विंडो पर भी ऑनलाइन आवेदन अवश्य दर्ज करें।',
+      'चिकित्सा अवकाश के पश्चात कार्यग्रहण के साथ नियमानुसार बीमारी व स्वस्थता प्रमाण-पत्र संलग्न करें।',
+    ],
+    faqs: [
+      {
+        question: { en: 'Does it include proper Hindi official phrasing (सेवा में, श्रीमान प्रधानाचार्य महोदय)?', hi: 'क्या इसमें मानक हिंदी विभागीय प्रारूप (सेवा में, श्रीमान प्रधानाचार्य महोदय) शामिल है?' },
+        answer: {
+          en: 'Yes! Switch to Hindi (HI) for authentic Rajasthan Education Department formal Hindi letter formats.',
+          hi: 'हाँ! हिंदी (HI) मोड में राजस्थान शिक्षा विभाग की मानक शासकीय भाषा में पत्र तैयार होता है।',
+        },
+      },
+      {
+        question: { en: 'Can I read the step-by-step guide for applying CL/PL online on Staff Window?', hi: 'क्या मैं स्टाफ़ विंडो पर ऑनलाइन CL/PL आवेदन की गाइड भी पढ़ सकता हूँ?' },
+        answer: {
+          en: 'Yes, see the Staff Window Leave Guide linked right below.',
+          hi: 'हाँ, नीचे दिए गए स्टाफ़ विंडो अवकाश गाइड लिंक पर क्लिक करें।',
+        },
+      },
+    ],
+    related: [
+      { label: { en: 'Staff Window Online Leave Guide', hi: 'स्टाफ विंडो अवकाश गाइड' }, href: '/guide/staff-window-online-cl-pl-leave.html', tag: { en: 'Guide', hi: 'गाइड' } },
+      { label: { en: 'Invitation Card Maker', hi: 'निमंत्रण पत्र मेकर' }, href: getWorkspaceHref('invitation-maker'), tag: { en: 'Useful', hi: 'उपयोगी' } },
+      { label: { en: 'SD Staff Attendance Auto', hi: 'स्टाफ़ उपस्थिति ऑटो' }, href: getWorkspaceHref('sd-attendance'), tag: { en: 'SD Tools', hi: 'शालादर्पण' } },
+      { label: { en: 'Useful Tools Desk', hi: 'उपयोगी टूल्स' }, href: getSubdomainHref('useful'), tag: { en: 'Desk', hi: 'डेस्क' } },
+    ],
+  },
+  'incharge-lado': {
+    title: {
+      en: 'Lado Protsahan & Rajasthan Scholarship Auto Script & Beneficiary PDF',
+      hi: 'लाडो प्रोत्साहन एवं छात्रवृत्ति ऑटो स्क्रिप्ट व पात्र सूची PDF',
+    },
+    seoDesc: {
+      en: 'Filter eligible girl students and SC/ST/OBC/EWS scholarship beneficiaries from your Local Student DB, copy ShalaDarpan helper script, and export verification PDF.',
+      hi: 'लोकल डेटाबेस से लाडो प्रोत्साहन योजना व छात्रवृत्ति पात्र विद्यार्थियों की सूची फ़िल्टर करें, हेल्पर स्क्रिप्ट कॉपी करें व सत्यापन PDF निकालें।',
+    },
+    schemaType: 'WebApplication',
+    departmentRef: { en: 'Rajasthan Lado Protsahan Yojana & Pre/Post Matric Scholarship', hi: 'राजस्थान लाडो प्रोत्साहन योजना एवं पूर्व/उत्तर मैट्रिक छात्रवृत्ति' },
+    overviewEn: [
+      'Scholarship and Scheme In-charges in Rajasthan schools manage multiple welfare schemes simultaneously—including Lado Protsahan Yojana (for girl students across milestone classes), Pre-Matric / Post-Matric SC/ST/OBC/MBC/EWS Scholarships, and Gargi/Balika Protsahan lists. Manually scanning hundreds of SR register rows by Gender, Category, and Class wastes days and risks missing eligible students.',
+      'This tool connects directly to your Local Data Hub student database, filters eligible beneficiaries by scheme rules automatically, highlights missing PEN/Aadhaar/Jan-Aadhaar blanks transparently, generates a clean staging helper script, and exports a signed Beneficiary Verification Register PDF.',
+    ],
+    overviewHi: [
+      'राजस्थान के विद्यालयों में छात्रवृत्ति एवं योजना प्रभारी को लाडो प्रोत्साहन योजना, पूर्व/उत्तर मैट्रिक छात्रवृत्ति (SC/ST/OBC/MBC/EWS) और बालिका प्रोत्साहन जैसी योजनाओं के पात्र विद्यार्थियों का चयन करना होता है।',
+      'यह टूल लोकल डेटाबेस से लिंग, श्रेणी और कक्षा के आधार पर पात्र विद्यार्थियों की सूची स्वतः फ़िल्टर करता है, अधूरे अभिलेख दिखाता है और हस्ताक्षरित सत्यापन सूची PDF तैयार करता है।',
+    ],
+    prereqEn: [
+      'Student database imported in Local Data Hub with Gender, Category, Class, DOB, and PEN/Aadhaar columns.',
+      'Scheme-specific eligibility criteria (Class milestone / Category).',
+    ],
+    prereqHi: [
+      'लोकल डेटाबेस हब में इम्पोर्ट विद्यार्थी सूची (लिंग, श्रेणी, कक्षा, जन्मतिथि, PEN)।',
+      'योजना की निर्धारित पात्रता शर्तें (कक्षा व श्रेणी)।',
+    ],
+    steps: [
+      {
+        heading: { en: 'Step 1: Sync Student Database & Select Scheme Filter', hi: 'चरण 1: छात्र डेटाबेस सिंक कर योजना फ़िल्टर चुनें' },
+        body: {
+          en: 'Choose Lado Protsahan (Girl Students) or Scholarship Category filter (SC, ST, OBC, MBC, EWS, Minority) and target classes.',
+          hi: 'लाडो प्रोत्साहन (बालिका छात्र) या छात्रवृत्ति श्रेणी (SC, ST, OBC, MBC, EWS) तथा लक्षित कक्षा चुनें।',
+        },
+      },
+      {
+        heading: { en: 'Step 2: Audit Blank PEN / Missing Fields', hi: 'चरण 2: रिक्त PEN व दस्तावेज़ सत्यापन जांचें' },
+        body: {
+          en: 'Spot students whose PEN or Aadhaar field is blank so parents can be informed before the portal closing date.',
+          hi: 'जिन छात्रों का PEN या दस्तावेज़ कॉलम रिक्त है उन्हें तुरंत पहचानकर पोर्टल अंतिम तिथि से पूर्व पूर्ण करवाएँ।',
+        },
+      },
+      {
+        heading: { en: 'Step 3: Copy Helper Script & Export Verification Register PDF', hi: 'चरण 3: हेल्पर स्क्रिप्ट कॉपी करें व सत्यापन PDF निकालें' },
+        body: {
+          en: 'Download the Scheme Beneficiary Verification Register PDF with In-charge and Principal signatures.',
+          hi: 'प्रभारी व संस्थाप्रधान हस्ताक्षर सहित पात्र विद्यार्थी सत्यापन सूची PDF डाउनलोड करें।',
+        },
+      },
+    ],
+    rulesEn: [
+      'Verify Jan-Aadhaar authentication and bank account seeding before final portal forwarding.',
+      'Any missing fields in your uploaded spreadsheet stay strictly blank for audit safety.',
+    ],
+    rulesHi: [
+      'पोर्टल पर अंतिम अग्रेषण से पूर्व जन-आधार प्रमाणीकरण व बैंक खाता सीडिंग की जाँच अवश्य करें।',
+      'अपलोड शीट में अनुपस्थित कॉलम पूर्णतः रिक्त रहते हैं।',
+    ],
+    faqs: [
+      {
+        question: { en: 'How does the filter identify eligible Lado / girl scholarship beneficiaries?', hi: 'यह फ़िल्टर लाडो व बालिका छात्रवृत्ति पात्रों की पहचान कैसे करता है?' },
+        answer: {
+          en: 'It reads the Gender, Class, and Category columns from your Local Data Hub student records and isolates matching students instantaneously.',
+          hi: 'यह लोकल डेटाबेस के लिंग, कक्षा व श्रेणी कॉलम पढ़कर पात्र छात्राओं की सूची तुरंत अलग कर देता है।',
+        },
+      },
+      {
+        question: { en: 'Can I export the eligible student list to CSV and PDF?', hi: 'क्या मैं पात्र सूची को CSV और PDF दोनों में निर्यात कर सकता हूँ?' },
+        answer: {
+          en: 'Yes, both direct PDF download, Hindi Print, and CSV export are built in.',
+          hi: 'हाँ, PDF, हिंदी प्रिंट और CSV तीनों सुविधाएँ उपलब्ध हैं।',
+        },
+      },
+    ],
+    related: [
+      { label: { en: 'FTB / Library Demand Register', hi: 'FTB / पुस्तकालय रजिस्टर' }, href: getWorkspaceHref('incharge-ftb'), tag: { en: 'Incharge', hi: 'प्रभारी' } },
+      { label: { en: 'UDISE+ & Transport Voucher', hi: 'UDISE+ / ट्रांसपोर्ट वाउचर' }, href: getWorkspaceHref('incharge-udise'), tag: { en: 'Incharge', hi: 'प्रभारी' } },
+      { label: { en: 'Local Data Hub & Parser', hi: 'लोकल डेटाबेस हब' }, href: getWorkspaceHref('data-hub'), tag: { en: 'Data', hi: 'डेटा' } },
+      { label: { en: 'Incharge Desk Hub', hi: 'कार्य प्रभारी डेस्क' }, href: getSubdomainHref('incharge'), tag: { en: 'Desk', hi: 'डेस्क' } },
+    ],
+  },
+  'incharge-ftb': {
+    title: {
+      en: 'Free Textbook (FTB) & School Library Demand Register PDF',
+      hi: 'निःशुल्क पाठ्यपुस्तक (FTB) एवं पुस्तकालय मांग रजिस्टर PDF',
+    },
+    seoDesc: {
+      en: 'Auto-calculate class-wise Rajasthan Free Textbook (FTB) demand from Local DB enrollment minus old stock return, and export signed FTB/Library Register PDFs.',
+      hi: 'लोकल डेटाबेस नामांकन व पुराने स्टॉक मिलान से कक्षावार निःशुल्क पाठ्यपुस्तक (FTB) मांग व पुस्तकालय रजिस्टर PDF स्वतः तैयार करें।',
+    },
+    schemaType: 'WebApplication',
+    departmentRef: { en: 'Rajasthan State Textbook Board (RSTB) & ShalaDarpan FTB Module', hi: 'राजस्थान राज्य पाठ्यपुस्तक मंडल (RSTB) एवं शाला दर्पण FTB मॉड्यूल' },
+    overviewEn: [
+      'Every academic year, FTB In-charges reconcile previous-year returned books (50% usable stock rule for Classes IV–XII) against projected class-wise enrollment to lock Free Textbook Demand on ShalaDarpan and collect books from the Nodal Centre. Accurate net demand prevents shortages or excess stock objections.',
+      'This tool reads class-wise enrollment counts directly from your Local Data Hub, subtracts usable old stock, calculates net new sets required per class, tracks library book stock, and exports an official Nodal Demand & Distribution Register PDF.',
+    ],
+    overviewHi: [
+      'प्रत्येक सत्र में FTB प्रभारी को गत वर्ष के उपयोगी पुराने स्टॉक का समायोजन कर कक्षावार नामांकन के अनुसार शाला दर्पण पर निःशुल्क पाठ्यपुस्तक मांग लॉक करनी होती है तथा नोडल केंद्र से पुस्तकें प्राप्त करनी होती हैं।',
+      'यह टूल लोकल डेटाबेस से कक्षावार नामांकन लेकर पुराना स्टॉक घटाते हुए शुद्ध नई मांग स्वतः निकालता है और नोडल मांग व वितरण रजिस्टर PDF तैयार करता है।',
+    ],
+    prereqEn: [
+      'Class-wise enrollment (auto-tallied from Local Data Hub).',
+      'Usable returned old textbook count per class.',
+    ],
+    prereqHi: [
+      'कक्षावार नामांकन (लोकल डेटाबेस से स्वतः गणना)।',
+      'कक्षावार प्राप्त उपयोगी पुरानी पुस्तकों की संख्या।',
+    ],
+    steps: [
+      {
+        heading: { en: 'Step 1: Auto-Tally Class-wise Enrollment', hi: 'चरण 1: कक्षावार नामांकन स्वतः जोड़ें' },
+        body: {
+          en: 'Pull current class counts from Local DB or enter projected next-session enrollment manually.',
+          hi: 'लोकल डेटाबेस से कक्षावार नामांकन लोड करें या आगामी सत्र का अनुमानित नामांकन भरें।',
+        },
+      },
+      {
+        heading: { en: 'Step 2: Enter Usable Old Stock & Verify Net Demand', hi: 'चरण 2: उपयोगी पुराना स्टॉक भरें व शुद्ध मांग देखें' },
+        body: {
+          en: 'Enter returned usable sets for each class; Net New Demand (Enrollment − Old Stock) updates automatically.',
+          hi: 'प्रत्येक कक्षा का उपयोगी पुराना स्टॉक दर्ज करें; शुद्ध नई मांग स्वतः गणना हो जाएगी।',
+        },
+      },
+      {
+        heading: { en: 'Step 3: Export FTB Nodal Demand & Distribution PDF', hi: 'चरण 3: FTB मांग व वितरण रजिस्टर PDF निकालें' },
+        body: {
+          en: 'Download the signed PDF to submit at your PEEO/Nodal Textbook Centre and match ShalaDarpan FTB entries.',
+          hi: 'नोडल केंद्र पर जमा करने व शाला दर्पण FTB प्रविष्टि से मिलान हेतु हस्ताक्षरित PDF डाउनलोड करें।',
+        },
+      },
+    ],
+    rulesEn: [
+      'Classes I–III receive 100% new textbooks (workbooks), while higher classes reuse serviceable returned copies per RSTB norms.',
+      'Update student-wise distribution date on ShalaDarpan FTB module promptly after distribution.',
+    ],
+    rulesHi: [
+      'कक्षा 1 से 3 हेतु 100% नई पुस्तकें मिलती हैं जबकि उच्च कक्षाओं में उपयोगी पुरानी पुस्तकों का समायोजन किया जाता है।',
+      'वितरण के तुरंत बाद शाला दर्पण FTB मॉड्यूल में छात्रवार वितरण अपडेट करें।',
+    ],
+    faqs: [
+      {
+        question: { en: 'Does the FTB calculator automatically compute Net Demand?', hi: 'क्या FTB कैलकुलेटर शुद्ध नई मांग स्वतः निकालता है?' },
+        answer: {
+          en: 'Yes. It subtracts usable returned old stock from projected enrollment for every class and computes grand totals automatically.',
+          hi: 'हाँ। यह प्रत्येक कक्षा के नामांकन में से पुराना उपयोगी स्टॉक घटाकर शुद्ध नई मांग और महायोग स्वतः निकालता है।',
+        },
+      },
+      {
+        question: { en: 'Can I use this for School Library stock records too?', hi: 'क्या इसका उपयोग विद्यालय पुस्तकालय स्टॉक रिकॉर्ड के लिए भी किया जा सकता है?' },
+        answer: {
+          en: 'Yes, the workspace includes FTB & Library stock fields with instant PDF/CSV export.',
+          hi: 'हाँ, इसमें FTB व पुस्तकालय स्टॉक दोनों का PDF/CSV निर्यात उपलब्ध है।',
+        },
+      },
+    ],
+    related: [
+      { label: { en: 'Lado / Scholarship Auto Script', hi: 'लाडो / छात्रवृत्ति ऑटो' }, href: getWorkspaceHref('incharge-lado'), tag: { en: 'Incharge', hi: 'प्रभारी' } },
+      { label: { en: 'UDISE+ & Transport Voucher', hi: 'UDISE+ / ट्रांसपोर्ट वाउचर' }, href: getWorkspaceHref('incharge-udise'), tag: { en: 'Incharge', hi: 'प्रभारी' } },
+      { label: { en: 'Local Data Hub & Parser', hi: 'लोकल डेटाबेस हब' }, href: getWorkspaceHref('data-hub'), tag: { en: 'Data', hi: 'डेटा' } },
+      { label: { en: 'Incharge Desk Hub', hi: 'कार्य प्रभारी डेस्क' }, href: getSubdomainHref('incharge'), tag: { en: 'Desk', hi: 'डेस्क' } },
+    ],
+  },
+  'incharge-udise': {
+    title: {
+      en: 'UDISE+ PEN Audit & Rajasthan Transport Voucher Eligibility PDF',
+      hi: 'UDISE+ PEN जांच एवं राजस्थान ट्रांसपोर्ट वाउचर पात्रता PDF',
+    },
+    seoDesc: {
+      en: 'Audit missing UDISE+ Student PEN/APAAR fields and auto-filter Rajasthan Transport Voucher eligible students by class and distance (>1km / >2km / >5km) to PDF.',
+      hi: 'लोकल डेटाबेस से अधूरे UDISE+ PEN की जांच करें और दूरी मानक (>1 किमी / >2 किमी / >5 किमी) के अनुसार ट्रांसपोर्ट वाउचर पात्र सूची PDF निकालें।',
+    },
+    schemaType: 'WebApplication',
+    departmentRef: { en: 'RCScE UDISE+ PEN & Rajasthan Transport Voucher Scheme', hi: 'RCScE UDISE+ PEN एवं राजस्थान ट्रांसपोर्ट वाउचर योजना' },
+    overviewEn: [
+      'UDISE+ and Transport Voucher In-charges must verify two critical student datasets every session: ensuring 100% of enrolled students have valid 11-digit National PEN / APAAR readiness on UDISE+, and identifying rural students eligible for the Rajasthan Transport Voucher Scheme based on official residence-to-school distance norms (Classes I–V > 1 km, Classes VI–VIII > 2 km, and rural Girls in Classes IX–XII > 5 km).',
+      'Connected directly to your Local Data Hub, this tool runs an instant blank-PEN audit and automatically filters Transport Voucher eligible students along with daily attendance entitlement and signed Verification PDF export.',
+    ],
+    overviewHi: [
+      'यू-डाइस+ एवं ट्रांसपोर्ट वाउचर प्रभारी को प्रत्येक सत्र में दो महत्वपूर्ण कार्य करने होते हैं: शत-प्रतिशत विद्यार्थियों के 11-अंकीय नेशनल कोड (PEN) व अपार तैयारियों का सत्यापन तथा दूरी मानकों (कक्षा 1–5 > 1 किमी, कक्षा 6–8 > 2 किमी, ग्रामीण बालिकाएँ कक्षा 9–12 > 5 किमी) के अनुसार ट्रांसपोर्ट वाउचर पात्र सूची बनाना।',
+      'लोकल डेटाबेस से जुड़ा यह टूल तुरंत रिक्त PEN की जांच करता है और ट्रांसपोर्ट वाउचर पात्र छात्रों की हस्ताक्षरित सत्यापन सूची PDF तैयार करता है।',
+    ],
+    prereqEn: [
+      'Student records imported in Local Data Hub with Class, Gender, PEN/Aadhaar, and Distance (km) columns.',
+    ],
+    prereqHi: [
+      'लोकल डेटाबेस में इम्पोर्ट छात्र सूची (कक्षा, लिंग, PEN/आधार एवं निवास से दूरी किमी में)।',
+    ],
+    steps: [
+      {
+        heading: { en: 'Step 1: Sync Student Roster & Run PEN Completeness Audit', hi: 'चरण 1: छात्र सूची सिंक कर PEN ऑडिट चलाएँ' },
+        body: {
+          en: 'Inspect how many students have valid PEN entries versus blank/missing PEN fields needing immediate UDISE+ lookup.',
+          hi: 'तुरंत देखें कि कितने छात्रों का PEN दर्ज है और किन छात्रों का PEN कॉलम रिक्त है।',
+        },
+      },
+      {
+        heading: { en: 'Step 2: Apply Rajasthan Transport Voucher Distance Norms', hi: 'चरण 2: ट्रांसपोर्ट वाउचर दूरी मानक लागू करें' },
+        body: {
+          en: 'Filter eligible students automatically by class tier (>1 km Primary, >2 km Upper Primary, >5 km Senior Girls) and verify distance certificates.',
+          hi: 'कक्षा स्तर के अनुसार दूरी मानक लागू कर पात्र विद्यार्थियों की सूची जांचें।',
+        },
+      },
+      {
+        heading: { en: 'Step 3: Export Audit & Eligibility Register PDF', hi: 'चरण 3: ऑडिट व पात्रता रजिस्टर PDF डाउनलोड करें' },
+        body: {
+          en: 'Download the signed PDF or CSV register for SMC approval and ShalaDarpan Transport Voucher entry.',
+          hi: 'एसएमसी अनुमोदन व शाला दर्पण प्रविष्टि हेतु हस्ताक्षरित PDF या CSV डाउनलोड करें।',
+        },
+      },
+    ],
+    rulesEn: [
+      'Distance eligibility follows Rajasthan School Education Council (RCScE) Transport Voucher circulars (verify latest rural-area conditions).',
+      'Missing Distance or PEN fields remain strictly blank until entered in your source data.',
+    ],
+    rulesHi: [
+      'दूरी पात्रता राजस्थान स्कूल शिक्षा परिषद (RCScE) के नवीनतम ट्रांसपोर्ट वाउचर परिपत्र के अधीन होती है।',
+      'अपलोड डेटा में अनुपस्थित दूरी या PEN फ़ील्ड पूर्णतः रिक्त रहते हैं।',
+    ],
+    faqs: [
+      {
+        question: { en: 'What are the standard distance thresholds for Rajasthan Transport Voucher?', hi: 'राजस्थान ट्रांसपोर्ट वाउचर योजना के मानक दूरी नियम क्या हैं?' },
+        answer: {
+          en: 'Typically >1 km for Classes I–V, >2 km for Classes VI–VIII, and >5 km for rural girl students in Classes IX–XII where no nearer government school exists.',
+          hi: 'सामान्यतः कक्षा 1–5 हेतु 1 किमी से अधिक, कक्षा 6–8 हेतु 2 किमी से अधिक और ग्रामीण क्षेत्र की कक्षा 9–12 की बालिकाओं हेतु 5 किमी से अधिक दूरी।',
+        },
+      },
+      {
+        question: { en: 'Can I read the complete UDISE+ Progression & PEN Import guide?', hi: 'क्या मैं संपूर्ण UDISE+ प्रोग्रेशन और PEN इम्पोर्ट गाइड पढ़ सकता हूँ?' },
+        answer: {
+          en: 'Yes, click the UDISE+ Progression Guide linked below.',
+          hi: 'हाँ, नीचे दिए गए UDISE+ प्रोग्रेशन गाइड लिंक पर क्लिक करें।',
+        },
+      },
+    ],
+    related: [
+      { label: { en: 'UDISE+ Progression Guide', hi: 'UDISE+ प्रोग्रेशन गाइड' }, href: '/guide/udise-plus-student-progression-and-pen.html', tag: { en: 'Guide', hi: 'गाइड' } },
+      { label: { en: 'Lado / Scholarship Auto Script', hi: 'लाडो / छात्रवृत्ति ऑटो' }, href: getWorkspaceHref('incharge-lado'), tag: { en: 'Incharge', hi: 'प्रभारी' } },
+      { label: { en: 'FTB / Library Register', hi: 'FTB / पुस्तकालय रजिस्टर' }, href: getWorkspaceHref('incharge-ftb'), tag: { en: 'Incharge', hi: 'प्रभारी' } },
+      { label: { en: 'Local Data Hub & Parser', hi: 'लोकल डेटाबेस हब' }, href: getWorkspaceHref('data-hub'), tag: { en: 'Data', hi: 'डेटा' } },
+    ],
+  },
+  'blogs-hub': {
+    title: {
+      en: 'Helping Blogs & Rajasthan Education Step-by-Step Articles',
+      hi: 'सहायक ब्लॉग एवं राजस्थान शिक्षा विभाग चरणबद्ध लेख',
+    },
+    seoDesc: {
+      en: 'Read verified, plain-language helping blogs for Rajasthan teachers and PEEOs covering ShalaDarpan, IFMS 3.0, Pay Fixation, UDISE+, and Exam workflows with PDF export.',
+      hi: 'राजस्थान शिक्षकों व पीईईओ के लिए शाला दर्पण, IFMS 3.0, वेतन स्थिरीकरण, यू-डाइस+ और परीक्षा कार्यों पर सरल चरणबद्ध सहायक ब्लॉग पढ़ें व PDF डाउनलोड करें।',
+    },
+    schemaType: 'CollectionPage',
+    departmentRef: { en: 'ShalaSahayak Editorial Help Desk', hi: 'शाला सहायक संपादकीय सहायता डेस्क' },
+    overviewEn: [
+      'Government portal interfaces and departmental circulars change frequently, leaving teachers and school clerks searching through dozens of confusing PDFs for simple answers. The ShalaSahayak Helping Blogs library translates complex Rajasthan Education Department workflows—such as IFMS 3.0 salary verification, 7th/8th Pay Fixation rules, UDISE+ Dropbox resolution, and ShalaDarpan Staff Window leave processes—into clear, searchable articles.',
+      'Every blog article can be read distraction-free in both English and Hindi and exported directly as a reference PDF for your school staff room.',
+    ],
+    overviewHi: [
+      'सरकारी पोर्टल प्रक्रियाएँ व विभागीय परिपत्र समय-समय पर बदलते रहते हैं, जिससे शिक्षकों व लिपिकों को स्पष्ट मार्गदर्शन की आवश्यकता होती है। शाला सहायक ब्लॉग अनुभाग IFMS 3.0 वेतन बिल, वेतन स्थिरीकरण, यू-डाइस+ ड्रॉपबॉक्स व शाला दर्पण कार्यों को सरल भाषा में प्रस्तुत करता है।',
+      'प्रत्येक ब्लॉग को आप अंग्रेज़ी या हिंदी में शांति से पढ़ सकते हैं और स्टाफ़ कक्ष संदर्भ हेतु PDF में डाउनलोड कर सकते हैं।',
+    ],
+    prereqEn: ['No login required—search by topic or desk category and read or print instantly.'],
+    prereqHi: ['किसी लॉगिन की आवश्यकता नहीं—विषय खोजें और तुरंत पढ़ें या PDF प्रिंट करें।'],
+    steps: [
+      {
+        heading: { en: 'Step 1: Filter or Search Helping Articles by Topic', hi: 'चरण 1: विषय के अनुसार सहायक लेख खोजें' },
+        body: {
+          en: 'Use the instant search bar or category chips (IFMS 3.0, ShalaDarpan, Salary, UDISE+, Exam) to find the exact walkthrough you need.',
+          hi: 'सर्च बार या श्रेणी फ़िल्टर (IFMS 3.0, शाला दर्पण, वेतन, यू-डाइस+, परीक्षा) से आवश्यक लेख चुनें।',
+        },
+      },
+      {
+        heading: { en: 'Step 2: Follow Numbered Checklists & Export PDF', hi: 'चरण 2: चरणबद्ध सूची का पालन करें व PDF सहेजें' },
+        body: {
+          en: 'Read the step-by-step instructions and click PDF Export to keep an offline copy on your phone or office desktop.',
+          hi: 'चरणबद्ध निर्देश पढ़ें और ऑफ़लाइन संदर्भ हेतु PDF डाउनलोड करें।',
+        },
+      },
+    ],
+    rulesEn: ['All blog guides are informational reference summaries—verify financial/legal orders against original Bikaner/Jaipur circulars.'],
+    rulesHi: ['सभी ब्लॉग लेख सहायता एवं संदर्भ हेतु हैं—वित्तीय कार्यवाही से पूर्व मूल विभागीय आदेश अवश्य देखें।'],
+    faqs: [
+      {
+        question: { en: 'Can I suggest a new blog topic or departmental guide?', hi: 'क्या मैं किसी नए विषय पर ब्लॉग लेख का सुझाव दे सकता हूँ?' },
+        answer: {
+          en: 'Yes! Post your requested topic right below in the Suggestion & Comments box and our editorial team will prioritize it.',
+          hi: 'हाँ! नीचे दिए गए सुझाव व टिप्पणी अनुभाग में अपना विषय लिखें।',
+        },
+      },
+      {
+        question: { en: 'Are video tutorials also available for visual walkthroughs?', hi: 'क्या विज़ुअल मार्गदर्शन हेतु वीडियो ट्यूटोरियल भी उपलब्ध हैं?' },
+        answer: {
+          en: 'Yes, visit the YouTube Video Section linked below for curated video walkthroughs with printable step notes.',
+          hi: 'हाँ, नीचे दिए गए यूट्यूब वीडियो अनुभाग में विषयवार वीडियो ट्यूटोरियल व PDF नोट्स उपलब्ध हैं।',
+        },
+      },
+    ],
+    related: [
+      { label: { en: 'YouTube Video Tutorials', hi: 'यूट्यूब वीडियो अनुभाग' }, href: getWorkspaceHref('videos-hub'), tag: { en: 'Videos', hi: 'वीडियो' } },
+      { label: { en: 'IFMS 3.0 Salary Bill Guide', hi: 'IFMS 3.0 वेतन बिल गाइड' }, href: '/guide/ifms-3-ddo-salary-bill-verification.html', tag: { en: 'Guide', hi: 'गाइड' } },
+      { label: { en: 'UDISE+ Progression Guide', hi: 'UDISE+ प्रोग्रेशन गाइड' }, href: '/guide/udise-plus-student-progression-and-pen.html', tag: { en: 'Guide', hi: 'गाइड' } },
+      { label: { en: 'Main Hub Home', hi: 'मुख्य केंद्र' }, href: '/', tag: { en: 'Hub', hi: 'मुख्य' } },
+    ],
+  },
+  'videos-hub': {
+    title: {
+      en: 'YouTube Video Tutorials Section — Rajasthan Education Portals',
+      hi: 'यूट्यूब वीडियो ट्यूटोरियल अनुभाग — राजस्थान शिक्षा पोर्टल',
+    },
+    seoDesc: {
+      en: 'Watch curated Rajasthan Education YouTube tutorials for IFMS 3.0, ShalaDarpan, UDISE+, Pay Fixation & Exam tasks alongside printable PDF step notes.',
+      hi: 'IFMS 3.0, शाला दर्पण, यू-डाइस+, वेतन स्थिरीकरण व परीक्षा कार्यों के चयनित यूट्यूब वीडियो ट्यूटोरियल देखें और चरणबद्ध PDF नोट्स डाउनलोड करें।',
+    },
+    schemaType: 'CollectionPage',
+    departmentRef: { en: 'Visual Training & Portal Walkthrough Directory', hi: 'विज़ुअल प्रशिक्षण एवं पोर्टल मार्गदर्शिका डायरेक्टरी' },
+    overviewEn: [
+      'Many teachers and school clerks prefer watching a quick screen-walkthrough before performing unfamiliar portal actions on IFMS 3.0, ShalaDarpan, or UDISE+. The ShalaSahayak YouTube Video Section organizes focused Rajasthan Education video guides by module and pairs each topic with concise printable PDF step notes.',
+    ],
+    overviewHi: [
+      'कई शिक्षक व कार्यालय कार्मिक IFMS 3.0, शाला दर्पण या यू-डाइस+ पर नया कार्य करने से पहले स्क्रीन वीडियो ट्यूटोरियल देखना पसंद करते हैं। शाला सहायक यूट्यूब वीडियो अनुभाग विषयवार वीडियो मार्गदर्शिका व प्रिंट-योग्य PDF नोट्स एक साथ उपलब्ध कराता है।',
+    ],
+    prereqEn: ['Stable mobile or desktop internet connection to open YouTube tutorial playlists, plus optional PDF notes download for offline revision.'],
+    prereqHi: ['यूट्यूब ट्यूटोरियल देखने हेतु इंटरनेट कनेक्शन तथा ऑफ़लाइन पुनरावृत्ति हेतु PDF नोट्स डाउनलोड।'],
+    steps: [
+      {
+        heading: { en: 'Step 1: Filter Tutorials by Portal Category', hi: 'चरण 1: पोर्टल श्रेणी के अनुसार वीडियो चुनें' },
+        body: {
+          en: 'Choose IFMS 3.0, ShalaDarpan, UDISE+, Fixation/Arrear, or Exam tutorials using the topic tabs.',
+          hi: 'IFMS 3.0, शाला दर्पण, यू-डाइस+, वेतन एरियर या परीक्षा टैब से वांछित वीडियो ट्यूटोरियल चुनें।',
+        },
+      },
+      {
+        heading: { en: 'Step 2: Watch Tutorial & Download Printable Step Notes PDF', hi: 'चरण 2: वीडियो देखें व चरणबद्ध नोट्स PDF डाउनलोड करें' },
+        body: {
+          en: 'Open the tutorial directly on YouTube and download the companion PDF checklist to keep beside your computer while executing portal steps.',
+          hi: 'यूट्यूब पर ट्यूटोरियल देखें और पोर्टल कार्य करते समय साथ रखने हेतु चरणबद्ध चेकलिस्ट PDF डाउनलोड करें।',
+        },
+      },
+    ],
+    rulesEn: ['Always verify that tutorial screen steps match the latest portal UI updates on official government websites.'],
+    rulesHi: ['वीडियो देखने के बाद आधिकारिक पोर्टल के नवीनतम विकल्पों की पुष्टि अवश्य करें।'],
+    faqs: [
+      {
+        question: { en: 'Can I download the written steps for each video tutorial as a PDF?', hi: 'क्या प्रत्येक वीडियो ट्यूटोरियल के लिखित चरण PDF में डाउनलोड हो सकते हैं?' },
+        answer: {
+          en: 'Yes. Every video card includes a companion PDF Notes export button so you can revise steps offline.',
+          hi: 'हाँ। प्रत्येक वीडियो कार्ड के साथ PDF नोट्स डाउनलोड बटन उपलब्ध है।',
+        },
+      },
+      {
+        question: { en: 'Can users request a specific tutorial video?', hi: 'क्या उपयोगकर्ता किसी विशेष विषय के वीडियो ट्यूटोरियल की मांग कर सकते हैं?' },
+        answer: {
+          en: 'Yes! Drop your tutorial request in the Suggestion & Comments box directly below.',
+          hi: 'हाँ! नीचे दिए गए सुझाव व टिप्पणी बॉक्स में अपना विषय लिखें।',
+        },
+      },
+    ],
+    related: [
+      { label: { en: 'Helping Blogs Library', hi: 'सहायक ब्लॉग लाइब्रेरी' }, href: getWorkspaceHref('blogs-hub'), tag: { en: 'Blogs', hi: 'ब्लॉग' } },
+      { label: { en: '8th Pay Salary Calculator', hi: '8वां वेतन कैलकुलेटर' }, href: getWorkspaceHref('eighth-cpc'), tag: { en: 'Teacher', hi: 'शिक्षक' } },
+      { label: { en: 'Auto Fixation Arrear Maker', hi: 'वेतन एरियर मेकर' }, href: getWorkspaceHref('fixation'), tag: { en: 'Teacher', hi: 'शिक्षक' } },
+      { label: { en: 'Main Hub Home', hi: 'मुख्य केंद्र' }, href: '/', tag: { en: 'Hub', hi: 'मुख्य' } },
+    ],
+  },
+};
+
+const CALCULATOR_SPECS: Record<CalculatorId, TopicSpec> = {
+  mdm: {
+    title: {
+      en: 'PM POSHAN (MDM) Ration & Cooking Cost Calculator Rajasthan',
+      hi: 'पीएम पोषण (एमडीएम) खाद्यान्न एवं कन्वर्जन राशि कैलकुलेटर राजस्थान',
+    },
+    seoDesc: {
+      en: 'Calculate Rajasthan PM POSHAN (MDM) monthly cooking cost at revised ₹6.78 (Primary) & ₹10.17 (Upper Primary) rates, 100g/150g foodgrain, 60:40 split & PDF report.',
+      hi: 'राजस्थान पीएम पोषण (एमडीएम) संशोधित दर ₹6.78 (प्राथमिक) व ₹10.17 (उच्च प्राथमिक), 100g/150g खाद्यान्न, 60:40 अंशदान गणना करें व PDF निकालें।',
+    },
+    schemaType: 'WebApplication',
+    departmentRef: { en: 'PM POSHAN (MDM) Rajasthan Revised Cooking Cost Norms', hi: 'पीएम पोषण (एमडीएम) राजस्थान संशोधित कन्वर्जन लागत मानक' },
+    overviewEn: [
+      'Every month, MDM In-charges and School Heads across Rajasthan must reconcile daily meal beneficiaries, wheat/rice consumption, and cooking cost (conversion amount) before entering figures on ShalaDarpan and submitting SMC-verified reports by the 3rd of the following month. Manual multiplications across Primary (Balvatika to Class V) and Upper Primary (Classes VI to VIII) slabs often result in decimal rounding discrepancies.',
+      'The ShalaSahayak PM POSHAN (MDM) Calculator applies the revised Rajasthan cooking cost rates—₹6.78 per student/day for Primary (100g foodgrain) and ₹10.17 per student/day for Upper Primary (150g foodgrain)—and displays the exact Centre (60%) and State (40%) funding split alongside instant PDF and Hindi Print export.',
+    ],
+    overviewHi: [
+      'राजस्थान के सभी राजकीय प्राथमिक एवं उच्च प्राथमिक विद्यालयों में प्रत्येक माह के अंत में एमडीएम प्रभारी व संस्थाप्रधान को लाभार्थी छात्र-दिवस, गेहूँ-चावल उपभोग और कन्वर्जन लागत की सटीक गणना कर शाला दर्पण पर प्रविष्टि करनी होती है।',
+      'शाला सहायक पीएम पोषण (एमडीएम) कैलकुलेटर संशोधित दरों—प्राथमिक ₹6.78 (100 ग्राम खाद्यान्न) एवं उच्च प्राथमिक ₹10.17 (150 ग्राम खाद्यान्न)—के आधार पर कुल राशि, कुल खाद्यान्न (किग्रा में) और केंद्र (60%) व राज्य (40%) अंशदान का सटीक विवरण व PDF रिपोर्ट तैयार करता है।',
+    ],
+    prereqEn: [
+      'Average/total Primary students (Balvatika & Classes I–V) and Upper Primary students (Classes VI–VIII) served.',
+      'Exact monthly school working/feeding days (verify via our Shivira Holidays + Sundays PDF page).',
+    ],
+    prereqHi: [
+      'प्राथमिक (बालवाटिका व कक्षा 1–5) तथा उच्च प्राथमिक (कक्षा 6–8) के लाभार्थी छात्रों की संख्या।',
+      'माह के सटीक पोषाहार कार्यदिवस (शिविरा अवकाश कैलेंडर से सत्यापित)।',
+    ],
+    steps: [
+      {
+        heading: { en: 'Step 1: Enter Primary & Upper Primary Beneficiaries', hi: 'चरण 1: प्राथमिक व उच्च प्राथमिक लाभार्थी भरें' },
+        body: {
+          en: 'Input average daily meal-served students for Primary (Balvatika–V) and Upper Primary (VI–VIII). If you already summed exact monthly student-days, set Working Days to 1 and enter the monthly total directly.',
+          hi: 'प्राथमिक (बालवाटिका–5) और उच्च प्राथमिक (कक्षा 6–8) के औसत दैनिक छात्र भरें। यदि आपके पास कुल मासिक छात्र-दिवस हैं तो कार्यदिवस 1 रखकर सीधे कुल योग भरें।',
+        },
+      },
+      {
+        heading: { en: 'Step 2: Enter Monthly Working / Feeding Days', hi: 'चरण 2: मासिक कार्यदिवस दर्ज करें' },
+        body: {
+          en: 'Set the exact number of feeding days (1–31) after deducting Sundays, Gazetted holidays, and local holidays.',
+          hi: 'रविवार व अन्य अवकाश घटाकर माह के सटीक पोषाहार कार्यदिवस (1–31) भरें।',
+        },
+      },
+      {
+        heading: { en: 'Step 3: Verify Cooking Cost, Grain Kg & 60:40 Split', hi: 'चरण 3: कन्वर्जन राशि, खाद्यान्न व 60:40 अंशदान जांचें' },
+        body: {
+          en: 'Review Primary Cost (₹6.78), Upper Primary Cost (₹10.17), Total Foodgrain in kg (100g / 150g), and Centre/State shares immediately.',
+          hi: 'प्राथमिक व उच्च प्राथमिक कन्वर्जन राशि, किलोग्राम में कुल गेहूँ/चावल और केंद्र-राज्य अंशदान का मिलान करें।',
+        },
+      },
+      {
+        heading: { en: 'Step 4: Export Monthly MDM PDF Report or Copy Summary', hi: 'चरण 4: मासिक एमडीएम रिपोर्ट PDF डाउनलोड करें' },
+        body: {
+          en: 'Click PDF Download or Hindi Print to attach a clean monthly calculation sheet to your Physical MDM Stock Register.',
+          hi: 'भौतिक एमडीएम स्टॉक रजिस्टर में संलग्न करने हेतु PDF या हिंदी प्रिंट डाउनलोड करें।',
+        },
+      },
+    ],
+    rulesEn: [
+      'Revised PM POSHAN Rates (w.e.f. 1 May 2025): ₹6.78 Primary & ₹10.17 Upper Primary.',
+      'Foodgrain Entitlement: 100 grams/student/day for Primary & 150 grams/student/day for Upper Primary.',
+      'Always reconcile Closing Stock = Opening Stock + Received − Consumed before ShalaDarpan lock.',
+    ],
+    rulesHi: [
+      'संशोधित पीएम पोषण दरें (1 मई 2025 से प्रभावी): प्राथमिक ₹6.78 व उच्च प्राथमिक ₹10.17।',
+      'खाद्यान्न मात्रा: प्राथमिक 100 ग्राम तथा उच्च प्राथमिक 150 ग्राम प्रति छात्र प्रति दिवस।',
+      'शाला दर्पण लॉक से पूर्व (प्रारंभिक शेष + प्राप्त − उपभोग = अंतिम शेष) का मिलान अवश्य करें।',
+    ],
+    faqs: [
+      {
+        question: { en: 'What are the current PM POSHAN cooking cost rates in Rajasthan?', hi: 'राजस्थान में वर्तमान पीएम पोषण कन्वर्जन राशि की दरें क्या हैं?' },
+        answer: {
+          en: 'The revised PM POSHAN cooking cost rates are ₹6.78 per student per day for Primary (Balvatika–V) and ₹10.17 per student per day for Upper Primary (VI–VIII).',
+          hi: 'संशोधित पीएम पोषण कन्वर्जन दरें प्राथमिक (बालवाटिका–5) के लिए ₹6.78 तथा उच्च प्राथमिक (कक्षा 6–8) के लिए ₹10.17 प्रति छात्र प्रति दिवस हैं।',
+        },
+      },
+      {
+        question: { en: 'How can I calculate using exact variable daily attendance student-days?', hi: 'यदि प्रतिदिन छात्र संख्या अलग-अलग हो तो सटीक मासिक गणना कैसे करें?' },
+        answer: {
+          en: 'Simply sum your register’s daily beneficiaries for the whole month, put Working Days = 1, and enter the monthly Primary and Upper Primary student-days in the student fields.',
+          hi: 'पूरे माह के दैनिक छात्र-दिवसों का कुल योग निकालकर कार्यदिवस = 1 रखें और प्राथमिक व उच्च प्राथमिक बॉक्स में सीधे कुल मासिक छात्र-दिवस भर दें।',
+        },
+      },
+      {
+        question: { en: 'What is the Centre to State share ratio for Rajasthan MDM?', hi: 'राजस्थान एमडीएम में केंद्र व राज्य का अंशदान अनुपात क्या है?' },
+        answer: {
+          en: 'Cooking cost is shared in a 60% Central Government and 40% Rajasthan State Government ratio, while 100% foodgrain allocation is borne by the Centre.',
+          hi: 'कन्वर्जन लागत में 60% केंद्र सरकार व 40% राज्य सरकार का अंशदान होता है, जबकि खाद्यान्न शत-प्रतिशत केंद्र द्वारा उपलब्ध कराया जाता है।',
+        },
+      },
+      {
+        question: { en: 'Can I print a Hindi report for my school MDM register?', hi: 'क्या मैं विद्यालय एमडीएम रजिस्टर हेतु हिंदी में रिपोर्ट प्रिंट कर सकता हूँ?' },
+        answer: {
+          en: 'Yes, click the Print button in Hindi mode for a clean Devanagari report with Principal signature lines.',
+          hi: 'हाँ, हिंदी मोड में प्रिंट बटन से संस्थाप्रधान हस्ताक्षर सहित स्पष्ट हिंदी रिपोर्ट निकलती है।',
+        },
+      },
+    ],
+    related: [
+      { label: { en: 'MDM Monthly Return Guide', hi: 'मासिक एमडीएम रिपोर्ट गाइड' }, href: '/guide/mdm-monthly-report-reconciliation.html', tag: { en: 'Guide', hi: 'गाइड' } },
+      { label: { en: 'Shivira Holidays + Sundays PDF', hi: 'शिविरा वार्षिक अवकाश PDF' }, href: getWorkspaceHref('shivira-holidays'), tag: { en: 'Shivira', hi: 'शिविरा' } },
+      { label: { en: 'MDM Quick Desk', hi: 'एमडीएम डेस्क' }, href: getSubdomainHref('mdm'), tag: { en: 'Desk', hi: 'डेस्क' } },
+      { label: { en: '7th Pay Salary Calculator', hi: '7वां वेतन कैलकुलेटर' }, href: getCalculatorHref('salary'), tag: { en: 'Calc', hi: 'कैलकुलेटर' } },
+    ],
+  },
+  salary: {
+    title: {
+      en: 'Rajasthan 7th Pay Salary, DA & HRA Calculator (PDF Slip)',
+      hi: 'राजस्थान 7वां वेतन, डीए एवं एचआरए कैलकुलेटर (वेतन पर्ची PDF)',
+    },
+    seoDesc: {
+      en: 'Estimate monthly Rajasthan government teacher & employee 7th Pay salary with Basic Pay, DA %, 9%/18% HRA, GPF/NPS, SI, RGHS deductions and downloadable PDF slip.',
+      hi: 'राजस्थान शिक्षकों व कार्मिकों हेतु मूल वेतन, डीए %, 9%/18% एचआरए, जीपीएफ/एसआई/आरजीएचएस कटौती के साथ शुद्ध मासिक वेतन की गणना करें व PDF निकालें।',
+    },
+    schemaType: 'WebApplication',
+    departmentRef: { en: 'Rajasthan 7th Pay Matrix & Finance Dept DA/HRA Orders', hi: 'राजस्थान 7वां वेतन आयोग एवं वित्त विभाग डीए/एचआरए आदेश' },
+    overviewEn: [
+      'Checking expected monthly take-home pay after an annual 1st July increment, a semi-annual Dearness Allowance (DA) hike, a transfer between 9% and 18% HRA cities, or an SI/GPF slab revision is an everyday requirement for Rajasthan teachers. The ShalaSahayak 7th Pay Salary Calculator delivers an instant, accurate Gross and Net Pay estimate right in your browser.',
+      'Enter your Basic Pay, current DA %, HRA slab (9% for general towns/rural postings or 18% for major Y-class cities like Jaipur, Jodhpur, Kota, Ajmer, and Bikaner), and monthly deductions (GPF/NPS, State Insurance SI, RGHS) to export a clean printable Pay Estimate PDF.',
+    ],
+    overviewHi: [
+      '1 जुलाई की वार्षिक वेतन वृद्धि, महंगाई भत्ता (DA) बढ़ोतरी, 9% से 18% एचआरए नगर में स्थानांतरण या एसआई/जीपीएफ स्लैब परिवर्तन के बाद अपने शुद्ध मासिक वेतन का अनुमान लगाना प्रत्येक कार्मिक के लिए आवश्यक होता है।',
+      'मूल वेतन, वर्तमान डीए %, एचआरए (9% या 18%) और मासिक कटौतियाँ (GPF, SI, RGHS) दर्ज करते ही यह कैलकुलेटर सकल व शुद्ध वेतन की सटीक गणना कर प्रिंट-योग्य वेतन अनुमान पर्ची PDF प्रदान करता है।',
+    ],
+    prereqEn: [
+      'Current Basic Pay from your 7th Pay Matrix cell (or latest IFMS 3.0 / PayManager pay slip).',
+      'Active Rajasthan Finance Department DA % and posting HRA slab (9% or 18%).',
+    ],
+    prereqHi: [
+      '7वें वेतन मैट्रिक्स से आपका वर्तमान मूल वेतन (अथवा IFMS 3.0 / पे-मैनेजर पर्ची)।',
+      'वर्तमान राजस्थान वित्त विभाग डीए % तथा पदस्थापन एचआरए स्लैब (9% या 18%)।',
+    ],
+    steps: [
+      {
+        heading: { en: 'Step 1: Enter Basic Pay & Active DA %', hi: 'चरण 1: मूल वेतन व वर्तमान डीए % भरें' },
+        body: {
+          en: 'Type your exact 7th Pay Matrix Basic Pay (e.g., ₹33,800, ₹38,000, ₹44,300) and current Dearness Allowance percentage.',
+          hi: 'अपना सटीक 7वां पे-मैट्रिक्स मूल वेतन और लागू महंगाई भत्ता प्रतिशत भरें।',
+        },
+      },
+      {
+        heading: { en: 'Step 2: Choose Rajasthan HRA Slab (9% or 18%)', hi: 'चरण 2: राजस्थान एचआरए स्लैब (9% या 18%) चुनें' },
+        body: {
+          en: 'Select 9% for Z-category towns/villages or 18% for Jaipur, Jodhpur, Kota, Ajmer, and Bikaner.',
+          hi: 'सामान्य कस्बों/ग्रामीण क्षेत्र हेतु 9% तथा जयपुर, जोधपुर, कोटा, अजमेर व बीकानेर हेतु 18% चुनें।',
+        },
+      },
+      {
+        heading: { en: 'Step 3: Enter GPF, SI & RGHS Deductions & Export PDF', hi: 'चरण 3: जीपीएफ, एसआई व आरजीएचएस भरें और PDF निकालें' },
+        body: {
+          en: 'Enter your monthly GPF/NPS, State Insurance (SI), and RGHS slab deductions to see Gross Pay, Total Deductions, and Net Take-Home Pay—then download or print the PDF slip.',
+          hi: 'जीपीएफ/एनपीएस, राज्य बीमा और आरजीएचएस कटौती भरकर सकल व शुद्ध वेतन देखें और PDF पर्ची डाउनलोड करें।',
+        },
+      },
+    ],
+    rulesEn: [
+      'Rajasthan HRA Slabs under 7th CPC: 9% (Z) and 18% (Y cities — Jaipur, Jodhpur, Kota, Ajmer, Bikaner).',
+      'Want to compare against the upcoming 8th Pay Commission? Open our dedicated 8th CPC Comparison Calculator below.',
+    ],
+    rulesHi: [
+      '7वें वेतन आयोग में राजस्थान एचआरए दरें: 9% सामान्य व 18% प्रमुख नगर।',
+      'आगामी 8वें वेतन आयोग से तुलना करने हेतु नीचे दिया गया 8वां वेतन कैलकुलेटर खोलें।',
+    ],
+    faqs: [
+      {
+        question: { en: 'Which Rajasthan cities qualify for 18% HRA under 7th CPC?', hi: 'राजस्थान के किन शहरों में 7वें वेतन आयोग में 18% एचआरए देय है?' },
+        answer: {
+          en: 'Jaipur, Jodhpur, Kota, Ajmer, and Bikaner fall under the 18% HRA slab; all other towns and rural postings in Rajasthan receive 9% HRA (subject to Finance Dept updates when DA crosses revised thresholds).',
+          hi: 'जयपुर, जोधपुर, कोटा, अजमेर और बीकानेर में 18% तथा शेष सभी क्षेत्रों में 9% एचआरए लागू है।',
+        },
+      },
+      {
+        question: { en: 'How do I calculate projected 8th Pay Commission salary?', hi: 'संभावित 8वें वेतन आयोग के वेतन की तुलना कैसे करें?' },
+        answer: {
+          en: 'Open the dedicated 8th Pay Salary Comparison Calculator linked below to test fitment factors from 1.92x to 3.00x.',
+          hi: 'नीचे दिए गए 8वां वेतन आयोग कैलकुलेटर पर जाकर 1.92x से 3.00x फ़िटमेंट फ़ैक्टर की पूर्ण तुलना देख सकते हैं।',
+        },
+      },
+      {
+        question: { en: 'Is my salary information stored on any server?', hi: 'क्या मेरा वेतन विवरण किसी सर्वर पर सेव होता है?' },
+        answer: {
+          en: 'No. Every calculation runs strictly inside your browser with zero server transmission.',
+          hi: 'नहीं। सभी गणनाएँ पूरी तरह आपके ब्राउज़र में ही होती हैं।',
+        },
+      },
+    ],
+    related: [
+      { label: { en: '8th Pay Commission Calculator', hi: '8वां वेतन कैलकुलेटर' }, href: getWorkspaceHref('eighth-cpc'), tag: { en: '8th CPC', hi: '8वां वेतन' } },
+      { label: { en: 'Auto Fixation Arrear Calculator', hi: 'वेतन एरियर मेकर' }, href: getWorkspaceHref('fixation'), tag: { en: 'Arrear', hi: 'एरियर' } },
+      { label: { en: 'IFMS 3.0 Salary Bill Guide', hi: 'IFMS 3.0 वेतन बिल गाइड' }, href: '/guide/ifms-3-ddo-salary-bill-verification.html', tag: { en: 'Guide', hi: 'गाइड' } },
+      { label: { en: 'Teacher Desk Hub', hi: 'शिक्षक डेस्क' }, href: getSubdomainHref('teacher'), tag: { en: 'Desk', hi: 'डेस्क' } },
+    ],
+  },
+  'age-retirement': {
+    title: {
+      en: 'Exact Age Cutoff & Rajasthan 60-Year Retirement Date Calculator (RSR)',
+      hi: 'सटीक आयु एवं राजस्थान 60 वर्ष सेवानिवृत्ति तिथि कैलकुलेटर (RSR)',
+    },
+    seoDesc: {
+      en: 'Calculate exact completed age in years, months, and days for admissions/recruitment and official 60-year retirement date under Rajasthan Service Rules (RSR) with PDF.',
+      hi: 'प्रवेश व भर्ती हेतु सटीक आयु (वर्ष, माह, दिन) और राजस्थान सेवा नियम (RSR) के अनुसार 60 वर्ष सेवानिवृत्ति तिथि व शेष सेवा अवधि निकालें तथा PDF डाउनलोड करें।',
+    },
+    schemaType: 'WebApplication',
+    departmentRef: { en: 'Rajasthan Service Rules (RSR) Rule 56 — Superannuation Date', hi: 'राजस्थान सेवा नियम (RSR) नियम 56 — अधिवार्षिकी सेवानिवृत्ति तिथि' },
+    overviewEn: [
+      'Under Rajasthan Service Rules (RSR), a state government employee retires on superannuation on the afternoon of the last day of the month in which they attain the age of 60 years—with one crucial exception that trips up manual calculations: if an employee’s Date of Birth is the 1st of a month, they retire on the last day of the PRECEDING month!',
+      'The ShalaSahayak Age & Retirement Calculator implements the exact RSR 1st-of-month rule alongside exact calendar-day subtraction (Years, Months, Days) for both service retirement verification and Class 1 / Balvatika student admission cutoff age verification, with instant printable PDF slips.',
+    ],
+    overviewHi: [
+      'राजस्थान सेवा नियम (RSR) के अनुसार राज्य कर्मचारी 60 वर्ष की आयु पूर्ण करने वाले माह के अंतिम दिन अपराह्न में सेवानिवृत्त होता है—परंतु एक महत्वपूर्ण नियम यह है कि यदि किसी कार्मिक की जन्मतिथि किसी माह की 1 तारीख है, तो उसकी सेवानिवृत्ति पूर्ववर्ती माह के अंतिम दिवस को होती है!',
+      'शाला सहायक आयु एवं सेवानिवृत्ति कैलकुलेटर इस विशेष RSR नियम सहित विद्यालय प्रवेश आयु व शेष सेवा अवधि (वर्ष, माह, दिन) की सटीक गणना कर प्रिंट-योग्य सत्यापन पर्ची PDF प्रदान करता है।',
+    ],
+    prereqEn: [
+      'Verified Date of Birth (from Service Book / 10th Board Marksheet / Student Birth Certificate).',
+      'Reference / Cutoff Date (today’s date, 31 March, or recruitment notification cutoff date).',
+    ],
+    prereqHi: [
+      'सत्यापित जन्मतिथि (सेवा पुस्तिका / 10वीं अंकतालिका / जन्म प्रमाण-पत्र के अनुसार)।',
+      'संदर्भ या कट-ऑफ तिथि (वर्तमान तिथि, 31 मार्च या विज्ञप्ति तिथि)।',
+    ],
+    steps: [
+      {
+        heading: { en: 'Step 1: Enter Date of Birth (DOB)', hi: 'चरण 1: जन्मतिथि दर्ज करें' },
+        body: {
+          en: 'Select the exact Date of Birth using the date picker.',
+          hi: 'कैलेंडर से सटीक जन्मतिथि का चयन करें।',
+        },
+      },
+      {
+        heading: { en: 'Step 2: Choose Reference / Cutoff Date', hi: 'चरण 2: संदर्भ / कट-ऑफ तिथि चुनें' },
+        body: {
+          en: 'Keep today’s date or change it to a specific admission or recruitment cutoff date.',
+          hi: 'वर्तमान तिथि रखें अथवा प्रवेश या भर्ती की निर्धारित कट-ऑफ तिथि चुनें।',
+        },
+      },
+      {
+        heading: { en: 'Step 3: Review Exact Age, RSR Retirement Date & Remaining Service', hi: 'चरण 3: सटीक आयु, सेवानिवृत्ति तिथि व शेष सेवा देखें' },
+        body: {
+          en: 'Inspect Exact Age (Years, Months, Days), Official 60-Year Retirement Date, and Remaining Service Period—then export the Verification Slip PDF.',
+          hi: 'सटीक आयु, 60 वर्षीय सेवानिवृत्ति तिथि और शेष सेवा अवधि जांचकर सत्यापन पर्ची PDF डाउनलोड करें।',
+        },
+      },
+    ],
+    rulesEn: [
+      'RSR 1st-of-Month Rule: Born on 01 July 1966 → Retires on 30 June 2026 (last day of preceding month).',
+      'RSR General Rule: Born on 02 July 1966 to 31 July 1966 → Retires on 31 July 2026 (last day of same month).',
+    ],
+    rulesHi: [
+      'RSR 1 तारीख नियम: जन्मतिथि 01 जुलाई 1966 होने पर सेवानिवृत्ति 30 जून 2026 को होगी।',
+      'सामान्य नियम: 02 जुलाई से 31 जुलाई के मध्य जन्म होने पर सेवानिवृत्ति 31 जुलाई को होगी।',
+    ],
+    faqs: [
+      {
+        question: { en: 'Why does an employee born on the 1st of a month retire at the end of the previous month?', hi: 'माह की 1 तारीख को जन्मे कार्मिक की सेवानिवृत्ति पिछले माह के अंत में क्यों होती है?' },
+        answer: {
+          en: 'Under Rajasthan Service Rules (RSR) and Fundamental Rules, a person born on the 1st completes their 60th year on the last day of the preceding month, hence superannuation occurs on that preceding month-end.',
+          hi: 'राजस्थान सेवा नियम (RSR) के अनुसार माह की 1 तारीख को जन्मा कार्मिक पूर्व माह के अंतिम दिन अपने 60 वर्ष पूर्ण कर लेता है, अतः सेवानिवृत्ति पूर्व माह की अंतिम तिथि को होती है।',
+        },
+      },
+      {
+        question: { en: 'Can I use this tool to check Balvatika / Class 1 student admission age?', hi: 'क्या इस टूल से बालवाटिका या कक्षा 1 प्रवेश की आयु जांच सकते हैं?' },
+        answer: {
+          en: 'Yes! Enter the student’s Date of Birth and set the reference date to the session admission cutoff date to verify exact Years, Months, and Days.',
+          hi: 'हाँ! छात्र की जन्मतिथि और सत्र की प्रवेश कट-ऑफ तिथि दर्ज करके सटीक आयु (वर्ष, माह, दिन) जांच सकते हैं।',
+        },
+      },
+    ],
+    related: [
+      { label: { en: '7th Pay Salary Calculator', hi: '7वां वेतन कैलकुलेटर' }, href: getCalculatorHref('salary'), tag: { en: 'Calc', hi: 'कैलकुलेटर' } },
+      { label: { en: '8th Pay Comparison Calculator', hi: '8वां वेतन कैलकुलेटर' }, href: getWorkspaceHref('eighth-cpc'), tag: { en: '8th CPC', hi: '8वां वेतन' } },
+      { label: { en: 'SD Admission Auto Filler', hi: 'प्रवेश ऑटो फ़िलर' }, href: getWorkspaceHref('sd-admission'), tag: { en: 'SD Tools', hi: 'शालादर्पण' } },
+      { label: { en: 'Teacher Desk Hub', hi: 'शिक्षक डेस्क' }, href: getSubdomainHref('teacher'), tag: { en: 'Desk', hi: 'डेस्क' } },
+    ],
+  },
+  'exam-grade': {
+    title: {
+      en: 'School Exam Percentage, RBSE Division & CCE Grade Calculator',
+      hi: 'विद्यालय परीक्षा प्रतिशत, बोर्ड श्रेणी एवं सीसीई ग्रेड कैलकुलेटर',
+    },
+    seoDesc: {
+      en: 'Convert student marks into exact percentage, RBSE First/Second/Third Division, and Rajasthan school CCE Grade (A+, A, B, C, D) instantly with PDF slip export.',
+      hi: 'विद्यार्थियों के प्राप्तांक से सटीक प्रतिशत, माध्यमिक शिक्षा बोर्ड श्रेणी (प्रथम/द्वितीय/तृतीय) और राजस्थान सीसीई ग्रेड (A+ से D) तुरंत निकालें व PDF डाउनलोड करें।',
+    },
+    schemaType: 'WebApplication',
+    departmentRef: { en: 'RBSE Division & Rajasthan School CCE Grading Bands', hi: 'माध्यमिक शिक्षा बोर्ड श्रेणी एवं राजस्थान सीसीई ग्रेडिंग मानक' },
+    overviewEn: [
+      'During Half-Yearly, Annual, and Board result compilation, class teachers verify hundreds of green-sheet totals to assign accurate percentages, RBSE divisions, and CCE grades (A+ through D) before locking marks on ShalaDarpan. One borderline percentage error (such as 59.83% vs 60.00% or 75.8% vs 76%) can change a student’s reported grade.',
+      'This lightweight calculator gives instant two-decimal percentages, exact CCE grade bands, and official division labels with quick presets (100, 200, 500, 600 marks) and printable PDF verification slips.',
+    ],
+    overviewHi: [
+      'अर्द्धवार्षिक, वार्षिक एवं बोर्ड परीक्षा परिणाम संकलन के दौरान कक्षाध्यापकों को सैकड़ों छात्रों के कुल अंकों से सटीक प्रतिशत, श्रेणी और सीसीई ग्रेड (A+ से D) की पुष्टि करनी होती है।',
+      'यह त्वरित कैलकुलेटर 100, 200, 500 व 600 पूर्णांक प्रीसेट के साथ दो दशमलव स्थान तक सटीक प्रतिशत, सीसीई ग्रेड और बोर्ड श्रेणी तुरंत दिखाता है तथा PDF सत्यापन पर्ची प्रदान करता है।',
+    ],
+    prereqEn: ['Maximum Marks (Total Full Marks) and Student Obtained Marks.'],
+    prereqHi: ['पूर्णांक (Maximum Marks) एवं विद्यार्थी के प्राप्तांक (Obtained Marks)।'],
+    steps: [
+      {
+        heading: { en: 'Step 1: Select or Enter Maximum Marks', hi: 'चरण 1: पूर्णांक चुनें या दर्ज करें' },
+        body: {
+          en: 'Use quick preset buttons (100, 200, 500, 600) or type any custom maximum marks value.',
+          hi: 'त्वरित बटन (100, 200, 500, 600) चुनें अथवा कोई भी कस्टम पूर्णांक भरें।',
+        },
+      },
+      {
+        heading: { en: 'Step 2: Enter Obtained Marks', hi: 'चरण 2: प्राप्तांक भरें' },
+        body: {
+          en: 'Enter the student’s total obtained marks to immediately see Percentage, CCE Grade, and RBSE Division.',
+          hi: 'प्राप्तांक दर्ज करते ही प्रतिशत, सीसीई ग्रेड और बोर्ड श्रेणी तुरंत प्रदर्शित हो जाएगी।',
+        },
+      },
+      {
+        heading: { en: 'Step 3: Copy Result Summary or Export PDF', hi: 'चरण 3: परिणाम कॉपी करें या PDF निकालें' },
+        body: {
+          en: 'Copy the formatted summary line or export a clean verification slip PDF.',
+          hi: 'सारांश कॉपी करें अथवा सत्यापन पर्ची PDF डाउनलोड करें।',
+        },
+      },
+    ],
+    rulesEn: [
+      'CCE Grade Reference: A+ (91%+), A (76–90%), B (61–75%), C (41–60%), D (40% or below).',
+      'RBSE Division Reference: First Division ≥ 60%, Second Division 48%–59.99%, Third Division 36%–47.99%.',
+    ],
+    rulesHi: [
+      'सीसीई ग्रेड मानक: A+ (91%+), A (76–90%), B (61–75%), C (41–60%), D (40% या कम)।',
+      'बोर्ड श्रेणी: प्रथम श्रेणी ≥ 60%, द्वितीय श्रेणी 48%–59.99%, तृतीय श्रेणी 36%–47.99%।',
+    ],
+    faqs: [
+      {
+        question: { en: 'What percentage is required for First Division in RBSE Rajasthan?', hi: 'राजस्थान बोर्ड में प्रथम श्रेणी हेतु न्यूनतम कितना प्रतिशत आवश्यक है?' },
+        answer: {
+          en: '60% and above qualifies for First Division, 48% to 59.99% is Second Division, and 36% to 47.99% is Third Division.',
+          hi: '60% या अधिक अंक प्रथम श्रेणी, 48% से 59.99% द्वितीय श्रेणी तथा 36% से 47.99% तृतीय श्रेणी मानी जाती है।',
+        },
+      },
+      {
+        question: { en: 'How do I prepare batch marks for ShalaDarpan upload?', hi: 'शाला दर्पण पर कक्षा के सभी छात्रों के अंक बैच में कैसे तैयार करें?' },
+        answer: {
+          en: 'Open the ShalaDarpan Marks Auto Update tool linked below to stage an entire class from your Local Data Hub.',
+          hi: 'नीचे दिए गए शाला दर्पण अंक ऑटो अपडेट टूल से पूरी कक्षा के अंक एक साथ तैयार कर सकते हैं।',
+        },
+      },
+    ],
+    related: [
+      { label: { en: 'SD Marks Auto Update', hi: 'शालादर्पण अंक अपडेट' }, href: getWorkspaceHref('sd-marks'), tag: { en: 'SD Tools', hi: 'शालादर्पण' } },
+      { label: { en: 'Board Exam Seating Plan', hi: 'बोर्ड बैठक व्यवस्था' }, href: getWorkspaceHref('exam-board-seating'), tag: { en: 'Exam', hi: 'परीक्षा' } },
+      { label: { en: 'Exam Marks Entry Guide', hi: 'अंक प्रविष्टि गाइड' }, href: '/guide/shaladarpan-exam-marks-and-sessional-entry.html', tag: { en: 'Guide', hi: 'गाइड' } },
+      { label: { en: 'Exam Desk Hub', hi: 'परीक्षा डेस्क' }, href: getSubdomainHref('exam'), tag: { en: 'Desk', hi: 'डेस्क' } },
+    ],
+  },
+};
+
+function buildSubdomainContent(id: SubdomainId): PageRichContent {
+  const desk = getSubdomainById(id);
+  const isMain = id === 'main';
+
+  if (isMain) {
+    return buildContentFromSpec({
+      title: {
+        en: 'ShalaSahayak — Rajasthan School Portals, PDF Tools & Office Hub',
+        hi: 'शाला सहायक — राजस्थान विद्यालय पोर्टल, PDF टूल्स व कार्यालय केंद्र',
+      },
+      seoDesc: {
+        en: 'Free bilingual Rajasthan Education Department hub for teachers, Principals & PEEOs: Timetable, Increment, Fixation Arrear, 8th CPC, Exam Seating, Shivira PDF & Local Data Parser.',
+        hi: 'राजस्थान के शिक्षकों, प्रधानाचार्यों व पीईईओ हेतु निःशुल्क पोर्टल केंद्र: समय-सारणी, वेतन वृद्धि, एरियर, 8वां वेतन, परीक्षा बैठक, शिविरा PDF व लोकल डेटाबेस पार्सर।',
+      },
+      schemaType: 'WebApplication',
+      departmentRef: { en: 'Rajasthan School Education Utility Ecosystem', hi: 'राजस्थान स्कूल शिक्षा उपयोगिता मंच' },
+      overviewEn: [
+        'ShalaSahayak (shalasahayak.in) is built as a calm, distraction-free, mobile-first digital office desk for Rajasthan Government school teachers, Principals, PEEOs, Exam In-charges, and Scheme In-charges. Every single module—from PEEO Annual Increment Orders and Rajasthan-rule Time Tables to 8th Pay Commission projections, Fixation Due/Drawn Arrear Sheets, RBSE Exam Seating Plans, and Full-Year Shivira Holidays—opens on its own dedicated, bookmarkable .html page with instant PDF and bilingual Hindi Print export.',
+        'At the heart of ShalaSahayak sits our privacy-first Local Data Hub & Parser. Import your school’s Employee and Student Excel or CSV spreadsheets once on your device, and every tool automatically pulls matching fields while keeping any missing column strictly blank. Your school’s confidential records never leave your browser.',
+      ],
+      overviewHi: [
+        'शाला सहायक (shalasahayak.in) राजस्थान के राजकीय विद्यालयों के शिक्षकों, संस्थाप्रधानों, पीईईओ और कार्य प्रभारियों के लिए निर्मित एक शांत, तेज़ और मोबाइल-फ़्रेंडली डिजिटल कार्यालय केंद्र है। प्रत्येक टूल—समय-सारणी, वार्षिक वेतन वृद्धि आदेश, वेतन एरियर, 8वां वेतन कैलकुलेटर, परीक्षा बैठक व्यवस्था व शिविरा अवकाश—अपने स्वयं के समर्पित .html पृष्ठ पर खुलता है और PDF व हिंदी प्रिंट निर्यात प्रदान करता है।',
+        'इसके केंद्र में गोपनीयता-आधारित लोकल डेटाबेस हब एवं पार्सर है। एक बार अपनी विद्यालय की कार्मिक व विद्यार्थी एक्सेल/CSV फाइल इम्पोर्ट करें और सभी मॉड्यूल में स्वतः विवरण भरें—जबकि अनुपस्थित फ़ील्ड पूर्णतः रिक्त रहते हैं। आपका कोई भी डेटा बाहरी सर्वर पर अपलोड नहीं होता।',
+      ],
+      prereqEn: [
+        'Works directly in any Android Chrome, Edge, Firefox, or Desktop browser—no software install or sign-up needed.',
+        'Optional: Export your ShalaDarpan Staff (Format-3A) & Student (Format-9) Excel/CSV once to unlock one-click autofill across all 10 modules.',
+      ],
+      prereqHi: [
+        'किसी भी एंड्रॉइड मोबाइल या कंप्यूटर ब्राउज़र में बिना लॉगिन व बिना ऐप इंस्टॉल किए सीधे चलता है।',
+        'वैकल्पिक: सभी 10 मॉड्यूल में 1-क्लिक ऑटो-फ़िल हेतु अपनी शाला दर्पण एक्सेल/CSV फाइल लोकल डेटाबेस में एक बार इम्पोर्ट करें।',
+      ],
+      steps: [
+        {
+          heading: { en: 'Step 1: Choose English or Hindi (EN / HI) & Light/Dark Mode', hi: 'चरण 1: भाषा (EN / HI) व लाइट/डार्क मोड चुनें' },
+          body: {
+            en: 'Use the top navigation bar toggle to switch the entire portal—labels, calculators, forms, guides, and PDF printouts—between crisp English and Noto Sans Devanagari Hindi.',
+            hi: 'शीर्ष बार में दिए गए बटन से संपूर्ण वेबसाइट, कैलकुलेटर, आदेश और प्रिंट को अंग्रेज़ी या हिंदी में बदलें।',
+          },
+        },
+        {
+          heading: { en: 'Step 2: Import School Excel/CSV Once in the Local Data Hub (DB)', hi: 'चरण 2: लोकल डेटाबेस (DB) में एक बार एक्सेल/CSV इम्पोर्ट करें' },
+          body: {
+            en: 'Click the golden DB button in the header to load your Staff and Student spreadsheets locally. All records persist inside your browser localStorage so you never retype employee IDs or student SR numbers.',
+            hi: 'शीर्ष बार के DB बटन से अपनी कार्मिक व विद्यार्थी शीट लोकल रूप से इम्पोर्ट करें। इससे सभी टूल में बार-बार डेटा टाइप करने की आवश्यकता समाप्त हो जाती है।',
+          },
+        },
+        {
+          heading: { en: 'Step 3: Open Any Dedicated Module or Calculator Page', hi: 'चरण 3: किसी भी मॉड्यूल या कैलकुलेटर का पूर्ण पृष्ठ खोलें' },
+          body: {
+            en: 'Tap any icon tile—PEEO Increment, School Timetable, 8th Pay Calculator, Fixation Arrear, Exam Seating, Shivira Holidays, SD Automation, Useful Tools, or Incharge Desk—to open its dedicated full .html workspace.',
+            hi: 'किसी भी आइकॉन पर क्लिक करें—पीईईओ, शिक्षक, परीक्षा, शिविरा, शाला दर्पण टूल्स, उपयोगी टूल्स या कार्य प्रभारी—प्रत्येक सुविधा अपने स्वतंत्र .html पृष्ठ पर खुलती है।',
+          },
+        },
+        {
+          heading: { en: 'Step 4: Export Clean Official PDFs, Hindi Prints & CSV Sheets', hi: 'चरण 4: आधिकारिक PDF, हिंदी प्रिंट व CSV डाउनलोड करें' },
+          body: {
+            en: 'Every single tool on ShalaSahayak includes built-in PDF download and Devanagari Print export formatted cleanly for A4 school registers and PEEO office files.',
+            hi: 'प्रत्येक टूल में विद्यालय पंजिकाओं व पीईईओ फ़ाइलों के अनुरूप A4 PDF डाउनलोड तथा हिंदी प्रिंट सुविधा अंतर्निहित है।',
+          },
+        },
+      ],
+      rulesEn: [
+        'Independent Platform: ShalaSahayak is an independent educational utility hub and is not affiliated with the Government of Rajasthan or NIC.',
+        'Zero Password Policy: Never enter ShalaDarpan, SSO, or IFMS 3.0 passwords on any third-party site—use our quick links to reach official *.rajasthan.gov.in portals safely.',
+      ],
+      rulesHi: [
+        'स्वतंत्र मंच: शाला सहायक एक स्वतंत्र शैक्षणिक उपयोगिता केंद्र है और राजस्थान सरकार या एनआईसी से संबद्ध नहीं है।',
+        'सुरक्षा नियम: कभी भी किसी तृतीय-पक्ष वेबसाइट पर शाला दर्पण, एसएसओ या IFMS 3.0 का पासवर्ड दर्ज न करें।',
+      ],
+      faqs: [
+        {
+          question: { en: 'Is ShalaSahayak completely free for Rajasthan teachers and PEEO offices?', hi: 'क्या शाला सहायक राजस्थान के शिक्षकों व पीईईओ कार्यालयों के लिए पूर्णतः निःशुल्क है?' },
+          answer: {
+            en: 'Yes. All 10 modules, calculators, order makers, Local Data Parser, and PDF exports are 100% free to use without account registration.',
+            hi: 'हाँ। सभी 10 मॉड्यूल, कैलकुलेटर, आदेश मेकर, लोकल डेटा पार्सर और PDF निर्यात बिना किसी पंजीकरण के पूर्णतः निःशुल्क हैं।',
+          },
+        },
+        {
+          question: { en: 'Does every tool open on its own direct shareable link?', hi: 'क्या प्रत्येक टूल का अपना अलग सीधे साझा करने योग्य लिंक (.html पेज) है?' },
+          answer: {
+            en: 'Yes! Every desk, calculator, workspace, circular, and guide has its own dedicated .html URL so you can bookmark or share any exact tool in teacher WhatsApp groups.',
+            hi: 'हाँ! प्रत्येक डेस्क, कैलकुलेटर, टूल, परिपत्र और गाइड का अपना अलग .html लिंक है जिसे आप बुकमार्क या व्हाट्सएप पर सीधे साझा कर सकते हैं।',
+          },
+        },
+        {
+          question: { en: 'Is student and employee data safe when using the Local Data Hub?', hi: 'लोकल डेटाबेस हब में विद्यार्थी व कार्मिक डेटा कितना सुरक्षित है?' },
+          answer: {
+            en: 'Completely safe—Excel and CSV files are parsed inside your own browser memory and stored only in your device localStorage. Nothing is uploaded to any external server.',
+            hi: 'पूर्णतः सुरक्षित—एक्सेल व CSV फाइलें केवल आपके ब्राउज़र में ही प्रोसेस होकर आपके डिवाइस में सहेजी जाती हैं, किसी बाहरी सर्वर पर नहीं जातीं।',
+          },
+        },
+        {
+          question: { en: 'Does ShalaSahayak support Hindi printing for official school orders?', hi: 'क्या शाला सहायक आधिकारिक विद्यालय आदेशों का हिंदी प्रिंट सपोर्ट करता है?' },
+          answer: {
+            en: 'Yes. Switch the top-bar language button to HI and click the Print button inside any tool for sharp Noto Sans Devanagari printouts and Save-as-PDF output.',
+            hi: 'हाँ। शीर्ष बार से हिंदी (HI) चुनकर किसी भी टूल के प्रिंट बटन से स्पष्ट देवनागरी आदेश प्रिंट व PDF प्राप्त कर सकते हैं।',
+          },
+        },
+        {
+          question: { en: 'How can I request a new Rajasthan school utility or report a rate update?', hi: 'मैं नया टूल कैसे सुझा सकता हूँ या दर अद्यतन की सूचना कैसे दे सकता हूँ?' },
+          answer: {
+            en: 'Leave a message in the Suggestions & Comments section right below on any page, or visit our Contact Us page in the footer.',
+            hi: 'किसी भी पृष्ठ के नीचे दिए गए सुझाव व टिप्पणी अनुभाग में अपना संदेश लिखें या फ़ुटर में संपर्क पृष्ठ देखें।',
+          },
+        },
+      ],
+      related: [
+        { label: { en: 'Local Data Hub & Parser', hi: 'लोकल डेटाबेस हब' }, href: getWorkspaceHref('data-hub'), tag: { en: 'Start Here', hi: 'यहाँ से शुरू' } },
+        { label: { en: '8th Pay Commission Calculator', hi: '8वां वेतन कैलकुलेटर' }, href: getWorkspaceHref('eighth-cpc'), tag: { en: 'Popular', hi: 'लोकप्रिय' } },
+        { label: { en: 'School Time Table Maker', hi: 'समय-सारणी मेकर' }, href: getWorkspaceHref('timetable'), tag: { en: 'PEEO', hi: 'पीईईओ' } },
+        { label: { en: 'Annual Holidays + Sundays PDF', hi: 'वार्षिक अवकाश PDF' }, href: getWorkspaceHref('shivira-holidays'), tag: { en: 'Shivira', hi: 'शिविरा' } },
+      ],
+    });
+  }
+
+  // Dedicated rich content for each of the 10 Subdomain Desks
+  const workflowLinks: RelatedPageLink[] = desk.workflows
+    .filter((w) => w.actionType !== 'external')
+    .slice(0, 4)
+    .map((w) => ({
+      label: w.title,
+      href:
+        w.actionType === 'workspace'
+          ? getWorkspaceHref(w.targetId as WorkspaceToolId)
+          : w.actionType === 'calculator'
+            ? getCalculatorHref(w.targetId as CalculatorId)
+            : `/guide/${GUIDES.find((g) => g.id === w.targetId)?.slug ?? w.targetId}.html`,
+      tag: desk.navLabel,
+    }));
+
+  return buildContentFromSpec({
+    title: desk.title,
+    seoDesc: {
+      en: `${desk.title.en} (${desk.host}): ${desk.tagline.en}. Free Rajasthan Education tools with Local DB autofill and instant PDF export.`,
+      hi: `${desk.title.hi} (${desk.host}): ${desk.tagline.hi}। लोकल डेटाबेस ऑटो-फ़िल व तुरंत PDF निर्यात सहित निःशुल्क राजस्थान शिक्षा टूल्स।`,
+    },
+    schemaType: 'CollectionPage',
+    departmentRef: { en: `${desk.title.en} — Rajasthan School Workflow Hub`, hi: `${desk.title.hi} — राजस्थान विद्यालय कार्य केंद्र` },
+    overviewEn: [
+      `The ${desk.title.en} desk (${desk.host}) brings together all essential utilities, order makers, calculators, and departmental checklists required by ${desk.audience.en} across Rajasthan Government schools. Instead of juggling disconnected spreadsheets and outdated PDF templates, every workflow under this desk opens as its own clean, bookmarkable .html page.`,
+      `${desk.summary.en} All interactive modules under this desk integrate smoothly with the ShalaSahayak Local Data Hub—so importing your school’s Excel or CSV roster once automatically fills available employee or student fields while strictly keeping missing columns blank.`,
+    ],
+    overviewHi: [
+      `${desk.title.hi} (${desk.host}) राजस्थान के राजकीय विद्यालयों के ${desk.audience.hi} हेतु सभी आवश्यक टूल्स, आदेश मेकर, कैलकुलेटर और विभागीय चेकलिस्ट को एक ही शांत स्थान पर संगठित करता है। इस डेस्क के अंतर्गत प्रत्येक सुविधा अपने स्वतंत्र .html पृष्ठ पर खुलती है।`,
+      `${desk.summary.hi} इस डेस्क के सभी टूल शाला सहायक लोकल डेटाबेस हब से जुड़ते हैं—अतः एक बार एक्सेल या CSV फाइल इम्पोर्ट करने पर उपलब्ध विवरण स्वतः भर जाते हैं और अनुपस्थित फ़ील्ड पूर्णतः रिक्त रहते हैं।`,
+    ],
+    prereqEn: [
+      `Active school profile and optional Excel/CSV staff or student upload in the Local Data Hub.`,
+      `Latest Rajasthan Education Department circular or office reference numbers for your active session.`,
+    ],
+    prereqHi: [
+      `लोकल डेटाबेस हब में विद्यालय प्रोफ़ाइल एवं वैकल्पिक एक्सेल/CSV स्टाफ़ या विद्यार्थी सूची।`,
+      `वर्तमान शैक्षणिक सत्र के संबंधित विभागीय परिपत्र व कार्यालय क्रमांक।`,
+    ],
+    steps: [
+      {
+        heading: { en: `Step 1: Select Any Tool Icon in ${desk.navLabel.en}`, hi: `चरण 1: ${desk.navLabel.hi} डेस्क में वांछित टूल चुनें` },
+        body: {
+          en: `Click any square icon tile above to launch its full-screen dedicated .html workspace—every sub-tool has its own URL, PDF export, and detailed instructions.`,
+          hi: `ऊपर दिए गए किसी भी आइकॉन टाइल पर क्लिक कर उसका स्वतंत्र .html कार्य-पृष्ठ खोलें—प्रत्येक उप-टूल में PDF निर्यात व विस्तृत गाइड उपलब्ध है।`,
+        },
+      },
+      {
+        heading: { en: 'Step 2: Sync Local Data Hub for Instant Autofill', hi: 'चरण 2: त्वरित ऑटो-फ़िल हेतु लोकल डेटाबेस सिंक करें' },
+        body: {
+          en: 'Import your ShalaDarpan or UDISE+ Excel/CSV spreadsheet once via the top-bar DB button so all order makers and verification tools in this desk populate automatically.',
+          hi: 'शीर्ष बार के DB बटन से अपनी शाला दर्पण या यू-डाइस+ फाइल एक बार इम्पोर्ट करें जिससे इस डेस्क के सभी आदेश मेकर स्वतः भर सकें।',
+        },
+      },
+      {
+        heading: { en: 'Step 3: Verify Rules & Export Bilingual PDF / Print', hi: 'चरण 3: नियमों का मिलान कर हिंदी/अंग्रेज़ी PDF निकालें' },
+        body: {
+          en: 'Review all calculated totals or order wording, toggle EN/HI as needed, and click PDF Download or Print to file official copies in your school registers.',
+          hi: 'सभी गणनाएँ व आदेश प्रारूप जांचकर अपनी भाषा चुनें और विद्यालय पंजिकाओं हेतु PDF डाउनलोड या हिंदी प्रिंट निकालें।',
+        },
+      },
+    ],
+    rulesEn: [
+      `Every sub-module under ${desk.navLabel.en} works 100% locally inside your browser—zero private school data is sent to remote servers.`,
+      'Cross-verify final official submissions against active Rajasthan Education Directorate circulars and portals.',
+    ],
+    rulesHi: [
+      `${desk.navLabel.hi} डेस्क के सभी मॉड्यूल 100% आपके ब्राउज़र में लोकल रूप से कार्य करते हैं—कोई भी गोपनीय डेटा सर्वर पर नहीं जाता।`,
+      'अंतिम विभागीय सबमिशन से पूर्व नवीनतम शिक्षा निदेशालय परिपत्रों से पुष्टि अवश्य करें।',
+    ],
+    faqs: [
+      {
+        question: { en: `Who is the ${desk.navLabel.en} Desk designed for?`, hi: `${desk.navLabel.hi} डेस्क किन कार्मिकों के लिए बनाया गया है?` },
+        answer: {
+          en: `It is tailored specifically for ${desk.audience.en} in Rajasthan Government and aided schools to complete daily and seasonal office work accurately with PDF exports.`,
+          hi: `यह विशेष रूप से राजस्थान के विद्यालयों के ${desk.audience.hi} हेतु दैनिक व सत्रांत कार्यों को सटीकता व PDF निर्यात के साथ पूर्ण करने के लिए बनाया गया है।`,
+        },
+      },
+      {
+        question: { en: 'Do all tools inside this desk support PDF download and Hindi print?', hi: 'क्या इस डेस्क के सभी टूल PDF डाउनलोड और हिंदी प्रिंट सपोर्ट करते हैं?' },
+        answer: {
+          en: 'Yes. Every workspace and calculator includes direct PDF download as well as clean Noto Sans Devanagari Hindi print export.',
+          hi: 'हाँ। प्रत्येक कार्यक्षेत्र व कैलकुलेटर में सीधा PDF डाउनलोड और स्पष्ट हिंदी प्रिंट निर्यात शामिल है।',
+        },
+      },
+      {
+        question: { en: 'Can I bookmark individual tools from this desk?', hi: 'क्या मैं इस डेस्क के किसी विशेष टूल को सीधे बुकमार्क कर सकता हूँ?' },
+        answer: {
+          en: 'Yes! Every tool opens at its own permanent .html path so you can bookmark it or share it directly with school colleagues.',
+          hi: 'हाँ! प्रत्येक टूल अपने स्थायी .html पते पर खुलता है जिसे आप सीधे बुकमार्क या साझा कर सकते हैं।',
+        },
+      },
+      {
+        question: { en: 'How do I share feedback or request an extra feature for this desk?', hi: 'मैं इस डेस्क में किसी नई सुविधा का सुझाव कैसे दे सकता हूँ?' },
+        answer: {
+          en: 'Use the Suggestion & Comments box right above this FAQ section to post your idea directly.',
+          hi: 'इस FAQ अनुभाग के ठीक ऊपर दिए गए सुझाव व टिप्पणी बॉक्स में अपना सुझाव दर्ज करें।',
+        },
+      },
+    ],
+    related:
+      workflowLinks.length >= 2
+        ? workflowLinks
+        : [
+            { label: { en: 'Local Data Hub & Parser', hi: 'लोकल डेटाबेस हब' }, href: getWorkspaceHref('data-hub'), tag: { en: 'Data', hi: 'डेटा' } },
+            { label: { en: 'PEEO / Principal Desk', hi: 'पीईईओ डेस्क' }, href: getSubdomainHref('peeo'), tag: { en: 'Desk', hi: 'डेस्क' } },
+            { label: { en: 'Teacher Desk', hi: 'शिक्षक डेस्क' }, href: getSubdomainHref('teacher'), tag: { en: 'Desk', hi: 'डेस्क' } },
+            { label: { en: 'Main Hub Home', hi: 'मुख्य केंद्र' }, href: '/', tag: { en: 'Hub', hi: 'मुख्य' } },
+          ],
+  });
+}
+
+function buildCircularContent(id: string): PageRichContent {
+  const circ = CIRCULARS.find((c) => c.id === id) ?? CIRCULARS[0];
+  const desk = getSubdomainById(circ.subdomainId);
+  return buildContentFromSpec({
+    title: circ.title,
+    seoDesc: {
+      en: `${circ.summary.en} Order No: ${circ.orderNo}. Read full key points, checklist & export PDF on ShalaSahayak.`,
+      hi: `${circ.summary.hi} आदेश क्रमांक: ${circ.orderNo}। मुख्य बिंदु, चेकलिस्ट और PDF डाउनलोड शाला सहायक पर।`,
+    },
+    schemaType: 'Article',
+    departmentRef: circ.department,
+    overviewEn: [
+      `This Rajasthan Education Department circular brief (${circ.orderNo}, dated ${circ.dateISO}) summarizes actionable instructions issued by ${circ.department.en}. ${circ.summary.en}`,
+      'School Heads, PEEOs, and concerned in-charges should review the action points below, complete required portal entries within the prescribed timeline, and retain signed hard copies in the relevant school register.',
+    ],
+    overviewHi: [
+      `यह विभागीय परिपत्र सारांश (आदेश क्रमांक: ${circ.orderNo}, दिनांक: ${circ.dateISO}) ${circ.department.hi} द्वारा जारी प्रमुख निर्देशों को सरल रूप में प्रस्तुत करता है। ${circ.summary.hi}`,
+      'संस्थाप्रधानों, पीईईओ व संबंधित प्रभारियों को नीचे दिए गए कार्यवाही बिंदुओं के अनुसार निर्धारित समयावधि में पोर्टल प्रविष्टि पूर्ण कर हस्ताक्षरित प्रति सुरक्षित रखनी चाहिए।',
+    ],
+    prereqEn: [
+      `Original departmental order reference (${circ.orderNo}) and school login access on ${circ.officialPortalName?.en ?? 'the official portal'}.`,
+    ],
+    prereqHi: [
+      `मूल विभागीय आदेश संदर्भ (${circ.orderNo}) तथा ${circ.officialPortalName?.hi ?? 'आधिकारिक पोर्टल'} पर विद्यालय लॉगिन।`,
+    ],
+    steps: circ.keyPoints.en.map((pt, idx) => ({
+      heading: {
+        en: `Action Point ${idx + 1}`,
+        hi: `मुख्य कार्यवाही बिंदु ${idx + 1}`,
+      },
+      body: {
+        en: pt,
+        hi: circ.keyPoints.hi[idx] ?? pt,
+      },
+    })),
+    rulesEn: [
+      'This summary is prepared for quick administrative reference—always verify final legal/financial text against the official signed department circular.',
+    ],
+    rulesHi: [
+      'यह सारांश त्वरित प्रशासनिक सुविधा हेतु तैयार किया गया है—अंतिम कार्यवाही से पूर्व मूल हस्ताक्षरित विभागीय आदेश अवश्य देखें।',
+    ],
+    faqs: [
+      {
+        question: { en: `Which department issued order ${circ.orderNo}?`, hi: `आदेश क्रमांक ${circ.orderNo} किस विभाग द्वारा जारी किया गया है?` },
+        answer: {
+          en: `This reference circular relates to instructions from ${circ.department.en} under the ${desk.navLabel.en} desk workflow.`,
+          hi: `यह परिपत्र ${circ.department.hi} के निर्देशों एवं ${desk.navLabel.hi} कार्यप्रणाली से संबंधित है।`,
+        },
+      },
+      {
+        question: { en: 'Can I download this circular summary as a printable PDF?', hi: 'क्या मैं इस परिपत्र सारांश को प्रिंट-योग्य PDF में डाउनलोड कर सकता हूँ?' },
+        answer: {
+          en: 'Yes. Use the PDF or Print button in the circular header above to save a clean A4 reference sheet for your staff notice board.',
+          hi: 'हाँ। ऊपर दिए गए PDF या प्रिंट बटन से स्टाफ़ सूचना पट्ट हेतु स्पष्ट A4 प्रति डाउनलोड की जा सकती है।',
+        },
+      },
+      {
+        question: { en: 'Is there a paired calculator or tool for this circular?', hi: 'क्या इस परिपत्र से जुड़ा कोई त्वरित कैलकुलेटर या टूल उपलब्ध है?' },
+        answer: {
+          en: 'Yes, launch the paired interactive tool directly from the top bar of this circular or the related links below.',
+          hi: 'हाँ, इस परिपत्र के ऊपर दिए गए लिंक या नीचे संबंधित टूल्स से सीधे संबंधित कैलकुलेटर खोल सकते हैं।',
+        },
+      },
+    ],
+    related: [
+      { label: desk.title, href: getSubdomainHref(desk.id), tag: desk.navLabel },
+      ...(circ.relatedToolId
+        ? [
+            {
+              label: CALCULATORS.find((c) => c.id === circ.relatedToolId)?.name ?? { en: 'Paired Calculator', hi: 'संबंधित कैलकुलेटर' },
+              href: getCalculatorHref(circ.relatedToolId),
+              tag: { en: 'Tool', hi: 'टूल' },
+            },
+          ]
+        : []),
+      { label: { en: 'Helping Blogs Library', hi: 'सहायक ब्लॉग' }, href: getWorkspaceHref('blogs-hub'), tag: { en: 'Blogs', hi: 'ब्लॉग' } },
+      { label: { en: 'Main Hub Home', hi: 'मुख्य केंद्र' }, href: '/', tag: { en: 'Hub', hi: 'मुख्य' } },
+    ],
+  });
+}
+
+function buildGuideContent(slug: string): PageRichContent {
+  const guide = GUIDES.find((g) => g.slug === slug || g.id === slug) ?? GUIDES[0];
+  const desk = getSubdomainById(guide.subdomainId);
+  return buildContentFromSpec({
+    title: guide.title,
+    seoDesc: {
+      en: `${guide.summary.en} Complete step-by-step Rajasthan school checklist with downloadable PDF guide on ShalaSahayak.`,
+      hi: `${guide.summary.hi} संपूर्ण चरणबद्ध राजस्थान विद्यालय चेकलिस्ट व PDF गाइड शाला सहायक पर।`,
+    },
+    schemaType: 'Article',
+    departmentRef: desk.title,
+    overviewEn: [
+      guide.summary.en,
+      `This practical ${guide.readMinutes}-minute guide is tailored for ${desk.audience.en} in Rajasthan Government schools. Follow the numbered checklist above and the quick FAQs below to complete your portal work cleanly without common lock or objection errors.`,
+    ],
+    overviewHi: [
+      guide.summary.hi,
+      `यह व्यावहारिक ${guide.readMinutes}-मिनट की मार्गदर्शिका राजस्थान के राजकीय विद्यालयों के ${desk.audience.hi} के लिए तैयार की गई है। बिना किसी त्रुटि या कोषागार आपत्ति के कार्य पूर्ण करने हेतु ऊपर दिए गए चरणों व नीचे दिए गए सामान्य प्रश्नों का पालन करें।`,
+    ],
+    prereqEn: guide.checklist.en,
+    prereqHi: guide.checklist.hi,
+    steps: guide.steps.map((s) => ({ heading: s.heading, body: s.detail })),
+    rulesEn: [
+      'Always retain a signed hard copy of generated verification sheets in the relevant school register.',
+      'Never share official portal credentials or OTPs outside authorized *.rajasthan.gov.in websites.',
+    ],
+    rulesHi: [
+      'जनरेट किए गए सत्यापन प्रपत्रों की हस्ताक्षरित प्रति सदैव विद्यालय पंजिका में सुरक्षित रखें।',
+      'कभी भी आधिकारिक पोर्टल का पासवर्ड या OTP किसी अनधिकृत साइट पर साझा न करें।',
+    ],
+    faqs: [
+      {
+        question: { en: 'How long does it take to complete this workflow?', hi: 'इस प्रक्रिया को पूर्ण करने में सामान्यतः कितना समय लगता है?' },
+        answer: {
+          en: `Once your prerequisite records are ready, following these ${guide.steps.length} steps takes roughly ${guide.readMinutes}–10 minutes on the official portal.`,
+          hi: `आवश्यक अभिलेख तैयार होने पर इन ${guide.steps.length} चरणों के माध्यम से लगभग ${guide.readMinutes}–10 मिनट में कार्य पूर्ण हो जाता है।`,
+        },
+      },
+      {
+        question: { en: 'Can I print this step-by-step guide and checklist as PDF?', hi: 'क्या मैं इस चरणबद्ध गाइड व चेकलिस्ट का PDF प्रिंट निकाल सकता हूँ?' },
+        answer: {
+          en: 'Yes! Click the PDF or Print button in the guide header above to save a neat A4 copy.',
+          hi: 'हाँ! ऊपर दिए गए PDF या प्रिंट बटन से स्पष्ट A4 प्रति सहेजें।',
+        },
+      },
+      {
+        question: { en: 'What if I still face a technical portal lock issue?', hi: 'यदि आधिकारिक पोर्टल पर तकनीकी लॉक समस्या आए तो क्या करें?' },
+        answer: {
+          en: 'Contact your concerned PEEO, CBEO MIS In-charge, or the official department helpdesk with your School UDISE/NIC code and screenshot.',
+          hi: 'अपने संबंधित पीईईओ, सीबीईओ एमआईएस प्रभारी या आधिकारिक विभागीय हेल्पडेस्क से विद्यालय कोड सहित संपर्क करें।',
+        },
+      },
+    ],
+    related: [
+      { label: desk.title, href: getSubdomainHref(desk.id), tag: desk.navLabel },
+      ...(guide.relatedToolId
+        ? [
+            {
+              label: CALCULATORS.find((c) => c.id === guide.relatedToolId)?.name ?? { en: 'Paired Calculator', hi: 'संबंधित कैलकुलेटर' },
+              href: getCalculatorHref(guide.relatedToolId),
+              tag: { en: 'Calc', hi: 'कैलकुलेटर' },
+            },
+          ]
+        : []),
+      { label: { en: 'YouTube Video Section', hi: 'यूट्यूब वीडियो' }, href: getWorkspaceHref('videos-hub'), tag: { en: 'Videos', hi: 'वीडियो' } },
+      { label: { en: 'Main Hub Home', hi: 'मुख्य केंद्र' }, href: '/', tag: { en: 'Hub', hi: 'मुख्य' } },
+    ],
+  });
+}
+
+function buildLegalContent(id: LegalSectionId): PageRichContent {
+  const titles: Record<LegalSectionId, BilingualText> = {
+    privacy: { en: 'Privacy Policy', hi: 'गोपनीयता नीति' },
+    terms: { en: 'Terms of Use', hi: 'उपयोग की शर्तें' },
+    disclaimer: { en: 'Unofficial & Independent Platform Disclaimer', hi: 'अनाधिकारिक एवं स्वतंत्र मंच अस्वीकरण' },
+    contact: { en: 'Contact Us & Corrections Desk', hi: 'संपर्क एवं सुधार सुझाव डेस्क' },
+  };
+  return buildContentFromSpec({
+    title: titles[id],
+    seoDesc: {
+      en: `${titles[id].en} for ShalaSahayak (shalasahayak.in) — transparent local-first privacy, AdSense cookie disclosure, and Rajasthan Education reference terms.`,
+      hi: `शाला सहायक (shalasahayak.in) हेतु ${titles[id].hi} — पारदर्शी लोकल-फ़र्स्ट गोपनीयता, कुकी नीति और शैक्षणिक संदर्भ शर्तें।`,
+    },
+    schemaType: 'WebPage',
+    departmentRef: { en: 'ShalaSahayak Trust & Compliance Policy', hi: 'शाला सहायक विश्वास एवं अनुपालन नीति' },
+    overviewEn: [
+      'ShalaSahayak operates with full transparency for Rajasthan teachers, school heads, search engines, and advertising partners. All interactive calculators and local database parsing execute entirely inside the user’s browser with zero server-side collection of confidential staff or student spreadsheets.',
+    ],
+    overviewHi: [
+      'शाला सहायक राजस्थान के शिक्षकों, संस्थाप्रधानों व उपयोगकर्ताओं के लिए पूर्ण पारदर्शिता के साथ संचालित होता है। सभी कैलकुलेटर व लोकल डेटा पार्सर पूर्णतः आपके ब्राउज़र में चलते हैं।',
+    ],
+    prereqEn: ['No account or password is ever required to browse or use any page on shalasahayak.in.'],
+    prereqHi: ['shalasahayak.in के किसी भी पृष्ठ के उपयोग हेतु किसी खाते या पासवर्ड की आवश्यकता नहीं है।'],
+    steps: [
+      {
+        heading: { en: 'Local-Only Processing Guarantee', hi: 'लोकल-ओनली प्रोसेसिंग गारंटी' },
+        body: {
+          en: 'Uploaded Excel/CSV files stay strictly in your own browser localStorage and can be erased in one click anytime.',
+          hi: 'अपलोड की गई एक्सेल/CSV फाइलें केवल आपके ब्राउज़र के localStorage में रहती हैं और कभी भी एक क्लिक में हटाई जा सकती हैं।',
+        },
+      },
+      {
+        heading: { en: 'Official Government Portal Links', hi: 'आधिकारिक सरकारी पोर्टल लिंक' },
+        body: {
+          en: 'External portal buttons direct you exclusively to official *.rajasthan.gov.in and *.gov.in domains.',
+          hi: 'बाहरी पोर्टल बटन आपको सीधे आधिकारिक *.rajasthan.gov.in एवं *.gov.in वेबसाइटों पर ले जाते हैं।',
+        },
+      },
+    ],
+    rulesEn: ['For editorial corrections or rate updates, email support@shalasahayak.in or leave a comment below.'],
+    rulesHi: ['संपादकीय सुधार या नई दरों के सुझाव हेतु support@shalasahayak.in पर लिखें या नीचे टिप्पणी करें।'],
+    faqs: [
+      {
+        question: { en: 'Is shalasahayak.in an official Government of Rajasthan website?', hi: 'क्या shalasahayak.in राजस्थान सरकार की आधिकारिक वेबसाइट है?' },
+        answer: {
+          en: 'No. ShalaSahayak is an independent educational utility and reference platform built to help teachers and school offices save time.',
+          hi: 'नहीं। शाला सहायक शिक्षकों व विद्यालय कार्यालयों की सहायता हेतु निर्मित एक स्वतंत्र शैक्षणिक उपयोगिता मंच है।',
+        },
+      },
+      {
+        question: { en: 'How are cookies used on ShalaSahayak?', hi: 'शाला सहायक पर कुकीज़ का उपयोग कैसे होता है?' },
+        answer: {
+          en: 'Your language (EN/HI), theme (Light/Dark), and optional Local Data Hub records are stored locally in your browser. Third-party ad networks like Google AdSense may use standard advertising cookies in compliance with Google policies.',
+          hi: 'आपकी भाषा, थीम व लोकल डेटाबेस आपके ब्राउज़र में सहेजा जाता है। Google AdSense जैसे विज्ञापन भागीदार अपनी नीति के अनुसार मानक कुकीज़ उपयोग कर सकते हैं।',
+        },
+      },
+    ],
+    related: [
+      { label: { en: 'Main Hub Home', hi: 'मुख्य केंद्र' }, href: '/', tag: { en: 'Hub', hi: 'मुख्य' } },
+      { label: { en: 'Local Data Hub & Parser', hi: 'लोकल डेटाबेस हब' }, href: getWorkspaceHref('data-hub'), tag: { en: 'Data', hi: 'डेटा' } },
+      { label: { en: '8th Pay Calculator', hi: '8वां वेतन कैलकुलेटर' }, href: getWorkspaceHref('eighth-cpc'), tag: { en: 'Teacher', hi: 'शिक्षक' } },
+      { label: { en: 'Helping Blogs', hi: 'सहायक ब्लॉग' }, href: getWorkspaceHref('blogs-hub'), tag: { en: 'Blogs', hi: 'ब्लॉग' } },
+    ],
+  });
+}
+
+/**
+ * Resolves full bilingual SEO metadata, FAQ items, step-by-step blog article,
+ * seed community comments, and internal cross-links for ANY route in the app.
+ */
+export function getPageRichContent(route: AppRoute): PageRichContent {
+  switch (route.kind) {
+    case 'hub':
+      return buildSubdomainContent('main');
+    case 'subdomain':
+      return buildSubdomainContent(route.id);
+    case 'workspace':
+      return buildContentFromSpec(WORKSPACE_SPECS[route.id]);
+    case 'calculator':
+      return buildContentFromSpec(CALCULATOR_SPECS[route.id]);
+    case 'circular':
+      return buildCircularContent(route.id);
+    case 'guide':
+      return buildGuideContent(route.slug);
+    case 'legal':
+      return buildLegalContent(route.id);
+  }
+}
+
+export function getRouteBreadcrumb(route: AppRoute, lang: Language): Array<{ name: string; path: string }> {
+  const home = { name: lang === 'hi' ? 'मुख्य केंद्र' : 'Main Hub', path: '/' };
+  if (route.kind === 'hub') return [home];
+
+  if (route.kind === 'subdomain') {
+    const desk = getSubdomainById(route.id);
+    return [home, { name: desk.navLabel[lang], path: getSubdomainHref(desk.id) }];
+  }
+
+  if (route.kind === 'legal') {
+    const content = getPageRichContent(route);
+    return [home, { name: content.seoTitle[lang].split(' – ')[0], path: `/${route.id}.html` }];
+  }
+
+  if (route.kind === 'workspace') {
+    const spec = WORKSPACE_SPECS[route.id];
+    const parentId =
+      route.id === 'data-hub'
+        ? 'useful'
+        : route.id === 'timetable' || route.id === 'increment' || route.id === 'class-teacher-order' || route.id === 'school-verification'
+          ? 'peeo'
+          : route.id === 'fixation' || route.id === 'lesson-plan' || route.id === 'fixation-form' || route.id === 'eighth-cpc'
+            ? 'teacher'
+            : route.id.startsWith('exam-')
+              ? 'exam'
+              : route.id.startsWith('shivira-')
+                ? 'shivira'
+                : route.id.startsWith('sd-')
+                  ? 'tools'
+                  : route.id.startsWith('incharge-')
+                    ? 'incharge'
+                    : route.id === 'blogs-hub'
+                      ? 'blogs'
+                      : route.id === 'videos-hub'
+                        ? 'videos'
+                        : 'useful';
+    const desk = getSubdomainById(parentId);
+    return [
+      home,
+      { name: desk.navLabel[lang], path: getSubdomainHref(desk.id) },
+      { name: spec.title[lang], path: getWorkspaceHref(route.id) },
+    ];
+  }
+
+  if (route.kind === 'calculator') {
+    const calc = CALCULATORS.find((c) => c.id === route.id) ?? CALCULATORS[0];
+    const desk = getSubdomainById(calc.subdomainId);
+    return [
+      home,
+      { name: desk.navLabel[lang], path: getSubdomainHref(desk.id) },
+      { name: calc.shortName[lang], path: getCalculatorHref(calc.id) },
+    ];
+  }
+
+  if (route.kind === 'circular') {
+    const circ = CIRCULARS.find((c) => c.id === route.id) ?? CIRCULARS[0];
+    const desk = getSubdomainById(circ.subdomainId);
+    return [
+      home,
+      { name: desk.navLabel[lang], path: getSubdomainHref(desk.id) },
+      { name: circ.orderNo, path: `/circular/${circ.id}.html` },
+    ];
+  }
+
+  const guide = GUIDES.find((g) => g.slug === route.slug || g.id === route.slug) ?? GUIDES[0];
+  const desk = getSubdomainById(guide.subdomainId);
+  return [
+    home,
+    { name: desk.navLabel[lang], path: getSubdomainHref(desk.id) },
+    { name: guide.title[lang], path: `/guide/${guide.slug}.html` },
+  ];
+}

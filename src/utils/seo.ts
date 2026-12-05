@@ -1,74 +1,169 @@
-import type { Language, SubdomainConfig } from '../types/portal';
+import type { Language } from '../types/portal';
+
+export interface PageSeoMetadata {
+  title: string;
+  description: string;
+  path: string;
+  canonicalUrl: string;
+  breadcrumb: Array<{ name: string; path: string }>;
+  faqs?: Array<{ question: string; answer: string }>;
+  howToSteps?: Array<{ name: string; text: string }>;
+  schemaType?: 'WebApplication' | 'Article' | 'CollectionPage' | 'WebPage';
+}
+
+const SITE_ORIGIN = 'https://shalasahayak.in';
+
+function upsertJsonLd(id: string, payload: Record<string, unknown> | null): void {
+  let el = document.getElementById(id) as HTMLScriptElement | null;
+  if (!payload) {
+    if (el) el.remove();
+    return;
+  }
+  if (!el) {
+    el = document.createElement('script');
+    el.id = id;
+    el.type = 'application/ld+json';
+    document.head.appendChild(el);
+  }
+  el.textContent = JSON.stringify(payload, null, 2);
+}
 
 /**
- * Synchronizes document title, meta description, canonical URL, OpenGraph tags,
- * and BreadcrumbList JSON-LD whenever the active subdomain or language changes.
+ * Synchronizes <title>, meta description, canonical URL, OpenGraph, Twitter cards,
+ * and Schema.org JSON-LD (BreadcrumbList, WebApplication/Article, HowTo, FAQPage)
+ * for every individual .html page route.
  */
-export function syncDocumentSeo(subdomain: SubdomainConfig, lang: Language): void {
-  const isMain = subdomain.id === 'main';
-  const title = isMain
-    ? lang === 'hi'
-      ? 'शाला सहायक – राजस्थान विद्यालय पोर्टल, कैलकुलेटर और गाइड'
-      : 'ShalaSahayak – Rajasthan School Portals, Tools & Guides'
-    : lang === 'hi'
-      ? `${subdomain.title.hi} – शाला सहायक`
-      : `${subdomain.title.en} – ShalaSahayak`;
-
-  const description = isMain
-    ? lang === 'hi'
-      ? 'राजस्थान के शिक्षकों, संस्थाप्रधानों व पीईईओ के लिए शांत और तेज़ केंद्र — शाला दर्पण, IFMS 3.0, PayManager, एमडीएम कैलकुलेटर, परिपत्र और गाइड।'
-      : 'Calm, fast home base for Rajasthan teachers, school heads, and PEEOs. Access ShalaDarpan, IFMS 3.0, PayManager, MDM calculators, circulars, and guides.'
-    : subdomain.summary[lang];
-
-  document.title = title;
+export function syncPageSeo(meta: PageSeoMetadata, lang: Language): void {
+  document.title = meta.title;
   document.documentElement.lang = lang;
 
   const setMeta = (selector: string, content: string) => {
-    const el = document.querySelector<HTMLMetaElement>(selector);
+    let el = document.querySelector<HTMLMetaElement>(selector);
+    if (!el && selector.startsWith('meta[')) {
+      el = document.createElement('meta');
+      const attrMatch = selector.match(/meta\[(name|property)="([^"]+)"\]/);
+      if (attrMatch) {
+        el.setAttribute(attrMatch[1], attrMatch[2]);
+        document.head.appendChild(el);
+      }
+    }
     if (el) el.content = content;
   };
 
-  setMeta('meta[name="description"]', description);
-  setMeta('meta[property="og:title"]', title);
-  setMeta('meta[property="og:description"]', description);
-  setMeta('meta[property="og:url"]', subdomain.url);
-  setMeta('meta[name="twitter:title"]', title);
-  setMeta('meta[name="twitter:description"]', description);
+  const liveUrl =
+    typeof window !== 'undefined' && window.location.origin.startsWith('http')
+      ? `${SITE_ORIGIN}${meta.path === '/' ? '/' : meta.path}`
+      : meta.canonicalUrl;
+
+  setMeta('meta[name="description"]', meta.description);
+  setMeta('meta[property="og:title"]', meta.title);
+  setMeta('meta[property="og:description"]', meta.description);
+  setMeta('meta[property="og:url"]', liveUrl);
+  setMeta('meta[property="og:type"]', meta.schemaType === 'Article' ? 'article' : 'website');
+  setMeta('meta[name="twitter:title"]', meta.title);
+  setMeta('meta[name="twitter:description"]', meta.description);
 
   const canonicalEl = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
   if (canonicalEl) {
-    canonicalEl.href = subdomain.url;
+    canonicalEl.href = liveUrl;
   }
 
-  // Update BreadcrumbList JSON-LD dynamically
-  const breadcrumbEl = document.getElementById('ld-breadcrumb');
-  if (breadcrumbEl) {
-    const items = [
-      {
-        '@type': 'ListItem',
-        position: 1,
-        name: lang === 'hi' ? 'मुख्य केंद्र' : 'Main Hub',
-        item: 'https://shalasahayak.in/',
-      },
-    ];
+  // 1. BreadcrumbList JSON-LD
+  upsertJsonLd('ld-breadcrumb', {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: meta.breadcrumb.map((crumb, idx) => ({
+      '@type': 'ListItem',
+      position: idx + 1,
+      name: crumb.name,
+      item: `${SITE_ORIGIN}${crumb.path === '/' ? '/' : crumb.path}`,
+    })),
+  });
 
-    if (!isMain) {
-      items.push({
-        '@type': 'ListItem',
-        position: 2,
-        name: subdomain.navLabel[lang],
-        item: subdomain.url,
-      });
-    }
-
-    breadcrumbEl.textContent = JSON.stringify(
-      {
-        '@context': 'https://schema.org',
-        '@type': 'BreadcrumbList',
-        itemListElement: items,
+  // 2. Primary Page Schema (WebApplication / Article / CollectionPage)
+  if (meta.schemaType === 'WebApplication') {
+    upsertJsonLd('ld-page-schema', {
+      '@context': 'https://schema.org',
+      '@type': 'WebApplication',
+      name: meta.title,
+      url: liveUrl,
+      applicationCategory: 'EducationalApplication',
+      operatingSystem: 'All',
+      inLanguage: lang === 'hi' ? 'hi-IN' : 'en-IN',
+      description: meta.description,
+      offers: {
+        '@type': 'Offer',
+        price: '0',
+        priceCurrency: 'INR',
       },
-      null,
-      2
-    );
+      publisher: {
+        '@type': 'Organization',
+        name: 'ShalaSahayak',
+        url: SITE_ORIGIN,
+      },
+    });
+  } else if (meta.schemaType === 'Article') {
+    upsertJsonLd('ld-page-schema', {
+      '@context': 'https://schema.org',
+      '@type': 'Article',
+      headline: meta.title,
+      description: meta.description,
+      url: liveUrl,
+      inLanguage: lang === 'hi' ? 'hi-IN' : 'en-IN',
+      author: {
+        '@type': 'Organization',
+        name: 'ShalaSahayak Editorial Desk',
+      },
+      publisher: {
+        '@type': 'Organization',
+        name: 'ShalaSahayak',
+        url: SITE_ORIGIN,
+      },
+    });
+  } else {
+    upsertJsonLd('ld-page-schema', {
+      '@context': 'https://schema.org',
+      '@type': meta.schemaType ?? 'WebPage',
+      name: meta.title,
+      description: meta.description,
+      url: liveUrl,
+      inLanguage: lang === 'hi' ? 'hi-IN' : 'en-IN',
+    });
+  }
+
+  // 3. FAQPage Schema JSON-LD
+  if (meta.faqs && meta.faqs.length > 0) {
+    upsertJsonLd('ld-faq', {
+      '@context': 'https://schema.org',
+      '@type': 'FAQPage',
+      mainEntity: meta.faqs.map((faq) => ({
+        '@type': 'Question',
+        name: faq.question,
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: faq.answer,
+        },
+      })),
+    });
+  } else {
+    upsertJsonLd('ld-faq', null);
+  }
+
+  // 4. HowTo Schema JSON-LD for Step-by-Step Guide
+  if (meta.howToSteps && meta.howToSteps.length > 0) {
+    upsertJsonLd('ld-howto', {
+      '@context': 'https://schema.org',
+      '@type': 'HowTo',
+      name: meta.title,
+      description: meta.description,
+      step: meta.howToSteps.map((s, idx) => ({
+        '@type': 'HowToStep',
+        position: idx + 1,
+        name: s.name,
+        text: s.text,
+      })),
+    });
+  } else {
+    upsertJsonLd('ld-howto', null);
   }
 }

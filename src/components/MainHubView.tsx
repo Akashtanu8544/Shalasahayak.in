@@ -27,6 +27,14 @@ import type {
   WorkspaceToolId,
 } from '../types/portal';
 import { exportTablePdf } from '../utils/pdfExport';
+import {
+  getCalculatorHref,
+  getCircularHref,
+  getGuideHref,
+  getSubdomainHref,
+  getWorkspaceHref,
+  isPlainLeftClick,
+} from '../utils/routes';
 import { AdSlot } from './AdSlot';
 import { IconTile } from './IconTile';
 
@@ -75,9 +83,9 @@ export function MainHubView({
       columns: ['Resource', 'Type / Host', 'Desk'],
       rows: [
         ...externalPortals.map((p) => [p.name.en, p.hostDisplay, 'Official Portal']),
-        ['Auto Timetable Maker', 'tools.shalasahayak.in', 'School / Class / Teacher PDF'],
-        ['PEEO Auto Increment Maker', 'peeo.shalasahayak.in', '1 July Pay Matrix Order PDF'],
-        ['Auto Fixation Arrear Calculator', 'tools.shalasahayak.in', 'Due/Drawn Arrear Sheet PDF'],
+        ['Auto Timetable Maker', 'shalasahayak.in/school-timetable-maker.html', 'School / Class / Teacher PDF'],
+        ['PEEO Auto Increment Maker', 'shalasahayak.in/peeo-annual-increment-maker.html', '1 July Pay Matrix Order PDF'],
+        ['Auto Fixation Arrear Calculator', 'shalasahayak.in/auto-fixation-arrear-calculator.html', 'Due/Drawn Arrear Sheet PDF'],
         ...CIRCULARS.map((c) => [c.title.en, c.orderNo, c.dateISO]),
       ],
       signatures: [],
@@ -133,6 +141,8 @@ export function MainHubView({
       label: lang === 'hi' ? 'समय-सारणी' : 'Timetable',
       icon: Table2,
       iconColor: 'text-cyan-300',
+      href: getWorkspaceHref('timetable'),
+      external: false,
       onClick: () => onOpenWorkspace('timetable'),
     },
     {
@@ -140,6 +150,8 @@ export function MainHubView({
       label: lang === 'hi' ? 'वेतन वृद्धि' : 'Increment',
       icon: TrendingUp,
       iconColor: 'text-lime-300',
+      href: getWorkspaceHref('increment'),
+      external: false,
       onClick: () => onOpenWorkspace('increment'),
     },
     {
@@ -147,12 +159,14 @@ export function MainHubView({
       label: lang === 'hi' ? 'एरियर शीट' : 'Arrear Fix',
       icon: FileSpreadsheet,
       iconColor: 'text-amber-300',
+      href: getWorkspaceHref('fixation'),
+      external: false,
       onClick: () => onOpenWorkspace('fixation'),
     },
   ];
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-8">
+    <div className="mx-auto max-w-6xl px-4 pt-6 sm:px-6 sm:pt-8">
       {/* 1. High-Contrast, Icon-Centric Hero Grid for Frequently Used Portals & Power Tools */}
       <section aria-labelledby="hub-hero-heading">
         <div className="desk-banner rounded-2xl p-5 shadow-md sm:p-6">
@@ -179,61 +193,49 @@ export function MainHubView({
             </button>
           </div>
 
-          {/* High-Contrast Icon Grid (Zero descriptive text clutter) */}
+          {/* High-Contrast Icon Grid (Zero descriptive text clutter, real crawlable links) */}
           <div className="mt-4 grid grid-cols-2 gap-2.5 sm:grid-cols-4 lg:grid-cols-8">
             {heroQuickItems.map((item) => {
               const Icon = item.icon;
               const tileClass =
                 'group relative flex flex-col items-center justify-center rounded-xl border border-white/15 bg-white/10 px-2.5 py-3.5 text-center text-white transition-all duration-150 hover:-translate-y-0.5 hover:border-[var(--banner-title)]/60 hover:bg-white/18';
 
-              if (item.href) {
-                return (
-                  <a
-                    key={item.id}
-                    href={item.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    title={item.label}
-                    aria-label={`${item.label} — ${copy.openExternalAria}`}
-                    className={tileClass}
-                  >
+              return (
+                <a
+                  key={item.id}
+                  href={item.href}
+                  target={item.external ? '_blank' : undefined}
+                  rel={item.external ? 'noopener noreferrer' : undefined}
+                  title={item.label}
+                  aria-label={item.external ? `${item.label} — ${copy.openExternalAria}` : item.label}
+                  onClick={(e) => {
+                    if (!item.external && item.onClick && isPlainLeftClick(e)) {
+                      e.preventDefault();
+                      item.onClick();
+                    }
+                  }}
+                  className={tileClass}
+                >
+                  {item.external && (
                     <ArrowUpRight
                       aria-hidden="true"
                       className="absolute right-2 top-2 h-3 w-3 text-white/50 group-hover:text-[var(--banner-title)]"
                     />
-                    <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-slate-950/35 ring-1 ring-white/15">
-                      <Icon className={`h-5 w-5 ${item.iconColor}`} aria-hidden="true" />
-                    </span>
-                    <span className="mt-2 truncate max-w-full text-xs font-semibold text-white">
-                      {item.label}
-                    </span>
-                  </a>
-                );
-              }
-
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={item.onClick}
-                  title={item.label}
-                  aria-label={item.label}
-                  className={tileClass}
-                >
+                  )}
                   <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-slate-950/35 ring-1 ring-white/15">
                     <Icon className={`h-5 w-5 ${item.iconColor}`} aria-hidden="true" />
                   </span>
                   <span className="mt-2 truncate max-w-full text-xs font-semibold text-white">
                     {item.label}
                   </span>
-                </button>
+                </a>
               );
             })}
           </div>
         </div>
       </section>
 
-      {/* 2. Primary Icon-First Launcher Grid (Subdomains + Workspaces + Calculators) */}
+      {/* 2. Primary Icon-First Launcher Grid (Every tile links to its own .html page) */}
       <section id="subdomain-desks" aria-labelledby="desks-tools-heading" className="mt-7">
         <div className="mb-3.5 flex items-center justify-between gap-3">
           <h2
@@ -250,30 +252,35 @@ export function MainHubView({
             label={lang === 'hi' ? 'डेटाबेस / पार्सर' : 'Data Hub / Parser'}
             icon="database"
             tone="teal"
+            href={getWorkspaceHref('data-hub')}
             onClick={() => onOpenWorkspace('data-hub')}
           />
           <IconTile
             label={lang === 'hi' ? '8वां वेतन कैलकुलेटर' : '8th Pay Calc'}
             icon="sparkles"
             tone="orange"
+            href={getWorkspaceHref('eighth-cpc')}
             onClick={() => onOpenWorkspace('eighth-cpc')}
           />
           <IconTile
             label={lang === 'hi' ? 'समय-सारणी मेकर' : 'Timetable Maker'}
             icon="table"
             tone="sky"
+            href={getWorkspaceHref('timetable')}
             onClick={() => onOpenWorkspace('timetable')}
           />
           <IconTile
             label={lang === 'hi' ? 'वार्षिक वेतन वृद्धि' : 'PEEO Increment'}
             icon="trending-up"
             tone="emerald"
+            href={getWorkspaceHref('increment')}
             onClick={() => onOpenWorkspace('increment')}
           />
           <IconTile
             label={lang === 'hi' ? 'स्थिरीकरण एरियर' : 'Fixation Arrear'}
             icon="file-spreadsheet"
             tone="amber"
+            href={getWorkspaceHref('fixation')}
             onClick={() => onOpenWorkspace('fixation')}
           />
 
@@ -284,18 +291,20 @@ export function MainHubView({
               label={desk.navLabel[lang]}
               icon={desk.icon}
               tone={desk.tone}
+              href={getSubdomainHref(desk.id)}
               ariaLabel={`${desk.title[lang]} (${desk.host})`}
               onClick={() => onSelectSubdomain(desk.id)}
             />
           ))}
 
-          {/* 4 Built-in School Calculators */}
+          {/* 4 Built-in Full-Page School Calculators */}
           {CALCULATORS.map((calc) => (
             <IconTile
               key={calc.id}
               label={calc.shortName[lang]}
               icon={calc.icon}
               tone={calc.tone}
+              href={getCalculatorHref(calc.id)}
               ariaLabel={calc.name[lang]}
               onClick={() => onOpenCalculator(calc.id)}
             />
@@ -314,7 +323,7 @@ export function MainHubView({
       {/* CLS-Safe AdSense Slot #1 */}
       <AdSlot slotId="shalasahayak-hub-mid-01" lang={lang} />
 
-      {/* 3. Compact Circulars & Step-by-Step Guides */}
+      {/* 3. Compact Circulars & Step-by-Step Guides (Every item opens its own .html page) */}
       <section id="latest-updates" aria-labelledby="updates-guides-heading" className="mt-2">
         <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <h2
@@ -369,9 +378,14 @@ export function MainHubView({
                 ) : (
                   filteredCirculars.map((circ) => (
                     <article key={circ.id}>
-                      <button
-                        type="button"
-                        onClick={() => onOpenCircular(circ)}
+                      <a
+                        href={getCircularHref(circ.id)}
+                        onClick={(e) => {
+                          if (isPlainLeftClick(e)) {
+                            e.preventDefault();
+                            onOpenCircular(circ);
+                          }
+                        }}
                         className="group flex w-full items-center justify-between gap-3 px-5 py-3.5 text-left transition-colors duration-150 hover:bg-[var(--bg-subtle)]/60"
                       >
                         <div className="min-w-0">
@@ -390,7 +404,7 @@ export function MainHubView({
                           aria-hidden="true"
                           className="h-4 w-4 shrink-0 text-[var(--text-muted)] group-hover:text-[var(--accent-primary)]"
                         />
-                      </button>
+                      </a>
                     </article>
                   ))
                 )}
@@ -411,9 +425,14 @@ export function MainHubView({
                     const desk = getSubdomainById(guide.subdomainId);
                     return (
                       <article key={guide.id}>
-                        <button
-                          type="button"
-                          onClick={() => onOpenGuide(guide)}
+                        <a
+                          href={getGuideHref(guide.slug)}
+                          onClick={(e) => {
+                            if (isPlainLeftClick(e)) {
+                              e.preventDefault();
+                              onOpenGuide(guide);
+                            }
+                          }}
                           className="group flex w-full items-center justify-between gap-3 px-5 py-3.5 text-left transition-colors duration-150 hover:bg-[var(--bg-subtle)]/60"
                         >
                           <div className="min-w-0">
@@ -434,7 +453,7 @@ export function MainHubView({
                             aria-hidden="true"
                             className="h-4 w-4 shrink-0 text-[var(--text-muted)] group-hover:text-[var(--accent-primary)]"
                           />
-                        </button>
+                        </a>
                       </article>
                     );
                   })
@@ -444,9 +463,6 @@ export function MainHubView({
           </div>
         </div>
       </section>
-
-      {/* CLS-Safe AdSense Slot #2 */}
-      <AdSlot slotId="shalasahayak-hub-bottom-02" lang={lang} />
     </div>
   );
 }

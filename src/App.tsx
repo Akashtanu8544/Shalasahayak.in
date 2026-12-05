@@ -1,16 +1,17 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { AutomationScriptsWorkspace } from './components/AutomationScriptsWorkspace';
-import { CalculatorDrawer } from './components/CalculatorDrawer';
+import { CalculatorPage } from './components/CalculatorPage';
 import { DataHubWorkspace } from './components/DataHubWorkspace';
-import { DocumentReaderDrawer, type ActiveDocument } from './components/DocumentReaderDrawer';
+import { DocumentReaderPage } from './components/DocumentReaderPage';
 import { EighthCpcCalculator } from './components/EighthCpcCalculator';
 import { ExamWorkspace } from './components/ExamWorkspace';
 import { FixationArrearCalculator } from './components/FixationArrearCalculator';
 import { Footer } from './components/Footer';
 import { InchargeWorkspace } from './components/InchargeWorkspace';
 import { IncrementMaker } from './components/IncrementMaker';
-import { LegalDrawer } from './components/LegalDrawer';
+import { LegalPage } from './components/LegalPage';
 import { MainHubView } from './components/MainHubView';
+import { PageSeoContentSection } from './components/PageSeoContentSection';
 import { PeeoOrderMaker } from './components/PeeoOrderMaker';
 import { ResourcesWorkspace } from './components/ResourcesWorkspace';
 import { ShiviraWorkspace } from './components/ShiviraWorkspace';
@@ -21,16 +22,26 @@ import { TimetableMaker } from './components/TimetableMaker';
 import { TopBar } from './components/TopBar';
 import { UsefulToolsWorkspace } from './components/UsefulToolsWorkspace';
 import { SchoolDataProvider } from './context/SchoolDataContext';
-import { getSubdomainById, SUBDOMAINS } from './data/subdomains';
+import { CIRCULARS, GUIDES } from './data/circularsAndGuides';
+import { getPageRichContent, getRouteBreadcrumb } from './data/pageSeoContent';
+import { getSubdomainById } from './data/subdomains';
 import type {
   CalculatorId,
+  CircularItem,
+  GuideItem,
   Language,
   LegalSectionId,
   SubdomainId,
   ThemeMode,
   WorkspaceToolId,
 } from './types/portal';
-import { syncDocumentSeo } from './utils/seo';
+import {
+  getParentSubdomainId,
+  getRoutePath,
+  parseLocationToRoute,
+  type AppRoute,
+} from './utils/routes';
+import { syncPageSeo } from './utils/seo';
 
 function readInitialLanguage(): Language {
   try {
@@ -49,30 +60,50 @@ function readInitialTheme(): ThemeMode {
   return 'light';
 }
 
-function readInitialSubdomain(): SubdomainId {
-  try {
-    const params = new URLSearchParams(window.location.search);
-    const desk = params.get('desk');
-    if (desk && SUBDOMAINS.some((s) => s.id === desk)) {
-      return desk as SubdomainId;
-    }
-  } catch {
-    // Ignore URL parsing errors
-  }
-  return 'main';
+function readInitialRoute(): AppRoute {
+  if (typeof window === 'undefined') return { kind: 'hub' };
+  return parseLocationToRoute(window.location.pathname, window.location.search);
 }
 
 function AppShell() {
   const [lang, setLang] = useState<Language>(readInitialLanguage);
   const [theme, setTheme] = useState<ThemeMode>(readInitialTheme);
-  const [activeSubdomainId, setActiveSubdomainId] = useState<SubdomainId>(readInitialSubdomain);
-  const [activeWorkspace, setActiveWorkspace] = useState<WorkspaceToolId | null>(null);
-  const [activeCalculator, setActiveCalculator] = useState<CalculatorId | null>(null);
-  const [activeDocument, setActiveDocument] = useState<ActiveDocument>(null);
-  const [activeLegal, setActiveLegal] = useState<LegalSectionId | null>(null);
+  const [route, setRoute] = useState<AppRoute>(readInitialRoute);
 
-  const currentSubdomain = getSubdomainById(activeSubdomainId);
+  const activeSubdomainId = getParentSubdomainId(route);
 
+  const navigateToRoute = useCallback((nextRoute: AppRoute) => {
+    const nextPath = getRoutePath(nextRoute);
+    setRoute(nextRoute);
+    if (typeof window !== 'undefined' && window.location.pathname !== nextPath) {
+      try {
+        window.history.pushState({ route: nextRoute }, '', nextPath);
+      } catch {
+        // Ignore history restrictions in sandboxed environments
+      }
+    }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, []);
+
+  const navigateToPath = useCallback(
+    (href: string) => {
+      const parsed = parseLocationToRoute(href);
+      navigateToRoute(parsed);
+    },
+    [navigateToRoute]
+  );
+
+  // Listen for browser Back/Forward buttons
+  useEffect(() => {
+    const handlePopState = () => {
+      setRoute(parseLocationToRoute(window.location.pathname, window.location.search));
+      window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+    };
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
+  }, []);
+
+  // Theme sync
   useEffect(() => {
     const root = document.documentElement;
     if (theme === 'dark') {
@@ -87,59 +118,111 @@ function AppShell() {
     }
   }, [theme]);
 
+  // Language & full per-page SEO + JSON-LD sync (WebApplication/Article + BreadcrumbList + FAQPage + HowTo)
   useEffect(() => {
     try {
       localStorage.setItem('shalasahayak_lang', lang);
     } catch {
       // Ignore storage errors
     }
-    syncDocumentSeo(currentSubdomain, lang);
-  }, [currentSubdomain, lang]);
 
-  const hasOpenOverlay = Boolean(activeCalculator || activeDocument || activeLegal);
-  useEffect(() => {
-    if (!hasOpenOverlay) return;
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    return () => {
-      document.body.style.overflow = prevOverflow;
-    };
-  }, [hasOpenOverlay]);
+    const rich = getPageRichContent(route);
+    const path = getRoutePath(route);
+    const breadcrumb = getRouteBreadcrumb(route, lang);
 
-  const handleSelectSubdomain = (id: SubdomainId) => {
-    setActiveWorkspace(null);
-    setActiveSubdomainId(id);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
+    syncPageSeo(
+      {
+        title: rich.seoTitle[lang],
+        description: rich.seoDescription[lang],
+        path,
+        canonicalUrl: `https://shalasahayak.in${path === '/' ? '/' : path}`,
+        breadcrumb,
+        schemaType: rich.schemaType,
+        faqs: rich.faqs.map((f) => ({
+          question: f.question[lang],
+          answer: f.answer[lang],
+        })),
+        howToSteps: rich.steps.map((s) => ({
+          name: s.heading[lang],
+          text: s.body[lang],
+        })),
+      },
+      lang
+    );
+  }, [route, lang]);
 
-  const handleOpenWorkspace = (id: WorkspaceToolId) => {
-    setActiveCalculator(null);
-    setActiveDocument(null);
-    setActiveLegal(null);
-    setActiveWorkspace(id);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
+  const handleSelectSubdomain = useCallback(
+    (id: SubdomainId) => {
+      if (id === 'main') {
+        navigateToRoute({ kind: 'hub' });
+      } else {
+        navigateToRoute({ kind: 'subdomain', id });
+      }
+    },
+    [navigateToRoute]
+  );
 
-  const closeWorkspace = () => setActiveWorkspace(null);
+  const handleOpenWorkspace = useCallback(
+    (id: WorkspaceToolId) => {
+      navigateToRoute({ kind: 'workspace', id });
+    },
+    [navigateToRoute]
+  );
 
-  const renderWorkspace = () => {
-    switch (activeWorkspace) {
+  const handleOpenCalculator = useCallback(
+    (id: CalculatorId) => {
+      navigateToRoute({ kind: 'calculator', id });
+    },
+    [navigateToRoute]
+  );
+
+  const handleOpenCircular = useCallback(
+    (item: CircularItem) => {
+      navigateToRoute({ kind: 'circular', id: item.id });
+    },
+    [navigateToRoute]
+  );
+
+  const handleOpenGuide = useCallback(
+    (item: GuideItem) => {
+      navigateToRoute({ kind: 'guide', slug: item.slug });
+    },
+    [navigateToRoute]
+  );
+
+  const handleOpenLegal = useCallback(
+    (section: LegalSectionId) => {
+      navigateToRoute({ kind: 'legal', id: section });
+    },
+    [navigateToRoute]
+  );
+
+  const handleBackFromWorkspace = useCallback(() => {
+    if (activeSubdomainId !== 'main') {
+      navigateToRoute({ kind: 'subdomain', id: activeSubdomainId });
+    } else {
+      navigateToRoute({ kind: 'hub' });
+    }
+  }, [activeSubdomainId, navigateToRoute]);
+
+  const renderWorkspace = (workspaceId: WorkspaceToolId) => {
+    switch (workspaceId) {
       case 'data-hub':
-        return <DataHubWorkspace lang={lang} onBack={closeWorkspace} />;
+        return <DataHubWorkspace lang={lang} onBack={handleBackFromWorkspace} />;
       case 'timetable':
-        return <TimetableMaker lang={lang} onBack={closeWorkspace} />;
+        return <TimetableMaker lang={lang} onBack={handleBackFromWorkspace} />;
       case 'increment':
-        return <IncrementMaker lang={lang} onBack={closeWorkspace} />;
+        return <IncrementMaker lang={lang} onBack={handleBackFromWorkspace} />;
       case 'fixation':
-        return <FixationArrearCalculator lang={lang} onBack={closeWorkspace} />;
+        return <FixationArrearCalculator lang={lang} onBack={handleBackFromWorkspace} />;
       case 'class-teacher-order':
       case 'school-verification':
         return (
           <PeeoOrderMaker
-            key={activeWorkspace}
+            key={workspaceId}
             lang={lang}
-            initialTab={activeWorkspace === 'class-teacher-order' ? 'class-teacher' : 'verification'}
-            onBack={closeWorkspace}
+            initialTab={workspaceId === 'class-teacher-order' ? 'class-teacher' : 'verification'}
+            onBack={handleBackFromWorkspace}
             onOpenDataHub={() => handleOpenWorkspace('data-hub')}
           />
         );
@@ -147,7 +230,7 @@ function AppShell() {
         return (
           <EighthCpcCalculator
             lang={lang}
-            onBack={closeWorkspace}
+            onBack={handleBackFromWorkspace}
             onOpenDataHub={() => handleOpenWorkspace('data-hub')}
           />
         );
@@ -155,10 +238,10 @@ function AppShell() {
       case 'fixation-form':
         return (
           <TeacherToolsWorkspace
-            key={activeWorkspace}
+            key={workspaceId}
             lang={lang}
-            initialTab={activeWorkspace}
-            onBack={closeWorkspace}
+            initialTab={workspaceId}
+            onBack={handleBackFromWorkspace}
             onOpenWorkspace={handleOpenWorkspace}
           />
         );
@@ -167,16 +250,16 @@ function AppShell() {
       case 'exam-duty-roster':
         return (
           <ExamWorkspace
-            key={activeWorkspace}
+            key={workspaceId}
             lang={lang}
             initialTab={
-              activeWorkspace === 'exam-board-seating'
+              workspaceId === 'exam-board-seating'
                 ? 'board-seating'
-                : activeWorkspace === 'exam-local-seating'
+                : workspaceId === 'exam-local-seating'
                   ? 'local-seating'
                   : 'duty-roster'
             }
-            onBack={closeWorkspace}
+            onBack={handleBackFromWorkspace}
             onOpenDataHub={() => handleOpenWorkspace('data-hub')}
           />
         );
@@ -184,10 +267,10 @@ function AppShell() {
       case 'shivira-activities':
         return (
           <ShiviraWorkspace
-            key={activeWorkspace}
+            key={workspaceId}
             lang={lang}
-            initialTab={activeWorkspace === 'shivira-holidays' ? 'holidays' : 'activities'}
-            onBack={closeWorkspace}
+            initialTab={workspaceId === 'shivira-holidays' ? 'holidays' : 'activities'}
+            onBack={handleBackFromWorkspace}
           />
         );
       case 'sd-ict':
@@ -196,10 +279,10 @@ function AppShell() {
       case 'sd-admission':
         return (
           <AutomationScriptsWorkspace
-            key={activeWorkspace}
+            key={workspaceId}
             lang={lang}
-            initialTab={activeWorkspace}
-            onBack={closeWorkspace}
+            initialTab={workspaceId}
+            onBack={handleBackFromWorkspace}
             onOpenDataHub={() => handleOpenWorkspace('data-hub')}
           />
         );
@@ -207,10 +290,10 @@ function AppShell() {
       case 'application-maker':
         return (
           <UsefulToolsWorkspace
-            key={activeWorkspace}
+            key={workspaceId}
             lang={lang}
-            initialTab={activeWorkspace}
-            onBack={closeWorkspace}
+            initialTab={workspaceId}
+            onBack={handleBackFromWorkspace}
             onOpenDataHub={() => handleOpenWorkspace('data-hub')}
           />
         );
@@ -219,10 +302,10 @@ function AppShell() {
       case 'incharge-udise':
         return (
           <InchargeWorkspace
-            key={activeWorkspace}
+            key={workspaceId}
             lang={lang}
-            initialTab={activeWorkspace}
-            onBack={closeWorkspace}
+            initialTab={workspaceId}
+            onBack={handleBackFromWorkspace}
             onOpenDataHub={() => handleOpenWorkspace('data-hub')}
           />
         );
@@ -230,14 +313,82 @@ function AppShell() {
       case 'videos-hub':
         return (
           <ResourcesWorkspace
-            key={activeWorkspace}
+            key={workspaceId}
             lang={lang}
-            initialTab={activeWorkspace === 'blogs-hub' ? 'blogs' : 'videos'}
-            onBack={closeWorkspace}
+            initialTab={workspaceId === 'blogs-hub' ? 'blogs' : 'videos'}
+            onBack={handleBackFromWorkspace}
           />
         );
-      default:
-        return null;
+    }
+  };
+
+  const renderPrimaryPage = () => {
+    switch (route.kind) {
+      case 'hub':
+        return (
+          <MainHubView
+            lang={lang}
+            onSelectSubdomain={handleSelectSubdomain}
+            onOpenCalculator={handleOpenCalculator}
+            onOpenWorkspace={handleOpenWorkspace}
+            onOpenCircular={handleOpenCircular}
+            onOpenGuide={handleOpenGuide}
+          />
+        );
+      case 'subdomain':
+        return (
+          <SubdomainView
+            subdomain={getSubdomainById(route.id)}
+            lang={lang}
+            onSelectSubdomain={handleSelectSubdomain}
+            onOpenCalculator={handleOpenCalculator}
+            onOpenWorkspace={handleOpenWorkspace}
+            onOpenCircular={handleOpenCircular}
+            onOpenGuide={handleOpenGuide}
+          />
+        );
+      case 'workspace':
+        return renderWorkspace(route.id);
+      case 'calculator':
+        return (
+          <CalculatorPage
+            activeCalculator={route.id}
+            lang={lang}
+            onSelectCalculator={handleOpenCalculator}
+            onNavigatePath={navigateToPath}
+          />
+        );
+      case 'circular': {
+        const item = CIRCULARS.find((c) => c.id === route.id) ?? CIRCULARS[0];
+        return (
+          <DocumentReaderPage
+            documentItem={{ type: 'circular', item }}
+            lang={lang}
+            onNavigatePath={navigateToPath}
+            onOpenCalculator={handleOpenCalculator}
+          />
+        );
+      }
+      case 'guide': {
+        const item = GUIDES.find((g) => g.slug === route.slug || g.id === route.slug) ?? GUIDES[0];
+        return (
+          <DocumentReaderPage
+            documentItem={{ type: 'guide', item }}
+            lang={lang}
+            onNavigatePath={navigateToPath}
+            onOpenCalculator={handleOpenCalculator}
+          />
+        );
+      }
+      case 'legal':
+        return (
+          <LegalPage
+            section={route.id}
+            lang={lang}
+            onSelectSection={handleOpenLegal}
+            onNavigatePath={navigateToPath}
+          />
+        );
     }
   };
 
@@ -249,22 +400,10 @@ function AppShell() {
         onToggleLang={() => setLang((prev) => (prev === 'en' ? 'hi' : 'en'))}
         onToggleTheme={() => setTheme((prev) => (prev === 'light' ? 'dark' : 'light'))}
         onSelectSubdomain={handleSelectSubdomain}
-        onOpenCalculator={(id) => {
-          setActiveDocument(null);
-          setActiveLegal(null);
-          setActiveCalculator(id);
-        }}
+        onOpenCalculator={handleOpenCalculator}
         onOpenWorkspace={handleOpenWorkspace}
-        onOpenCircular={(item) => {
-          setActiveCalculator(null);
-          setActiveLegal(null);
-          setActiveDocument({ type: 'circular', item });
-        }}
-        onOpenGuide={(item) => {
-          setActiveCalculator(null);
-          setActiveLegal(null);
-          setActiveDocument({ type: 'guide', item });
-        }}
+        onOpenCircular={handleOpenCircular}
+        onOpenGuide={handleOpenGuide}
       />
 
       <SubdomainNav
@@ -274,56 +413,21 @@ function AppShell() {
       />
 
       <main id="main-content" className="flex-1">
-        {activeWorkspace ? (
-          renderWorkspace()
-        ) : activeSubdomainId === 'main' ? (
-          <MainHubView
-            lang={lang}
-            onSelectSubdomain={handleSelectSubdomain}
-            onOpenCalculator={(id) => setActiveCalculator(id)}
-            onOpenWorkspace={handleOpenWorkspace}
-            onOpenCircular={(item) => setActiveDocument({ type: 'circular', item })}
-            onOpenGuide={(item) => setActiveDocument({ type: 'guide', item })}
-          />
-        ) : (
-          <SubdomainView
-            subdomain={currentSubdomain}
-            lang={lang}
-            onSelectSubdomain={handleSelectSubdomain}
-            onOpenCalculator={(id) => setActiveCalculator(id)}
-            onOpenWorkspace={handleOpenWorkspace}
-            onOpenCircular={(item) => setActiveDocument({ type: 'circular', item })}
-            onOpenGuide={(item) => setActiveDocument({ type: 'guide', item })}
-          />
-        )}
+        {renderPrimaryPage()}
+
+        {/* Every single .html page renders Permalink, Suggestions/Comments, FAQ & Complete Step-by-Step Blog below */}
+        <PageSeoContentSection
+          route={route}
+          lang={lang}
+          onNavigatePath={navigateToPath}
+        />
       </main>
 
       <Footer
         lang={lang}
         onSelectSubdomain={handleSelectSubdomain}
         onOpenWorkspace={handleOpenWorkspace}
-        onOpenLegal={(section) => setActiveLegal(section)}
-      />
-
-      <CalculatorDrawer
-        activeCalculator={activeCalculator}
-        lang={lang}
-        onSelectCalculator={(id) => setActiveCalculator(id)}
-        onClose={() => setActiveCalculator(null)}
-      />
-
-      <DocumentReaderDrawer
-        documentItem={activeDocument}
-        lang={lang}
-        onClose={() => setActiveDocument(null)}
-        onOpenCalculator={(id) => setActiveCalculator(id)}
-      />
-
-      <LegalDrawer
-        section={activeLegal}
-        lang={lang}
-        onSelectSection={(sec) => setActiveLegal(sec)}
-        onClose={() => setActiveLegal(null)}
+        onOpenLegal={handleOpenLegal}
       />
     </div>
   );

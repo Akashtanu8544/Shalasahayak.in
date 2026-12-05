@@ -11,7 +11,13 @@ import type {
   WorkspaceToolId,
 } from '../types/portal';
 import { exportTablePdf } from '../utils/pdfExport';
-import { AdSlot } from './AdSlot';
+import {
+  getCalculatorHref,
+  getCircularHref,
+  getGuideHref,
+  getWorkspaceHref,
+  isPlainLeftClick,
+} from '../utils/routes';
 import { IconTile } from './IconTile';
 
 interface SubdomainViewProps {
@@ -36,6 +42,17 @@ export function SubdomainView({
   const copy = UI_COPY[lang];
   const scopedCirculars = CIRCULARS.filter((c) => c.subdomainId === subdomain.id);
   const scopedGuides = GUIDES.filter((g) => g.subdomainId === subdomain.id);
+
+  const getWorkflowHref = (wf: SubdomainConfig['workflows'][number]): string | undefined => {
+    if (wf.actionType === 'external') return wf.targetUrl;
+    if (wf.actionType === 'workspace') return getWorkspaceHref(wf.targetId as WorkspaceToolId);
+    if (wf.actionType === 'calculator') return getCalculatorHref(wf.targetId as CalculatorId);
+    if (wf.actionType === 'guide') {
+      const foundGuide = GUIDES.find((g) => g.id === wf.targetId);
+      return foundGuide ? getGuideHref(foundGuide.slug) : undefined;
+    }
+    return undefined;
+  };
 
   const handleWorkflowClick = (wf: SubdomainConfig['workflows'][number]) => {
     if (wf.actionType === 'workspace') {
@@ -64,17 +81,22 @@ export function SubdomainView({
   };
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-8">
-      {/* Compact Breadcrumb */}
+    <div className="mx-auto max-w-6xl px-4 pt-6 sm:px-6 sm:pt-8">
+      {/* Compact Crawlable Breadcrumb */}
       <nav aria-label="Breadcrumb" className="mb-4 flex items-center gap-2 text-xs text-[var(--text-muted)]">
-        <button
-          type="button"
-          onClick={() => onSelectSubdomain('main')}
+        <a
+          href="/"
+          onClick={(e) => {
+            if (isPlainLeftClick(e)) {
+              e.preventDefault();
+              onSelectSubdomain('main');
+            }
+          }}
           className="inline-flex items-center gap-1 font-medium text-[var(--text-secondary)] hover:text-[var(--accent-primary)] hover:underline"
         >
           <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
           {copy.backToMainHub}
-        </button>
+        </a>
         <span aria-hidden="true">/</span>
         <span className="font-medium text-[var(--text-primary)]">{subdomain.navLabel[lang]}</span>
         <span aria-hidden="true">·</span>
@@ -108,7 +130,7 @@ export function SubdomainView({
         </div>
       </section>
 
-      {/* Airy Square Icon-Tile Grid */}
+      {/* Airy Square Icon-Tile Grid (Every tile links to its own .html page) */}
       <section aria-label={subdomain.title[lang]} className="mt-6">
         <div className="grid grid-cols-2 gap-3.5 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4">
           {subdomain.workflows.map((wf) => (
@@ -117,7 +139,7 @@ export function SubdomainView({
               label={wf.title[lang]}
               icon={wf.icon}
               tone={wf.tone}
-              href={wf.actionType === 'external' ? wf.targetUrl : undefined}
+              href={getWorkflowHref(wf)}
               external={wf.actionType === 'external'}
               ariaLabel={`${wf.title[lang]} — ${wf.description[lang]}`}
               onClick={wf.actionType === 'external' ? undefined : () => handleWorkflowClick(wf)}
@@ -126,11 +148,8 @@ export function SubdomainView({
         </div>
       </section>
 
-      {/* CLS-Safe Subdomain Ad Slot */}
-      <AdSlot slotId={`shalasahayak-${subdomain.id}-01`} lang={lang} />
-
       {/* Compact Related Circulars & Guides */}
-      <section className="grid grid-cols-1 gap-5 lg:grid-cols-12">
+      <section className="mt-7 grid grid-cols-1 gap-5 lg:grid-cols-12">
         <div className="lg:col-span-6">
           <div className="overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-[var(--tile-shadow)]">
             <div className="border-b border-[var(--border-subtle)] px-5 py-3">
@@ -146,9 +165,14 @@ export function SubdomainView({
               ) : (
                 scopedCirculars.map((circ) => (
                   <article key={circ.id}>
-                    <button
-                      type="button"
-                      onClick={() => onOpenCircular(circ)}
+                    <a
+                      href={getCircularHref(circ.id)}
+                      onClick={(e) => {
+                        if (isPlainLeftClick(e)) {
+                          e.preventDefault();
+                          onOpenCircular(circ);
+                        }
+                      }}
                       className="group flex w-full items-center justify-between gap-3 px-5 py-3.5 text-left transition-colors duration-150 hover:bg-[var(--bg-subtle)]/60"
                     >
                       <div className="min-w-0">
@@ -160,7 +184,7 @@ export function SubdomainView({
                         </p>
                       </div>
                       <ChevronRight className="h-4 w-4 shrink-0 text-[var(--text-muted)] group-hover:text-[var(--accent-primary)]" />
-                    </button>
+                    </a>
                   </article>
                 ))
               )}
@@ -183,9 +207,14 @@ export function SubdomainView({
               ) : (
                 scopedGuides.map((guide) => (
                   <article key={guide.id}>
-                    <button
-                      type="button"
-                      onClick={() => onOpenGuide(guide)}
+                    <a
+                      href={getGuideHref(guide.slug)}
+                      onClick={(e) => {
+                        if (isPlainLeftClick(e)) {
+                          e.preventDefault();
+                          onOpenGuide(guide);
+                        }
+                      }}
                       className="group flex w-full items-center justify-between gap-3 px-5 py-3.5 text-left transition-colors duration-150 hover:bg-[var(--bg-subtle)]/60"
                     >
                       <div className="min-w-0">
@@ -198,7 +227,7 @@ export function SubdomainView({
                         </p>
                       </div>
                       <ChevronRight className="h-4 w-4 shrink-0 text-[var(--text-muted)] group-hover:text-[var(--accent-primary)]" />
-                    </button>
+                    </a>
                   </article>
                 ))
               )}

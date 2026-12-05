@@ -225,6 +225,20 @@ export function IconTile({
         target={external ? '_blank' : undefined}
         rel={external ? 'noopener noreferrer' : undefined}
         aria-label={ariaLabel ?? label}
+        onClick={(e) => {
+          if (
+            !external &&
+            onClick &&
+            e.button === 0 &&
+            !e.metaKey &&
+            !e.ctrlKey &&
+            !e.shiftKey &&
+            !e.altKey
+          ) {
+            e.preventDefault();
+            onClick();
+          }
+        }}
         className={sharedClasses}
       >
         {innerContent}
