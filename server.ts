@@ -1,0 +1,399 @@
+import 'dotenv/config';
+import express from 'express';
+import fs from 'fs';
+import path from 'path';
+import { GoogleGenAI } from '@google/genai';
+import { createServer as createViteServer } from 'vite';
+import {
+  DEFAULT_SITE_ORIGIN,
+  buildLlmsTxt,
+  buildRobotsTxt,
+  buildRssXml,
+  buildSitemapXml,
+} from './src/utils/siteManifest';
+
+const PORT = Number(process.env.PORT) || 3000;
+const IS_PROD = process.env.NODE_ENV === 'production';
+const ROOT_DIR = process.cwd();
+const DATA_DIR = path.resolve(ROOT_DIR, '.data');
+const COMMENTS_FILE = path.resolve(DATA_DIR, 'comments.json');
+
+interface CommentReply {
+  id: string;
+  author: string;
+  text: string;
+  dateISO: string;
+}
+
+interface StoredComment {
+  id: string;
+  pageKey: string;
+  author: string;
+  role: string;
+  district: string;
+  category: 'suggestion' | 'question' | 'feedback';
+  dateISO: string;
+  text: string;
+  helpful: number;
+  replies: CommentReply[];
+}
+
+type CommentsStore = Record<string, StoredComment[]>;
+
+// Lightweight persistent JSON storage strictly confined to .data/comments.json
+function readCommentsStore(): CommentsStore {
+  try {
+    if (!fs.existsSync(COMMENTS_FILE)) return {};
+    const raw = fs.readFileSync(COMMENTS_FILE, 'utf-8');
+    const parsed = JSON.parse(raw);
+    return parsed && typeof parsed === 'object' ? (parsed as CommentsStore) : {};
+  } catch {
+    return {};
+  }
+}
+
+function writeCommentsStore(store: CommentsStore): void {
+  try {
+    if (!fs.existsSync(DATA_DIR)) {
+      fs.mkdirSync(DATA_DIR, { recursive: true });
+    }
+    const resolvedTarget = path.resolve(COMMENTS_FILE);
+    if (!resolvedTarget.startsWith(DATA_DIR + path.sep)) {
+      return;
+    }
+    fs.writeFileSync(resolvedTarget, JSON.stringify(store, null, 2), 'utf-8');
+  } catch {
+    // Non-fatal in read-only filesystems; in-memory cache still serves current process
+  }
+}
+
+let commentsCache: CommentsStore = readCommentsStore();
+
+// Simple in-memory rate limiter per IP for POST endpoints
+const rateBuckets = new Map<string, { count: number; resetAt: number }>();
+function checkRateLimit(key: string, maxRequests: number, windowMs: number): boolean {
+  const now = Date.now();
+  const entry = rateBuckets.get(key);
+  if (!entry || now > entry.resetAt) {
+    rateBuckets.set(key, { count: 1, resetAt: now + windowMs });
+    return true;
+  }
+  if (entry.count >= maxRequests) {
+    return false;
+  }
+  entry.count += 1;
+  return true;
+}
+
+const SAFE_PAGE_KEY_RE = /^[a-z0-9:_-]{1,80}$/i;
+const ALLOWED_CATEGORIES = new Set(['suggestion', 'question', 'feedback']);
+
+function sanitizeUrl(raw: unknown): string | null {
+  if (typeof raw !== 'string') return null;
+  try {
+    const parsed = new URL(raw);
+    if (parsed.protocol === 'https:' || parsed.protocol === 'http:') {
+      return parsed.toString();
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
+
+function createGeminiClient(): GoogleGenAI | null {
+  const apiKey = process.env.GEMINI_API_KEY?.trim();
+  if (!apiKey) return null;
+  return new GoogleGenAI({
+    apiKey,
+    httpOptions: {
+      headers: {
+        'User-Agent': 'aistudio-build',
+      },
+    },
+  });
+}
+
+async function startServer() {
+  const app = express();
+  app.disable('x-powered-by');
+  app.use(express.json({ limit: '32kb' }));
+
+  // =========================================================================
+  // 0. Automatic Search Engine Discovery (Google, Bing, RSS, LLMs, IndexNow)
+  // =========================================================================
+  const resolveSiteOrigin = () =>
+    process.env.APP_URL && /^https?:\/\//i.test(process.env.APP_URL.trim())
+      ? process.env.APP_URL.trim().replace(/\/+$/, '')
+      : DEFAULT_SITE_ORIGIN;
+
+  app.get('/sitemap.xml', (_req, res) => {
+    res.type('application/xml; charset=utf-8').send(buildSitemapXml(resolveSiteOrigin()));
+  });
+
+  app.get('/robots.txt', (_req, res) => {
+    res.type('text/plain; charset=utf-8').send(buildRobotsTxt(resolveSiteOrigin()));
+  });
+
+  app.get('/rss.xml', (_req, res) => {
+    res.type('application/rss+xml; charset=utf-8').send(buildRssXml(resolveSiteOrigin()));
+  });
+
+  app.get('/llms.txt', (_req, res) => {
+    res.type('text/plain; charset=utf-8').send(buildLlmsTxt(resolveSiteOrigin()));
+  });
+
+  // Bing / IndexNow key verification route when INDEXNOW_KEY env var is configured
+  const indexNowKey = process.env.INDEXNOW_KEY?.trim();
+  if (indexNowKey && /^[a-zA-Z0-9-]{8,128}$/.test(indexNowKey)) {
+    app.get(`/${indexNowKey}.txt`, (_req, res) => {
+      res.type('text/plain; charset=utf-8').send(indexNowKey);
+    });
+  }
+
+  // =========================================================================
+  // 1. Gemini Google Search Grounding API (gemini-4-hydrogen + googleSearch)
+  // =========================================================================
+  app.post('/api/search-grounding', async (req, res) => {
+    const clientIp = req.ip || 'unknown';
+    if (!checkRateLimit(`grounding:${clientIp}`, 20, 60_000)) {
+      res.status(429).json({
+        error: 'Too many verification requests. Please wait a minute and try again.',
+      });
+      return;
+    }
+
+    const rawQuery = typeof req.body?.query === 'string' ? req.body.query.trim() : '';
+    const pageTitle = typeof req.body?.pageTitle === 'string' ? req.body.pageTitle.trim().slice(0, 140) : '';
+    const lang = req.body?.lang === 'hi' ? 'hi' : 'en';
+
+    if (rawQuery.length < 3 || rawQuery.length > 400) {
+      res.status(400).json({
+        error: 'Please enter a valid search query between 3 and 400 characters.',
+      });
+      return;
+    }
+
+    const ai = createGeminiClient();
+    if (!ai) {
+      res.status(503).json({
+        error: 'Live Google Search verification is not configured on the server (missing GEMINI_API_KEY).',
+      });
+      return;
+    }
+
+    const systemInstruction =
+      lang === 'hi'
+        ? 'आप राजस्थान शिक्षा विभाग (ShalaDarpan, IFMS 3.0, PayManager, PM POSHAN/MDM, UDISE+, RBSE, Shivira पंचांग, 7वां/8वां वेतन आयोग) के लिए तथ्यपरक शोध सहायक हैं। Google Search से नवीनतम आधिकारिक जानकारी व तिथियाँ सत्यापित करें और सरल हिंदी में 4–6 संक्षिप्त बिंदुओं में सटीक उत्तर दें। कोई अनुमान न लगाएँ; आधिकारिक आदेश/दरों की तारीख अवश्य बताएँ।'
+        : 'You are a factual research assistant for Rajasthan Education Department staff (ShalaDarpan, IFMS 3.0, PayManager, PM POSHAN/MDM, UDISE+, RBSE, Shivira Calendar, 7th/8th Pay Commission). Use Google Search to verify the latest official rates, circulars, and dates, and return a concise, accurate summary in 4–6 clear bullet points with dates and figures.';
+
+    const contextualPrompt = pageTitle
+      ? `Context page: "${pageTitle}" (Rajasthan Education Department, India).\nUser verification query: ${rawQuery}`
+      : `Rajasthan Education Department query: ${rawQuery}`;
+
+    try {
+      const response = await ai.models.generateContent({
+        model: 'gemini-4-hydrogen',
+        contents: contextualPrompt,
+        config: {
+          systemInstruction,
+          tools: [{ googleSearch: {} }],
+        },
+      });
+
+      const answerText = (response.text ?? '').trim();
+      const rawChunks = response.candidates?.[0]?.groundingMetadata?.groundingChunks ?? [];
+      const seenUris = new Set<string>();
+      const sources: Array<{ title: string; uri: string }> = [];
+
+      for (const chunk of rawChunks) {
+        const uri = sanitizeUrl(chunk?.web?.uri);
+        if (!uri || seenUris.has(uri)) continue;
+        seenUris.add(uri);
+        const title =
+          typeof chunk?.web?.title === 'string' && chunk.web.title.trim()
+            ? chunk.web.title.trim().slice(0, 140)
+            : new URL(uri).hostname;
+        sources.push({ title, uri });
+      }
+
+      const searchQueries =
+        response.candidates?.[0]?.groundingMetadata?.webSearchQueries?.filter(
+          (q): q is string => typeof q === 'string' && q.trim().length > 0
+        ) ?? [];
+
+      res.json({
+        answer: answerText,
+        sources,
+        searchQueries,
+        verifiedAtISO: new Date().toISOString(),
+      });
+    } catch (err) {
+      const message =
+        err instanceof Error ? err.message : 'Unable to complete Google Search verification right now.';
+      const status =
+        /API_KEY_INVALID|400/i.test(message)
+          ? 400
+          : /PERMISSION_DENIED|403/i.test(message)
+            ? 403
+            : /RESOURCE_EXHAUSTED|429/i.test(message)
+              ? 429
+              : 502;
+      res.status(status).json({ error: message });
+    }
+  });
+
+  // =========================================================================
+  // 2. Lightweight Server-Backed Comments API (/api/comments)
+  // =========================================================================
+  app.get('/api/comments', (req, res) => {
+    const pageKey = typeof req.query.pageKey === 'string' ? req.query.pageKey.trim() : '';
+    if (!SAFE_PAGE_KEY_RE.test(pageKey)) {
+      res.status(400).json({ error: 'Invalid pageKey parameter.' });
+      return;
+    }
+    const items = commentsCache[pageKey] ?? [];
+    res.json({ comments: items });
+  });
+
+  app.post('/api/comments', (req, res) => {
+    const clientIp = req.ip || 'unknown';
+    if (!checkRateLimit(`comments:${clientIp}`, 15, 60_000)) {
+      res.status(429).json({ error: 'Too many comments posted. Please wait a moment.' });
+      return;
+    }
+
+    const pageKey = typeof req.body?.pageKey === 'string' ? req.body.pageKey.trim() : '';
+    const author = typeof req.body?.author === 'string' ? req.body.author.trim() : '';
+    const role = typeof req.body?.role === 'string' ? req.body.role.trim() : 'Teacher';
+    const district = typeof req.body?.district === 'string' ? req.body.district.trim() : '';
+    const category = typeof req.body?.category === 'string' ? req.body.category.trim() : 'suggestion';
+    const text = typeof req.body?.text === 'string' ? req.body.text.trim() : '';
+
+    if (!SAFE_PAGE_KEY_RE.test(pageKey)) {
+      res.status(400).json({ error: 'Invalid pageKey.' });
+      return;
+    }
+    if (author.length < 2 || author.length > 60) {
+      res.status(400).json({ error: 'Author name must be between 2 and 60 characters.' });
+      return;
+    }
+    if (text.length < 8 || text.length > 1000) {
+      res.status(400).json({ error: 'Comment text must be between 8 and 1000 characters.' });
+      return;
+    }
+    if (!ALLOWED_CATEGORIES.has(category)) {
+      res.status(400).json({ error: 'Invalid comment category.' });
+      return;
+    }
+
+    const newItem: StoredComment = {
+      id: `srv-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+      pageKey,
+      author,
+      role: role.slice(0, 60) || 'Teacher',
+      district: district.slice(0, 40),
+      category: category as StoredComment['category'],
+      dateISO: new Date().toISOString().slice(0, 10),
+      text,
+      helpful: 1,
+      replies: [],
+    };
+
+    const existing = commentsCache[pageKey] ?? [];
+    commentsCache[pageKey] = [newItem, ...existing].slice(0, 80);
+    writeCommentsStore(commentsCache);
+
+    res.status(201).json({ comment: newItem });
+  });
+
+  app.post('/api/comments/:id/reply', (req, res) => {
+    const clientIp = req.ip || 'unknown';
+    if (!checkRateLimit(`reply:${clientIp}`, 20, 60_000)) {
+      res.status(429).json({ error: 'Too many replies posted. Please wait a moment.' });
+      return;
+    }
+
+    const targetId = typeof req.params.id === 'string' ? req.params.id.trim() : '';
+    const pageKey = typeof req.body?.pageKey === 'string' ? req.body.pageKey.trim() : '';
+    const author = typeof req.body?.author === 'string' ? req.body.author.trim() : '';
+    const text = typeof req.body?.text === 'string' ? req.body.text.trim() : '';
+
+    if (!SAFE_PAGE_KEY_RE.test(pageKey) || !targetId) {
+      res.status(400).json({ error: 'Invalid reply target.' });
+      return;
+    }
+    if (text.length < 3 || text.length > 600) {
+      res.status(400).json({ error: 'Reply must be between 3 and 600 characters.' });
+      return;
+    }
+
+    const reply: CommentReply = {
+      id: `rep-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      author: (author || 'Colleague').slice(0, 50),
+      text,
+      dateISO: new Date().toISOString().slice(0, 10),
+    };
+
+    const list = commentsCache[pageKey] ?? [];
+    const target = list.find((item) => item.id === targetId);
+    if (!target) {
+      res.status(404).json({ error: 'Comment not found.' });
+      return;
+    }
+
+    target.replies = [...(target.replies ?? []), reply].slice(-25);
+    writeCommentsStore(commentsCache);
+
+    res.status(201).json({ reply });
+  });
+
+  app.post('/api/comments/:id/helpful', (req, res) => {
+    const targetId = typeof req.params.id === 'string' ? req.params.id.trim() : '';
+    const pageKey = typeof req.body?.pageKey === 'string' ? req.body.pageKey.trim() : '';
+    const delta = req.body?.delta === -1 ? -1 : 1;
+
+    if (!SAFE_PAGE_KEY_RE.test(pageKey) || !targetId) {
+      res.status(400).json({ error: 'Invalid request.' });
+      return;
+    }
+
+    const list = commentsCache[pageKey] ?? [];
+    const target = list.find((item) => item.id === targetId);
+    if (!target) {
+      res.status(404).json({ error: 'Comment not found.' });
+      return;
+    }
+
+    target.helpful = Math.max(0, (target.helpful || 0) + delta);
+    writeCommentsStore(commentsCache);
+
+    res.json({ helpful: target.helpful });
+  });
+
+  // =========================================================================
+  // 3. Vite Dev Middleware (dev) OR Static Built Files (production)
+  // =========================================================================
+  if (!IS_PROD) {
+    const vite = await createViteServer({
+      server: { middlewareMode: true },
+      appType: 'spa',
+    });
+    app.use(vite.middlewares);
+  } else {
+    const distDir = path.resolve(ROOT_DIR, 'dist');
+    app.use(express.static(distDir, { extensions: ['html'] }));
+    app.get('*', (_req, res) => {
+      res.sendFile(path.join(distDir, 'index.html'));
+    });
+  }
+
+  app.listen(PORT, '0.0.0.0', () => {
+    console.log(`ShalaSahayak server running at http://0.0.0.0:${PORT}`);
+  });
+}
+
+startServer().catch((err) => {
+  console.error('Failed to start server:', err);
+  process.exit(1);
+});

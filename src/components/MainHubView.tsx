@@ -35,6 +35,7 @@ import {
   getWorkspaceHref,
   isPlainLeftClick,
 } from '../utils/routes';
+import { BRAND_LOGO_PATH } from '../utils/siteManifest';
 import { AdSlot } from './AdSlot';
 import { IconTile } from './IconTile';
 
@@ -166,20 +167,29 @@ export function MainHubView({
   ];
 
   return (
-    <div className="w-full px-3 pt-6 sm:px-5 sm:pt-8 lg:px-6">
+    <div className="mx-auto w-full max-w-[1440px] px-4 pt-6 sm:px-7 sm:pt-8 lg:px-10">
       {/* 1. High-Contrast, Icon-Centric Hero Grid for Frequently Used Portals & Power Tools */}
       <section aria-labelledby="hub-hero-heading">
         <div className="desk-banner rounded-2xl p-5 shadow-md sm:p-6">
           <div className="flex items-center justify-between gap-3">
-            <h1
-              id="hub-hero-heading"
-              className="text-base font-bold tracking-tight text-[var(--banner-title)] sm:text-lg"
-            >
-              {copy.brandName}
-              <span className="ml-2 font-mono-tabular text-xs font-normal text-[var(--banner-subtitle)]/80">
-                shalasahayak.in
+            <div className="flex items-center gap-2.5">
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-white p-0.5 shadow-sm">
+                <img
+                  src={BRAND_LOGO_PATH}
+                  alt={copy.brandName}
+                  className="h-full w-full object-contain"
+                />
               </span>
-            </h1>
+              <h1
+                id="hub-hero-heading"
+                className="text-base font-bold tracking-tight text-[var(--banner-title)] sm:text-lg"
+              >
+                {copy.brandName}
+                <span className="ml-2 font-mono-tabular text-xs font-normal text-[var(--banner-subtitle)]/80">
+                  shalasahayak.in
+                </span>
+              </h1>
+            </div>
 
             <button
               type="button"

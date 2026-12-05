@@ -1,5 +1,8 @@
+import html2canvas from 'html2canvas';
 import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
+import type { Language } from '../types/portal';
+import { BRAND_LOGO_PATH } from './siteManifest';
 
 export interface PdfMetaItem {
   label: string;
@@ -17,17 +20,248 @@ export interface PdfTableOptions {
   signatures?: string[];
   orientation?: 'portrait' | 'landscape';
   fileName: string;
+  lang?: Language;
+  /** Internal flag to bypass modal preview if ever called directly */
+  skipPreview?: boolean;
+}
+
+export interface PdfPreviewRequest extends PdfTableOptions {
+  requestedMode: 'download' | 'print';
+  lang: Language;
+}
+
+type PdfPreviewListener = (req: PdfPreviewRequest) => void;
+const previewListeners = new Set<PdfPreviewListener>();
+
+export function subscribePdfPreview(listener: PdfPreviewListener): () => void {
+  previewListeners.add(listener);
+  return () => {
+    previewListeners.delete(listener);
+  };
+}
+
+function getActiveWebsiteLanguage(): Language {
+  if (typeof document !== 'undefined' && document.documentElement.lang === 'hi') {
+    return 'hi';
+  }
+  return 'en';
+}
+
+export function containsDevanagari(text: string): boolean {
+  return /[\u0900-\u097F]/.test(text);
+}
+
+export function payloadHasDevanagari(options: Omit<PdfTableOptions, 'fileName'>): boolean {
+  const parts: string[] = [
+    options.title,
+    options.subtitle ?? '',
+    ...(options.metaRows ?? []).flatMap((m) => [m.label, m.value]),
+    ...options.columns,
+    ...options.rows.flatMap((r) => r.map(String)),
+    ...(options.summaryRow ?? []).map(String),
+    ...(options.notes ?? []),
+    ...(options.signatures ?? []),
+  ];
+  return parts.some((p) => containsDevanagari(p));
+}
+
+// Common English -> Hindi departmental PDF terminology map so tools with English payloads
+// automatically produce clean Hindi labels/headers when the website is set to Hindi.
+const EN_TO_HI_MAP: Array<[RegExp, string]> = [
+  [/^Prepared By$/i, 'तैयारकर्ता'],
+  [/^Verified By \/ DDO$/i, 'सत्यापनकर्ता / डीडीओ (DDO)'],
+  [/^Principal \/ PEEO$/i, 'प्रधानाचार्य / पीईईओ (PEEO)'],
+  [/^Principal \/ Headmaster$/i, 'प्रधानाचार्य / संस्थाप्रधान'],
+  [/^Exam In-charge$/i, 'परीक्षा प्रभारी'],
+  [/^Class Teacher$/i, 'कक्षाध्यापक'],
+  [/^Section \/ Step$/i, 'खंड / चरण'],
+  [/^Detailed Guidance$/i, 'विस्तृत मार्गदर्शन'],
+  [/^Overview$/i, 'परिचय'],
+  [/^Desk \/ Portal$/i, 'डेस्क / पोर्टल'],
+  [/^URL \/ Host$/i, 'यूआरएल / वेब पता'],
+  [/^Category$/i, 'श्रेणी'],
+  [/^Official Govt Portal$/i, 'आधिकारिक सरकारी पोर्टल'],
+  [/^ShalaSahayak Desk$/i, 'शाला सहायक डेस्क'],
+  [/^S\.?\s*No\.?$/i, 'क्र.सं.'],
+  [/^Sr\.?\s*No\.?$/i, 'क्र.सं.'],
+  [/^Employee Name$/i, 'कार्मिक का नाम'],
+  [/^Teacher Name$/i, 'शिक्षक का नाम'],
+  [/^Teacher$/i, 'शिक्षक'],
+  [/^Student Name$/i, 'विद्यार्थी का नाम'],
+  [/^Name$/i, 'नाम'],
+  [/^Designation$/i, 'पदनाम'],
+  [/^Post$/i, 'पद'],
+  [/^Subject$/i, 'विषय'],
+  [/^Class$/i, 'कक्षा'],
+  [/^Section$/i, 'वर्ग'],
+  [/^Period$/i, 'कालांश'],
+  [/^School$/i, 'विद्यालय'],
+  [/^School Name$/i, 'विद्यालय का नाम'],
+  [/^Session$/i, 'सत्र'],
+  [/^Date$/i, 'दिनांक'],
+  [/^Day$/i, 'वार'],
+  [/^Month$/i, 'माह'],
+  [/^Year$/i, 'वर्ष'],
+  [/^Roll No\.?$/i, 'रोल नंबर'],
+  [/^Room$/i, 'कक्ष'],
+  [/^Room No\.?$/i, 'कक्ष संख्या'],
+  [/^Pay Level$/i, 'पे-लेवल'],
+  [/^Level$/i, 'लेवल'],
+  [/^Basic Pay$/i, 'मूल वेतन'],
+  [/^Old Basic$/i, 'पूर्व मूल वेतन'],
+  [/^New Basic$/i, 'नवीन मूल वेतन'],
+  [/^Due Basic$/i, 'देय मूल वेतन'],
+  [/^Drawn Basic$/i, 'आहरित मूल वेतन'],
+  [/^Gross Salary$/i, 'सकल वेतन'],
+  [/^Net Salary$/i, 'शुद्ध वेतन'],
+  [/^Net In-Hand$/i, 'शुद्ध इन-हैंड वेतन'],
+  [/^Deductions$/i, 'कटौतियाँ'],
+  [/^Arrear$/i, 'एरियर'],
+  [/^Total Arrear$/i, 'कुल एरियर'],
+  [/^Difference$/i, 'अंतर राशि'],
+  [/^Total$/i, 'कुल योग'],
+  [/^Remarks$/i, 'टिप्पणी'],
+  [/^Status$/i, 'स्थिति'],
+  [/^Holiday$/i, 'अवकाश'],
+  [/^Holiday Name$/i, 'अवकाश का नाम'],
+  [/^Occasion$/i, 'अवसर / पर्व'],
+  [/^Activity$/i, 'गतिविधि'],
+  [/^Particulars$/i, 'विवरण'],
+  [/^Component$/i, 'घटक'],
+  [/^Amount$/i, 'राशि (₹)'],
+  [/^Parameter$/i, 'मापदंड'],
+  [/^Value$/i, 'मान'],
+  [/^Result$/i, 'परिणाम'],
+  [/^Field$/i, 'विवरण'],
+  [/^Details$/i, 'जानकारी'],
+  [/^Signature$/i, 'हस्ताक्षर'],
+];
+
+function translateTermToHindi(raw: string): string {
+  const trimmed = raw.trim();
+  if (!trimmed || containsDevanagari(trimmed)) return raw;
+  for (const [pattern, hi] of EN_TO_HI_MAP) {
+    if (pattern.test(trimmed)) return hi;
+  }
+  return raw
+    .replace(/\bShalaSahayak\.in\b/g, 'शाला सहायक (ShalaSahayak.in)')
+    .replace(/\bShalaSahayak\b/g, 'शाला सहायक')
+    .replace(/\bPermanent URL:/g, 'स्थायी लिंक:')
+    .replace(/\bUpdated:/g, 'अद्यतन:')
+    .replace(/\bGenerated:/g, 'निर्मित:');
+}
+
+export function localizePdfOptions(options: PdfTableOptions, lang: Language): PdfTableOptions {
+  if (lang !== 'hi') {
+    return {
+      ...options,
+      signatures:
+        options.signatures === undefined
+          ? ['Prepared By', 'Verified By / DDO', 'Principal / PEEO']
+          : options.signatures,
+    };
+  }
+
+  const defaultSigs = ['तैयारकर्ता', 'सत्यापनकर्ता / डीडीओ (DDO)', 'प्रधानाचार्य / पीईईओ (PEEO)'];
+  const sigs =
+    options.signatures === undefined
+      ? defaultSigs
+      : options.signatures.map((s) => translateTermToHindi(s));
+
+  return {
+    ...options,
+    title: translateTermToHindi(options.title),
+    subtitle: options.subtitle ? translateTermToHindi(options.subtitle) : undefined,
+    metaRows: (options.metaRows ?? []).map((m) => ({
+      label: translateTermToHindi(m.label),
+      value: translateTermToHindi(m.value),
+    })),
+    columns: options.columns.map((c) => translateTermToHindi(c)),
+    rows: options.rows.map((r) =>
+      r.map((cell) => (typeof cell === 'string' ? translateTermToHindi(cell) : cell))
+    ),
+    summaryRow: options.summaryRow
+      ? options.summaryRow.map((cell) =>
+          typeof cell === 'string' ? translateTermToHindi(cell) : cell
+        )
+      : undefined,
+    notes: (options.notes ?? []).map((n) => translateTermToHindi(n)),
+    signatures: sigs,
+  };
 }
 
 function sanitizePdfText(value: string | number): string {
   return String(value ?? '').replace(/₹/g, 'Rs. ');
 }
 
+let cachedLogoDataUrl: string | null = null;
+async function loadLogoDataUrl(): Promise<string | null> {
+  if (cachedLogoDataUrl) return cachedLogoDataUrl;
+  try {
+    const res = await fetch(BRAND_LOGO_PATH);
+    if (!res.ok) return null;
+    const blob = await res.blob();
+    return await new Promise<string | null>((resolve) => {
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        cachedLogoDataUrl = typeof reader.result === 'string' ? reader.result : null;
+        resolve(cachedLogoDataUrl);
+      };
+      reader.onerror = () => resolve(null);
+      reader.readAsDataURL(blob);
+    });
+  } catch {
+    return null;
+  }
+}
+
 /**
- * Direct vector A4 PDF download using jsPDF + jspdf-autotable.
- * Works reliably inside sandboxed iframes without popup blockers.
+ * Opens the bilingual A4 PDF Preview Modal before downloading.
+ * Automatically picks English or Hindi based on the active website language.
  */
-export function exportTablePdf({
+export function exportTablePdf(options: PdfTableOptions): void {
+  const activeLang = options.lang ?? getActiveWebsiteLanguage();
+  if (!options.skipPreview && previewListeners.size > 0) {
+    const req: PdfPreviewRequest = {
+      ...options,
+      lang: activeLang,
+      requestedMode: 'download',
+    };
+    previewListeners.forEach((fn) => fn(req));
+    return;
+  }
+  void downloadVectorEnglishPdf(options);
+}
+
+/**
+ * Opens the bilingual A4 PDF Preview Modal with Print highlighted.
+ */
+export function printBilingualPdfSheet(
+  options: Omit<PdfTableOptions, 'fileName'> & { fileName?: string }
+): void {
+  const activeLang = options.lang ?? getActiveWebsiteLanguage();
+  const fullOptions: PdfTableOptions = {
+    ...options,
+    fileName: options.fileName ?? 'shalasahayak-document.pdf',
+    lang: activeLang,
+  };
+  if (!options.skipPreview && previewListeners.size > 0) {
+    const req: PdfPreviewRequest = {
+      ...fullOptions,
+      lang: activeLang,
+      requestedMode: 'print',
+    };
+    previewListeners.forEach((fn) => fn(req));
+    return;
+  }
+  printNativeBilingualPdf(fullOptions, activeLang);
+}
+
+/**
+ * Direct vector A4 PDF download using jsPDF + jspdf-autotable (used for English/Latin PDFs).
+ * Embeds the official ShalaSahayak logo cleanly in the document header.
+ */
+export async function downloadVectorEnglishPdf({
   title,
   subtitle,
   metaRows = [],
@@ -38,7 +272,7 @@ export function exportTablePdf({
   signatures = ['Prepared By', 'Verified By / DDO', 'Principal / PEEO'],
   orientation = 'portrait',
   fileName,
-}: PdfTableOptions): void {
+}: PdfTableOptions): Promise<void> {
   const doc = new jsPDF({
     orientation,
     unit: 'mm',
@@ -51,23 +285,31 @@ export function exportTablePdf({
 
   // Dark Emerald-Navy Header Banner
   doc.setFillColor(11, 65, 57);
-  doc.roundedRect(margin, 10, pageWidth - margin * 2, 18, 2.5, 2.5, 'F');
+  doc.roundedRect(margin, 10, pageWidth - margin * 2, 20, 2.5, 2.5, 'F');
+
+  const logoDataUrl = await loadLogoDataUrl();
+  let textStartX = margin + 4;
+  if (logoDataUrl) {
+    doc.setFillColor(255, 255, 255);
+    doc.roundedRect(margin + 3, 12.5, 15, 15, 2, 2, 'F');
+    doc.addImage(logoDataUrl, 'JPEG', margin + 3.8, 13.3, 13.4, 13.4);
+    textStartX = margin + 21;
+  }
 
   doc.setTextColor(246, 196, 69);
   doc.setFont('helvetica', 'bold');
-  doc.setFontSize(13);
-  doc.text(sanitizePdfText(title), margin + 4, 17.5);
+  doc.setFontSize(12.5);
+  doc.text(sanitizePdfText(title), textStartX, 18.5);
 
   if (subtitle) {
     doc.setTextColor(200, 239, 229);
     doc.setFont('helvetica', 'normal');
     doc.setFontSize(8.5);
-    doc.text(sanitizePdfText(subtitle), margin + 4, 23.5);
+    doc.text(sanitizePdfText(subtitle), textStartX, 24.5);
   }
 
-  let cursorY = 33;
+  let cursorY = 35;
 
-  // Compact Metadata Grid
   if (metaRows.length > 0) {
     doc.setDrawColor(220, 228, 236);
     doc.setFillColor(247, 250, 252);
@@ -96,7 +338,6 @@ export function exportTablePdf({
     cursorY += boxHeight + 3;
   }
 
-  // Main Table
   const bodyRows = rows.map((row) => row.map(sanitizePdfText));
   const footRows = summaryRow ? [summaryRow.map(sanitizePdfText)] : undefined;
 
@@ -145,7 +386,9 @@ export function exportTablePdf({
     },
   });
 
-  const finalY = (doc as unknown as { lastAutoTable?: { finalY: number } }).lastAutoTable?.finalY ?? cursorY + 20;
+  const finalY =
+    (doc as unknown as { lastAutoTable?: { finalY: number } }).lastAutoTable?.finalY ??
+    cursorY + 20;
   let afterTableY = finalY + 6;
 
   if (notes.length > 0) {
@@ -188,20 +431,112 @@ export function exportTablePdf({
 }
 
 /**
- * Native Bilingual (Hindi Devanagari + English) A4 Print / Save-as-PDF via hidden iframe.
- * Never calls window.open() so it stays fully compatible with sandboxed iframes.
+ * Captures a pure-hex A4 preview element with true Noto Sans Devanagari font shaping
+ * and saves a crisp multi-page A4 .pdf file (works flawlessly for Hindi & bilingual PDFs!).
  */
-export function printBilingualPdfSheet({
-  title,
-  subtitle,
-  metaRows = [],
-  columns,
-  rows,
-  summaryRow,
-  notes = [],
-  signatures = [],
-  orientation = 'portrait',
-}: Omit<PdfTableOptions, 'fileName'>): void {
+export async function downloadHindiCanvasPdf(
+  sheetElement: HTMLElement,
+  fileName: string,
+  orientation: 'portrait' | 'landscape'
+): Promise<void> {
+  if (document.fonts && document.fonts.ready) {
+    await document.fonts.ready;
+  }
+
+  const canvas = await html2canvas(sheetElement, {
+    scale: 2,
+    useCORS: true,
+    allowTaint: false,
+    backgroundColor: '#ffffff',
+    logging: false,
+  });
+
+  const doc = new jsPDF({
+    orientation,
+    unit: 'mm',
+    format: 'a4',
+  });
+
+  const pageWidth = doc.internal.pageSize.getWidth();
+  const pageHeight = doc.internal.pageSize.getHeight();
+  const margin = 8;
+  const usableWidth = pageWidth - margin * 2;
+  const usableHeight = pageHeight - margin * 2;
+
+  const pxPerMm = canvas.width / usableWidth;
+  const sliceHeightPx = Math.floor(usableHeight * pxPerMm);
+
+  let renderedHeightPx = 0;
+  let pageIndex = 0;
+
+  while (renderedHeightPx < canvas.height) {
+    const remainingPx = canvas.height - renderedHeightPx;
+    const currentSlicePx = Math.min(sliceHeightPx, remainingPx);
+
+    const sliceCanvas = document.createElement('canvas');
+    sliceCanvas.width = canvas.width;
+    sliceCanvas.height = currentSlicePx;
+    const ctx = sliceCanvas.getContext('2d');
+    if (ctx) {
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, sliceCanvas.width, sliceCanvas.height);
+      ctx.drawImage(
+        canvas,
+        0,
+        renderedHeightPx,
+        canvas.width,
+        currentSlicePx,
+        0,
+        0,
+        canvas.width,
+        currentSlicePx
+      );
+    }
+
+    if (pageIndex > 0) {
+      doc.addPage();
+    }
+    const sliceHeightMm = currentSlicePx / pxPerMm;
+    doc.addImage(
+      sliceCanvas.toDataURL('image/png'),
+      'PNG',
+      margin,
+      margin,
+      usableWidth,
+      sliceHeightMm,
+      undefined,
+      'FAST'
+    );
+
+    renderedHeightPx += currentSlicePx;
+    pageIndex += 1;
+  }
+
+  const safeName = fileName.endsWith('.pdf') ? fileName : `${fileName}.pdf`;
+  doc.save(safeName);
+}
+
+/**
+ * Native Bilingual (Hindi Devanagari + English) A4 Print / Save-as-PDF via hidden iframe.
+ * Embeds official ShalaSahayak logo and never calls window.open().
+ */
+export function printNativeBilingualPdf(
+  options: Omit<PdfTableOptions, 'fileName'>,
+  lang: Language = getActiveWebsiteLanguage()
+): void {
+  const localized = localizePdfOptions({ ...options, fileName: 'print.pdf' }, lang);
+  const {
+    title,
+    subtitle,
+    metaRows = [],
+    columns,
+    rows,
+    summaryRow,
+    notes = [],
+    signatures = [],
+    orientation = 'portrait',
+  } = localized;
+
   const esc = (v: string | number) =>
     String(v ?? '')
       .replace(/&/g, '&amp;')
@@ -232,34 +567,46 @@ export function printBilingualPdfSheet({
         .join('')}</div>`
     : '';
 
+  const logoSrc =
+    typeof window !== 'undefined' ? `${window.location.origin}${BRAND_LOGO_PATH}` : BRAND_LOGO_PATH;
+  const generatedLabel =
+    lang === 'hi'
+      ? `शाला सहायक (ShalaSahayak.in) · दिनांक ${new Date().toLocaleDateString('hi-IN')}`
+      : `ShalaSahayak.in · Generated ${new Date().toLocaleDateString('en-IN')}`;
+
   const html = `<!doctype html>
-<html>
+<html lang="${lang}">
 <head>
   <meta charset="utf-8" />
   <title>${esc(title)}</title>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;600;700&display=swap" rel="stylesheet" />
   <style>
     @page { size: A4 ${orientation}; margin: 10mm; }
-    body { font-family: "Plus Jakarta Sans", "Noto Sans Devanagari", sans-serif; color: #0f172a; margin: 0; font-size: 11px; }
-    .banner { background: #0b4139; color: #ffffff; padding: 12px 16px; border-radius: 8px; margin-bottom: 12px; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-    .banner h1 { margin: 0; font-size: 16px; color: #f6c445; }
-    .banner p { margin: 4px 0 0; font-size: 11px; color: #c8efe5; }
+    body { font-family: "Noto Sans Devanagari", "Plus Jakarta Sans", sans-serif; color: #0f172a; margin: 0; font-size: 11px; }
+    .banner { display: flex; align-items: center; gap: 12px; background: #0b4139; color: #ffffff; padding: 12px 16px; border-radius: 8px; margin-bottom: 12px; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .banner img { width: 42px; height: 42px; border-radius: 8px; background: #ffffff; padding: 2px; object-fit: contain; flex-shrink: 0; }
+    .banner h1 { margin: 0; font-size: 15.5px; color: #f6c445; line-height: 1.3; }
+    .banner p { margin: 3px 0 0; font-size: 11px; color: #c8efe5; }
     .meta-grid { display: grid; grid-template-columns: repeat(${orientation === 'landscape' ? 3 : 2}, 1fr); gap: 6px 14px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 6px; padding: 8px 12px; margin-bottom: 12px; font-size: 10.5px; }
-    table { width: 100%; border-collapse: collapse; font-size: 10px; }
-    th, td { border: 1px solid #cbd5e1; padding: 5px 6px; text-align: left; }
+    table { width: 100%; border-collapse: collapse; font-size: 10.5px; }
+    th, td { border: 1px solid #cbd5e1; padding: 5.5px 7px; text-align: left; vertical-align: top; }
     thead th { background: #0f5247; color: #ffffff; font-weight: 600; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
     tbody tr:nth-child(even) { background: #f8fafc; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
     tfoot td { background: #e9f5f2; color: #0b4139; font-weight: 700; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-    .notes { margin: 12px 0 0; padding-left: 16px; color: #475569; font-size: 10px; }
+    .notes { margin: 12px 0 0; padding-left: 16px; color: #475569; font-size: 10px; line-height: 1.5; }
     .sigs { display: flex; justify-content: space-between; margin-top: 34px; gap: 20px; }
     .sig-box { flex: 1; text-align: center; font-weight: 600; font-size: 10.5px; }
     .sig-line { border-top: 1px solid #64748b; width: 130px; margin: 0 auto 5px; }
+    .foot-stamp { margin-top: 18px; padding-top: 8px; border-top: 1px solid #e2e8f0; font-size: 9.5px; color: #64748b; display: flex; justify-content: space-between; }
   </style>
 </head>
 <body>
   <div class="banner">
-    <h1>${esc(title)}</h1>
-    ${subtitle ? `<p>${esc(subtitle)}</p>` : ''}
+    <img src="${esc(logoSrc)}" alt="ShalaSahayak Logo" />
+    <div>
+      <h1>${esc(title)}</h1>
+      ${subtitle ? `<p>${esc(subtitle)}</p>` : ''}
+    </div>
   </div>
   ${metaHtml}
   <table>
@@ -269,6 +616,10 @@ export function printBilingualPdfSheet({
   </table>
   ${notesHtml}
   ${sigHtml}
+  <div class="foot-stamp">
+    <span>${esc(generatedLabel)}</span>
+    <span>shalasahayak.in</span>
+  </div>
 </body>
 </html>`;
 

@@ -3,19 +3,18 @@ import react from '@vitejs/plugin-react';
 import fs from 'fs';
 import path from 'path';
 import {defineConfig, type Plugin} from 'vite';
-import {CIRCULARS, GUIDES} from './src/data/circularsAndGuides';
 import {getPageRichContent, getRouteBreadcrumb} from './src/data/pageSeoContent';
-import type {CalculatorId, LegalSectionId, SubdomainId, WorkspaceToolId} from './src/types/portal';
+import {getRoutePath, type AppRoute} from './src/utils/routes';
 import {
-  CALCULATOR_PATHS,
-  LEGAL_PATHS,
-  SUBDOMAIN_PATHS,
-  WORKSPACE_PATHS,
-  getRoutePath,
-  type AppRoute,
-} from './src/utils/routes';
+  DEFAULT_SITE_ORIGIN,
+  buildLlmsTxt,
+  buildRobotsTxt,
+  buildRssXml,
+  buildSitemapXml,
+  getAllIndexableRoutes,
+} from './src/utils/siteManifest';
 
-const SITE_ORIGIN = 'https://shalasahayak.in';
+const SITE_ORIGIN = DEFAULT_SITE_ORIGIN;
 
 function escapeHtml(value: string): string {
   return value
@@ -27,33 +26,6 @@ function escapeHtml(value: string): string {
 
 function safeJsonLd(payload: unknown): string {
   return JSON.stringify(payload).replace(/<\/script>/gi, '<\\/script>');
-}
-
-function getAllRoutes(): AppRoute[] {
-  const routes: AppRoute[] = [{kind: 'hub'}];
-
-  for (const id of Object.keys(SUBDOMAIN_PATHS) as SubdomainId[]) {
-    if (id !== 'main') {
-      routes.push({kind: 'subdomain', id});
-    }
-  }
-  for (const id of Object.keys(WORKSPACE_PATHS) as WorkspaceToolId[]) {
-    routes.push({kind: 'workspace', id});
-  }
-  for (const id of Object.keys(CALCULATOR_PATHS) as CalculatorId[]) {
-    routes.push({kind: 'calculator', id});
-  }
-  for (const circular of CIRCULARS) {
-    routes.push({kind: 'circular', id: circular.id});
-  }
-  for (const guide of GUIDES) {
-    routes.push({kind: 'guide', slug: guide.slug});
-  }
-  for (const id of Object.keys(LEGAL_PATHS) as LegalSectionId[]) {
-    routes.push({kind: 'legal', id});
-  }
-
-  return routes;
 }
 
 function buildStaticHtmlForRoute(templateHtml: string, route: AppRoute): string {
@@ -75,6 +47,18 @@ function buildStaticHtmlForRoute(templateHtml: string, route: AppRoute): string 
   html = html.replace(
     /<link\s+rel="canonical"[\s\S]*?\/>/i,
     `<link rel="canonical" href="${escapeHtml(canonicalUrl)}" />`,
+  );
+  html = html.replace(
+    /<link\s+rel="alternate"\s+hreflang="en-IN"[\s\S]*?\/>/i,
+    `<link rel="alternate" hreflang="en-IN" href="${escapeHtml(canonicalUrl)}" />`,
+  );
+  html = html.replace(
+    /<link\s+rel="alternate"\s+hreflang="hi-IN"[\s\S]*?\/>/i,
+    `<link rel="alternate" hreflang="hi-IN" href="${escapeHtml(canonicalUrl)}" />`,
+  );
+  html = html.replace(
+    /<link\s+rel="alternate"\s+hreflang="x-default"[\s\S]*?\/>/i,
+    `<link rel="alternate" hreflang="x-default" href="${escapeHtml(canonicalUrl)}" />`,
   );
   html = html.replace(
     /<meta\s+property="og:url"[\s\S]*?\/>/i,
@@ -255,13 +239,10 @@ function shalasahayakStaticHtmlPlugin(): Plugin {
       if (!fs.existsSync(indexHtmlPath)) return;
 
       const templateHtml = fs.readFileSync(indexHtmlPath, 'utf-8');
-      const allRoutes = getAllRoutes();
-      const sitemapUrls: string[] = [];
-      const todayISO = new Date().toISOString().slice(0, 10);
+      const allRoutes = getAllIndexableRoutes();
 
       for (const route of allRoutes) {
         const routePath = getRoutePath(route);
-        const rich = getPageRichContent(route);
         const renderedHtml = buildStaticHtmlForRoute(templateHtml, route);
 
         if (routePath === '/') {
@@ -272,51 +253,12 @@ function shalasahayakStaticHtmlPlugin(): Plugin {
           fs.mkdirSync(path.dirname(outPath), {recursive: true});
           fs.writeFileSync(outPath, renderedHtml, 'utf-8');
         }
-
-        const priority =
-          route.kind === 'hub'
-            ? '1.0'
-            : route.kind === 'subdomain'
-              ? '0.9'
-              : route.kind === 'workspace' || route.kind === 'calculator'
-                ? '0.85'
-                : route.kind === 'guide' || route.kind === 'circular'
-                  ? '0.8'
-                  : '0.5';
-        const changefreq =
-          route.kind === 'hub' || route.kind === 'subdomain' || route.kind === 'circular'
-            ? 'weekly'
-            : 'monthly';
-
-        sitemapUrls.push(
-          [
-            '  <url>',
-            `    <loc>${escapeHtml(`${SITE_ORIGIN}${routePath}`)}</loc>`,
-            `    <lastmod>${escapeHtml(rich.updatedISO || todayISO)}</lastmod>`,
-            `    <changefreq>${changefreq}</changefreq>`,
-            `    <priority>${priority}</priority>`,
-            '  </url>',
-          ].join('\n'),
-        );
       }
 
-      const sitemapXml = [
-        '<?xml version="1.0" encoding="UTF-8"?>',
-        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
-        ...sitemapUrls,
-        '</urlset>',
-        '',
-      ].join('\n');
-      fs.writeFileSync(path.join(distDir, 'sitemap.xml'), sitemapXml, 'utf-8');
-
-      const robotsTxt = [
-        'User-agent: *',
-        'Allow: /',
-        '',
-        `Sitemap: ${SITE_ORIGIN}/sitemap.xml`,
-        '',
-      ].join('\n');
-      fs.writeFileSync(path.join(distDir, 'robots.txt'), robotsTxt, 'utf-8');
+      fs.writeFileSync(path.join(distDir, 'sitemap.xml'), buildSitemapXml(SITE_ORIGIN), 'utf-8');
+      fs.writeFileSync(path.join(distDir, 'robots.txt'), buildRobotsTxt(SITE_ORIGIN), 'utf-8');
+      fs.writeFileSync(path.join(distDir, 'rss.xml'), buildRssXml(SITE_ORIGIN), 'utf-8');
+      fs.writeFileSync(path.join(distDir, 'llms.txt'), buildLlmsTxt(SITE_ORIGIN), 'utf-8');
     },
   };
 }

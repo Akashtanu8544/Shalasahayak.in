@@ -7,7 +7,6 @@ import {
   Languages,
   Layers,
   Moon,
-  School,
   Search,
   Sun,
   X,
@@ -34,6 +33,7 @@ import {
   getWorkspaceHref,
   isPlainLeftClick,
 } from '../utils/routes';
+import { BRAND_LOGO_PATH } from '../utils/siteManifest';
 
 interface TopBarProps {
   lang: Language;
@@ -63,6 +63,7 @@ export function TopBar({
   const dbTotal = employees.length + students.length;
   const [query, setQuery] = useState('');
   const [isOpen, setIsOpen] = useState(false);
+  const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -74,10 +75,12 @@ export function TopBar({
         document.activeElement?.tagName !== 'TEXTAREA'
       ) {
         e.preventDefault();
-        inputRef.current?.focus();
+        setMobileSearchOpen(true);
+        setTimeout(() => inputRef.current?.focus(), 20);
         setIsOpen(true);
       } else if (e.key === 'Escape') {
         setIsOpen(false);
+        setMobileSearchOpen(false);
         inputRef.current?.blur();
       }
     };
@@ -136,10 +139,11 @@ export function TopBar({
   const clearAndClose = () => {
     setQuery('');
     setIsOpen(false);
+    setMobileSearchOpen(false);
   };
 
   return (
-    <header className="sticky top-0 z-40 h-14 border-b border-white/10 bg-[#0b453c] text-white shadow-xs">
+    <header className="sticky top-0 z-40 border-b border-white/10 bg-[#0b453c] text-white shadow-xs">
       <a
         href="#main-content"
         className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-2 focus:z-50 focus:rounded-md focus:bg-[var(--banner-title)] focus:px-3 focus:py-2 focus:text-sm focus:font-semibold focus:text-slate-950"
@@ -147,49 +151,48 @@ export function TopBar({
         {copy.skipToContent}
       </a>
 
-      <div className="flex h-full w-full items-center justify-between gap-3 px-3 sm:gap-6 sm:px-5 lg:px-6">
-        {/* Zone 1: Brand Wordmark */}
-        <a
-          href="/"
-          onClick={(e) => {
-            if (isPlainLeftClick(e)) {
-              e.preventDefault();
-              onSelectSubdomain('main');
-            }
-          }}
-          className="flex shrink-0 items-center gap-2.5 text-left whitespace-nowrap transition-opacity hover:opacity-90"
-        >
-          <span
-            aria-hidden="true"
-            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white text-[#0b453c] shadow-xs"
-          >
-            <School className="h-4.5 w-4.5" />
-          </span>
-          <span className="text-base font-bold tracking-tight text-white sm:text-[17px]">
-            {copy.brandName}
-          </span>
-        </a>
-
-        {/* Zone 2: Instant Search Input */}
-        <div ref={containerRef} className="relative flex-1 max-w-xl">
-          <div className="relative flex items-center">
-            <Search
-              aria-hidden="true"
-              className="pointer-events-none absolute left-3 h-4 w-4 text-emerald-100/75"
-            />
-            <input
-              ref={inputRef}
-              type="search"
-              value={query}
-              onFocus={() => setIsOpen(true)}
-              onChange={(e) => {
-                setQuery(e.target.value);
-                setIsOpen(true);
+      <div className="mx-auto w-full max-w-[1440px] px-4 sm:px-7 lg:px-10">
+        <div className="grid min-h-[60px] grid-cols-[1fr_auto_1fr] items-center gap-2 py-2 sm:gap-4">
+          {/* Left Zone: Instant Search (desktop input / mobile toggle button) */}
+          <div className="flex items-center justify-start">
+            <button
+              type="button"
+              onClick={() => {
+                setMobileSearchOpen((prev) => !prev);
+                setTimeout(() => inputRef.current?.focus(), 30);
               }}
-              placeholder={copy.searchPlaceholder}
               aria-label={copy.searchAriaLabel}
-              className="h-9 w-full rounded-xl border border-white/15 bg-white/10 pl-9 pr-12 text-sm text-white placeholder:text-emerald-100/70 transition-colors focus:border-[var(--banner-title)] focus:bg-white/15 focus:outline-none"
-            />
+              className="flex h-9 w-9 items-center justify-center rounded-xl border border-white/15 bg-white/10 text-white transition-colors hover:bg-white/20 md:hidden"
+            >
+              <Search className="h-4 w-4" aria-hidden="true" />
+            </button>
+
+            <div
+              ref={containerRef}
+              className={`${
+                mobileSearchOpen
+                  ? 'fixed inset-x-4 top-[64px] z-50 md:static md:inset-auto'
+                  : 'hidden md:block'
+              } relative w-full md:max-w-xs lg:max-w-sm`}
+            >
+              <div className="relative flex items-center">
+                <Search
+                  aria-hidden="true"
+                  className="pointer-events-none absolute left-3 h-4 w-4 text-emerald-100/80"
+                />
+                <input
+                  ref={inputRef}
+                  type="search"
+                  value={query}
+                  onFocus={() => setIsOpen(true)}
+                  onChange={(e) => {
+                    setQuery(e.target.value);
+                    setIsOpen(true);
+                  }}
+                  placeholder={copy.searchPlaceholder}
+                  aria-label={copy.searchAriaLabel}
+                  className="h-9 w-full rounded-xl border border-white/20 bg-[#08352e] pl-9 pr-11 text-sm text-white placeholder:text-emerald-100/70 shadow-sm transition-colors focus:border-[var(--banner-title)] focus:bg-[#072b25] focus:outline-none md:bg-white/10 md:shadow-none md:focus:bg-white/15"
+                />
             {query ? (
               <button
                 type="button"
@@ -379,51 +382,81 @@ export function TopBar({
               )}
             </div>
           )}
-        </div>
+          </div>
+          </div>
 
-        {/* Zone 3: Local DB + Icon-First Language & Theme Toggles */}
-        <div className="flex shrink-0 items-center gap-1.5">
+          {/* Center Zone: Centered Official Logo + ShalaSahayak Brand Name */}
           <a
-            href={getWorkspaceHref('data-hub')}
+            href="/"
             onClick={(e) => {
               if (isPlainLeftClick(e)) {
                 e.preventDefault();
-                onOpenWorkspace('data-hub');
+                onSelectSubdomain('main');
               }
             }}
-            aria-label={lang === 'hi' ? 'लोकल डेटाबेस हब' : 'Open Local Data Hub'}
-            title={lang === 'hi' ? 'लोकल डेटाबेस हब' : 'Local Data Hub (Excel / CSV Parser)'}
-            className="flex h-9 items-center gap-1.5 rounded-xl border border-[#f6c445]/45 bg-[#f6c445]/15 px-2.5 text-xs font-semibold text-[#f6c445] whitespace-nowrap shrink-0 transition-colors hover:bg-[#f6c445]/25"
+            className="flex shrink-0 items-center justify-center gap-2.5 justify-self-center whitespace-nowrap transition-opacity hover:opacity-90"
           >
-            <Database className="h-3.5 w-3.5" aria-hidden="true" />
-            <span className="hidden sm:inline">{lang === 'hi' ? 'डेटा' : 'DB'}</span>
-            {dbTotal > 0 && (
-              <span className="rounded bg-[#f6c445] px-1 font-mono-tabular text-[10px] font-bold text-slate-950">
-                {dbTotal}
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-white p-0.5 shadow-sm ring-1 ring-white/30">
+              <img
+                src={BRAND_LOGO_PATH}
+                alt={copy.brandName}
+                className="h-full w-full object-contain"
+              />
+            </span>
+            <div className="text-left leading-tight">
+              <span className="block text-base font-extrabold tracking-tight text-white sm:text-lg">
+                {copy.brandName}
               </span>
-            )}
+              <span className="hidden text-[10px] font-semibold tracking-wider text-emerald-200/90 uppercase sm:block">
+                {lang === 'hi' ? 'शाला सहायक · राजस्थान' : 'School Assistant'}
+              </span>
+            </div>
           </a>
 
-          <button
-            type="button"
-            onClick={onToggleLang}
-            aria-label={copy.langSwitchAria}
-            title={copy.langSwitchAria}
-            className="flex h-9 items-center gap-1.5 rounded-xl border border-white/15 bg-white/10 px-2.5 text-xs font-semibold text-white whitespace-nowrap shrink-0 transition-colors hover:bg-white/20"
-          >
-            <Languages className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>{lang === 'en' ? 'HI' : 'EN'}</span>
-          </button>
+          {/* Right Zone: Local DB + Language & Theme Toggles */}
+          <div className="flex shrink-0 items-center justify-end gap-1.5">
+            <a
+              href={getWorkspaceHref('data-hub')}
+              onClick={(e) => {
+                if (isPlainLeftClick(e)) {
+                  e.preventDefault();
+                  onOpenWorkspace('data-hub');
+                }
+              }}
+              aria-label={lang === 'hi' ? 'लोकल डेटाबेस हब' : 'Open Local Data Hub'}
+              title={lang === 'hi' ? 'लोकल डेटाबेस हब' : 'Local Data Hub (Excel / CSV Parser)'}
+              className="flex h-9 items-center gap-1.5 rounded-xl border border-[#f6c445]/45 bg-[#f6c445]/15 px-2.5 text-xs font-semibold text-[#f6c445] whitespace-nowrap shrink-0 transition-colors hover:bg-[#f6c445]/25"
+            >
+              <Database className="h-3.5 w-3.5" aria-hidden="true" />
+              <span className="hidden sm:inline">{lang === 'hi' ? 'डेटा' : 'DB'}</span>
+              {dbTotal > 0 && (
+                <span className="rounded bg-[#f6c445] px-1 font-mono-tabular text-[10px] font-bold text-slate-950">
+                  {dbTotal}
+                </span>
+              )}
+            </a>
 
-          <button
-            type="button"
-            onClick={onToggleTheme}
-            aria-label={theme === 'dark' ? copy.themeToLightAria : copy.themeToDarkAria}
-            title={theme === 'dark' ? copy.themeToLightAria : copy.themeToDarkAria}
-            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-white/15 bg-white/10 text-white transition-colors hover:bg-white/20"
-          >
-            {theme === 'dark' ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
-          </button>
+            <button
+              type="button"
+              onClick={onToggleLang}
+              aria-label={copy.langSwitchAria}
+              title={copy.langSwitchAria}
+              className="flex h-9 items-center gap-1.5 rounded-xl border border-white/15 bg-white/10 px-2.5 text-xs font-semibold text-white whitespace-nowrap shrink-0 transition-colors hover:bg-white/20"
+            >
+              <Languages className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>{lang === 'en' ? 'HI' : 'EN'}</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={onToggleTheme}
+              aria-label={theme === 'dark' ? copy.themeToLightAria : copy.themeToDarkAria}
+              title={theme === 'dark' ? copy.themeToLightAria : copy.themeToDarkAria}
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-white/15 bg-white/10 text-white transition-colors hover:bg-white/20"
+            >
+              {theme === 'dark' ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+            </button>
+          </div>
         </div>
       </div>
     </header>

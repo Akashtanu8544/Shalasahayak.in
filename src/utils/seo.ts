@@ -54,18 +54,30 @@ export function syncPageSeo(meta: PageSeoMetadata, lang: Language): void {
     typeof window !== 'undefined' && window.location.origin.startsWith('http')
       ? `${SITE_ORIGIN}${meta.path === '/' ? '/' : meta.path}`
       : meta.canonicalUrl;
+  const logoUrl = `${SITE_ORIGIN}/assets/aistudio/images_ed79f2c5.jpeg`;
 
   setMeta('meta[name="description"]', meta.description);
   setMeta('meta[property="og:title"]', meta.title);
   setMeta('meta[property="og:description"]', meta.description);
   setMeta('meta[property="og:url"]', liveUrl);
   setMeta('meta[property="og:type"]', meta.schemaType === 'Article' ? 'article' : 'website');
+  setMeta('meta[property="og:image"]', logoUrl);
   setMeta('meta[name="twitter:title"]', meta.title);
   setMeta('meta[name="twitter:description"]', meta.description);
+  setMeta('meta[name="twitter:image"]', logoUrl);
 
   const canonicalEl = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
   if (canonicalEl) {
     canonicalEl.href = liveUrl;
+  }
+
+  for (const hreflang of ['en-IN', 'hi-IN', 'x-default']) {
+    const altEl = document.querySelector<HTMLLinkElement>(
+      `link[rel="alternate"][hreflang="${hreflang}"]`
+    );
+    if (altEl) {
+      altEl.href = liveUrl;
+    }
   }
 
   // 1. BreadcrumbList JSON-LD

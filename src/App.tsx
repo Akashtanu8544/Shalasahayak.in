@@ -12,8 +12,10 @@ import { IncrementMaker } from './components/IncrementMaker';
 import { LegalPage } from './components/LegalPage';
 import { MainHubView } from './components/MainHubView';
 import { PageSeoContentSection } from './components/PageSeoContentSection';
+import { PdfPreviewModal } from './components/PdfPreviewModal';
 import { PeeoOrderMaker } from './components/PeeoOrderMaker';
 import { ResourcesWorkspace } from './components/ResourcesWorkspace';
+import { ScrollProgressBar } from './components/ScrollProgressBar';
 import { ShiviraWorkspace } from './components/ShiviraWorkspace';
 import { SubdomainNav } from './components/SubdomainNav';
 import { SubdomainView } from './components/SubdomainView';
@@ -37,6 +39,7 @@ import type {
 } from './types/portal';
 import {
   getParentSubdomainId,
+  getRouteKey,
   getRoutePath,
   parseLocationToRoute,
   type AppRoute,
@@ -394,6 +397,7 @@ function AppShell() {
 
   return (
     <div className="honeycomb-canvas flex min-h-screen flex-col text-[var(--text-primary)]">
+      <ScrollProgressBar routeKey={getRouteKey(route)} lang={lang} />
       <TopBar
         lang={lang}
         theme={theme}
@@ -429,6 +433,8 @@ function AppShell() {
         onOpenWorkspace={handleOpenWorkspace}
         onOpenLegal={handleOpenLegal}
       />
+
+      <PdfPreviewModal siteLang={lang} />
     </div>
   );
 }

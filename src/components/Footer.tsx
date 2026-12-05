@@ -1,4 +1,4 @@
-import { ArrowUpRight, FileDown, Mail, Scale, School, ShieldAlert, ShieldCheck } from 'lucide-react';
+import { ArrowUpRight, FileDown, Globe, Mail, Rss, Scale, ShieldAlert, ShieldCheck } from 'lucide-react';
 import { UI_COPY } from '../data/i18n';
 import { QUICK_PORTALS } from '../data/portalsAndTools';
 import { SUBDOMAINS } from '../data/subdomains';
@@ -10,6 +10,7 @@ import {
   getWorkspaceHref,
   isPlainLeftClick,
 } from '../utils/routes';
+import { BRAND_LOGO_PATH } from '../utils/siteManifest';
 
 interface FooterProps {
   lang: Language;
@@ -24,15 +25,35 @@ export function Footer({ lang, onSelectSubdomain, onOpenWorkspace, onOpenLegal }
 
   const handleExportDirectoryPdf = () => {
     exportTablePdf({
-      title: 'ShalaSahayak.in — Rajasthan School Portal & Subdomain Directory',
-      subtitle: 'Quick Reference Sheet for Teachers, Principals & PEEO Offices',
-      columns: ['Desk / Portal', 'URL / Host', 'Category'],
+      lang,
+      title:
+        lang === 'hi'
+          ? 'शाला सहायक — राजस्थान विद्यालय पोर्टल एवं सबडोमेन निर्देशिका'
+          : 'ShalaSahayak.in — Rajasthan School Portal & Subdomain Directory',
+      subtitle:
+        lang === 'hi'
+          ? 'शिक्षकों, संस्थाप्रधानों व पीईईओ कार्यालयों हेतु त्वरित संदर्भ सूची'
+          : 'Quick Reference Sheet for Teachers, Principals & PEEO Offices',
+      columns:
+        lang === 'hi'
+          ? ['डेस्क / पोर्टल', 'यूआरएल / वेब पता', 'श्रेणी']
+          : ['Desk / Portal', 'URL / Host', 'Category'],
       rows: [
-        ...officialPortals.map((p) => [p.name.en, p.url ?? p.hostDisplay, 'Official Govt Portal']),
-        ...SUBDOMAINS.filter((s) => s.id !== 'main').map((s) => [s.title.en, s.host, 'ShalaSahayak Desk']),
+        ...officialPortals.map((p) => [
+          p.name[lang],
+          p.url ?? p.hostDisplay,
+          lang === 'hi' ? 'आधिकारिक सरकारी पोर्टल' : 'Official Govt Portal',
+        ]),
+        ...SUBDOMAINS.filter((s) => s.id !== 'main').map((s) => [
+          s.title[lang],
+          s.host,
+          lang === 'hi' ? 'शाला सहायक डेस्क' : 'ShalaSahayak Desk',
+        ]),
       ],
       notes: [
-        'Independent reference hub (not an official Rajasthan Government website). Verify submissions on official portals.',
+        lang === 'hi'
+          ? 'यह स्वतंत्र शैक्षणिक संदर्भ मंच है (आधिकारिक राजस्थान सरकार की वेबसाइट नहीं)। अंतिम प्रविष्टि आधिकारिक पोर्टल पर सत्यापित करें।'
+          : 'Independent reference hub (not an official Rajasthan Government website). Verify submissions on official portals.',
       ],
       signatures: [],
       orientation: 'portrait',
@@ -42,9 +63,9 @@ export function Footer({ lang, onSelectSubdomain, onOpenWorkspace, onOpenLegal }
 
   return (
     <footer className="mt-10 border-t border-slate-800 bg-[#060d1a] text-slate-300">
-      <div className="w-full px-3 py-10 sm:px-5 lg:px-6">
+      <div className="mx-auto w-full max-w-[1440px] px-4 py-10 sm:px-7 lg:px-10">
         <div className="grid grid-cols-1 gap-8 md:grid-cols-12">
-          {/* Brand & Disclaimer */}
+          {/* Brand Logo & Disclaimer */}
           <div className="md:col-span-4">
             <a
               href="/"
@@ -54,12 +75,25 @@ export function Footer({ lang, onSelectSubdomain, onOpenWorkspace, onOpenLegal }
                   onSelectSubdomain('main');
                 }
               }}
-              className="inline-flex items-center gap-2.5 rounded-xl border border-slate-800 bg-slate-900/80 px-3.5 py-2 hover:border-emerald-500/40"
+              className="inline-flex items-center gap-3 rounded-2xl border border-slate-800 bg-slate-900/90 px-3.5 py-2.5 transition-colors hover:border-emerald-500/40"
             >
-              <School className="h-4.5 w-4.5 text-emerald-400" aria-hidden="true" />
-              <span className="text-sm font-bold tracking-wide text-white">{copy.brandName}</span>
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-white p-0.5 shadow-sm">
+                <img
+                  src={BRAND_LOGO_PATH}
+                  alt={copy.brandName}
+                  className="h-full w-full object-contain"
+                />
+              </span>
+              <div className="text-left">
+                <span className="block text-base font-bold tracking-tight text-white">
+                  {copy.brandName}
+                </span>
+                <span className="block text-[10px] font-semibold tracking-wider text-emerald-300/90 uppercase">
+                  {lang === 'hi' ? 'विद्यालय सहायक पोर्टल' : 'School Assistant'}
+                </span>
+              </div>
             </a>
-            <p className="mt-3 text-xs leading-relaxed text-slate-400">{copy.disclaimerBody}</p>
+            <p className="mt-3.5 text-xs leading-relaxed text-slate-400">{copy.disclaimerBody}</p>
           </div>
 
           {/* Core Modules & Subdomains */}
@@ -107,7 +141,9 @@ export function Footer({ lang, onSelectSubdomain, onOpenWorkspace, onOpenLegal }
 
           {/* Quick Utility Actions */}
           <div className="md:col-span-2">
-            <h2 className="text-xs font-bold text-white">PDF &amp; Tools</h2>
+            <h2 className="text-xs font-bold text-white">
+              {lang === 'hi' ? 'PDF एवं टूल्स' : 'PDF & Tools'}
+            </h2>
             <div className="mt-3 flex flex-col gap-2">
               <button
                 type="button"
@@ -115,7 +151,7 @@ export function Footer({ lang, onSelectSubdomain, onOpenWorkspace, onOpenLegal }
                 className="inline-flex h-9 items-center justify-center gap-1.5 rounded-lg bg-amber-400 px-3 text-xs font-bold text-slate-950 transition-opacity hover:opacity-90"
               >
                 <FileDown className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>PDF</span>
+                <span>{lang === 'hi' ? 'निर्देशिका PDF' : 'Directory PDF'}</span>
               </button>
               <a
                 href={getWorkspaceHref('fixation')}
@@ -133,7 +169,7 @@ export function Footer({ lang, onSelectSubdomain, onOpenWorkspace, onOpenLegal }
           </div>
         </div>
 
-        {/* Bottom Legal Bar with Crawlable .html Links */}
+        {/* Bottom Legal & Crawler Discovery Bar */}
         <div className="mt-8 flex flex-col items-start justify-between gap-3 border-t border-slate-800/90 pt-5 text-xs text-slate-400 sm:flex-row sm:items-center">
           <p>{copy.copyrightLine}</p>
           <div className="flex flex-wrap items-center gap-4">
@@ -188,6 +224,20 @@ export function Footer({ lang, onSelectSubdomain, onOpenWorkspace, onOpenLegal }
             >
               <Mail className="h-3.5 w-3.5" aria-hidden="true" />
               {copy.contactLink}
+            </a>
+            <a
+              href="/sitemap.xml"
+              className="inline-flex items-center gap-1 hover:text-emerald-300"
+            >
+              <Globe className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Sitemap</span>
+            </a>
+            <a
+              href="/rss.xml"
+              className="inline-flex items-center gap-1 hover:text-amber-300"
+            >
+              <Rss className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>RSS</span>
             </a>
           </div>
         </div>
