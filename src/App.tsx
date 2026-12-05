@@ -4,6 +4,7 @@ import { CalculatorPage } from './components/CalculatorPage';
 import { DataHubWorkspace } from './components/DataHubWorkspace';
 import { DocumentReaderPage } from './components/DocumentReaderPage';
 import { EighthCpcCalculator } from './components/EighthCpcCalculator';
+import { EmployeeUtilitySuite } from './components/EmployeeUtilitySuite';
 import { ExamWorkspace } from './components/ExamWorkspace';
 import { FixationArrearCalculator } from './components/FixationArrearCalculator';
 import { Footer } from './components/Footer';
@@ -172,6 +173,13 @@ function AppShell() {
     [navigateToRoute]
   );
 
+  const handleOpenSuiteTool = useCallback(
+    (slug: string) => {
+      navigateToRoute({ kind: 'suite-tool', slug });
+    },
+    [navigateToRoute]
+  );
+
   const handleOpenCalculator = useCallback(
     (id: CalculatorId) => {
       navigateToRoute({ kind: 'calculator', id });
@@ -322,6 +330,16 @@ function AppShell() {
             onBack={handleBackFromWorkspace}
           />
         );
+      case 'employee-suite':
+        return (
+          <EmployeeUtilitySuite
+            lang={lang}
+            onBackToHub={() => navigateToRoute({ kind: 'hub' })}
+            onOpenSuiteTool={handleOpenSuiteTool}
+            onCloseSuiteTool={() => handleOpenWorkspace('employee-suite')}
+            onOpenExistingWorkspace={handleOpenWorkspace}
+          />
+        );
     }
   };
 
@@ -334,6 +352,7 @@ function AppShell() {
             onSelectSubdomain={handleSelectSubdomain}
             onOpenCalculator={handleOpenCalculator}
             onOpenWorkspace={handleOpenWorkspace}
+            onOpenSuiteTool={handleOpenSuiteTool}
             onOpenCircular={handleOpenCircular}
             onOpenGuide={handleOpenGuide}
           />
@@ -352,6 +371,17 @@ function AppShell() {
         );
       case 'workspace':
         return renderWorkspace(route.id);
+      case 'suite-tool':
+        return (
+          <EmployeeUtilitySuite
+            lang={lang}
+            activeToolSlug={route.slug}
+            onBackToHub={() => navigateToRoute({ kind: 'hub' })}
+            onOpenSuiteTool={handleOpenSuiteTool}
+            onCloseSuiteTool={() => handleOpenWorkspace('employee-suite')}
+            onOpenExistingWorkspace={handleOpenWorkspace}
+          />
+        );
       case 'calculator':
         return (
           <CalculatorPage
@@ -406,6 +436,7 @@ function AppShell() {
         onSelectSubdomain={handleSelectSubdomain}
         onOpenCalculator={handleOpenCalculator}
         onOpenWorkspace={handleOpenWorkspace}
+        onOpenSuiteTool={handleOpenSuiteTool}
         onOpenCircular={handleOpenCircular}
         onOpenGuide={handleOpenGuide}
       />

@@ -1,4 +1,5 @@
 import { CIRCULARS, GUIDES } from '../data/circularsAndGuides';
+import { SUITE_TOOLS } from '../data/employeeSuiteCatalog';
 import { getPageRichContent } from '../data/pageSeoContent';
 import type { CalculatorId, LegalSectionId, SubdomainId, WorkspaceToolId } from '../types/portal';
 import {
@@ -42,6 +43,9 @@ export function getAllIndexableRoutes(): AppRoute[] {
   for (const id of Object.keys(CALCULATOR_PATHS) as CalculatorId[]) {
     routes.push({ kind: 'calculator', id });
   }
+  for (const tool of SUITE_TOOLS) {
+    routes.push({ kind: 'suite-tool', slug: tool.slug });
+  }
   for (const circular of CIRCULARS) {
     routes.push({ kind: 'circular', id: circular.id });
   }
@@ -70,7 +74,7 @@ export function buildSitemapXml(origin = DEFAULT_SITE_ORIGIN): string {
         ? '1.0'
         : route.kind === 'subdomain'
           ? '0.9'
-          : route.kind === 'workspace' || route.kind === 'calculator'
+          : route.kind === 'workspace' || route.kind === 'calculator' || route.kind === 'suite-tool'
             ? '0.85'
             : route.kind === 'guide' || route.kind === 'circular'
               ? '0.8'
@@ -140,6 +144,7 @@ export function buildRssXml(origin = DEFAULT_SITE_ORIGIN): string {
       r.kind === 'guide' ||
       r.kind === 'circular' ||
       r.kind === 'workspace' ||
+      r.kind === 'suite-tool' ||
       r.kind === 'calculator'
   );
   const buildDate = new Date().toUTCString();

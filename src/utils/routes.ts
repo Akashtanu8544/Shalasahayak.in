@@ -1,4 +1,5 @@
 import { CIRCULARS, GUIDES } from '../data/circularsAndGuides';
+import { getSuiteToolBySlug } from '../data/employeeSuiteCatalog';
 import type {
   CalculatorId,
   LegalSectionId,
@@ -10,6 +11,7 @@ export type AppRoute =
   | { kind: 'hub' }
   | { kind: 'subdomain'; id: Exclude<SubdomainId, 'main'> }
   | { kind: 'workspace'; id: WorkspaceToolId }
+  | { kind: 'suite-tool'; slug: string }
   | { kind: 'calculator'; id: CalculatorId }
   | { kind: 'circular'; id: string }
   | { kind: 'guide'; slug: string }
@@ -55,6 +57,7 @@ export const WORKSPACE_PATHS: Record<WorkspaceToolId, string> = {
   'incharge-udise': '/udise-pen-transport-voucher.html',
   'blogs-hub': '/helping-blogs-hub.html',
   'videos-hub': '/youtube-tutorial-videos.html',
+  'employee-suite': '/employee-utility-suite.html',
 };
 
 export const WORKSPACE_PARENT_SUBDOMAIN: Record<WorkspaceToolId, SubdomainId> = {
@@ -83,6 +86,7 @@ export const WORKSPACE_PARENT_SUBDOMAIN: Record<WorkspaceToolId, SubdomainId> = 
   'incharge-udise': 'incharge',
   'blogs-hub': 'blogs',
   'videos-hub': 'videos',
+  'employee-suite': 'teacher',
 };
 
 export const CALCULATOR_PATHS: Record<CalculatorId, string> = {
@@ -114,6 +118,10 @@ export function getWorkspaceHref(id: WorkspaceToolId): string {
   return WORKSPACE_PATHS[id];
 }
 
+export function getSuiteToolHref(slug: string): string {
+  return `/utility/${slug}.html`;
+}
+
 export function getCalculatorHref(id: CalculatorId): string {
   return CALCULATOR_PATHS[id];
 }
@@ -138,6 +146,8 @@ export function getRoutePath(route: AppRoute): string {
       return SUBDOMAIN_PATHS[route.id];
     case 'workspace':
       return WORKSPACE_PATHS[route.id];
+    case 'suite-tool':
+      return getSuiteToolHref(route.slug);
     case 'calculator':
       return CALCULATOR_PATHS[route.id];
     case 'circular':
@@ -157,6 +167,8 @@ export function getRouteKey(route: AppRoute): string {
       return `subdomain:${route.id}`;
     case 'workspace':
       return `workspace:${route.id}`;
+    case 'suite-tool':
+      return `suite:${route.slug}`;
     case 'calculator':
       return `calculator:${route.id}`;
     case 'circular':
@@ -177,6 +189,16 @@ export function getParentSubdomainId(route: AppRoute): SubdomainId {
       return route.id;
     case 'workspace':
       return WORKSPACE_PARENT_SUBDOMAIN[route.id];
+    case 'suite-tool': {
+      const tool = getSuiteToolBySlug(route.slug);
+      if (!tool) return 'teacher';
+      if (tool.sectionId === 'shivira') return 'shivira';
+      if (tool.sectionId === 'blogs') return 'blogs';
+      if (tool.sectionId === 'orders' || tool.sectionId === 'increment') return 'peeo';
+      if (tool.sectionId === 'school') return 'peeo';
+      if (tool.sectionId === 'other') return 'useful';
+      return 'teacher';
+    }
     case 'calculator':
       return CALCULATOR_PARENT_SUBDOMAIN[route.id];
     case 'circular': {
@@ -242,6 +264,13 @@ export function parseLocationToRoute(pathname: string, search = ''): AppRoute {
     const slug = path.replace(/^\/guide\//, '').replace(/\.html$/, '');
     const found = GUIDES.find((g) => g.slug === slug || g.id === slug);
     if (found) return { kind: 'guide', slug: found.slug };
+  }
+
+  // 6b. 67-Tool Employee & School Utility Suite (/utility/:slug.html)
+  if (path.startsWith('/utility/')) {
+    const slug = path.replace(/^\/utility\//, '').replace(/\.html$/, '');
+    const found = getSuiteToolBySlug(slug);
+    if (found) return { kind: 'suite-tool', slug: found.slug };
   }
 
   // 7. Legacy ?desk= fallback

@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import { useSchoolData } from '../context/SchoolDataContext';
 import { CIRCULARS, GUIDES } from '../data/circularsAndGuides';
+import { SUITE_TOOLS } from '../data/employeeSuiteCatalog';
 import { UI_COPY } from '../data/i18n';
 import { QUICK_PORTALS } from '../data/portalsAndTools';
 import { SUBDOMAINS } from '../data/subdomains';
@@ -30,6 +31,7 @@ import {
   getCircularHref,
   getGuideHref,
   getSubdomainHref,
+  getSuiteToolHref,
   getWorkspaceHref,
   isPlainLeftClick,
 } from '../utils/routes';
@@ -43,6 +45,7 @@ interface TopBarProps {
   onSelectSubdomain: (id: SubdomainId) => void;
   onOpenCalculator: (id: CalculatorId) => void;
   onOpenWorkspace: (id: WorkspaceToolId) => void;
+  onOpenSuiteTool: (slug: string) => void;
   onOpenCircular: (item: CircularItem) => void;
   onOpenGuide: (item: GuideItem) => void;
 }
@@ -55,6 +58,7 @@ export function TopBar({
   onSelectSubdomain,
   onOpenCalculator,
   onOpenWorkspace,
+  onOpenSuiteTool,
   onOpenCircular,
   onOpenGuide,
 }: TopBarProps) {
@@ -103,11 +107,15 @@ export function TopBar({
 
   const results = useMemo(() => {
     if (!normalizedQuery) {
-      return { subdomains: [], portals: [], circulars: [], guides: [], total: 0 };
+      return { suiteTools: [], subdomains: [], portals: [], circulars: [], guides: [], total: 0 };
     }
 
     const matches = (fields: (string | undefined)[]) =>
       fields.some((f) => f && f.toLowerCase().includes(normalizedQuery));
+
+    const suiteTools = SUITE_TOOLS.filter((t) =>
+      matches([t.title.en, t.title.hi, t.description.en, t.description.hi, t.slug, t.format, ...t.keywords])
+    ).slice(0, 8);
 
     const subdomains = SUBDOMAINS.filter(
       (s) =>
@@ -128,11 +136,12 @@ export function TopBar({
     ).slice(0, 4);
 
     return {
+      suiteTools,
       subdomains,
       portals,
       circulars,
       guides,
-      total: subdomains.length + portals.length + circulars.length + guides.length,
+      total: suiteTools.length + subdomains.length + portals.length + circulars.length + guides.length,
     };
   }, [normalizedQuery]);
 
@@ -228,6 +237,38 @@ export function TopBar({
                 </div>
               ) : (
                 <div className="divide-y divide-[var(--border-subtle)] py-1">
+                  {results.suiteTools.length > 0 && (
+                    <div className="px-2 py-2">
+                      <p className="px-2 pb-1 text-xs font-medium text-[var(--text-muted)]">
+                        {lang === 'hi' ? '67+ कर्मचारी व विद्यालय यूटिलिटी' : '67+ Employee & School Utilities'}
+                      </p>
+                      {results.suiteTools.map((tool) => (
+                        <a
+                          key={tool.id}
+                          href={getSuiteToolHref(tool.slug)}
+                          onClick={(e) => {
+                            if (isPlainLeftClick(e)) {
+                              e.preventDefault();
+                              onOpenSuiteTool(tool.slug);
+                              clearAndClose();
+                            }
+                          }}
+                          className="flex w-full items-center justify-between gap-3 rounded-lg px-2.5 py-2 text-left hover:bg-[var(--bg-subtle)]"
+                        >
+                          <div className="min-w-0">
+                            <p className="truncate text-sm font-semibold">{tool.title[lang]}</p>
+                            <p className="truncate text-xs text-[var(--text-muted)]">
+                              {tool.description[lang]}
+                            </p>
+                          </div>
+                          <span className="shrink-0 rounded border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-1.5 py-0.5 font-mono-tabular text-[10px] font-bold text-[var(--accent-primary)]">
+                            {tool.format}
+                          </span>
+                        </a>
+                      ))}
+                    </div>
+                  )}
+
                   {results.portals.length > 0 && (
                     <div className="px-2 py-2">
                       <p className="px-2 pb-1 text-xs font-medium text-[var(--text-muted)]">

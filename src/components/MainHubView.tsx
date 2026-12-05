@@ -32,6 +32,7 @@ import {
   getCircularHref,
   getGuideHref,
   getSubdomainHref,
+  getSuiteToolHref,
   getWorkspaceHref,
   isPlainLeftClick,
 } from '../utils/routes';
@@ -44,6 +45,7 @@ interface MainHubViewProps {
   onSelectSubdomain: (id: SubdomainId) => void;
   onOpenCalculator: (id: CalculatorId) => void;
   onOpenWorkspace: (id: WorkspaceToolId) => void;
+  onOpenSuiteTool: (slug: string) => void;
   onOpenCircular: (item: CircularItem) => void;
   onOpenGuide: (item: GuideItem) => void;
 }
@@ -55,6 +57,7 @@ export function MainHubView({
   onSelectSubdomain,
   onOpenCalculator,
   onOpenWorkspace,
+  onOpenSuiteTool,
   onOpenCircular,
   onOpenGuide,
 }: MainHubViewProps) {
@@ -167,7 +170,49 @@ export function MainHubView({
   ];
 
   return (
-    <div className="mx-auto w-full max-w-[1440px] px-4 pt-6 sm:px-7 sm:pt-8 lg:px-10">
+    <div className="mx-auto w-full max-w-[1440px] px-4 pt-5 sm:px-7 sm:pt-7 lg:px-10">
+      {/* 0. FD Order Update Strip (DA 60% -> 63% + 67+ Employee Utility Suite Direct Jump) */}
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-2.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3.5 py-2.5 shadow-[var(--tile-shadow)]">
+        <div className="flex min-w-0 items-center gap-2.5">
+          <span className="inline-flex shrink-0 items-center rounded-md bg-[var(--accent-primary)]/12 px-2 py-0.5 text-[11px] font-bold tracking-wide text-[var(--accent-primary)]">
+            {lang === 'hi' ? 'वित्त विभाग अपडेट' : 'FD ORDER UPDATE'}
+          </span>
+          <p className="truncate text-xs font-semibold text-[var(--text-primary)] sm:text-sm">
+            {lang === 'hi'
+              ? '3% महंगाई भत्ता वृद्धि (60% से 63%) एरियर शीट व 67+ राज्य कर्मचारी यूटिलिटी सक्रिय'
+              : '3% Dearness Allowance Hike (60% to 63%) Arrear Sheets & 67+ Employee Utilities Active'}
+          </p>
+        </div>
+        <div className="flex shrink-0 items-center gap-2">
+          <a
+            href={getSuiteToolHref('da-arrear-calculator-60-to-63')}
+            onClick={(e) => {
+              if (isPlainLeftClick(e)) {
+                e.preventDefault();
+                onOpenSuiteTool('da-arrear-calculator-60-to-63');
+              }
+            }}
+            className="inline-flex items-center gap-1 rounded-lg bg-[var(--accent-primary)] px-2.5 py-1 text-xs font-bold text-white transition-opacity hover:opacity-90 dark:text-slate-950"
+          >
+            <span>{lang === 'hi' ? 'DA 60→63% शीट' : 'DA 60→63% Sheet'}</span>
+            <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
+          </a>
+          <a
+            href={getWorkspaceHref('employee-suite')}
+            onClick={(e) => {
+              if (isPlainLeftClick(e)) {
+                e.preventDefault();
+                onOpenWorkspace('employee-suite');
+              }
+            }}
+            className="inline-flex items-center gap-1 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2.5 py-1 text-xs font-semibold text-[var(--text-primary)] transition-colors hover:border-[var(--accent-primary)] hover:text-[var(--accent-primary)]"
+          >
+            <span>{lang === 'hi' ? 'सभी 67+ टूल्स' : 'All 67+ Tools'}</span>
+            <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
+          </a>
+        </div>
+      </div>
+
       {/* 1. High-Contrast, Icon-Centric Hero Grid for Frequently Used Portals & Power Tools */}
       <section aria-labelledby="hub-hero-heading">
         <div className="desk-banner rounded-2xl p-5 shadow-md sm:p-6">
@@ -257,6 +302,36 @@ export function MainHubView({
         </div>
 
         <div className="grid grid-cols-2 gap-3.5 sm:grid-cols-3 sm:gap-4 md:grid-cols-4 lg:grid-cols-5">
+          {/* 67+ Employee Utility Suite + Flagship Direct Launchers */}
+          <IconTile
+            label={lang === 'hi' ? '67+ कर्मचारी सूट' : '67+ Employee Suite'}
+            icon="sparkles"
+            tone="emerald"
+            href={getWorkspaceHref('employee-suite')}
+            onClick={() => onOpenWorkspace('employee-suite')}
+          />
+          <IconTile
+            label={lang === 'hi' ? 'DA 60→63% एरियर' : 'DA 60→63% Arrear'}
+            icon="trending-up"
+            tone="amber"
+            href={getSuiteToolHref('da-arrear-calculator-60-to-63')}
+            onClick={() => onOpenSuiteTool('da-arrear-calculator-60-to-63')}
+          />
+          <IconTile
+            label={lang === 'hi' ? 'वेतन ऑडिट व स्लैब' : 'Salary Audits & Slabs'}
+            icon="shield"
+            tone="indigo"
+            href={getSuiteToolHref('salary-audit-ga-55')}
+            onClick={() => onOpenSuiteTool('salary-audit-ga-55')}
+          />
+          <IconTile
+            label={lang === 'hi' ? 'कृतिदेव व PDF सूट' : 'Krutidev & PDF Suite'}
+            icon="file-spreadsheet"
+            tone="rose"
+            href={getSuiteToolHref('pdf-utility-suite-merge-split-compress-100kb')}
+            onClick={() => onOpenSuiteTool('pdf-utility-suite-merge-split-compress-100kb')}
+          />
+
           {/* Local Data Hub + Flagship Interactive PDF Workspaces */}
           <IconTile
             label={lang === 'hi' ? 'डेटाबेस / पार्सर' : 'Data Hub / Parser'}

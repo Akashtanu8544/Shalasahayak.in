@@ -1,10 +1,12 @@
 import { CIRCULARS, GUIDES } from './circularsAndGuides';
+import { getSuiteSectionById, getSuiteToolBySlug, SUITE_TOOLS } from './employeeSuiteCatalog';
 import { CALCULATORS } from './portalsAndTools';
 import { getSubdomainById } from './subdomains';
 import type { BilingualText, CalculatorId, Language, LegalSectionId, SubdomainId, WorkspaceToolId } from '../types/portal';
 import {
   getCalculatorHref,
   getSubdomainHref,
+  getSuiteToolHref,
   getWorkspaceHref,
   type AppRoute,
 } from '../utils/routes';
@@ -39,7 +41,7 @@ export interface RelatedPageLink {
 export interface PageRichContent {
   seoTitle: BilingualText;
   seoDescription: BilingualText;
-  schemaType: 'WebApplication' | 'Article' | 'CollectionPage' | 'WebPage';
+  schemaType: 'WebApplication' | 'Article' | 'CollectionPage' | 'WebPage' | 'Dataset';
   readMinutes: number;
   updatedISO: string;
   blogHeadline: BilingualText;
@@ -55,7 +57,7 @@ export interface PageRichContent {
 interface TopicSpec {
   title: BilingualText;
   seoDesc: BilingualText;
-  schemaType: 'WebApplication' | 'Article' | 'CollectionPage' | 'WebPage';
+  schemaType: 'WebApplication' | 'Article' | 'CollectionPage' | 'WebPage' | 'Dataset';
   departmentRef: BilingualText;
   overviewEn: string[];
   overviewHi: string[];
@@ -2335,6 +2337,88 @@ const WORKSPACE_SPECS: Record<WorkspaceToolId, TopicSpec> = {
       { label: { en: 'Main Hub Home', hi: 'मुख्य केंद्र' }, href: '/', tag: { en: 'Hub', hi: 'मुख्य' } },
     ],
   },
+  'employee-suite': {
+    title: {
+      en: '67+ Rajasthan Govt Employee & School Utility Suite — DA 60%→63%, Fixation, Audits & Slabs',
+      hi: '67+ राजस्थान राज्य कर्मचारी एवं विद्यालय यूटिलिटी सूट — DA 60%→63%, स्थिरीकरण, ऑडिट व स्लैब',
+    },
+    seoDesc: {
+      en: 'Complete 12-section Rajasthan Finance Department & School utility directory with 67 interactive tools: DA 60% to 63% Arrear, Pay Matrix L-1 to L-24, MACP 9/18/27, GA-55 Tax, RGHS/GPF/SI Slabs, Audits, Shivira 2026-27, Krutidev & PDF Suite.',
+      hi: 'राजस्थान वित्त विभाग व विद्यालय हेतु 12 अनुभागों व 67 टूल्स की संपूर्ण डायरेक्टरी: DA 60% से 63% एरियर, पे-मैट्रिक्स L-1 से L-24, MACP 9/18/27, GA-55 टैक्स, RGHS/GPF/SI स्लैब, ऑडिट, शिविरा 2026-27, कृतिदेव व PDF सूट।',
+    },
+    schemaType: 'CollectionPage',
+    departmentRef: {
+      en: 'Rajasthan Finance Department (7th CPC / IFMS 3.0 / RSR 1951) & Education Dept Suite',
+      hi: 'राजस्थान वित्त विभाग (7वां वेतन आयोग / IFMS 3.0 / RSR 1951) एवं शिक्षा विभाग सूट',
+    },
+    overviewEn: [
+      'The ShalaSahayak 67+ Employee & School Utility Suite brings together all 12 Rajasthan government service categories into one unified, bilingual, client-side workbench. Teachers, PEEOs, DDOs, and ministerial staff can calculate DA 60% to 63% arrears, prepare probation Cell-1 and MACP 9/18/27 pay fixations, generate official HRA/PL Surrender/Relieving orders, and export ready-to-submit Excel (.xlsx), bilingual PDF, and Word (.doc) documents directly from the browser.',
+      'Every statutory table—including Rajasthan 7th CPC Pay Matrix Levels L-1 to L-24, RGHS/GPF/SI/GPA deduction slabs, FY 2026-27 Income Tax New vs Old Regime GA-55 audits, 8th CPC fitment projections (1.92x–2.86x), and the full 12-month Shivira Panchang 2026-27—works locally without uploading private employee payroll data to external servers.',
+    ],
+    overviewHi: [
+      'शाला सहायक 67+ राज्य कर्मचारी व विद्यालय यूटिलिटी सूट राजस्थान सरकार के सभी 12 सेवा अनुभागों को एक ही द्विभाषी, क्लाइंट-साइड कार्यक्षेत्र में उपलब्ध कराता है। शिक्षक, पीईईओ, डीडीओ व मंत्रालयिक कार्मिक DA 60% से 63% एरियर, प्रोबेशन सेल-1 व MACP 9/18/27 स्थिरीकरण, HRA/PL समर्पण/सेवानिवृत्ति आदेश तथा Excel (.xlsx), PDF व Word (.doc) दस्तावेज़ सीधे ब्राउज़र में तैयार कर सकते हैं।',
+      'राजस्थान 7वां वेतन आयोग पे-मैट्रिक्स L-1 से L-24, RGHS/GPF/SI/GPA कटौती स्लैब, वित्तीय वर्ष 2026-27 आयकर GA-55 ऑडिट, 8वां वेतन आयोग (1.92x–2.86x) व 12 माह का शिविरा पंचांग 2026-27 पूर्णतः ऑफलाइन-सुरक्षित रूप से कार्य करते हैं।',
+    ],
+    prereqEn: [
+      'Keep Employee ID (RJ…), current Basic Pay / Pay Matrix Level (L-1 to L-24), Date of Joining / Confirmation, and GPF/SI/RGHS slab details handy for instant PDF & Excel generation.',
+    ],
+    prereqHi: [
+      'त्वरित PDF व Excel निर्माण हेतु एम्प्लॉयी आईडी (RJ…), वर्तमान मूल वेतन / पे-मैट्रिक्स लेवल (L-1 से L-24), कार्यग्रहण/स्थायीकरण तिथि तथा GPF/SI/RGHS स्लैब विवरण साथ रखें।',
+    ],
+    steps: [
+      {
+        heading: { en: 'Step 1: Search or Filter Across 12 Service Sections', hi: 'चरण 1: 12 सेवा अनुभागों में खोजें या फ़िल्टर करें' },
+        body: {
+          en: 'Use the instant search bar, quick-filter chips (DA 60 to 63%, Pay Fixation, MACP 9-18-27, Excel/PDF/Word, Shivira Panchang), or sticky section tabs to locate any of the 67 utilities immediately.',
+          hi: 'तुरंत खोज बॉक्स, क्विक-फ़िल्टर चिप्स (DA 60 से 63%, वेतन स्थिरीकरण, MACP 9-18-27, Excel/PDF/Word, शिविरा पंचांग) या अनुभाग टैब का उपयोग कर 67 में से कोई भी टूल खोलें।',
+        },
+      },
+      {
+        heading: { en: 'Step 2: Pin Daily Tools & Run Calculations Locally', hi: 'चरण 2: दैनिक टूल्स पिन करें व गणना करें' },
+        body: {
+          en: 'Click the Pin button on frequently used calculators so they stay saved in your browser Quick Access bar, enter employee or school details, and review live statutory outputs.',
+          hi: 'बार-बार उपयोग होने वाले कैलकुलेटर को पिन करें ताकि वे ब्राउज़र के क्विक एक्सेस बार में सुरक्षित रहें, विवरण भरें और सटीक परिणाम जांचें।',
+        },
+      },
+      {
+        heading: { en: 'Step 3: Preview & Export PDF, Excel (.xlsx) or Word (.doc)', hi: 'चरण 3: PDF प्रिव्यू, Excel (.xlsx) या Word (.doc) डाउनलोड करें' },
+        body: {
+          en: 'Every tool includes bilingual PDF preview before download, and order/arrear sheets also support instant Excel (.xlsx) and editable Word (.doc) export for IFMS 3.0 & DDO records.',
+          hi: 'प्रत्येक टूल में डाउनलोड से पहले हिंदी/अंग्रेज़ी PDF प्रिव्यू उपलब्ध है, और आदेश/एरियर शीट में IFMS 3.0 व DDO रिकॉर्ड हेतु Excel (.xlsx) व Word (.doc) एक्सपोर्ट भी शामिल है।',
+        },
+      },
+    ],
+    rulesEn: [
+      'DA Arrear sheets follow Rajasthan Finance Department rounding (Math.round per rupee) and reflect the progression 50% → 53% → 55% → 58% → 60% → 63%.',
+      'Always cross-verify generated pay fixation orders and deductions against the latest official Rajasthan Finance Department & IFMS 3.0 orders before final bill submission.',
+    ],
+    rulesHi: [
+      'DA एरियर शीट राजस्थान वित्त विभाग के पूर्णांकन नियम (निकटतम रुपये में Math.round) तथा 50% → 53% → 55% → 58% → 60% → 63% क्रम के अनुसार तैयार की जाती हैं।',
+      'अंतिम बिल प्रस्तुति से पूर्व राजस्थान वित्त विभाग व IFMS 3.0 के नवीनतम परिपत्र से मिलान अवश्य करें।',
+    ],
+    faqs: [
+      {
+        question: { en: 'Are all 67 tools free and available in both Hindi and English?', hi: 'क्या सभी 67 टूल निःशुल्क हैं और हिंदी व अंग्रेज़ी दोनों में काम करते हैं?' },
+        answer: {
+          en: 'Yes. All 67 tools across 12 sections are completely free, run locally in your browser without registration, and switch smoothly between English and Hindi along with bilingual PDF preview.',
+          hi: 'हाँ। 12 अनुभागों के सभी 67 टूल पूर्णतः निःशुल्क हैं, बिना लॉगिन ब्राउज़र में चलते हैं और हिंदी/अंग्रेज़ी PDF प्रिव्यू का समर्थन करते हैं।',
+        },
+      },
+      {
+        question: { en: 'Do my pinned tools stay saved on my device?', hi: 'क्या मेरे पिन किए गए टूल डिवाइस में सुरक्षित रहते हैं?' },
+        answer: {
+          en: 'Yes. Pinned quick-access tools are saved automatically in your browser localStorage and restored whenever you return to ShalaSahayak.in.',
+          hi: 'हाँ। पिन किए गए टूल आपके ब्राउज़र के localStorage में स्वतः सेव रहते हैं।',
+        },
+      },
+    ],
+    related: [
+      { label: { en: 'DA 60% to 63% Arrear Calculator', hi: 'DA 60% से 63% एरियर कैलकुलेटर' }, href: getSuiteToolHref('da-arrear-calculator-60-to-63'), tag: { en: 'DA #1', hi: 'DA #1' } },
+      { label: { en: 'MACP 9/18/27 Pay Fixation', hi: 'MACP 9/18/27 वेतन स्थिरीकरण' }, href: getSuiteToolHref('macp-acp-9-18-27-pay-matrix-calculator'), tag: { en: 'Fixation', hi: 'स्थिरीकरण' } },
+      { label: { en: 'Pay Matrix L-1 to L-24 Table', hi: 'पे-मैट्रिक्स L-1 से L-24 तालिका' }, href: getSuiteToolHref('7th-cpc-pay-matrix-table-l1-to-l24'), tag: { en: 'Matrix', hi: 'मैट्रिक्स' } },
+      { label: { en: 'Shivira Panchang 2026-27', hi: 'शिविरा पंचांग 2026-27' }, href: getSuiteToolHref('shivira-panchang-academic-calendar-2026-27'), tag: { en: 'Shivira', hi: 'शिविरा' } },
+    ],
+  },
 };
 
 const CALCULATOR_SPECS: Record<CalculatorId, TopicSpec> = {
@@ -3133,6 +3217,129 @@ function buildLegalContent(id: LegalSectionId): PageRichContent {
   });
 }
 
+function buildSuiteToolContent(slug: string): PageRichContent {
+  const tool = getSuiteToolBySlug(slug) ?? SUITE_TOOLS[0];
+  const section = getSuiteSectionById(tool.sectionId);
+  const schemaType: PageRichContent['schemaType'] =
+    tool.sectionId === 'deductions' ||
+    tool.id === 'pay-matrix-full' ||
+    tool.id === 'departments-directory'
+      ? 'Dataset'
+      : tool.sectionId === 'blogs'
+        ? 'Article'
+        : 'WebApplication';
+
+  const siblingTools = SUITE_TOOLS.filter(
+    (t) => t.sectionId === tool.sectionId && t.slug !== tool.slug
+  ).slice(0, 3);
+
+  return buildContentFromSpec({
+    title: {
+      en: `${tool.title.en} — Rajasthan Govt Utility`,
+      hi: `${tool.title.hi} — राजस्थान राज्य कर्मचारी यूटिलिटी`,
+    },
+    seoDesc: {
+      en: `${tool.description.en} Free bilingual ${tool.format} tool on ShalaSahayak.in for Rajasthan 7th CPC, IFMS 3.0, RSR 1951 & School Education staff.`,
+      hi: `${tool.description.hi} राजस्थान 7वां वेतन आयोग, IFMS 3.0, RSR 1951 व शिक्षा विभाग कार्मिकों हेतु निःशुल्क ${tool.format} टूल — ShalaSahayak.in।`,
+    },
+    schemaType,
+    departmentRef: {
+      en: `${section.title.en} · Rajasthan Finance & Education Department`,
+      hi: `${section.title.hi} · राजस्थान वित्त एवं शिक्षा विभाग`,
+    },
+    overviewEn: [
+      `${tool.title.en} is part of the ${section.title.en} (Section ${section.number}) on ShalaSahayak.in. ${tool.description.en}`,
+      `Designed specifically for Rajasthan government school teachers, PEEOs, DDOs, and state employees under 7th CPC, IFMS 3.0, and RSR 1951 rules, this interactive utility runs 100% locally in your browser with instant bilingual PDF preview and ${tool.format} output.`,
+    ],
+    overviewHi: [
+      `${tool.title.hi} शाला सहायक पोर्टल के ${section.title.hi} (अनुभाग ${section.number}) का एक प्रमुख टूल है। ${tool.description.hi}`,
+      `राजस्थान सरकार के शिक्षकों, पीईईओ, डीडीओ एवं राज्य कर्मचारियों के लिए 7वें वेतन आयोग, IFMS 3.0 व RSR 1951 नियमों के अनुरूप निर्मित यह टूल बिना किसी सर्वर अपलोड के सीधे आपके ब्राउज़र में हिंदी/अंग्रेज़ी PDF प्रिव्यू व ${tool.format} आउटपुट देता है।`,
+    ],
+    prereqEn: [
+      `Keep relevant service details handy (Employee ID, Pay Matrix Level L-1 to L-24, Basic Pay, DA/HRA rate, or effective order date) to complete ${tool.title.en} accurately.`,
+      'Verify final figures against your IFMS 3.0 Pay Slip / GA-55 statement and the latest Rajasthan Finance Department circular.',
+    ],
+    prereqHi: [
+      `${tool.title.hi} के सटीक उपयोग हेतु संबंधित सेवा विवरण (एम्प्लॉयी आईडी, पे-मैट्रिक्स लेवल L-1 से L-24, मूल वेतन, DA/HRA दर या प्रभावी तिथि) साथ रखें।`,
+      'अंतिम मिलान अपनी IFMS 3.0 पे-स्लिप / GA-55 विवरण तथा नवीनतम राजस्थान वित्त विभाग परिपत्र से अवश्य करें।',
+    ],
+    steps: [
+      {
+        heading: {
+          en: `Step 1: Enter Inputs in ${tool.title.en}`,
+          hi: `चरण 1: ${tool.title.hi} में विवरण दर्ज करें`,
+        },
+        body: {
+          en: 'Select the applicable Rajasthan 7th CPC Pay Level (L-1 to L-24), Basic Pay, dates, or slab parameters in the interactive form above. Calculations update immediately in real time.',
+          hi: 'ऊपर दिए गए इंटरैक्टिव फॉर्म में लागू राजस्थान 7वां पे-मैट्रिक्स लेवल (L-1 से L-24), मूल वेतन, तिथियाँ या स्लैब विकल्प चुनें। गणना तुरंत लाइव अपडेट होती है।',
+        },
+      },
+      {
+        heading: {
+          en: 'Step 2: Review Statutory Breakdown & Verification Checks',
+          hi: 'चरण 2: वैधानिक गणना विवरण एवं सत्यापन जांचें',
+        },
+        body: {
+          en: 'Inspect the rupee breakdown, statutory slab mapping, or audit PASS/MISMATCH highlights to ensure full compliance with Rajasthan Finance Department & RSR rules.',
+          hi: 'रुपये का माहवार/घटकवार विवरण, वैधानिक स्लैब मैपिंग अथवा ऑडिट PASS/MISMATCH संकेत जांचें ताकि राजस्थान वित्त विभाग व RSR नियमों का पूर्ण पालन सुनिश्चित हो।',
+        },
+      },
+      {
+        heading: {
+          en: `Step 3: Export Bilingual PDF${tool.format === 'XLSX' ? ', Excel (.xlsx)' : ''}${tool.format === 'DOCX' ? ' or Word (.doc)' : ''}`,
+          hi: `चरण 3: हिंदी/अंग्रेज़ी PDF${tool.format === 'XLSX' ? ', Excel (.xlsx)' : ''}${tool.format === 'DOCX' ? ' या Word (.doc)' : ''} डाउनलोड करें`,
+        },
+        body: {
+          en: 'Click the Export / PDF Preview button to inspect your formatted print sheet in English or Hindi before downloading for DDO submission or office records.',
+          hi: 'DDO प्रस्तुति या कार्यालय रिकॉर्ड हेतु डाउनलोड करने से पहले अंग्रेज़ी या हिंदी में स्वरूपित प्रिंट शीट देखने के लिए PDF प्रिव्यू / एक्सपोर्ट बटन पर क्लिक करें।',
+        },
+      },
+    ],
+    rulesEn: [
+      'All rupee amounts are rounded to the nearest rupee per Rajasthan Finance Department payroll convention (Math.round).',
+      'Client-side computation guarantees complete privacy: employee details stay inside your browser session and are never transmitted to third-party servers.',
+    ],
+    rulesHi: [
+      'सभी वेतन व एरियर राशियाँ राजस्थान वित्त विभाग की पेरोल परंपरा (निकटतम रुपये में Math.round) के अनुसार पूर्णांकित की जाती हैं।',
+      'क्लाइंट-साइड गणना पूर्ण गोपनीयता सुनिश्चित करती है: कर्मचारी विवरण केवल आपके ब्राउज़र में ही रहते हैं।',
+    ],
+    faqs: [
+      {
+        question: {
+          en: `Can I preview and download ${tool.title.en} output in Hindi PDF?`,
+          hi: `क्या मैं ${tool.title.hi} का आउटपुट हिंदी PDF में प्रिव्यू और डाउनलोड कर सकता हूँ?`,
+        },
+        answer: {
+          en: 'Yes. Switch the portal language toggle in the top header between EN and HI at any time—the PDF preview automatically adapts to your selected website language before downloading.',
+          hi: 'हाँ। ऊपर दिए गए भाषा बटन से कभी भी EN या HI चुनें—PDF प्रिव्यू डाउनलोड से पहले स्वतः आपकी चुनी हुई भाषा में तैयार होता है।',
+        },
+      },
+      {
+        question: {
+          en: 'Is this utility compliant with IFMS 3.0 and Rajasthan 7th CPC rules?',
+          hi: 'क्या यह यूटिलिटी IFMS 3.0 और राजस्थान 7वें वेतन आयोग नियमों के अनुरूप है?',
+        },
+        answer: {
+          en: 'Yes. Calculations follow the Rajasthan Civil Services (Revised Pay) Rules 2017 (Levels L-1 to L-24), latest DA rates up to 63%, and official RGHS/GPF/SI/HRA slabs. Always cross-check against fresh FD circulars for special cases.',
+          hi: 'हाँ। गणनाएँ राजस्थान सिविल सेवा (पुनरीक्षित वेतन) नियम 2017 (लेवल L-1 से L-24), 63% तक की अद्यतन DA दरों तथा आधिकारिक RGHS/GPF/SI/HRA स्लैब पर आधारित हैं।',
+        },
+      },
+    ],
+    related: [
+      {
+        label: { en: 'All 67+ Employee Utilities Directory', hi: 'सभी 67+ कर्मचारी यूटिलिटी डायरेक्टरी' },
+        href: getWorkspaceHref('employee-suite'),
+        tag: { en: '67+ Suite', hi: '67+ सूट' },
+      },
+      ...siblingTools.map((sib) => ({
+        label: sib.title,
+        href: getSuiteToolHref(sib.slug),
+        tag: { en: `Sec ${section.number}`, hi: `भाग ${section.number}` },
+      })),
+    ],
+  });
+}
+
 /**
  * Resolves full bilingual SEO metadata, FAQ items, step-by-step blog article,
  * seed community comments, and internal cross-links for ANY route in the app.
@@ -3145,6 +3352,8 @@ export function getPageRichContent(route: AppRoute): PageRichContent {
       return buildSubdomainContent(route.id);
     case 'workspace':
       return buildContentFromSpec(WORKSPACE_SPECS[route.id]);
+    case 'suite-tool':
+      return buildSuiteToolContent(route.slug);
     case 'calculator':
       return buildContentFromSpec(CALCULATOR_SPECS[route.id]);
     case 'circular':
@@ -3170,6 +3379,18 @@ export function getRouteBreadcrumb(route: AppRoute, lang: Language): Array<{ nam
     return [home, { name: content.seoTitle[lang].split(' – ')[0], path: `/${route.id}.html` }];
   }
 
+  if (route.kind === 'suite-tool') {
+    const tool = getSuiteToolBySlug(route.slug) ?? SUITE_TOOLS[0];
+    return [
+      home,
+      {
+        name: lang === 'hi' ? '67+ कर्मचारी सूट' : '67+ Employee Suite',
+        path: getWorkspaceHref('employee-suite'),
+      },
+      { name: tool.title[lang], path: getSuiteToolHref(tool.slug) },
+    ];
+  }
+
   if (route.kind === 'workspace') {
     const spec = WORKSPACE_SPECS[route.id];
     const parentId =
@@ -3177,7 +3398,7 @@ export function getRouteBreadcrumb(route: AppRoute, lang: Language): Array<{ nam
         ? 'useful'
         : route.id === 'timetable' || route.id === 'increment' || route.id === 'class-teacher-order' || route.id === 'school-verification'
           ? 'peeo'
-          : route.id === 'fixation' || route.id === 'lesson-plan' || route.id === 'fixation-form' || route.id === 'eighth-cpc'
+          : route.id === 'fixation' || route.id === 'lesson-plan' || route.id === 'fixation-form' || route.id === 'eighth-cpc' || route.id === 'employee-suite'
             ? 'teacher'
             : route.id.startsWith('exam-')
               ? 'exam'

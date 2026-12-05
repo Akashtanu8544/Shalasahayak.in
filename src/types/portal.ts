@@ -46,7 +46,8 @@ export type WorkspaceToolId =
   | 'incharge-ftb'
   | 'incharge-udise'
   | 'blogs-hub'
-  | 'videos-hub';
+  | 'videos-hub'
+  | 'employee-suite';
 
 export type LegalSectionId = 'privacy' | 'terms' | 'contact' | 'disclaimer';
 

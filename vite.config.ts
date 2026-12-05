@@ -119,21 +119,37 @@ function buildStaticHtmlForRoute(templateHtml: string, route: AppRoute): string 
             url: `${SITE_ORIGIN}/`,
           },
         }
-      : {
-          '@context': 'https://schema.org',
-          '@type': rich.schemaType,
-          headline: title,
-          name: title,
-          url: canonicalUrl,
-          dateModified: rich.updatedISO,
-          inLanguage: ['en-IN', 'hi-IN'],
-          description,
-          publisher: {
-            '@type': 'Organization',
-            name: 'ShalaSahayak',
-            url: `${SITE_ORIGIN}/`,
-          },
-        };
+      : rich.schemaType === 'Dataset'
+        ? {
+            '@context': 'https://schema.org',
+            '@type': 'Dataset',
+            name: title,
+            url: canonicalUrl,
+            dateModified: rich.updatedISO,
+            inLanguage: ['en-IN', 'hi-IN'],
+            description,
+            isAccessibleForFree: true,
+            creator: {
+              '@type': 'Organization',
+              name: 'ShalaSahayak',
+              url: `${SITE_ORIGIN}/`,
+            },
+          }
+        : {
+            '@context': 'https://schema.org',
+            '@type': rich.schemaType,
+            headline: title,
+            name: title,
+            url: canonicalUrl,
+            dateModified: rich.updatedISO,
+            inLanguage: ['en-IN', 'hi-IN'],
+            description,
+            publisher: {
+              '@type': 'Organization',
+              name: 'ShalaSahayak',
+              url: `${SITE_ORIGIN}/`,
+            },
+          };
 
   const extraSchemas: string[] = [
     `<script type="application/ld+json" id="ld-page-schema">${safeJsonLd(pageSchema)}</script>`,
@@ -224,7 +240,7 @@ function shalasahayakStaticHtmlPlugin(): Plugin {
           if (
             pathname &&
             pathname !== '/index.html' &&
-            /^\/([a-z0-9-]+|circular\/[a-z0-9-]+|guide\/[a-z0-9-]+)\.html$/i.test(pathname)
+            /^\/([a-z0-9-]+|circular\/[a-z0-9-]+|guide\/[a-z0-9-]+|utility\/[a-z0-9-]+)\.html$/i.test(pathname)
           ) {
             req.url = query ? `/index.html?${query}` : '/index.html';
           }

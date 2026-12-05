@@ -8,7 +8,7 @@ export interface PageSeoMetadata {
   breadcrumb: Array<{ name: string; path: string }>;
   faqs?: Array<{ question: string; answer: string }>;
   howToSteps?: Array<{ name: string; text: string }>;
-  schemaType?: 'WebApplication' | 'Article' | 'CollectionPage' | 'WebPage';
+  schemaType?: 'WebApplication' | 'Article' | 'CollectionPage' | 'WebPage' | 'Dataset';
 }
 
 const SITE_ORIGIN = 'https://shalasahayak.in';
@@ -131,6 +131,22 @@ export function syncPageSeo(meta: PageSeoMetadata, lang: Language): void {
         name: 'ShalaSahayak',
         url: SITE_ORIGIN,
       },
+    });
+  } else if (meta.schemaType === 'Dataset') {
+    upsertJsonLd('ld-page-schema', {
+      '@context': 'https://schema.org',
+      '@type': 'Dataset',
+      name: meta.title,
+      description: meta.description,
+      url: liveUrl,
+      inLanguage: lang === 'hi' ? 'hi-IN' : 'en-IN',
+      license: 'https://creativecommons.org/licenses/by-nc/4.0/',
+      creator: {
+        '@type': 'Organization',
+        name: 'ShalaSahayak',
+        url: SITE_ORIGIN,
+      },
+      spatialCoverage: 'Rajasthan, India',
     });
   } else {
     upsertJsonLd('ld-page-schema', {
