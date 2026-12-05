@@ -94,7 +94,7 @@ export function LegalPage({
   const activeContent = LEGAL_CONTENT[section];
 
   return (
-    <div className="mx-auto max-w-6xl px-4 pt-6 sm:px-6 sm:pt-8">
+    <div className="w-full px-3 pt-6 sm:px-5 sm:pt-8 lg:px-6">
       <nav aria-label="Breadcrumb" className="mb-4 flex items-center gap-2 text-xs text-[var(--text-muted)]">
         <a
           href="/"
@@ -159,7 +159,7 @@ export function LegalPage({
       </div>
 
       <article className="mt-4 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 shadow-[var(--tile-shadow)] sm:p-8">
-        <div className="max-w-4xl space-y-4 text-[15px] leading-relaxed text-[var(--text-secondary)]">
+        <div className="space-y-4 text-[15px] leading-relaxed text-[var(--text-secondary)]">
           {activeContent.paragraphs[lang].map((para, idx) => (
             <p key={idx}>{para}</p>
           ))}

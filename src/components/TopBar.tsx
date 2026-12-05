@@ -147,7 +147,7 @@ export function TopBar({
         {copy.skipToContent}
       </a>
 
-      <div className="mx-auto flex h-full max-w-6xl items-center justify-between gap-3 px-4 sm:gap-6 sm:px-6">
+      <div className="flex h-full w-full items-center justify-between gap-3 px-3 sm:gap-6 sm:px-5 lg:px-6">
         {/* Zone 1: Brand Wordmark */}
         <a
           href="/"

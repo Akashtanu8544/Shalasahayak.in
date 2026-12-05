@@ -42,7 +42,7 @@ export function Footer({ lang, onSelectSubdomain, onOpenWorkspace, onOpenLegal }
 
   return (
     <footer className="mt-10 border-t border-slate-800 bg-[#060d1a] text-slate-300">
-      <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
+      <div className="w-full px-3 py-10 sm:px-5 lg:px-6">
         <div className="grid grid-cols-1 gap-8 md:grid-cols-12">
           {/* Brand & Disclaimer */}
           <div className="md:col-span-4">

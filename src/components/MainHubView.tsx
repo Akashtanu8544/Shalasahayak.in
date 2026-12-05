@@ -166,7 +166,7 @@ export function MainHubView({
   ];
 
   return (
-    <div className="mx-auto max-w-6xl px-4 pt-6 sm:px-6 sm:pt-8">
+    <div className="w-full px-3 pt-6 sm:px-5 sm:pt-8 lg:px-6">
       {/* 1. High-Contrast, Icon-Centric Hero Grid for Frequently Used Portals & Power Tools */}
       <section aria-labelledby="hub-hero-heading">
         <div className="desk-banner rounded-2xl p-5 shadow-md sm:p-6">

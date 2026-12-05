@@ -94,7 +94,7 @@ export function DocumentReaderPage({
   };
 
   return (
-    <div className="mx-auto max-w-6xl px-4 pt-6 sm:px-6 sm:pt-8">
+    <div className="w-full px-3 pt-6 sm:px-5 sm:pt-8 lg:px-6">
       {/* Breadcrumb */}
       <nav aria-label="Breadcrumb" className="mb-4 flex flex-wrap items-center gap-2 text-xs text-[var(--text-muted)]">
         <a
@@ -190,7 +190,7 @@ export function DocumentReaderPage({
 
       {/* Editorial Body */}
       <article className="mt-5 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 shadow-[var(--tile-shadow)] sm:p-8">
-        <div className="max-w-4xl">
+        <div className="w-full">
           <p className="text-[15px] leading-relaxed text-[var(--text-secondary)]">
             {documentItem.item.summary[lang]}
           </p>

@@ -203,7 +203,7 @@ export function ResourcesWorkspace({ lang, initialTab, onBack }: ResourcesWorksp
   };
 
   return (
-    <div className="mx-auto max-w-6xl space-y-5 px-4 py-6 sm:px-6">
+    <div className="w-full space-y-5 px-3 py-6 sm:px-5 lg:px-6">
       <div className="desk-banner rounded-2xl p-5 sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-3.5">

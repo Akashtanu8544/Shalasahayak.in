@@ -81,7 +81,7 @@ export function SubdomainView({
   };
 
   return (
-    <div className="mx-auto max-w-6xl px-4 pt-6 sm:px-6 sm:pt-8">
+    <div className="w-full px-3 pt-6 sm:px-5 sm:pt-8 lg:px-6">
       {/* Compact Crawlable Breadcrumb */}
       <nav aria-label="Breadcrumb" className="mb-4 flex items-center gap-2 text-xs text-[var(--text-muted)]">
         <a

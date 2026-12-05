@@ -511,7 +511,7 @@ export function TimetableMaker({ lang, onBack }: TimetableMakerProps) {
   const activeTeacher = teachers.find((t) => t.id === selectedTeacherId) ?? teachers[0];
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-8">
+    <div className="w-full px-3 py-6 sm:px-5 sm:py-8 lg:px-6">
       {/* Top Return Breadcrumb */}
       <button
         type="button"

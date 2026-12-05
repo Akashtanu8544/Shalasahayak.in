@@ -1,25 +1,115 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
+  ArrowRight,
   BookOpen,
-  Check,
   CheckCircle2,
   ChevronDown,
   ChevronUp,
-  Copy,
   FileDown,
+  FileText,
   HelpCircle,
-  Link2,
   MessageSquarePlus,
   Send,
   ShieldCheck,
+  Sparkles,
   ThumbsUp,
   UserCircle2,
 } from 'lucide-react';
+import { CIRCULARS, GUIDES } from '../data/circularsAndGuides';
 import { getPageRichContent, type PageSeedComment } from '../data/pageSeoContent';
-import type { Language } from '../types/portal';
+import type { BilingualText, Language, SubdomainId } from '../types/portal';
 import { exportTablePdf } from '../utils/pdfExport';
-import { getRouteKey, getRoutePath, isPlainLeftClick, type AppRoute } from '../utils/routes';
+import {
+  getCircularHref,
+  getGuideHref,
+  getParentSubdomainId,
+  getRouteKey,
+  getRoutePath,
+  isPlainLeftClick,
+  type AppRoute,
+} from '../utils/routes';
 import { AdSlot } from './AdSlot';
+import { SocialShareBar } from './SocialShareBar';
+
+interface SuggestedReadingItem {
+  id: string;
+  kind: 'guide' | 'circular';
+  href: string;
+  subdomainId: SubdomainId;
+  title: BilingualText;
+  summary: BilingualText;
+  meta: BilingualText;
+}
+
+const RELATED_CATEGORIES: Record<SubdomainId, SubdomainId[]> = {
+  main: ['peeo', 'teacher', 'mdm', 'exam', 'incharge', 'shivira'],
+  peeo: ['teacher', 'mdm', 'incharge', 'shivira', 'exam'],
+  teacher: ['peeo', 'shivira', 'exam', 'mdm', 'incharge'],
+  exam: ['shivira', 'teacher', 'peeo', 'incharge', 'mdm'],
+  shivira: ['exam', 'peeo', 'teacher', 'incharge', 'mdm'],
+  tools: ['peeo', 'exam', 'incharge', 'teacher', 'mdm'],
+  useful: ['peeo', 'teacher', 'shivira', 'exam', 'mdm'],
+  incharge: ['peeo', 'mdm', 'exam', 'teacher', 'shivira'],
+  mdm: ['peeo', 'incharge', 'shivira', 'teacher', 'exam'],
+  blogs: ['peeo', 'teacher', 'exam', 'mdm', 'incharge', 'shivira'],
+  videos: ['peeo', 'teacher', 'exam', 'incharge', 'mdm', 'shivira'],
+};
+
+function getSuggestedReadings(route: AppRoute): SuggestedReadingItem[] {
+  const category = getParentSubdomainId(route);
+  const neighborList = RELATED_CATEGORIES[category] ?? RELATED_CATEGORIES.main;
+
+  const allItems: SuggestedReadingItem[] = [
+    ...GUIDES.map((g) => ({
+      id: `guide-${g.id}`,
+      kind: 'guide' as const,
+      href: getGuideHref(g.slug),
+      subdomainId: g.subdomainId,
+      title: g.title,
+      summary: g.summary,
+      meta: {
+        en: `${g.readMinutes} min guide · Updated ${g.updatedISO}`,
+        hi: `${g.readMinutes} मिनट गाइड · अद्यतन ${g.updatedISO}`,
+      },
+    })),
+    ...CIRCULARS.map((c) => ({
+      id: `circular-${c.id}`,
+      kind: 'circular' as const,
+      href: getCircularHref(c.id),
+      subdomainId: c.subdomainId,
+      title: c.title,
+      summary: c.summary,
+      meta: {
+        en: `${c.orderNo} · ${c.dateISO}`,
+        hi: `${c.orderNo} · ${c.dateISO}`,
+      },
+    })),
+  ];
+
+  // Exclude the active circular or guide itself
+  const filtered = allItems.filter((item) => {
+    if (route.kind === 'guide' && item.href === getGuideHref(route.slug)) return false;
+    if (route.kind === 'circular' && item.href === getCircularHref(route.id)) return false;
+    return true;
+  });
+
+  const scored = filtered.map((item, idx) => {
+    let score = 10;
+    if (item.subdomainId === category) {
+      score = 100;
+    } else {
+      const neighborIdx = neighborList.indexOf(item.subdomainId);
+      if (neighborIdx !== -1) {
+        score = 70 - neighborIdx * 8;
+      }
+    }
+    // Slight variety bonus so guides and circulars mix cleanly
+    return { item, score, idx };
+  });
+
+  scored.sort((a, b) => b.score - a.score || a.idx - b.idx);
+  return scored.slice(0, 3).map((entry) => entry.item);
+}
 
 interface UserCommentItem {
   id: string;
@@ -76,9 +166,7 @@ export function PageSeoContentSection({
   const pageKey = getRouteKey(route);
   const pagePath = getRoutePath(route);
   const content = getPageRichContent(route);
-
-  // Copy direct .html link feedback
-  const [linkCopied, setLinkCopied] = useState(false);
+  const suggestedReadings = useMemo(() => getSuggestedReadings(route), [route]);
 
   // Comments state (persisted per page in localStorage)
   const [userComments, setUserComments] = useState<UserCommentItem[]>(() =>
@@ -111,21 +199,10 @@ export function PageSeoContentSection({
     setAuthorRole(ROLE_OPTIONS[0][lang]);
   }, [lang]);
 
-  const fullShareUrl = `https://shalasahayak.in${pagePath === '/' ? '/index.html' : pagePath}`;
-
-  const handleCopyLink = async () => {
-    try {
-      const urlToCopy =
-        typeof window !== 'undefined' && window.location.origin.startsWith('http')
-          ? `${window.location.origin}${pagePath}`
-          : fullShareUrl;
-      await navigator.clipboard.writeText(urlToCopy);
-      setLinkCopied(true);
-      setTimeout(() => setLinkCopied(false), 2000);
-    } catch {
-      setLinkCopied(false);
-    }
-  };
+  const fullShareUrl =
+    typeof window !== 'undefined' && window.location.origin.startsWith('http')
+      ? `${window.location.origin}${pagePath}`
+      : `https://shalasahayak.in${pagePath}`;
 
   const handleAddComment = (e: React.FormEvent) => {
     e.preventDefault();
@@ -298,67 +375,136 @@ export function PageSeoContentSection({
   ];
 
   return (
-    <div className="mx-auto max-w-6xl px-4 pb-10 sm:px-6">
-      {/* 1. Direct .html Page Permalink & Internal SEO Cross-Links */}
-      <section
-        aria-label={lang === 'hi' ? 'पृष्ठ लिंक व संबंधित पृष्ठ' : 'Page Permalink & Related Pages'}
-        className="mt-6 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 shadow-[var(--tile-shadow)] sm:p-5"
-      >
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex min-w-0 items-center gap-2 text-xs text-[var(--text-secondary)]">
-            <Link2 className="h-4 w-4 shrink-0 text-[var(--accent-primary)]" aria-hidden="true" />
-            <span className="font-semibold text-[var(--text-primary)]">
-              {lang === 'hi' ? 'सीधा HTML लिंक:' : 'Direct HTML Page:'}
-            </span>
-            <code className="truncate rounded-md border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2 py-0.5 font-mono-tabular text-[11px] text-[var(--accent-primary)]">
-              {pagePath === '/' ? '/index.html' : pagePath}
-            </code>
-          </div>
-          <button
-            type="button"
-            onClick={handleCopyLink}
-            className="inline-flex h-8 shrink-0 items-center justify-center gap-1.5 self-start rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 text-xs font-semibold text-[var(--text-primary)] transition-colors hover:border-[var(--accent-primary)] hover:text-[var(--accent-primary)] sm:self-auto"
-          >
-            {linkCopied ? (
-              <>
-                <Check className="h-3.5 w-3.5 text-emerald-600" aria-hidden="true" />
-                <span>{lang === 'hi' ? 'लिंक कॉपी हुआ' : 'Link Copied'}</span>
-              </>
-            ) : (
-              <>
-                <Copy className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>{lang === 'hi' ? 'लिंक कॉपी करें' : 'Copy Page URL'}</span>
-              </>
-            )}
-          </button>
-        </div>
+    <div className="w-full px-3 pb-10 sm:px-5 lg:px-6">
+      {/* 1. Social Share Bar (WhatsApp & Telegram) */}
+      <div className="mt-6">
+        <SocialShareBar
+          title={content.seoTitle[lang]}
+          url={fullShareUrl}
+          lang={lang}
+        />
+      </div>
 
-        {content.relatedLinks.length > 0 && (
-          <div className="mt-3.5 flex flex-wrap items-center gap-2 border-t border-[var(--border-subtle)] pt-3.5">
-            <span className="text-[11px] font-semibold text-[var(--text-muted)]">
-              {lang === 'hi' ? 'संबंधित पूर्ण पृष्ठ:' : 'Related Pages:'}
-            </span>
-            {content.relatedLinks.map((rel) => (
+      {/* Quick Related Internal .html Links */}
+      {content.relatedLinks.length > 0 && (
+        <nav
+          aria-label={lang === 'hi' ? 'संबंधित पृष्ठ' : 'Related Pages'}
+          className="mt-4 flex flex-wrap items-center gap-2 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-3 shadow-[var(--tile-shadow)] sm:px-5"
+        >
+          <span className="text-[11px] font-semibold text-[var(--text-muted)]">
+            {lang === 'hi' ? 'संबंधित पृष्ठ:' : 'Related Pages:'}
+          </span>
+          {content.relatedLinks.map((rel) => (
+            <a
+              key={rel.href}
+              href={rel.href}
+              onClick={(e) => {
+                if (isPlainLeftClick(e)) {
+                  e.preventDefault();
+                  onNavigatePath(rel.href);
+                }
+              }}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2.5 py-1 text-xs font-medium text-[var(--text-primary)] transition-colors hover:border-[var(--accent-primary)] hover:text-[var(--accent-primary)]"
+            >
+              <span className="font-mono-tabular text-[10px] font-semibold text-[var(--accent-heritage)]">
+                {rel.tag[lang]}
+              </span>
+              <span>{rel.label[lang]}</span>
+            </a>
+          ))}
+        </nav>
+      )}
+
+      {/* 2. Dynamic Suggested Reading (3 Category-Matched Guides & Circulars) */}
+      {suggestedReadings.length > 0 && (
+        <section
+          id="suggested-reading"
+          aria-labelledby="suggested-reading-heading"
+          className="mt-6 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 shadow-[var(--tile-shadow)] sm:p-6"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-subtle)] pb-3.5">
+            <div className="flex items-center gap-2.5">
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-sky-50 text-sky-700 dark:bg-sky-950/70 dark:text-sky-300">
+                <Sparkles className="h-4 w-4" aria-hidden="true" />
+              </span>
+              <div>
+                <h2
+                  id="suggested-reading-heading"
+                  className="text-base font-bold tracking-tight text-[var(--text-primary)] sm:text-lg"
+                >
+                  {lang === 'hi'
+                    ? 'सुझाई गई पठन सामग्री (Suggested Reading)'
+                    : 'Suggested Reading — Guides & Circulars'}
+                </h2>
+                <p className="text-xs text-[var(--text-muted)]">
+                  {lang === 'hi'
+                    ? 'इस श्रेणी से संबंधित 3 उपयोगी विभागीय परिपत्र और चरणबद्ध मार्गदर्शिकाएँ'
+                    : '3 relevant Rajasthan Education Department guides and circulars matched to this category'}
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-3">
+            {suggestedReadings.map((item) => (
               <a
-                key={rel.href}
-                href={rel.href}
+                key={item.id}
+                href={item.href}
                 onClick={(e) => {
                   if (isPlainLeftClick(e)) {
                     e.preventDefault();
-                    onNavigatePath(rel.href);
+                    onNavigatePath(item.href);
                   }
                 }}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2.5 py-1 text-xs font-medium text-[var(--text-primary)] transition-colors hover:border-[var(--accent-primary)] hover:text-[var(--accent-primary)]"
+                className="group flex flex-col justify-between rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-4 transition-all hover:border-[var(--accent-primary)] hover:shadow-sm"
               >
-                <span className="font-mono-tabular text-[10px] font-semibold text-[var(--accent-heritage)]">
-                  {rel.tag[lang]}
+                <div>
+                  <div className="flex items-center justify-between gap-2">
+                    <span
+                      className={`inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide ${
+                        item.kind === 'guide'
+                          ? 'border-emerald-200 bg-emerald-50 text-emerald-800 dark:border-emerald-800/60 dark:bg-emerald-950/60 dark:text-emerald-200'
+                          : 'border-amber-200 bg-amber-50 text-amber-800 dark:border-amber-800/60 dark:bg-amber-950/60 dark:text-amber-200'
+                      }`}
+                    >
+                      {item.kind === 'guide' ? (
+                        <BookOpen className="h-3 w-3" aria-hidden="true" />
+                      ) : (
+                        <FileText className="h-3 w-3" aria-hidden="true" />
+                      )}
+                      {item.kind === 'guide'
+                        ? lang === 'hi'
+                          ? 'गाइड'
+                          : 'Guide'
+                        : lang === 'hi'
+                          ? 'परिपत्र'
+                          : 'Circular'}
+                    </span>
+                    <span className="truncate font-mono-tabular text-[10px] text-[var(--text-muted)]">
+                      {item.meta[lang]}
+                    </span>
+                  </div>
+
+                  <h3 className="mt-2.5 text-sm font-bold leading-snug text-[var(--text-primary)] group-hover:text-[var(--accent-primary)]">
+                    {item.title[lang]}
+                  </h3>
+                  <p className="mt-1.5 line-clamp-3 text-xs leading-relaxed text-[var(--text-secondary)]">
+                    {item.summary[lang]}
+                  </p>
+                </div>
+
+                <span className="mt-3.5 inline-flex items-center gap-1 text-xs font-semibold text-[var(--accent-primary)]">
+                  <span>{lang === 'hi' ? 'पूरा पढ़ें' : 'Read Full Page'}</span>
+                  <ArrowRight
+                    className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5"
+                    aria-hidden="true"
+                  />
                 </span>
-                <span>{rel.label[lang]}</span>
               </a>
             ))}
           </div>
-        )}
-      </section>
+        </section>
+      )}
 
       {/* CLS-Safe In-Content AdSense Slot */}
       <AdSlot slotId={`shalasahayak-content-${pageKey.replace(/[^a-z0-9]/gi, '-')}-01`} lang={lang} />
@@ -743,7 +889,7 @@ export function PageSeoContentSection({
         </header>
 
         {/* Overview Paragraphs */}
-        <div className="mt-5 max-w-4xl space-y-4 text-[15px] leading-7 text-[var(--text-secondary)]">
+        <div className="mt-5 space-y-4 text-[15px] leading-7 text-[var(--text-secondary)]">
           {content.overviewParagraphs[lang].map((para, idx) => (
             <p key={idx}>{para}</p>
           ))}

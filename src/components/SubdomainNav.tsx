@@ -55,7 +55,7 @@ export function SubdomainNav({ activeSubdomain, lang, onSelectSubdomain }: Subdo
       aria-label={lang === 'hi' ? 'सबडोमेन नेविगेशन' : 'Subdomain navigation'}
       className="border-b border-[var(--border-subtle)] bg-[var(--bg-surface)]/95"
     >
-      <div className="mx-auto max-w-6xl px-4 sm:px-6">
+      <div className="w-full px-3 sm:px-5 lg:px-6">
         <ul className="no-scrollbar flex items-center gap-1 overflow-x-auto sm:gap-2">
           {SUBDOMAINS.map((desk) => {
             const isActive = desk.id === activeSubdomain;
