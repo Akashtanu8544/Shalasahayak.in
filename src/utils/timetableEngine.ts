@@ -1,5 +1,9 @@
 export type SchoolWing = '1-5' | '6-8' | '9-12';
 
+export type SeniorStream = 'arts' | 'science' | 'both';
+
+export type PrimaryGroupMode = '1_23_45' | '12_35' | 'individual';
+
 export type SubjectCategory = 'hard' | 'medium' | 'light' | 'parallel' | 'orf-remedial';
 
 export interface TeacherRecord {
@@ -15,11 +19,11 @@ export interface ClassSubjectMapping {
   classId: string;
   subject: string;
   teacherId: string;
-  /** Optional second teacher for parallel subjects (e.g. Pol.Sci / Eco.) or split-day ORF/Remedial */
+  /** Optional second teacher for parallel subjects (Pol.Sci/Eco, Maths/Biology) or split-day ORF/Remedial */
   secondaryTeacherId?: string;
   secondarySubject?: string;
   isParallel?: boolean;
-  /** Days label as printed on Rajasthan Govt timetables: e.g. '1-6', '1-3, 4-6' */
+  /** Days label as printed on Rajasthan Govt timetables: e.g. '1-6', '1-2, 3-4, 5-6', '1/wk' */
   daysLabel: string;
   /** Number of periods per day for this mapping (usually 1; 2 for XI-XII electives if configured) */
   periodsPerDay: number;
@@ -40,11 +44,13 @@ export interface PeriodPreferenceRule {
 export interface TimetableRuleConfig {
   hardSubjectsFirst: boolean;
   classTeacherFirstPeriod: boolean;
-  syncClass1And2: boolean;
-  syncClass3To5: boolean;
+  primaryGroupMode: PrimaryGroupMode;
+  seniorStream: SeniorStream;
   orfRemedialLastTwo: boolean;
-  parallelPolEco: boolean;
-  recessAfter: number; // default 4
+  parallelElectives11to12: boolean;
+  /** 9-10 Computer / Physical Education / Library in P8 + optional weekly P8 for 9-12 */
+  optionalLastPeriod9to12: boolean;
+  recessAfter: number; // used internally for morning hard-subject priority (default 4)
   periodTimings: string[];
 }
 
@@ -81,7 +87,7 @@ export interface TimetableStats {
   hardPreRecessPct: number;
   hardTotal: number;
   hardPreRecess: number;
-  parallelPolEcoSynced: number;
+  parallelSynced: number;
   clashes: number;
   orfRemedialInLastTwoPct: number;
 }
@@ -100,11 +106,14 @@ export interface ClassMeta {
   labelHi: string;
   shortRoman: string;
   wing: SchoolWing;
+  stream?: 'arts' | 'science';
 }
 
 export const ALL_CLASS_META: ClassMeta[] = [
-  { id: 'XII', labelEn: 'Class XII', labelHi: 'कक्षा 12', shortRoman: 'XII', wing: '9-12' },
-  { id: 'XI', labelEn: 'Class XI', labelHi: 'कक्षा 11', shortRoman: 'XI', wing: '9-12' },
+  { id: 'XII-Sci', labelEn: 'Class XII (Science)', labelHi: 'कक्षा 12 (विज्ञान)', shortRoman: 'XII-Sci', wing: '9-12', stream: 'science' },
+  { id: 'XI-Sci', labelEn: 'Class XI (Science)', labelHi: 'कक्षा 11 (विज्ञान)', shortRoman: 'XI-Sci', wing: '9-12', stream: 'science' },
+  { id: 'XII', labelEn: 'Class XII (Arts)', labelHi: 'कक्षा 12 (कला)', shortRoman: 'XII', wing: '9-12', stream: 'arts' },
+  { id: 'XI', labelEn: 'Class XI (Arts)', labelHi: 'कक्षा 11 (कला)', shortRoman: 'XI', wing: '9-12', stream: 'arts' },
   { id: 'X', labelEn: 'Class X', labelHi: 'कक्षा 10', shortRoman: 'X', wing: '9-12' },
   { id: 'IX', labelEn: 'Class IX', labelHi: 'कक्षा 9', shortRoman: 'IX', wing: '9-12' },
   { id: 'VIII', labelEn: 'Class VIII', labelHi: 'कक्षा 8', shortRoman: 'VIII', wing: '6-8' },
@@ -131,10 +140,11 @@ export const DEFAULT_PERIOD_TIMINGS: string[] = [
 export const DEFAULT_RULE_CONFIG: TimetableRuleConfig = {
   hardSubjectsFirst: true,
   classTeacherFirstPeriod: true,
-  syncClass1And2: true,
-  syncClass3To5: true,
+  primaryGroupMode: '1_23_45',
+  seniorStream: 'arts',
   orfRemedialLastTwo: true,
-  parallelPolEco: true,
+  parallelElectives11to12: true,
+  optionalLastPeriod9to12: true,
   recessAfter: 4,
   periodTimings: [...DEFAULT_PERIOD_TIMINGS],
 };
@@ -157,22 +167,26 @@ export function makeShortCode(name: string): string {
 export function inferSubjectCategory(subject: string, classId: string): SubjectCategory {
   const s = subject.toLowerCase();
   if (
-    s.includes('pol') && (s.includes('eco') || s.includes('/'))
+    (s.includes('pol') && (s.includes('eco') || s.includes('/'))) ||
+    (s.includes('math') && s.includes('bio'))
   ) {
     return 'parallel';
   }
-  if (
-    s.includes('orf') ||
-    s.includes('remedial') ||
-    s.includes('उपचारात्मक')
-  ) {
+  if (s.includes('orf') || s.includes('remedial') || s.includes('उपचारात्मक')) {
     return 'orf-remedial';
   }
   const isSixToTen = ['VI', 'VII', 'VIII', 'IX', 'X'].includes(classId);
   const isPrimary = ['I', 'II', 'III', 'IV', 'V'].includes(classId);
   if (
-    (isSixToTen && (s.includes('math') || s.includes('science') || s.includes('english') || s.includes('गणित') || s.includes('विज्ञान') || s.includes('अंग्रेजी'))) ||
-    (isPrimary && (s.includes('math') || s.includes('english') || s.includes('गणित') || s.includes('अंग्रेजी')))
+    (isSixToTen &&
+      (s.includes('math') ||
+        s.includes('science') ||
+        s.includes('english') ||
+        s.includes('गणित') ||
+        s.includes('विज्ञान') ||
+        s.includes('अंग्रेजी'))) ||
+    (isPrimary &&
+      (s.includes('math') || s.includes('english') || s.includes('गणित') || s.includes('अंग्रेजी')))
   ) {
     return 'hard';
   }
@@ -181,14 +195,18 @@ export function inferSubjectCategory(subject: string, classId: string): SubjectC
     s.includes('math') ||
     s.includes('science') ||
     s.includes('physics') ||
-    s.includes('chemistry')
+    s.includes('chemistry') ||
+    s.includes('biology')
   ) {
     return 'hard';
   }
   if (
+    s.includes('computer') ||
+    s.includes('library') ||
     s.includes('supw') ||
     s.includes('game') ||
     s.includes('phy. edu') ||
+    s.includes('physical') ||
     s.includes('ph.ed') ||
     s.includes('art') ||
     s.includes('raj.st') ||
@@ -203,10 +221,14 @@ export function inferSubjectCategory(subject: string, classId: string): SubjectC
 export function createInitialTeachers(): TeacherRecord[] {
   return [
     { id: 't-sk', name: 'Sh. Suresh Kumar', shortCode: 'SK', primarySubject: 'English', designation: 'Lecturer (English)' },
-    { id: 't-slp', name: 'Sh. Sohan Lal Prajapat', shortCode: 'SLP', primarySubject: 'Geography / Maths', designation: 'Lecturer (Geography)' },
+    { id: 't-slp', name: 'Sh. Sohan Lal Prajapat', shortCode: 'SLP', primarySubject: 'Geography', designation: 'Lecturer (Geography)' },
     { id: 't-opc', name: 'Sh. Om Prakash Choudhary', shortCode: 'OPC', primarySubject: 'Hindi / Hindi Lit.', designation: 'Lecturer (Hindi)' },
     { id: 't-dk', name: 'Sh. Dinesh Kumar', shortCode: 'DK', primarySubject: 'Political Science', designation: 'Lecturer (Pol.Sci)' },
     { id: 't-ms', name: 'Sh. Mahendra Singh', shortCode: 'MS', primarySubject: 'Economics / Sst', designation: 'Lecturer (Economics)' },
+    { id: 't-phy', name: 'Sh. Rajeshwar Verma', shortCode: 'RV', primarySubject: 'Physics', designation: 'Lecturer (Physics)' },
+    { id: 't-chm', name: 'Smt. Kavita Sharma', shortCode: 'KS', primarySubject: 'Chemistry', designation: 'Lecturer (Chemistry)' },
+    { id: 't-mth', name: 'Sh. Pawan Kumar Gupta', shortCode: 'PKG', primarySubject: 'Mathematics (Sr.)', designation: 'Lecturer (Maths)' },
+    { id: 't-bio', name: 'Smt. Neha Agarwal', shortCode: 'NA', primarySubject: 'Biology', designation: 'Lecturer (Biology)' },
     { id: 't-as', name: 'Sh. Ashok Sharma', shortCode: 'AS', primarySubject: 'Science / Maths', designation: 'Sr. Teacher (Science)' },
     { id: 't-sc', name: 'Sh. Sunil Chauhan', shortCode: 'SC', primarySubject: 'Maths', designation: 'Sr. Teacher (Maths)' },
     { id: 't-glr', name: 'Sh. Girdhari Lal Regar', shortCode: 'GLR', primarySubject: 'Sanskrit', designation: 'Sr. Teacher (Sanskrit)' },
@@ -214,7 +236,9 @@ export function createInitialTeachers(): TeacherRecord[] {
     { id: 't-rlt', name: 'Smt. Rekha Lata Tailor', shortCode: 'RLT', primarySubject: 'Science / Maths', designation: 'Teacher L-2 (Sci-Math)' },
     { id: 't-rsc', name: 'Sh. Rajeshwar Singh Chauhan', shortCode: 'RSC', primarySubject: 'English', designation: 'Teacher L-2 (English)' },
     { id: 't-rns', name: 'Sh. Ram Niwas Saini', shortCode: 'RNS', primarySubject: 'Hindi / Sst', designation: 'Teacher L-2 (Hindi)' },
-    { id: 't-mkt', name: 'Sh. Mukesh Kumar Tiwari', shortCode: 'MKT', primarySubject: 'Phy. Edu / SUPW', designation: 'PTI' },
+    { id: 't-mkt', name: 'Sh. Mukesh Kumar Tiwari', shortCode: 'MKT', primarySubject: 'Phy. Edu / Library', designation: 'PTI' },
+    { id: 't-cmp', name: 'Sh. Vikas Meena', shortCode: 'VM', primarySubject: 'Computer / Library', designation: 'Computer Instructor' },
+    { id: 't-lib', name: 'Sh. Mahesh Chand Sharma', shortCode: 'MCS', primarySubject: 'Library / Computer', designation: 'Librarian' },
     { id: 't-asc', name: 'Sh. Anil Singh Charan', shortCode: 'ASC', primarySubject: 'Maths / English (L-1)', designation: 'Teacher L-1' },
     { id: 't-mr', name: 'Smt. Meena Rathore', shortCode: 'MR', primarySubject: 'Hindi / EVS (L-1)', designation: 'Teacher L-1' },
     { id: 't-cj', name: 'Smt. Chanchal Jain', shortCode: 'CJ', primarySubject: 'English / EVS (L-1)', designation: 'Teacher L-1' },
@@ -223,6 +247,8 @@ export function createInitialTeachers(): TeacherRecord[] {
 
 export function createInitialClassTeachers(): Record<string, string> {
   return {
+    'XII-Sci': 't-phy',
+    'XI-Sci': 't-chm',
     XII: 't-sk',
     XI: 't-dk',
     X: 't-glr',
@@ -232,19 +258,19 @@ export function createInitialClassTeachers(): Record<string, string> {
     VI: 't-rsc',
     V: 't-asc',
     IV: 't-asc',
-    III: 't-asc',
-    II: 't-mr',
+    III: 't-cj',
+    II: 't-cj',
     I: 't-mr',
   };
 }
 
 /**
- * Default Subject & Class Mappings strictly following the user's Rajasthan school rules:
- * - 11-12: English, Hindi Literature, Hindi, Geography, Political Science / Economics (Parallel!)
- * - 9-10: Science, Maths, English, Sst, Hindi, Sanskrit (+ Sci/Maths practice & Raj.St/Comp/Phy.Edu for 8 periods)
- * - 6-8: Science, Maths, English, Sst, Hindi, Sanskrit, ORF (Hindi / English), Remedial (8 periods)
- * - 1-5: Hindi, English, EVS, Math (x2 or core + practice) + Last 2 periods: ORF (Hindi / English) & Remedial
- *   with 1-2 synchronized identical timetable and 3-5 synchronized identical timetable.
+ * Default Subject & Class Mappings strictly following the user's Rajasthan rules:
+ * - 11-12 Arts: English, Hindi Literature, Hindi, Geography, Political Science / Economics (Parallel!) + Optional P8 (Computer/Phy.Edu/Library 1/wk)
+ * - 11-12 Science: English, Hindi, Physics, Chemistry, Maths / Biology (Parallel!) + Optional P8 (Computer/Phy.Edu/Library 1/wk)
+ * - 9-10: Science, Maths, English, Sst, Hindi, Sanskrit + P7 Sci/Maths + P8 Computer / Physical Education / Library
+ * - 6-8: Science, Maths, English, Sst, Hindi, Sanskrit + P7 ORF (Hindi/English) + P8 Remedial
+ * - 1-5: Hindi, English, EVS, Maths + P7 ORF (Hindi/English) + P8 Remedial (supports 1 / 2-3 / 4-5 OR 1-2 / 3-5 OR individual!)
  */
 export function createInitialMappings(): ClassSubjectMapping[] {
   const list: ClassSubjectMapping[] = [];
@@ -270,7 +296,45 @@ export function createInitialMappings(): ClassSubjectMapping[] {
     });
   };
 
-  // CLASS XII (8 periods: English, Geography x2, Hindi, Hindi Lit x2, Pol.Sci/Eco Parallel x2)
+  // CLASS XII (SCIENCE STREAM — Physics, Chemistry, Maths/Biology Parallel, English, Hindi + Optional P8)
+  add('XII-Sci', 'Physics', 't-phy', { category: 'hard', periodsPerDay: 2 });
+  add('XII-Sci', 'Chemistry', 't-chm', { category: 'hard', periodsPerDay: 2 });
+  add('XII-Sci', 'Maths', 't-mth', {
+    secondarySubject: 'Biology',
+    secondaryTeacherId: 't-bio',
+    isParallel: true,
+    category: 'parallel',
+    periodsPerDay: 1,
+  });
+  add('XII-Sci', 'English', 't-sk', { category: 'hard', periodsPerDay: 1 });
+  add('XII-Sci', 'Hindi', 't-opc', { category: 'medium', periodsPerDay: 1 });
+  add('XII-Sci', 'Computer / Phy.Edu / Library', 't-mth', {
+    secondaryTeacherId: 't-cmp',
+    daysLabel: '1/wk (Opt.)',
+    category: 'light',
+    lockedPeriod: 8,
+  });
+
+  // CLASS XI (SCIENCE STREAM — Chemistry, Physics, Maths/Biology Parallel, English, Hindi + Optional P8)
+  add('XI-Sci', 'Chemistry', 't-chm', { category: 'hard', periodsPerDay: 2 });
+  add('XI-Sci', 'Physics', 't-phy', { category: 'hard', periodsPerDay: 2 });
+  add('XI-Sci', 'Maths', 't-mth', {
+    secondarySubject: 'Biology',
+    secondaryTeacherId: 't-bio',
+    isParallel: true,
+    category: 'parallel',
+    periodsPerDay: 1,
+  });
+  add('XI-Sci', 'English', 't-sk', { category: 'hard', periodsPerDay: 1 });
+  add('XI-Sci', 'Hindi', 't-skr', { category: 'medium', periodsPerDay: 1 });
+  add('XI-Sci', 'Computer / Phy.Edu / Library', 't-bio', {
+    secondaryTeacherId: 't-mkt',
+    daysLabel: '1/wk (Opt.)',
+    category: 'light',
+    lockedPeriod: 8,
+  });
+
+  // CLASS XII (ARTS STREAM — English, Geography x2, Hindi, Hindi Lit, Pol.Sci/Eco Parallel x2 + Optional P8)
   add('XII', 'English', 't-sk', { category: 'hard', periodsPerDay: 1 });
   add('XII', 'Geography', 't-slp', { category: 'medium', periodsPerDay: 2 });
   add('XII', 'Hindi', 't-opc', { category: 'medium', periodsPerDay: 1 });
@@ -281,9 +345,15 @@ export function createInitialMappings(): ClassSubjectMapping[] {
     category: 'parallel',
     periodsPerDay: 2,
   });
-  add('XII', 'Hindi Literature', 't-opc', { category: 'medium', periodsPerDay: 2 });
+  add('XII', 'Hindi Literature', 't-opc', { category: 'medium', periodsPerDay: 1 });
+  add('XII', 'Computer / Phy.Edu / Library', 't-lib', {
+    secondaryTeacherId: 't-cmp',
+    daysLabel: '1/wk (Opt.)',
+    category: 'light',
+    lockedPeriod: 8,
+  });
 
-  // CLASS XI (8 periods: Pol.Sci/Eco Parallel x2, English, Geography x2, Hindi Lit x2, Hindi)
+  // CLASS XI (ARTS STREAM — Pol.Sci/Eco Parallel x2, English, Geography x2, Hindi Lit, Hindi + Optional P8)
   add('XI', 'Political Science', 't-dk', {
     secondarySubject: 'Economics',
     secondaryTeacherId: 't-ms',
@@ -293,10 +363,16 @@ export function createInitialMappings(): ClassSubjectMapping[] {
   });
   add('XI', 'English', 't-sk', { category: 'hard', periodsPerDay: 1 });
   add('XI', 'Geography', 't-slp', { category: 'medium', periodsPerDay: 2 });
-  add('XI', 'Hindi Literature', 't-opc', { category: 'medium', periodsPerDay: 2 });
+  add('XI', 'Hindi Literature', 't-opc', { category: 'medium', periodsPerDay: 1 });
   add('XI', 'Hindi', 't-skr', { category: 'medium', periodsPerDay: 1 });
+  add('XI', 'Computer / Phy.Edu / Library', 't-slp', {
+    secondaryTeacherId: 't-mkt',
+    daysLabel: '1/wk (Opt.)',
+    category: 'light',
+    lockedPeriod: 8,
+  });
 
-  // CLASS X (8 periods: Hard first — Science, Maths, English + Sst, Hindi, Sanskrit + Sci/Maths Lab + Raj.St/Comp/Phy.Edu)
+  // CLASS X (8 periods: Hard first + Sst, Hindi, Sanskrit + P7 Sci/Maths + P8 Computer / Phy.Edu / Library)
   add('X', 'Sanskrit', 't-glr', { category: 'medium', daysLabel: '1-5, 6' });
   add('X', 'Science', 't-as', { category: 'hard' });
   add('X', 'Maths', 't-sc', { category: 'hard' });
@@ -309,13 +385,14 @@ export function createInitialMappings(): ClassSubjectMapping[] {
     category: 'light',
     lockedPeriod: 7,
   });
-  add('X', 'Raj.St / Comp / Phy.Edu', 't-mkt', {
+  add('X', 'Computer / Phy.Edu / Library', 't-cmp', {
+    secondaryTeacherId: 't-mkt',
     daysLabel: '1-2, 3-4, 5-6',
     category: 'light',
     lockedPeriod: 8,
   });
 
-  // CLASS IX (8 periods: Hard first — Maths, Science, English + Hindi, Sst, Sanskrit + Maths/Sci + Raj.St/Comp/Phy.Edu)
+  // CLASS IX (8 periods: Hard first + Hindi, Sst, Sanskrit + P7 Maths/Sci + P8 Computer / Phy.Edu / Library)
   add('IX', 'Hindi', 't-opc', { category: 'medium' });
   add('IX', 'Maths', 't-sc', { category: 'hard' });
   add('IX', 'Science', 't-as', { category: 'hard' });
@@ -328,13 +405,14 @@ export function createInitialMappings(): ClassSubjectMapping[] {
     category: 'light',
     lockedPeriod: 7,
   });
-  add('IX', 'Raj.St / Comp / Phy.Edu', 't-mkt', {
+  add('IX', 'Computer / Phy.Edu / Library', 't-mkt', {
+    secondaryTeacherId: 't-cmp',
     daysLabel: '1-2, 3-4, 5-6',
     category: 'light',
     lockedPeriod: 8,
   });
 
-  // CLASS VIII (8 periods: Science, English, Maths [Hard] + Hindi, Sanskrit, Sst + P7 ORF (Hindi/Eng) + P8 Remedial)
+  // CLASS VIII
   add('VIII', 'Science', 't-rlt', { category: 'hard' });
   add('VIII', 'English', 't-rsc', { category: 'hard' });
   add('VIII', 'Maths', 't-as', { category: 'hard' });
@@ -353,7 +431,7 @@ export function createInitialMappings(): ClassSubjectMapping[] {
     lockedPeriod: 8,
   });
 
-  // CLASS VII (8 periods: Hindi [CT], English, Science, Maths [Hard], Sanskrit, Sst + P7 ORF + P8 Remedial)
+  // CLASS VII
   add('VII', 'Hindi', 't-rns', { category: 'medium' });
   add('VII', 'English', 't-rsc', { category: 'hard' });
   add('VII', 'Science', 't-rlt', { category: 'hard' });
@@ -372,12 +450,12 @@ export function createInitialMappings(): ClassSubjectMapping[] {
     lockedPeriod: 8,
   });
 
-  // CLASS VI (8 periods: English [CT], Maths, Science [Hard], Hindi, Sst, Sanskrit + P7 ORF + P8 Remedial)
+  // CLASS VI
   add('VI', 'English', 't-rsc', { category: 'hard' });
   add('VI', 'Maths', 't-rlt', { category: 'hard' });
   add('VI', 'Science', 't-as', { category: 'hard' });
   add('VI', 'Hindi', 't-rns', { category: 'medium' });
-  add('VI', 'Sst', 't-skr', { category: 'medium' });
+  add('VI', 'Sst', 't-slp', { category: 'medium' });
   add('VI', 'Sanskrit', 't-glr', { category: 'medium' });
   add('VI', 'ORF (Hindi / English)', 't-rsc', {
     secondaryTeacherId: 't-rns',
@@ -385,14 +463,14 @@ export function createInitialMappings(): ClassSubjectMapping[] {
     category: 'orf-remedial',
     lockedPeriod: 7,
   });
-  add('VI', 'Remedial', 't-mkt', {
+  add('VI', 'Remedial', 't-rns', {
     daysLabel: '1-6',
     category: 'orf-remedial',
     lockedPeriod: 8,
   });
 
-  // PRIMARY 3-5 (III, IV, V share the same template — Math, English, Hindi, EVS + P7 ORF (Hindi/Eng) + P8 Remedial)
-  for (const cls of ['V', 'IV', 'III']) {
+  // PRIMARY IV-V (4-5 group)
+  for (const cls of ['V', 'IV']) {
     add(cls, 'Maths', 't-asc', { category: 'hard', periodsPerDay: 2 });
     add(cls, 'English', 't-cj', { category: 'hard', periodsPerDay: 2 });
     add(cls, 'EVS', 't-mr', { category: 'medium', periodsPerDay: 1 });
@@ -409,11 +487,11 @@ export function createInitialMappings(): ClassSubjectMapping[] {
     });
   }
 
-  // PRIMARY 1-2 (I, II share the same template — Hindi, English, Maths, EVS + P7 ORF (Hindi/Eng) + P8 Remedial)
-  for (const cls of ['II', 'I']) {
-    add(cls, 'Hindi', 't-mr', { category: 'medium', periodsPerDay: 2 });
+  // PRIMARY II-III (2-3 group)
+  for (const cls of ['III', 'II']) {
     add(cls, 'English', 't-cj', { category: 'hard', periodsPerDay: 2 });
-    add(cls, 'Maths', 't-asc', { category: 'hard', periodsPerDay: 1 });
+    add(cls, 'Maths', 't-asc', { category: 'hard', periodsPerDay: 2 });
+    add(cls, 'Hindi', 't-mr', { category: 'medium', periodsPerDay: 1 });
     add(cls, 'EVS', 't-mr', { category: 'medium', periodsPerDay: 1 });
     add(cls, 'ORF (Hindi / English)', 't-mr', {
       daysLabel: '1-3, 4-6',
@@ -427,11 +505,106 @@ export function createInitialMappings(): ClassSubjectMapping[] {
     });
   }
 
+  // PRIMARY I (Class 1 — balanced 8/8/8 across t-asc, t-cj, t-mr for 1 / 2-3 / 4-5)
+  add('I', 'Hindi', 't-mr', { category: 'medium', periodsPerDay: 2 });
+  add('I', 'Maths', 't-asc', { category: 'hard', periodsPerDay: 2 });
+  add('I', 'English', 't-cj', { category: 'hard', periodsPerDay: 1 });
+  add('I', 'EVS', 't-cj', { category: 'medium', periodsPerDay: 1 });
+  add('I', 'ORF (Hindi / English)', 't-asc', {
+    daysLabel: '1-3, 4-6',
+    category: 'orf-remedial',
+    lockedPeriod: 7,
+  });
+  add('I', 'Remedial', 't-mr', {
+    daysLabel: '1-6',
+    category: 'orf-remedial',
+    lockedPeriod: 8,
+  });
+
   return list;
 }
 
-export function getClassesForWings(wings: SchoolWing[]): string[] {
-  return ALL_CLASS_META.filter((c) => wings.includes(c.wing)).map((c) => c.id);
+export function getClassesForWings(wings: SchoolWing[], seniorStream: SeniorStream = 'arts'): string[] {
+  return ALL_CLASS_META.filter((c) => {
+    if (!wings.includes(c.wing)) return false;
+    if (c.stream) {
+      if (seniorStream === 'both') return true;
+      return c.stream === seniorStream;
+    }
+    return true;
+  }).map((c) => c.id);
+}
+
+/**
+ * Returns display row groups for School-Wise Master Table & DOCX/PDF based on primaryGroupMode:
+ * - '1_23_45': I, II–III, IV–V (matches user's 1/2-3/4-5 and attached Rajasthan school printout)
+ * - '12_35': I–II, III–V
+ * - 'individual': I, II, III, IV, V
+ */
+export function getSchoolDisplayRows(
+  activeClasses: string[],
+  primaryGroupMode: PrimaryGroupMode,
+  isHi: boolean
+): Array<{ label: string; classId: string; badge?: string }> {
+  const rows: Array<{ label: string; classId: string; badge?: string }> = [];
+  const seen = new Set<string>();
+
+  for (const cls of activeClasses) {
+    if (seen.has(cls)) continue;
+
+    if (primaryGroupMode === '1_23_45') {
+      if (['V', 'IV'].includes(cls) && activeClasses.includes('IV') && activeClasses.includes('V')) {
+        rows.push({ label: 'IV–V', classId: 'IV', badge: isHi ? 'समान' : 'Same' });
+        seen.add('IV');
+        seen.add('V');
+        continue;
+      }
+      if (['III', 'II'].includes(cls) && activeClasses.includes('II') && activeClasses.includes('III')) {
+        rows.push({ label: 'II–III', classId: 'II', badge: isHi ? 'समान' : 'Same' });
+        seen.add('II');
+        seen.add('III');
+        continue;
+      }
+    } else if (primaryGroupMode === '12_35') {
+      if (
+        ['V', 'IV', 'III'].includes(cls) &&
+        activeClasses.includes('III') &&
+        activeClasses.includes('IV') &&
+        activeClasses.includes('V')
+      ) {
+        rows.push({ label: 'III–V', classId: 'III', badge: isHi ? 'समान' : 'Same' });
+        seen.add('III');
+        seen.add('IV');
+        seen.add('V');
+        continue;
+      }
+      if (['II', 'I'].includes(cls) && activeClasses.includes('I') && activeClasses.includes('II')) {
+        rows.push({ label: 'I–II', classId: 'I', badge: isHi ? 'समान' : 'Same' });
+        seen.add('I');
+        seen.add('II');
+        continue;
+      }
+    }
+
+    rows.push({ label: cls, classId: cls });
+    seen.add(cls);
+  }
+
+  return rows;
+}
+
+export function getSyncedPrimaryClasses(classId: string, mode: PrimaryGroupMode): string[] {
+  if (mode === '1_23_45') {
+    if (['II', 'III'].includes(classId)) return ['II', 'III'];
+    if (['IV', 'V'].includes(classId)) return ['IV', 'V'];
+    return [classId];
+  }
+  if (mode === '12_35') {
+    if (['I', 'II'].includes(classId)) return ['I', 'II'];
+    if (['III', 'IV', 'V'].includes(classId)) return ['III', 'IV', 'V'];
+    return [classId];
+  }
+  return [classId];
 }
 
 interface PendingTask {
@@ -441,16 +614,6 @@ interface PendingTask {
   priorityScore: number;
 }
 
-/**
- * Generates an 8-period Rajasthan Government School Timetable with:
- * 1. First Lecture (P1) = Class Teacher for every class
- * 2. Hard Subjects First (English, Math, Science for 6-10; Math/English for 1-5) in morning pre-recess periods
- * 3. Parallel Political Science / Economics in Class 11 & 12 occupying the same period with both teachers free
- * 4. ORF (Hindi / English) & Remedial placed in P7 & P8 for 1-5 and 6-8
- * 5. Class 1-2 Same Timetable & Class 3-5 Same Timetable (synced automatically!)
- * 6. Teacher Period Preferences (Prefer Morning, Prefer Afternoon, Lock Period, Avoid Period)
- * 7. Zero teacher clashes across every period (checking both primary & parallel secondary teacher)
- */
 export function generateSchoolTimetable(params: {
   wings: SchoolWing[];
   teachers: TeacherRecord[];
@@ -458,12 +621,12 @@ export function generateSchoolTimetable(params: {
   mappings: ClassSubjectMapping[];
   preferences: PeriodPreferenceRule[];
   rules: TimetableRuleConfig;
-  manualOverrides: Record<string, TimetableCell>; // key `${classId}::${pIdx}`
+  manualOverrides: Record<string, TimetableCell>;
   seed: number;
 }): TimetableResult {
   const { wings, teachers, classTeachers, mappings, preferences, rules, manualOverrides, seed } = params;
   const PERIODS = 8;
-  const activeClasses = getClassesForWings(wings);
+  const activeClasses = getClassesForWings(wings, rules.seniorStream);
 
   const teacherMap = new Map<string, TeacherRecord>();
   teachers.forEach((t) => teacherMap.set(t.id, t));
@@ -473,43 +636,41 @@ export function generateSchoolTimetable(params: {
     grid[cls] = Array.from({ length: PERIODS }, () => null);
   });
 
-  // Determine which classes are "leader" vs "mirrored" for 1-2 and 3-5 sync rules
-  // Leader for 1-2: 'I' (or 'II' if 'I' missing) -> mirrors to 'II'
-  // Leader for 3-5: 'III' (or 'IV'/'V') -> mirrors to 'IV' and 'V'
-  const mirroredInto = new Map<string, string[]>(); // leader -> followers
+  // Determine leader/follower mirroring for Primary grouping (1 / 2-3 / 4-5 OR 1-2 / 3-5)
+  const mirroredInto = new Map<string, string[]>();
   const isFollower = new Set<string>();
 
-  if (rules.syncClass1And2 && activeClasses.includes('I') && activeClasses.includes('II')) {
-    mirroredInto.set('I', ['II']);
-    isFollower.add('II');
-  }
-  if (rules.syncClass3To5 && activeClasses.includes('III')) {
-    const followers = ['IV', 'V'].filter((c) => activeClasses.includes(c));
-    if (followers.length > 0) {
-      mirroredInto.set('III', followers);
-      followers.forEach((f) => isFollower.add(f));
+  if (rules.primaryGroupMode === '1_23_45') {
+    if (activeClasses.includes('II') && activeClasses.includes('III')) {
+      mirroredInto.set('II', ['III']);
+      isFollower.add('III');
+    }
+    if (activeClasses.includes('IV') && activeClasses.includes('V')) {
+      mirroredInto.set('IV', ['V']);
+      isFollower.add('V');
+    }
+  } else if (rules.primaryGroupMode === '12_35') {
+    if (activeClasses.includes('I') && activeClasses.includes('II')) {
+      mirroredInto.set('I', ['II']);
+      isFollower.add('II');
+    }
+    if (activeClasses.includes('III')) {
+      const followers = ['IV', 'V'].filter((c) => activeClasses.includes(c));
+      if (followers.length > 0) {
+        mirroredInto.set('III', followers);
+        followers.forEach((f) => isFollower.add(f));
+      }
     }
   }
 
   const solveClasses = activeClasses.filter((c) => !isFollower.has(c));
-
-  // Track busy teachers per period: busy[pIdx] = Set<teacherId>
-  // Note: for synced primary groups (1-2 combined, 3-5 combined), the same teacher teaches the combined group in that period, so only 1 teacher slot is booked!
   const busy: Set<string>[] = Array.from({ length: PERIODS }, () => new Set<string>());
 
   const getInvolvedTeacherIds = (m: ClassSubjectMapping): string[] => {
     const ids: string[] = [];
     if (m.teacherId && teacherMap.has(m.teacherId)) ids.push(m.teacherId);
-    if (
-      m.secondaryTeacherId &&
-      teacherMap.has(m.secondaryTeacherId) &&
-      (m.isParallel || rules.parallelPolEco)
-    ) {
-      // For parallel Pol.Sci/Eco BOTH teachers are teaching simultaneously so both are busy in that period.
-      // For split-day (1-3, 4-6) like ORF (Hindi/Eng), we also prefer both free, or fallback to primary free.
-      if (m.isParallel) {
-        ids.push(m.secondaryTeacherId);
-      }
+    if (m.secondaryTeacherId && teacherMap.has(m.secondaryTeacherId) && m.isParallel && rules.parallelElectives11to12) {
+      ids.push(m.secondaryTeacherId);
     }
     return ids;
   };
@@ -517,7 +678,7 @@ export function generateSchoolTimetable(params: {
   const buildCell = (m: ClassSubjectMapping, isClassTeacherSlot: boolean): TimetableCell => {
     const t1 = teacherMap.get(m.teacherId);
     const t2 = m.secondaryTeacherId ? teacherMap.get(m.secondaryTeacherId) : undefined;
-    const isParallel = Boolean(m.isParallel && rules.parallelPolEco && m.secondarySubject);
+    const isParallel = Boolean(m.isParallel && rules.parallelElectives11to12 && m.secondarySubject);
     return {
       mappingId: m.id,
       subject: isParallel ? `${m.subject} / ${m.secondarySubject}` : m.subject,
@@ -543,7 +704,7 @@ export function generateSchoolTimetable(params: {
     }
   };
 
-  // Step 0: Apply Manual Overrides first
+  // Step 0: Manual overrides first
   solveClasses.forEach((cls) => {
     for (let pIdx = 0; pIdx < PERIODS; pIdx++) {
       const override = manualOverrides[`${cls}::${pIdx}`];
@@ -556,18 +717,30 @@ export function generateSchoolTimetable(params: {
   // Build pending tasks per class
   const classTasks = new Map<string, PendingTask[]>();
   solveClasses.forEach((cls) => {
-    const clsMappings = mappings.filter((m) => m.classId === cls);
+    const isSenior11to12 = ['XI', 'XII', 'XI-Sci', 'XII-Sci'].includes(cls);
+    const clsMappings = mappings.filter((m) => {
+      if (m.classId !== cls) return false;
+      // If optionalLastPeriod9to12 is disabled, skip optional 1/wk P8 Computer/Phy.Edu/Library in 11-12
+      if (
+        isSenior11to12 &&
+        !rules.optionalLastPeriod9to12 &&
+        m.lockedPeriod === 8 &&
+        m.daysLabel.toLowerCase().includes('opt')
+      ) {
+        return false;
+      }
+      return true;
+    });
+
     const expanded: PendingTask[] = [];
     clsMappings.forEach((m) => {
       const count = Math.max(1, Math.min(4, m.periodsPerDay || 1));
       for (let occ = 0; occ < count; occ++) {
-        // Compute priority score (higher = placed earlier in solver)
-        // Hard Subjects & Locked slots place FIRST so English/Maths/Science claim P1-P4 before medium subjects!
         let score = 50;
+        if (m.lockedPeriod) score += 200;
         if (m.category === 'hard') score += rules.hardSubjectsFirst ? 130 : 15;
-        if (m.lockedPeriod) score += 110;
-        if (m.category === 'parallel') score += 90; // needs 2 teachers free simultaneously
-        if (m.category === 'orf-remedial') score += 75; // targeted at P7-P8
+        if (m.category === 'parallel') score += 90;
+        if (m.category === 'orf-remedial') score += 75;
         if (m.category === 'medium') score += 20;
         if (m.category === 'light') score += 5;
         expanded.push({ mapping: m, classId: cls, occurrence: occ, priorityScore: score });
@@ -579,7 +752,7 @@ export function generateSchoolTimetable(params: {
   const consumedTaskKeys = new Set<string>();
   const taskKey = (t: PendingTask) => `${t.classId}::${t.mapping.id}::${t.occurrence}`;
 
-  // Step 1: Class Teacher First Period (Period 1 = index 0)
+  // Step 1: Class Teacher First Period (Period 1)
   if (rules.classTeacherFirstPeriod) {
     solveClasses.forEach((cls) => {
       if (grid[cls][0] !== null) return;
@@ -587,12 +760,11 @@ export function generateSchoolTimetable(params: {
       if (!ctId || !teacherMap.has(ctId)) return;
 
       const tasks = classTasks.get(cls) ?? [];
-      // Find a task in this class taught by the Class Teacher (prefer Hard subject first, then parallel/medium)
       const ctCandidates = tasks
         .filter((t) => {
           const m = t.mapping;
           const teaches = m.teacherId === ctId || (m.isParallel && m.secondaryTeacherId === ctId);
-          return teaches && m.category !== 'orf-remedial';
+          return teaches && m.category !== 'orf-remedial' && m.lockedPeriod !== 8;
         })
         .sort((a, b) => {
           const aHard = a.mapping.category === 'hard' ? 1 : 0;
@@ -603,15 +775,13 @@ export function generateSchoolTimetable(params: {
       const chosen = ctCandidates[0];
       if (chosen) {
         const neededIds = getInvolvedTeacherIds(chosen.mapping);
-        const allFree = neededIds.every((id) => !busy[0].has(id));
-        if (allFree) {
+        if (neededIds.every((id) => !busy[0].has(id))) {
           bookSlot(cls, 0, buildCell(chosen.mapping, true));
           consumedTaskKeys.add(taskKey(chosen));
           return;
         }
       }
 
-      // If the class teacher isn't mapped to a subject in this class yet (or busy), still place them in P1 with their primary subject if free!
       const ctTeacher = teacherMap.get(ctId)!;
       if (!busy[0].has(ctId)) {
         bookSlot(cls, 0, {
@@ -629,16 +799,17 @@ export function generateSchoolTimetable(params: {
     });
   }
 
-  // Helper: Check if a teacher has preference rules for a period
-  const getPreferenceBonus = (teacherId: string, cls: string, pIdx: number): { allowed: boolean; score: number } => {
+  const getPreferenceBonus = (
+    teacherId: string,
+    cls: string,
+    pIdx: number
+  ): { allowed: boolean; score: number } => {
     const pNum = pIdx + 1;
     let score = 0;
     let allowed = true;
-
     for (const pref of preferences) {
       if (pref.teacherId !== teacherId) continue;
       if (pref.classId && pref.classId !== cls) continue;
-
       if (pref.mode === 'avoid-period' && pref.period === pNum) {
         allowed = false;
       } else if (pref.mode === 'lock-period' && pref.period === pNum) {
@@ -652,24 +823,20 @@ export function generateSchoolTimetable(params: {
     return { allowed, score };
   };
 
-  // Helper: score how desirable period `pIdx` is for a given PendingTask
   const scorePeriodForTask = (task: PendingTask, pIdx: number): number => {
     const m = task.mapping;
     const cls = task.classId;
     const pNum = pIdx + 1;
     let score = 0;
 
-    // Locked period preference on mapping
     if (m.lockedPeriod) {
-      if (m.lockedPeriod === pNum) score += 200;
+      if (m.lockedPeriod === pNum) score += 220;
       else score -= 80;
     }
 
-    // ORF & Remedial strictly last two periods (P7 & P8)
     if (m.category === 'orf-remedial' && rules.orfRemedialLastTwo) {
       if (pIdx === 6 || pIdx === 7) {
         score += 180;
-        // Prefer ORF in P7 and Remedial in P8
         if (m.subject.toLowerCase().includes('orf') && pIdx === 6) score += 25;
         if (m.subject.toLowerCase().includes('remedial') && pIdx === 7) score += 25;
       } else {
@@ -677,11 +844,10 @@ export function generateSchoolTimetable(params: {
       }
     }
 
-    // Hard subjects FIRST (pre-recess morning periods P1..P4, earlier = higher score)
     if (m.category === 'hard') {
       if (rules.hardSubjectsFirst) {
         if (pIdx < rules.recessAfter) {
-          score += 140 - pIdx * 18; // P1=140, P2=122, P3=104, P4=86
+          score += 140 - pIdx * 18;
         } else {
           score -= 60 + pIdx * 5;
         }
@@ -690,31 +856,24 @@ export function generateSchoolTimetable(params: {
       }
     }
 
-    // Medium subjects: middle periods (P2..P6)
     if (m.category === 'medium') {
-      if (pIdx >= 1 && pIdx <= 5) score += 50;
-      else score += 15;
+      score += pIdx >= 1 && pIdx <= 5 ? 50 : 15;
     }
 
-    // Light subjects: afternoon post-recess periods (P5..P8)
     if (m.category === 'light') {
-      if (pIdx >= rules.recessAfter) score += 70 + pIdx * 4;
-      else score -= 35;
+      score += pIdx >= rules.recessAfter ? 70 + pIdx * 5 : -35;
     }
 
-    // Parallel electives (XI-XII Pol.Sci/Eco): spread across day, avoid consecutive same subject if 2 periods/day
     if (m.category === 'parallel') {
-      score += 40;
+      score += 45;
     }
 
-    // Avoid consecutive identical subject in same class when a mapping has 2 periods/day (e.g. Geography in XII)
     const prevCell = pIdx > 0 ? grid[cls][pIdx - 1] : null;
     const nextCell = pIdx < PERIODS - 1 ? grid[cls][pIdx + 1] : null;
     if (prevCell?.mappingId === m.id || nextCell?.mappingId === m.id) {
       score -= 45;
     }
 
-    // Teacher Period Preferences
     const prefCheck = getPreferenceBonus(m.teacherId, cls, pIdx);
     score += prefCheck.score;
     if (!prefCheck.allowed) score -= 500;
@@ -725,12 +884,16 @@ export function generateSchoolTimetable(params: {
       if (!pref2.allowed) score -= 500;
     }
 
-    // Small deterministic tie-breaker based on seed so "Auto Shuffle" explores valid alternatives
-    const hash = ((cls.charCodeAt(0) * 31 + pIdx * 17 + m.id.charCodeAt(m.id.length - 1) * 13 + seed * 29) % 11) - 5;
+    const hash =
+      ((cls.charCodeAt(0) * 31 +
+        pIdx * 17 +
+        m.id.charCodeAt(m.id.length - 1) * 13 +
+        seed * 29) %
+        11) -
+      5;
     return score + hash * 0.4;
   };
 
-  // Collect all remaining tasks sorted by priority (Locked -> Parallel -> Hard -> ORF/Remedial -> Medium -> Light)
   const remainingTasks: PendingTask[] = [];
   solveClasses.forEach((cls, cIdx) => {
     const tasks = (classTasks.get(cls) ?? []).filter((t) => !consumedTaskKeys.has(taskKey(t)));
@@ -746,13 +909,11 @@ export function generateSchoolTimetable(params: {
 
   const unplaced: Array<{ classId: string; subject: string; teacherName: string }> = [];
 
-  // Step 2: Greedy Priority Placement with 1-step Swap Recovery for Zero Clashes
   for (const task of remainingTasks) {
     const cls = task.classId;
     const m = task.mapping;
     const neededTeachers = getInvolvedTeacherIds(m);
 
-    // Find all free periods in this class where all needed teachers are free
     const candidatePeriods: Array<{ pIdx: number; score: number }> = [];
     for (let pIdx = 0; pIdx < PERIODS; pIdx++) {
       if (grid[cls][pIdx] !== null) continue;
@@ -768,34 +929,31 @@ export function generateSchoolTimetable(params: {
       continue;
     }
 
-    // Swap Recovery: look for an empty slot `pEmpty` in `cls` and an occupied non-CT, non-override slot `pOcc` in `cls`
-    // where `task` fits in `pOcc` (teachers free at `pOcc`) AND the occupant of `pOcc` fits in `pEmpty` (its teachers free at `pEmpty`)!
+    // 1-step Swap Recovery for Zero Clashes
     let recovered = false;
     const emptySlots: number[] = [];
     for (let pIdx = 0; pIdx < PERIODS; pIdx++) {
       if (grid[cls][pIdx] === null) emptySlots.push(pIdx);
     }
 
+    const lockedMappingIds = new Set(
+      mappings.filter((mp) => mp.lockedPeriod !== null && mp.lockedPeriod !== undefined).map((mp) => mp.id)
+    );
+
     for (const pEmpty of emptySlots) {
       if (recovered) break;
       for (let pOcc = 0; pOcc < PERIODS; pOcc++) {
         const occ = grid[cls][pOcc];
-        if (!occ || occ.isClassTeacherSlot || occ.isManualOverride) continue;
+        if (!occ || occ.isClassTeacherSlot || occ.isManualOverride || lockedMappingIds.has(occ.mappingId)) continue;
+        const occTeachers = [
+          occ.teacherId,
+          ...(occ.isParallel && occ.secondaryTeacherId ? [occ.secondaryTeacherId] : []),
+        ];
+        if (!occTeachers.every((tid) => !busy[pEmpty].has(tid))) continue;
+        if (!neededTeachers.every((tid) => !busy[pOcc].has(tid) || occTeachers.includes(tid))) continue;
 
-        const occTeachers = [occ.teacherId, ...(occ.isParallel && occ.secondaryTeacherId ? [occ.secondaryTeacherId] : [])];
-        const occCanMoveToEmpty = occTeachers.every((tid) => !busy[pEmpty].has(tid));
-        if (!occCanMoveToEmpty) continue;
-
-        // Check if `task`'s teachers are free at `pOcc` once `occ` leaves `pOcc`
-        const taskCanTakeOcc = neededTeachers.every(
-          (tid) => !busy[pOcc].has(tid) || occTeachers.includes(tid)
-        );
-        if (!taskCanTakeOcc) continue;
-
-        // Perform the swap cleanly!
         occTeachers.forEach((tid) => busy[pOcc].delete(tid));
         grid[cls][pOcc] = null;
-
         bookSlot(cls, pEmpty, occ);
         bookSlot(cls, pOcc, buildCell(m, false));
         consumedTaskKeys.add(taskKey(task));
@@ -804,17 +962,80 @@ export function generateSchoolTimetable(params: {
       }
     }
 
+    // 1-step Cross-Class Swap Recovery (when needed teacher is busy in another class at pEmpty)
+    if (!recovered && neededTeachers.length === 1) {
+      const targetTid = neededTeachers[0];
+      for (const pEmpty of emptySlots) {
+        if (recovered) break;
+        const blockingClass = solveClasses.find((otherCls) => {
+          if (otherCls === cls) return false;
+          const cell = grid[otherCls][pEmpty];
+          if (!cell) return false;
+          return cell.teacherId === targetTid || (cell.isParallel && cell.secondaryTeacherId === targetTid);
+        });
+        if (!blockingClass) continue;
+        const blockCell = grid[blockingClass][pEmpty];
+        if (
+          !blockCell ||
+          blockCell.isClassTeacherSlot ||
+          blockCell.isManualOverride ||
+          lockedMappingIds.has(blockCell.mappingId)
+        ) {
+          continue;
+        }
+        const blockTeachers = [
+          blockCell.teacherId,
+          ...(blockCell.isParallel && blockCell.secondaryTeacherId ? [blockCell.secondaryTeacherId] : []),
+        ];
+
+        for (let pAlt = 0; pAlt < PERIODS; pAlt++) {
+          if (pAlt === pEmpty) continue;
+          const altCell = grid[blockingClass][pAlt];
+          if (
+            altCell &&
+            (altCell.isClassTeacherSlot ||
+              altCell.isManualOverride ||
+              lockedMappingIds.has(altCell.mappingId))
+          ) {
+            continue;
+          }
+          const altTeachers = altCell
+            ? [altCell.teacherId, ...(altCell.isParallel && altCell.secondaryTeacherId ? [altCell.secondaryTeacherId] : [])]
+            : [];
+
+          // Check if blockCell can move to pAlt and altCell (if any) can move to pEmpty
+          const blockCanMoveToAlt = blockTeachers.every((tid) => !busy[pAlt].has(tid) || altTeachers.includes(tid));
+          const altCanMoveToEmpty = altTeachers.every((tid) => !busy[pEmpty].has(tid) || blockTeachers.includes(tid));
+          const targetFreedAtEmpty = !altTeachers.includes(targetTid);
+
+          if (blockCanMoveToAlt && altCanMoveToEmpty && targetFreedAtEmpty) {
+            blockTeachers.forEach((tid) => busy[pEmpty].delete(tid));
+            altTeachers.forEach((tid) => busy[pAlt].delete(tid));
+            grid[blockingClass][pEmpty] = null;
+            grid[blockingClass][pAlt] = null;
+            bookSlot(blockingClass, pAlt, blockCell);
+            if (altCell) bookSlot(blockingClass, pEmpty, altCell);
+            bookSlot(cls, pEmpty, buildCell(m, false));
+            consumedTaskKeys.add(taskKey(task));
+            recovered = true;
+            break;
+          }
+        }
+      }
+    }
+
     if (!recovered) {
       const t1 = teacherMap.get(m.teacherId);
       unplaced.push({
         classId: cls,
-        subject: m.isParallel && m.secondarySubject ? `${m.subject} / ${m.secondarySubject}` : m.subject,
+        subject:
+          m.isParallel && m.secondarySubject ? `${m.subject} / ${m.secondarySubject}` : m.subject,
         teacherName: t1?.name ?? 'Teacher',
       });
     }
   }
 
-  // Step 3: Mirror Class 1-2 & Class 3-5 Synchronized Timetables
+  // Mirror synced Primary rows
   mirroredInto.forEach((followers, leader) => {
     const leaderRow = grid[leader];
     followers.forEach((follower) => {
@@ -822,20 +1043,24 @@ export function generateSchoolTimetable(params: {
     });
   });
 
-  // Step 4: Build Teacher-Wise Schedule & Compute Compliance Audit Stats
+  // Build Teacher-Wise Schedule & Stats
   const teacherSchedule: Record<string, (TeacherPeriodSlot | null)[]> = {};
   teachers.forEach((t) => {
     teacherSchedule[t.id] = Array.from({ length: PERIODS }, () => null);
   });
 
   const displayClassLabel = (cls: string): string => {
-    if (cls === 'I' && mirroredInto.has('I')) return 'I–II';
-    if (cls === 'III' && mirroredInto.has('III')) return 'III–V';
+    if (rules.primaryGroupMode === '1_23_45') {
+      if (cls === 'II' && mirroredInto.has('II')) return 'II–III';
+      if (cls === 'IV' && mirroredInto.has('IV')) return 'IV–V';
+    } else if (rules.primaryGroupMode === '12_35') {
+      if (cls === 'I' && mirroredInto.has('I')) return 'I–II';
+      if (cls === 'III' && mirroredInto.has('III')) return 'III–V';
+    }
     return cls;
   };
 
   let clashes = 0;
-  // Build teacherSchedule over solveClasses (so combined I-II or III-V shows cleanly as 'I–II' / 'III–V' without false clash)
   solveClasses.forEach((cls) => {
     const clsLabel = displayClassLabel(cls);
     grid[cls].forEach((cell, pIdx) => {
@@ -874,7 +1099,7 @@ export function generateSchoolTimetable(params: {
   let classTeacherP1Total = 0;
   let hardTotal = 0;
   let hardPreRecess = 0;
-  let parallelPolEcoSynced = 0;
+  let parallelSynced = 0;
   let orfTotal = 0;
   let orfInLastTwo = 0;
 
@@ -889,9 +1114,7 @@ export function generateSchoolTimetable(params: {
         hardTotal += 1;
         if (pIdx < rules.recessAfter) hardPreRecess += 1;
       }
-      if (cell.isParallel) {
-        parallelPolEcoSynced += 1;
-      }
+      if (cell.isParallel) parallelSynced += 1;
       if (cell.category === 'orf-remedial') {
         orfTotal += 1;
         if (pIdx >= 6) orfInLastTwo += 1;
@@ -911,7 +1134,7 @@ export function generateSchoolTimetable(params: {
       hardPreRecessPct: hardTotal > 0 ? Math.round((hardPreRecess / hardTotal) * 100) : 100,
       hardTotal,
       hardPreRecess,
-      parallelPolEcoSynced,
+      parallelSynced,
       clashes,
       orfRemedialInLastTwoPct: orfTotal > 0 ? Math.round((orfInLastTwo / orfTotal) * 100) : 100,
     },

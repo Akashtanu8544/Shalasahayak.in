@@ -67,6 +67,15 @@ export const SUBDOMAINS: SubdomainConfig[] = [
         targetId: 'timetable',
       },
       {
+        id: 'peeo-work-incharge',
+        title: { en: 'Work Incharge Maker', hi: 'कार्य प्रभारी मेकर (शिविरा)' },
+        description: { en: 'Shivira work allocation order & charge master', hi: 'शिविरा कार्य विभाजन आदेश व प्रभार मास्टर' },
+        icon: 'briefcase',
+        tone: 'teal',
+        actionType: 'workspace',
+        targetId: 'work-incharge',
+      },
+      {
         id: 'peeo-class-teacher',
         title: { en: 'Class Teacher Order', hi: 'कक्षाध्यापक आदेश मेकर' },
         description: { en: 'Generate official class teacher allotment PDF', hi: 'आधिकारिक कक्षाध्यापक नियुक्ति आदेश PDF' },
@@ -426,6 +435,15 @@ export const SUBDOMAINS: SubdomainConfig[] = [
     featuredToolIds: ['age-retirement'],
     officialPortalIds: ['udise-portal', 'shaladarpan'],
     workflows: [
+      {
+        id: 'incharge-work-maker-wf',
+        title: { en: 'Work Incharge Maker', hi: 'कार्य प्रभारी मेकर (शिविरा)' },
+        description: { en: 'Map staff from Data Hub to Shivira charges + Add Charge', hi: 'डेटा से स्टाफ़ लोड करें, शिविरा प्रभार मैप व नए प्रभार जोड़ें' },
+        icon: 'briefcase',
+        tone: 'emerald',
+        actionType: 'workspace',
+        targetId: 'work-incharge',
+      },
       {
         id: 'incharge-lado-wf',
         title: { en: 'Lado / Scholarship Auto', hi: 'लाडो / छात्रवृत्ति ऑटो' },

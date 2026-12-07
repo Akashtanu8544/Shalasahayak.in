@@ -355,6 +355,13 @@ export function MainHubView({
             onClick={() => onOpenWorkspace('timetable')}
           />
           <IconTile
+            label={lang === 'hi' ? 'कार्य प्रभारी मेकर' : 'Work Incharge'}
+            icon="briefcase"
+            tone="teal"
+            href={getWorkspaceHref('work-incharge')}
+            onClick={() => onOpenWorkspace('work-incharge')}
+          />
+          <IconTile
             label={lang === 'hi' ? 'वार्षिक वेतन वृद्धि' : 'PEEO Increment'}
             icon="trending-up"
             tone="emerald"

@@ -358,9 +358,12 @@ export function PdfPreviewModal({ siteLang }: PdfPreviewModalProps) {
                         key={cIdx}
                         style={{
                           border: '1px solid #cbd5e1',
-                          padding: '6px 9px',
+                          padding: '6px 8px',
                           color: '#0f172a',
-                          verticalAlign: 'top',
+                          verticalAlign: 'middle',
+                          whiteSpace: 'pre-line',
+                          textAlign: String(cell ?? '').includes('\n') ? 'center' : 'left',
+                          fontWeight: cIdx === 0 ? 700 : 400,
                         }}
                       >
                         {String(cell ?? '')}

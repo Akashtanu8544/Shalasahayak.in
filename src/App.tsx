@@ -24,6 +24,7 @@ import { TeacherToolsWorkspace } from './components/TeacherToolsWorkspace';
 import { TimetableMaker } from './components/TimetableMaker';
 import { TopBar } from './components/TopBar';
 import { UsefulToolsWorkspace } from './components/UsefulToolsWorkspace';
+import { WorkInchargeMaker } from './components/WorkInchargeMaker';
 import { SchoolDataProvider } from './context/SchoolDataContext';
 import { CIRCULARS, GUIDES } from './data/circularsAndGuides';
 import { getPageRichContent, getRouteBreadcrumb } from './data/pageSeoContent';
@@ -316,6 +317,14 @@ function AppShell() {
             key={workspaceId}
             lang={lang}
             initialTab={workspaceId}
+            onBack={handleBackFromWorkspace}
+            onOpenDataHub={() => handleOpenWorkspace('data-hub')}
+          />
+        );
+      case 'work-incharge':
+        return (
+          <WorkInchargeMaker
+            lang={lang}
             onBack={handleBackFromWorkspace}
             onOpenDataHub={() => handleOpenWorkspace('data-hub')}
           />

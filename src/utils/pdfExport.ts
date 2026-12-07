@@ -543,18 +543,25 @@ export function printNativeBilingualPdf(
       .replace(/</g, '&lt;')
       .replace(/>/g, '&gt;');
 
+  const escCell = (v: string | number) => esc(v).replace(/\n/g, '<br />');
+
   const metaHtml = metaRows.length
     ? `<div class="meta-grid">${metaRows
         .map((m) => `<div><strong>${esc(m.label)}:</strong> ${esc(m.value)}</div>`)
         .join('')}</div>`
     : '';
 
-  const headHtml = `<tr>${columns.map((c) => `<th>${esc(c)}</th>`).join('')}</tr>`;
+  const headHtml = `<tr>${columns.map((c) => `<th>${escCell(c)}</th>`).join('')}</tr>`;
   const bodyHtml = rows
-    .map((r) => `<tr>${r.map((cell) => `<td>${esc(cell)}</td>`).join('')}</tr>`)
+    .map(
+      (r) =>
+        `<tr>${r
+          .map((cell, idx) => `<td class="${idx === 0 ? 'first-col' : ''}">${escCell(cell)}</td>`)
+          .join('')}</tr>`
+    )
     .join('');
   const footHtml = summaryRow
-    ? `<tfoot><tr>${summaryRow.map((cell) => `<td>${esc(cell)}</td>`).join('')}</tr></tfoot>`
+    ? `<tfoot><tr>${summaryRow.map((cell) => `<td>${escCell(cell)}</td>`).join('')}</tr></tfoot>`
     : '';
 
   const notesHtml = notes.length
@@ -574,6 +581,8 @@ export function printNativeBilingualPdf(
       ? `शाला सहायक (ShalaSahayak.in) · दिनांक ${new Date().toLocaleDateString('hi-IN')}`
       : `ShalaSahayak.in · Generated ${new Date().toLocaleDateString('en-IN')}`;
 
+  const isMultiLineGrid = rows.some((r) => r.some((cell) => String(cell ?? '').includes('\n')));
+
   const html = `<!doctype html>
 <html lang="${lang}">
 <head>
@@ -581,23 +590,26 @@ export function printNativeBilingualPdf(
   <title>${esc(title)}</title>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;600;700&display=swap" rel="stylesheet" />
   <style>
-    @page { size: A4 ${orientation}; margin: 10mm; }
-    body { font-family: "Noto Sans Devanagari", "Plus Jakarta Sans", sans-serif; color: #0f172a; margin: 0; font-size: 11px; }
-    .banner { display: flex; align-items: center; gap: 12px; background: #0b4139; color: #ffffff; padding: 12px 16px; border-radius: 8px; margin-bottom: 12px; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-    .banner img { width: 42px; height: 42px; border-radius: 8px; background: #ffffff; padding: 2px; object-fit: contain; flex-shrink: 0; }
-    .banner h1 { margin: 0; font-size: 15.5px; color: #f6c445; line-height: 1.3; }
-    .banner p { margin: 3px 0 0; font-size: 11px; color: #c8efe5; }
-    .meta-grid { display: grid; grid-template-columns: repeat(${orientation === 'landscape' ? 3 : 2}, 1fr); gap: 6px 14px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 6px; padding: 8px 12px; margin-bottom: 12px; font-size: 10.5px; }
-    table { width: 100%; border-collapse: collapse; font-size: 10.5px; }
-    th, td { border: 1px solid #cbd5e1; padding: 5.5px 7px; text-align: left; vertical-align: top; }
-    thead th { background: #0f5247; color: #ffffff; font-weight: 600; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    @page { size: A4 ${orientation}; margin: 8mm; }
+    * { box-sizing: border-box; }
+    body { font-family: "Noto Sans Devanagari", "Plus Jakarta Sans", sans-serif; color: #0f172a; margin: 0; font-size: 10.5px; background: #ffffff; }
+    .banner { display: flex; align-items: center; gap: 12px; background: #0b4139; color: #ffffff; padding: 10px 14px; border-radius: 6px; margin-bottom: 10px; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .banner img { width: 40px; height: 40px; border-radius: 6px; background: #ffffff; padding: 2px; object-fit: contain; flex-shrink: 0; }
+    .banner h1 { margin: 0; font-size: 15px; color: #f6c445; line-height: 1.25; }
+    .banner p { margin: 2px 0 0; font-size: 10.5px; color: #d1fae5; }
+    .meta-grid { display: grid; grid-template-columns: repeat(${orientation === 'landscape' ? 3 : 2}, 1fr); gap: 4px 12px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 5px; padding: 6px 10px; margin-bottom: 10px; font-size: 10px; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    table { width: 100%; border-collapse: collapse; font-size: ${isMultiLineGrid ? '9.5px' : '10.5px'}; table-layout: ${isMultiLineGrid ? 'fixed' : 'auto'}; }
+    th, td { border: 1px solid #64748b; padding: ${isMultiLineGrid ? '4.5px 4px' : '5.5px 7px'}; text-align: ${isMultiLineGrid ? 'center' : 'left'}; vertical-align: middle; line-height: 1.3; word-wrap: break-word; }
+    td.first-col { font-weight: 700; background: #f1f5f9; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    thead th { background: #0f5247; color: #ffffff; font-weight: 700; text-align: ${isMultiLineGrid ? 'center' : 'left'}; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    tbody tr { page-break-inside: avoid; break-inside: avoid; }
     tbody tr:nth-child(even) { background: #f8fafc; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
     tfoot td { background: #e9f5f2; color: #0b4139; font-weight: 700; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-    .notes { margin: 12px 0 0; padding-left: 16px; color: #475569; font-size: 10px; line-height: 1.5; }
-    .sigs { display: flex; justify-content: space-between; margin-top: 34px; gap: 20px; }
-    .sig-box { flex: 1; text-align: center; font-weight: 600; font-size: 10.5px; }
-    .sig-line { border-top: 1px solid #64748b; width: 130px; margin: 0 auto 5px; }
-    .foot-stamp { margin-top: 18px; padding-top: 8px; border-top: 1px solid #e2e8f0; font-size: 9.5px; color: #64748b; display: flex; justify-content: space-between; }
+    .notes { margin: 9px 0 0; padding-left: 16px; color: #334155; font-size: 9.5px; line-height: 1.45; }
+    .sigs { display: flex; justify-content: space-between; margin-top: 26px; gap: 20px; page-break-inside: avoid; break-inside: avoid; }
+    .sig-box { flex: 1; text-align: center; font-weight: 700; font-size: 10px; }
+    .sig-line { border-top: 1px solid #475569; width: 140px; margin: 0 auto 4px; }
+    .foot-stamp { margin-top: 12px; padding-top: 6px; border-top: 1px solid #cbd5e1; font-size: 9px; color: #64748b; display: flex; justify-content: space-between; }
   </style>
 </head>
 <body>
@@ -624,34 +636,59 @@ export function printNativeBilingualPdf(
 </html>`;
 
   const iframe = document.createElement('iframe');
+  iframe.setAttribute('aria-hidden', 'true');
   iframe.style.position = 'fixed';
-  iframe.style.right = '0';
-  iframe.style.bottom = '0';
-  iframe.style.width = '0';
-  iframe.style.height = '0';
+  iframe.style.left = '-9999px';
+  iframe.style.top = '0';
+  iframe.style.width = orientation === 'landscape' ? '1120px' : '794px';
+  iframe.style.height = '800px';
   iframe.style.border = '0';
+  iframe.style.opacity = '0';
+  iframe.style.pointerEvents = 'none';
   document.body.appendChild(iframe);
 
-  const iframeDoc = iframe.contentWindow?.document;
-  if (!iframeDoc) {
-    document.body.removeChild(iframe);
+  const win = iframe.contentWindow;
+  const iframeDoc = win?.document;
+  if (!win || !iframeDoc) {
+    if (iframe.parentNode) iframe.parentNode.removeChild(iframe);
     return;
   }
+
+  let printed = false;
+  let cleaned = false;
+  const cleanup = () => {
+    if (cleaned) return;
+    cleaned = true;
+    if (iframe.parentNode) iframe.parentNode.removeChild(iframe);
+  };
+
+  const triggerPrint = () => {
+    if (printed) return;
+    printed = true;
+    try {
+      win.addEventListener('afterprint', () => setTimeout(cleanup, 300), { once: true });
+      win.focus();
+      win.print();
+    } catch {
+      cleanup();
+    }
+    // Safety fallback cleanup after 60s if browser does not fire afterprint
+    setTimeout(cleanup, 60_000);
+  };
+
+  iframe.onload = () => {
+    const fontsReady = iframeDoc.fonts?.ready ?? Promise.resolve();
+    Promise.race([fontsReady, new Promise((res) => setTimeout(res, 700))]).then(() => {
+      setTimeout(triggerPrint, 120);
+    });
+  };
 
   iframeDoc.open();
   iframeDoc.write(html);
   iframeDoc.close();
 
-  setTimeout(() => {
-    try {
-      iframe.contentWindow?.focus();
-      iframe.contentWindow?.print();
-    } finally {
-      setTimeout(() => {
-        if (iframe.parentNode) iframe.parentNode.removeChild(iframe);
-      }, 1500);
-    }
-  }, 450);
+  // Safety trigger in case onload fired synchronously
+  setTimeout(triggerPrint, 900);
 }
 
 /**

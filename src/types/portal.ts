@@ -45,6 +45,7 @@ export type WorkspaceToolId =
   | 'incharge-lado'
   | 'incharge-ftb'
   | 'incharge-udise'
+  | 'work-incharge'
   | 'blogs-hub'
   | 'videos-hub'
   | 'employee-suite';

@@ -2419,6 +2419,104 @@ const WORKSPACE_SPECS: Record<WorkspaceToolId, TopicSpec> = {
       { label: { en: 'Shivira Panchang 2026-27', hi: 'शिविरा पंचांग 2026-27' }, href: getSuiteToolHref('shivira-panchang-academic-calendar-2026-27'), tag: { en: 'Shivira', hi: 'शिविरा' } },
     ],
   },
+  'work-incharge': {
+    title: {
+      en: 'Work Incharge Maker — Rajasthan School Shivira Work Allocation Order',
+      hi: 'कार्य प्रभारी मेकर — राजस्थान विद्यालय शिविरा कार्य विभाजन आदेश',
+    },
+    seoDesc: {
+      en: 'Generate Rajasthan school Work Incharge & Shivira Charge Allocation Orders by loading staff from Local Data Hub or adding names manually, selecting saved charges, adding custom charges, and exporting PDF, Print, or DOCX.',
+      hi: 'लोकल डेटाबेस से स्टाफ़ नाम लोड कर या मैनुअल जोड़कर राजस्थान विद्यालय का शिविरा आधारित कार्य विभाजन एवं प्रभार आदेश तैयार करें, नया प्रभार जोड़ें और PDF, प्रिंट या DOCX डाउनलोड करें।',
+    },
+    schemaType: 'WebApplication',
+    departmentRef: {
+      en: 'Rajasthan School Education — Shivira Panchang 2026-27 Work Allocation Order',
+      hi: 'राजस्थान शिक्षा विभाग — शिविरा पंचांग 2026-27 कार्य विभाजन एवं प्रभार आदेश',
+    },
+    overviewEn: [
+      'At the start of every academic session in July, Rajasthan government school Heads, Principals, and PEEOs issue an official Work Allocation & Charge Distribution Order (Karya Vibhajan Adesh) mapping every Shivira Calendar responsibility—such as ShalaDarpan, UDISE+, Board/Local Exams, RKSMBK, Mid-Day Meal (PM POSHAN), Free Textbooks (FTB), Scholarships, Saturday No-Bag-Day, Sports, and SMC/SDMC Amavasya meetings—to teaching and non-teaching staff.',
+      'The ShalaSahayak Work Incharge Maker loads your existing staff roster automatically from the Local Data Hub while letting you add extra staff names manually at any time. It comes pre-loaded with 26 Rajasthan Shivira-mapped charges, includes a dedicated Add Charge sub-module to create custom charges with month-wise Shivira timelines, balances workload fairly across staff, and exports official bilingual orders in Print, PDF Preview, editable Word (.docx), and CSV formats.',
+    ],
+    overviewHi: [
+      'प्रत्येक शैक्षणिक सत्र के प्रारंभ में राजस्थान के राजकीय विद्यालयों के प्रधानाचार्य, संस्थाप्रधान एवं पीईईओ द्वारा शिविरा पंचांग के अनुसार विद्यालय के समस्त दायित्वों—जैसे शाला दर्पण, UDISE+, बोर्ड व स्थानीय परीक्षा, RKSMBK, एमडीएम (पीएम पोषण), निःशुल्क पाठ्यपुस्तक (FTB), छात्रवृत्ति, शनिवार नो-बैग-डे, खेलकूद और अमावस्या SMC/SDMC बैठक—का आधिकारिक कार्य विभाजन एवं प्रभार आदेश जारी किया जाता है।',
+      'शाला सहायक कार्य प्रभारी मेकर आपके लोकल डेटाबेस हब से सभी कार्मिकों के नाम स्वतः लोड करता है और साथ ही मैनुअल नाम जोड़ने की सुविधा भी देता है। इसमें 26 प्रमुख शिविरा प्रभार पहले से जुड़े हैं, नया कस्टम प्रभार जोड़ने का अलग सब-मॉड्यूल है, और आप कार्य-वार व स्टाफ़-वार आदेश को हिंदी/अंग्रेज़ी PDF प्रिव्यू, सीधे A4 प्रिंट व एडिटेबल Word (.docx) में निर्यात कर सकते हैं।',
+    ],
+    prereqEn: [
+      'Import your staff Excel/CSV once in Local Data Hub (optional) or use the built-in Add Staff Manually form.',
+      'Enter School Name, PEEO Office Name, Order No., Order Date, and Session (2026-27) in the letterhead bar.',
+    ],
+    prereqHi: [
+      'लोकल डेटाबेस हब में एक बार स्टाफ़ एक्सेल/CSV इम्पोर्ट करें (वैकल्पिक) या सीधे मैनुअल स्टाफ़ जोड़ें।',
+      'आदेश शीर्षक में विद्यालय का नाम, पीईईओ कार्यालय, आदेश क्रमांक, दिनांक व सत्र (2026-27) दर्ज करें।',
+    ],
+    steps: [
+      {
+        heading: { en: 'Step 1: Load Staff from Local Data Hub or Add Manually', hi: 'चरण 1: डेटा हब से स्टाफ़ लोड करें या मैनुअल नाम जोड़ें' },
+        body: {
+          en: 'All staff imported in your Local Data Hub automatically populate every Primary Incharge and Co-Incharge dropdown. For newly joined teachers, guest faculty, or ministerial staff, click Add Staff Manually or type a name inline directly in any row.',
+          hi: 'लोकल डेटाबेस हब में सहेजे गए सभी कार्मिक स्वतः प्रभारी व सह-प्रभारी ड्रॉपडाउन में उपलब्ध हो जाते हैं। नए कार्मिक, विद्या संबल या मंत्रालयिक स्टाफ़ के लिए "मैनुअल स्टाफ़ जोड़ें" का उपयोग करें या पंक्ति में सीधा नाम टाइप करें।',
+        },
+      },
+      {
+        heading: { en: 'Step 2: Select from Already Added Shivira Charges or Auto-Map', hi: 'चरण 2: पहले से जुड़े शिविरा प्रभार चुनें या ऑटो-मैप करें' },
+        body: {
+          en: 'Use the Quick Assign bar to select any pre-loaded Shivira charge or custom charge from the catalog and map Primary & Co-Incharge staff, or click Auto-Map Fairly to distribute unassigned Shivira duties evenly based on post and subject.',
+          hi: 'क्विक असाइन बार से किसी भी पहले से जुड़े शिविरा या कस्टम प्रभार का चयन कर प्रभारी व सह-प्रभारी नियुक्त करें, अथवा "ऑटो-मैप (शिविरा अनुसार)" दबाकर रिक्त प्रभार सभी कार्मिकों में समान रूप से वितरित करें।',
+        },
+      },
+      {
+        heading: { en: 'Step 3: Create Custom Charges in the Add Charge Sub-Module', hi: 'चरण 3: "प्रभार जोड़ें" सब-मॉड्यूल से कस्टम प्रभार बनाएँ' },
+        body: {
+          en: 'Switch to the Add / Manage Charges tab to create school-specific charges (such as Career Counselling, Bus/Hostel, or Hostel/Lab duties), tag their active Shivira months, and immediately make them selectable in the Work Order dropdown.',
+          hi: '"प्रभार जोड़ें / मास्टर" टैब खोलकर अपने विद्यालय की आवश्यकता के अनुसार नए कस्टम प्रभार बनाएँ, उनके सक्रिय शिविरा माह चुनें और उन्हें तुरंत कार्य विभाजन आदेश में शामिल करें।',
+        },
+      },
+      {
+        heading: { en: 'Step 4: Review Staff-Wise Balance, Shivira Month Map & Export', hi: 'चरण 4: स्टाफ़-वार कार्यभार, शिविरा माह मैप जांचें व प्रिंट/PDF/DOCX निकालें' },
+        body: {
+          en: 'Review the Staff-Wise tab to verify balanced workload and the Shivira Month Map to inspect month-by-month responsibilities from July to June, then print directly or download PDF and editable Word (.docx) copies.',
+          hi: 'स्टाफ़-वार कार्यभार टैब से समान वितरण की जांच करें और शिविरा माह-वार मैप में जुलाई से जून तक के सक्रिय कार्य देखें, फिर सीधे A4 प्रिंट, PDF या एडिटेबल Word (.docx) डाउनलोड करें।',
+        },
+      },
+    ],
+    rulesEn: [
+      'Every charge preserves its official Shivira Panchang schedule (daily, Saturday No-Bag-Day, monthly Amavasya, or exam/seasonal months).',
+      'All custom charges, manually added staff, and order assignments persist locally in your browser localStorage for instant re-editing.',
+    ],
+    rulesHi: [
+      'प्रत्येक प्रभार के साथ शिविरा पंचांग की आधिकारिक समय-सारणी (दैनिक, शनिवार नो-बैग-डे, मासिक अमावस्या व परीक्षा माह) संलग्न रहती है।',
+      'आपके द्वारा जोड़े गए नए प्रभार, मैनुअल स्टाफ़ नाम व कार्य विभाजन आदेश ब्राउज़र में लोकल सुरक्षित रहते हैं।',
+    ],
+    faqs: [
+      {
+        question: { en: 'How are staff names loaded into Work Incharge Maker?', hi: 'कार्य प्रभारी मेकर में स्टाफ़ के नाम कैसे लोड होते हैं?' },
+        answer: {
+          en: 'Staff names, designations, and subjects are automatically loaded from ShalaSahayak Local Data Hub. You can also add additional staff manually via the Add Staff Manually form or type a custom name inline inside any charge row.',
+          hi: 'स्टाफ़ के नाम, पद और विषय स्वतः लोकल डेटाबेस हब से लोड होते हैं। इसके अतिरिक्त आप "मैनुअल स्टाफ़ जोड़ें" फॉर्म से या किसी भी पंक्ति में सीधे मैनुअल नाम लिख सकते हैं।',
+        },
+      },
+      {
+        question: { en: 'Can I add my own custom school charges and reuse them later?', hi: 'क्या मैं अपने विद्यालय के नए कस्टम प्रभार जोड़कर बाद में पुनः चयन कर सकता हूँ?' },
+        answer: {
+          en: 'Yes. Open the Add / Manage Charges sub-module tab to create new charges in English or Hindi, assign their Shivira months and duties, and they will remain saved in your Charge Master dropdown permanently.',
+          hi: 'हाँ। "प्रभार जोड़ें / मास्टर" सब-मॉड्यूल टैब में हिंदी या अंग्रेज़ी में नया प्रभार जोड़ें व उसके शिविरा माह चुनें—वह स्थायी रूप से आपके प्रभार ड्रॉपडाउन में सहेजा रहेगा।',
+        },
+      },
+      {
+        question: { en: 'Can I export both Work-Wise and Staff-Wise orders in Hindi PDF and editable Word DOCX?', hi: 'क्या मैं कार्य-वार व स्टाफ़-वार दोनों आदेश हिंदी PDF और एडिटेबल Word DOCX में डाउनलोड कर सकता हूँ?' },
+        answer: {
+          en: 'Yes. Switch the website language to Hindi or English and use the PDF, DOCX, or Print buttons. From the Work Order tab it exports the Work-Wise order; from the Staff-Wise tab it exports the Staff-Wise summary sheet.',
+          hi: 'हाँ। वेबसाइट की भाषा हिंदी या अंग्रेज़ी चुनकर PDF, DOCX या Print बटन दबाएँ। कार्य आदेश टैब से कार्य-वार आदेश तथा स्टाफ़-वार टैब से स्टाफ़-वार विवरण सीधे निर्यात होता है।',
+        },
+      },
+    ],
+    related: [
+      { label: { en: 'School Time Table Maker', hi: 'विद्यालय समय-सारणी मेकर' }, href: getWorkspaceHref('timetable'), tag: { en: 'PEEO', hi: 'पीईईओ' } },
+      { label: { en: 'Shivira Monthly Activities', hi: 'शिविरा मासिक गतिविधियां' }, href: getWorkspaceHref('shivira-activities'), tag: { en: 'Shivira', hi: 'शिविरा' } },
+      { label: { en: 'Class Teacher Order Maker', hi: 'कक्षाध्यापक आदेश मेकर' }, href: getWorkspaceHref('class-teacher-order'), tag: { en: 'PEEO', hi: 'पीईईओ' } },
+      { label: { en: 'Local School Data Hub', hi: 'लोकल डेटाबेस हब' }, href: getWorkspaceHref('data-hub'), tag: { en: 'Data', hi: 'डेटा' } },
+    ],
+  },
 };
 
 const CALCULATOR_SPECS: Record<CalculatorId, TopicSpec> = {
@@ -3406,7 +3504,7 @@ export function getRouteBreadcrumb(route: AppRoute, lang: Language): Array<{ nam
                 ? 'shivira'
                 : route.id.startsWith('sd-')
                   ? 'tools'
-                  : route.id.startsWith('incharge-')
+                  : route.id.startsWith('incharge-') || route.id === 'work-incharge'
                     ? 'incharge'
                     : route.id === 'blogs-hub'
                       ? 'blogs'

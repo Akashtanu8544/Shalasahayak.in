@@ -313,6 +313,18 @@ export const QUICK_PORTALS: QuickPortalItem[] = [
   },
   // Incharge Module
   {
+    id: 'ws-work-incharge',
+    name: { en: 'Work Incharge Maker (Shivira)', hi: 'कार्य प्रभारी मेकर (शिविरा)' },
+    subtitle: { en: 'Staff Data + Shivira Charge Order & Add Charge', hi: 'डेटा से स्टाफ़, शिविरा प्रभार मैपिंग व नया प्रभार' },
+    hostDisplay: 'incharge.shalasahayak.in',
+    icon: 'briefcase',
+    tone: 'emerald',
+    type: 'workspace',
+    workspaceId: 'work-incharge',
+    subdomainId: 'incharge',
+    keywords: ['work incharge', 'charge', 'prabhar', 'shivira', 'karya vibhajan', 'कार्य प्रभारी', 'कार्य विभाजन', 'प्रभार', 'शिविरा'],
+  },
+  {
     id: 'ws-incharge-lado',
     name: { en: 'Lado / Scholarship Auto Script', hi: 'लाडो / छात्रवृत्ति ऑटो स्क्रिप्ट' },
     subtitle: { en: 'Eligible Beneficiary List & PDF', hi: 'पात्र सूची, स्क्रिप्ट व PDF' },

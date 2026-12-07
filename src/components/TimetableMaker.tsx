@@ -1,8 +1,9 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useState, type FormEvent } from 'react';
 import {
   ArrowLeft,
   BookOpen,
   Building2,
+  Check,
   CheckCircle2,
   Database,
   Edit3,
@@ -11,6 +12,7 @@ import {
   FileText,
   GraduationCap,
   Layers,
+  Pencil,
   Plus,
   Printer,
   RefreshCw,
@@ -24,7 +26,11 @@ import {
 } from 'lucide-react';
 import { useSchoolData } from '../context/SchoolDataContext';
 import type { Language } from '../types/portal';
-import { exportCsvFile, exportTablePdf, printBilingualPdfSheet } from '../utils/pdfExport';
+import {
+  exportCsvFile,
+  exportTablePdf,
+  printNativeBilingualPdf,
+} from '../utils/pdfExport';
 import { exportTimetableDocx } from '../utils/timetableDocxExport';
 import {
   ALL_CLASS_META,
@@ -34,11 +40,15 @@ import {
   DEFAULT_PERIOD_TIMINGS,
   DEFAULT_RULE_CONFIG,
   generateSchoolTimetable,
+  getSchoolDisplayRows,
+  getSyncedPrimaryClasses,
   inferSubjectCategory,
   makeShortCode,
   type ClassSubjectMapping,
   type PeriodPreferenceRule,
+  type PrimaryGroupMode,
   type SchoolWing,
+  type SeniorStream,
   type SubjectCategory,
   type TeacherRecord,
   type TimetableCell,
@@ -74,11 +84,14 @@ const QUICK_SUBJECT_PRESETS: Record<SchoolWing, string[]> = {
     'Sst',
     'Hindi',
     'Sanskrit',
+    'Physics',
+    'Chemistry',
+    'Biology',
     'Hindi Literature',
     'Geography',
     'Political Science',
     'Economics',
-    'Raj.St / Comp / Phy.Edu',
+    'Computer / Phy.Edu / Library',
   ],
 };
 
@@ -86,9 +99,12 @@ export function TimetableMaker({ lang, onBack }: TimetableMakerProps) {
   const isHi = lang === 'hi';
   const { employees: dbEmployees, schoolProfile } = useSchoolData();
 
-  // School Info (Displayed prominently above every table, PDF & DOCX)
+  // School & PEEO Header Info (Displayed prominently above every table, Print, PDF & DOCX)
   const [schoolName, setSchoolName] = useState(
     schoolProfile.schoolName || 'Govt. Senior Secondary School, Rajasthan'
+  );
+  const [peeoName, setPeeoName] = useState(
+    schoolProfile.peeoName || 'PEEO, Govt. Sr. Sec. School'
   );
   const [session, setSession] = useState(schoolProfile.session || '2026-27');
   const [udiseCode, setUdiseCode] = useState(schoolProfile.udiseCode || '');
@@ -115,13 +131,21 @@ export function TimetableMaker({ lang, onBack }: TimetableMakerProps) {
   const [selectedTeacherId, setSelectedTeacherId] = useState<string>('t-sk');
   const [mappingClassFilter, setMappingClassFilter] = useState<string>('XII');
   const [showShortCodes, setShowShortCodes] = useState<boolean>(true);
-  const [groupPrimaryRows, setGroupPrimaryRows] = useState<boolean>(true);
   const [exportingDocx, setExportingDocx] = useState<boolean>(false);
 
-  // Add Teacher Form State
+  // Add Teacher Form State (with optional Class Teacher & quick Class assignment + feedback!)
   const [newTeacherName, setNewTeacherName] = useState('');
   const [newTeacherCode, setNewTeacherCode] = useState('');
   const [newTeacherSubject, setNewTeacherSubject] = useState('');
+  const [newTeacherCTClass, setNewTeacherCTClass] = useState('');
+  const [newTeacherClasses, setNewTeacherClasses] = useState<string[]>([]);
+  const [teacherStatusMsg, setTeacherStatusMsg] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
+
+  // Inline Edit Teacher State
+  const [editingTeacherId, setEditingTeacherId] = useState<string | null>(null);
+  const [editTName, setEditTName] = useState('');
+  const [editTCode, setEditTCode] = useState('');
+  const [editTSubject, setEditTSubject] = useState('');
 
   // Add Subject Mapping Form State
   const [newSubjName, setNewSubjName] = useState('');
@@ -165,7 +189,6 @@ export function TimetableMaker({ lang, onBack }: TimetableMakerProps) {
     [activeWings, teachers, classTeachers, mappings, preferences, rules, manualOverrides, seed]
   );
 
-  // Keep selected class & mapping class filter valid when wing changes
   const effectiveSelectedClass = result.activeClasses.includes(selectedClass)
     ? selectedClass
     : (result.activeClasses[0] ?? 'X');
@@ -176,7 +199,7 @@ export function TimetableMaker({ lang, onBack }: TimetableMakerProps) {
 
   const activeTeacher = teachers.find((t) => t.id === selectedTeacherId) ?? teachers[0];
 
-  // Toggle Wing Selection (always keep at least 1 wing active)
+  // Toggle Wing Selection
   const toggleWing = (wing: SchoolWing) => {
     setActiveWings((prev) => {
       if (prev.includes(wing)) {
@@ -186,33 +209,145 @@ export function TimetableMaker({ lang, onBack }: TimetableMakerProps) {
     });
   };
 
-  const applyWingPreset = (wings: SchoolWing[]) => {
+  const applyWingPreset = (wings: SchoolWing[], stream?: SeniorStream) => {
     setActiveWings(wings);
-    const firstCls = ALL_CLASS_META.find((c) => wings.includes(c.wing))?.id;
+    const nextStream = stream ?? rules.seniorStream;
+    if (stream) {
+      setRules((prev) => ({ ...prev, seniorStream: stream }));
+    }
+    const firstCls = ALL_CLASS_META.find((c) => {
+      if (!wings.includes(c.wing)) return false;
+      if (c.stream && nextStream !== 'both' && c.stream !== nextStream) return false;
+      return true;
+    })?.id;
     if (firstCls) {
       setSelectedClass(firstCls);
       setMappingClassFilter(firstCls);
     }
   };
 
-  // Add / Delete Teacher
-  const handleAddTeacher = () => {
+  // Add Teacher (works on Enter or Button click, deduplicates short codes, optionally maps CT & Classes right away!)
+  const handleAddTeacherSubmit = (e: FormEvent) => {
+    e.preventDefault();
     const trimmed = newTeacherName.trim();
-    if (!trimmed) return;
-    const code = (newTeacherCode.trim() || makeShortCode(trimmed)).toUpperCase().slice(0, 5);
+    if (!trimmed) {
+      setTeacherStatusMsg({
+        type: 'err',
+        text: isHi ? 'कृपया शिक्षक का नाम दर्ज करें।' : 'Please enter the teacher name.',
+      });
+      return;
+    }
+
+    const baseCode = (newTeacherCode.trim() || makeShortCode(trimmed)).toUpperCase().slice(0, 5);
+    const existingCodes = new Set(teachers.map((t) => t.shortCode.toUpperCase()));
+    let finalCode = baseCode;
+    let suffix = 2;
+    while (existingCodes.has(finalCode)) {
+      finalCode = `${baseCode.slice(0, 3)}${suffix++}`;
+    }
+
     const subj = newTeacherSubject.trim() || 'General';
-    const newId = `t-${Date.now()}`;
-    setTeachers((prev) => [
-      ...prev,
-      { id: newId, name: trimmed, shortCode: code, primarySubject: subj },
-    ]);
+    const newId = `t-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+    const newRecord: TeacherRecord = {
+      id: newId,
+      name: trimmed,
+      shortCode: finalCode,
+      primarySubject: subj,
+    };
+
+    // Insert at top so user sees the newly added teacher immediately
+    setTeachers((prev) => [newRecord, ...prev]);
+    setSelectedTeacherId(newId);
+
+    // Optional Class Teacher assignment
+    if (newTeacherCTClass) {
+      handleSetClassTeacher(newTeacherCTClass, newId);
+    }
+
+    // Optional instant subject-class mapping for selected classes
+    const classesToMap = new Set<string>(newTeacherClasses);
+    if (newTeacherCTClass) classesToMap.add(newTeacherCTClass);
+
+    if (classesToMap.size > 0 && newTeacherSubject.trim()) {
+      const targetClasses = new Set<string>();
+      classesToMap.forEach((cls) => {
+        getSyncedPrimaryClasses(cls, rules.primaryGroupMode).forEach((s) => targetClasses.add(s));
+      });
+
+      setMappings((prev) => {
+        const next = [...prev];
+        const subjLower = subj.toLowerCase();
+        targetClasses.forEach((cls) => {
+          const existingIdx = next.findIndex(
+            (m) =>
+              m.classId === cls &&
+              (m.subject.toLowerCase() === subjLower ||
+                m.subject.toLowerCase().includes(subjLower.slice(0, 4)))
+          );
+          if (existingIdx >= 0) {
+            next[existingIdx] = { ...next[existingIdx], teacherId: newId };
+          } else {
+            next.push({
+              id: `map-${Date.now()}-${cls}-${Math.random().toString(36).slice(2, 5)}`,
+              classId: cls,
+              subject: subj,
+              teacherId: newId,
+              daysLabel: '1-6',
+              periodsPerDay: 1,
+              category: inferSubjectCategory(subj, cls),
+              lockedPeriod: null,
+            });
+          }
+        });
+        return next;
+      });
+    }
+
+    setTeacherStatusMsg({
+      type: 'ok',
+      text: isHi
+        ? `शिक्षक "${trimmed}" (${finalCode}) जोड़ा गया${
+            classesToMap.size > 0 ? ` व ${Array.from(classesToMap).join(', ')} में मैप किया गया` : ''
+          }।`
+        : `Added "${trimmed}" (${finalCode})${
+            classesToMap.size > 0 ? ` and mapped to ${Array.from(classesToMap).join(', ')}` : ''
+          }.`,
+    });
+
     setNewTeacherName('');
     setNewTeacherCode('');
     setNewTeacherSubject('');
+    setNewTeacherCTClass('');
+    setNewTeacherClasses([]);
+  };
+
+  const startEditTeacher = (t: TeacherRecord) => {
+    setEditingTeacherId(t.id);
+    setEditTName(t.name);
+    setEditTCode(t.shortCode);
+    setEditTSubject(t.primarySubject);
+  };
+
+  const saveEditTeacher = (id: string) => {
+    const trimmed = editTName.trim();
+    if (!trimmed) return;
+    const code = (editTCode.trim() || makeShortCode(trimmed)).toUpperCase().slice(0, 5);
+    const subj = editTSubject.trim() || 'General';
+    setTeachers((prev) =>
+      prev.map((t) =>
+        t.id === id ? { ...t, name: trimmed, shortCode: code, primarySubject: subj } : t
+      )
+    );
+    setEditingTeacherId(null);
+    setTeacherStatusMsg({
+      type: 'ok',
+      text: isHi ? `शिक्षक "${trimmed}" (${code}) अपडेट किया गया।` : `Updated "${trimmed}" (${code}).`,
+    });
   };
 
   const handleDeleteTeacher = (id: string) => {
     if (teachers.length <= 1) return;
+    const removed = teachers.find((t) => t.id === id);
     const fallbackId = teachers.find((t) => t.id !== id)?.id ?? '';
     setTeachers((prev) => prev.filter((t) => t.id !== id));
     setClassTeachers((prev) => {
@@ -233,11 +368,18 @@ export function TimetableMaker({ lang, onBack }: TimetableMakerProps) {
     if (selectedTeacherId === id && fallbackId) {
       setSelectedTeacherId(fallbackId);
     }
+    if (removed) {
+      setTeacherStatusMsg({
+        type: 'ok',
+        text: isHi ? `शिक्षक "${removed.name}" हटाया गया।` : `Removed "${removed.name}".`,
+      });
+    }
   };
 
   const handleImportFromLocalDb = () => {
     if (dbEmployees.length === 0) return;
     if (schoolProfile.schoolName) setSchoolName(schoolProfile.schoolName);
+    if (schoolProfile.peeoName) setPeeoName(schoolProfile.peeoName);
     if (schoolProfile.udiseCode) setUdiseCode(schoolProfile.udiseCode);
     const imported: TeacherRecord[] = dbEmployees.map((emp, idx) => ({
       id: `db-tr-${emp.id || idx}`,
@@ -249,7 +391,6 @@ export function TimetableMaker({ lang, onBack }: TimetableMakerProps) {
     setTeachers(imported);
     if (imported[0]) setSelectedTeacherId(imported[0].id);
 
-    // Smartly assign imported teachers to active class teachers & mappings
     const nextCT: Record<string, string> = {};
     result.activeClasses.forEach((cls, idx) => {
       nextCT[cls] = imported[idx % imported.length].id;
@@ -258,9 +399,8 @@ export function TimetableMaker({ lang, onBack }: TimetableMakerProps) {
 
     setMappings((prev) =>
       prev.map((m, idx) => {
-        const matched = imported.find(
-          (t) =>
-            t.primarySubject.toLowerCase().includes(m.subject.toLowerCase().slice(0, 4))
+        const matched = imported.find((t) =>
+          t.primarySubject.toLowerCase().includes(m.subject.toLowerCase().slice(0, 4))
         );
         const primary = matched ?? imported[idx % imported.length];
         const secondary = m.secondaryTeacherId
@@ -273,30 +413,24 @@ export function TimetableMaker({ lang, onBack }: TimetableMakerProps) {
         };
       })
     );
-  };
-
-  // Sync Class Teacher assignment for 1-2 & 3-5 groups if enabled
-  const handleSetClassTeacher = (classId: string, teacherId: string) => {
-    setClassTeachers((prev) => {
-      const next = { ...prev, [classId]: teacherId };
-      if (rules.syncClass1And2 && ['I', 'II'].includes(classId)) {
-        next.I = teacherId;
-        next.II = teacherId;
-      }
-      if (rules.syncClass3To5 && ['III', 'IV', 'V'].includes(classId)) {
-        next.III = teacherId;
-        next.IV = teacherId;
-        next.V = teacherId;
-      }
-      return next;
+    setTeacherStatusMsg({
+      type: 'ok',
+      text: isHi
+        ? `लोकल डेटाबेस से ${imported.length} शिक्षक लोड किए गए।`
+        : `Loaded ${imported.length} staff members from Local DB.`,
     });
   };
 
-  // Helper to sync Primary 1-2 or 3-5 mappings when edited
-  const getSyncedTargets = (classId: string): string[] => {
-    if (rules.syncClass1And2 && ['I', 'II'].includes(classId)) return ['I', 'II'];
-    if (rules.syncClass3To5 && ['III', 'IV', 'V'].includes(classId)) return ['III', 'IV', 'V'];
-    return [classId];
+  // Sync Class Teacher assignment for active primary group mode
+  const handleSetClassTeacher = (classId: string, teacherId: string) => {
+    const synced = getSyncedPrimaryClasses(classId, rules.primaryGroupMode);
+    setClassTeachers((prev) => {
+      const next = { ...prev };
+      synced.forEach((cls) => {
+        next[cls] = teacherId;
+      });
+      return next;
+    });
   };
 
   const handleUpdateMapping = (
@@ -306,13 +440,10 @@ export function TimetableMaker({ lang, onBack }: TimetableMakerProps) {
     setMappings((prev) => {
       const target = prev.find((m) => m.id === mappingId);
       if (!target) return prev;
-      const syncedClasses = getSyncedTargets(target.classId);
+      const syncedClasses = getSyncedPrimaryClasses(target.classId, rules.primaryGroupMode);
 
       return prev.map((m) => {
-        if (m.id === mappingId) {
-          return { ...m, ...patch };
-        }
-        // Mirror edit to sibling class in 1-2 or 3-5 group for matching subject
+        if (m.id === mappingId) return { ...m, ...patch };
         if (
           syncedClasses.length > 1 &&
           syncedClasses.includes(m.classId) &&
@@ -330,14 +461,17 @@ export function TimetableMaker({ lang, onBack }: TimetableMakerProps) {
     const tid = newSubjTeacherId || teachers[0]?.id;
     if (!subj || !tid) return;
 
-    const targets = getSyncedTargets(effectiveMappingClass);
+    const targets = getSyncedPrimaryClasses(effectiveMappingClass, rules.primaryGroupMode);
     const created: ClassSubjectMapping[] = targets.map((cls, idx) => ({
       id: `map-${Date.now()}-${idx}`,
       classId: cls,
       subject: subj,
       teacherId: tid,
       secondaryTeacherId: newSubjSecondTeacherId || undefined,
-      secondarySubject: newSubjIsParallel ? newSubjSecondName.trim() || 'Economics' : undefined,
+      secondarySubject: newSubjIsParallel
+        ? newSubjSecondName.trim() ||
+          (cls.includes('Sci') ? 'Biology' : 'Economics')
+        : undefined,
       isParallel: newSubjIsParallel,
       daysLabel: newSubjDays.trim() || '1-6',
       periodsPerDay: newSubjPeriods,
@@ -358,7 +492,7 @@ export function TimetableMaker({ lang, onBack }: TimetableMakerProps) {
     setMappings((prev) => {
       const target = prev.find((m) => m.id === mappingId);
       if (!target) return prev;
-      const syncedClasses = getSyncedTargets(target.classId);
+      const syncedClasses = getSyncedPrimaryClasses(target.classId, rules.primaryGroupMode);
       return prev.filter((m) => {
         if (m.id === mappingId) return false;
         if (
@@ -373,7 +507,6 @@ export function TimetableMaker({ lang, onBack }: TimetableMakerProps) {
     });
   };
 
-  // Add / Delete Period Preference Rule
   const handleAddPreference = () => {
     const tid = prefTeacherId || teachers[0]?.id;
     if (!tid) return;
@@ -393,7 +526,6 @@ export function TimetableMaker({ lang, onBack }: TimetableMakerProps) {
     setPreferences((prev) => prev.filter((p) => p.id !== id));
   };
 
-  // Cell Quick-Edit Override Save / Clear
   const handleSaveCellOverride = () => {
     if (!editingCell) return;
     const t1 = teachers.find((t) => t.id === editingCell.teacherId);
@@ -420,7 +552,7 @@ export function TimetableMaker({ lang, onBack }: TimetableMakerProps) {
       isManualOverride: true,
     };
 
-    const targets = getSyncedTargets(editingCell.classId);
+    const targets = getSyncedPrimaryClasses(editingCell.classId, rules.primaryGroupMode);
     setManualOverrides((prev) => {
       const next = { ...prev };
       targets.forEach((cls) => {
@@ -432,7 +564,7 @@ export function TimetableMaker({ lang, onBack }: TimetableMakerProps) {
   };
 
   const handleClearCellOverride = (classId: string, pIdx: number) => {
-    const targets = getSyncedTargets(classId);
+    const targets = getSyncedPrimaryClasses(classId, rules.primaryGroupMode);
     setManualOverrides((prev) => {
       const next = { ...prev };
       targets.forEach((cls) => {
@@ -452,45 +584,13 @@ export function TimetableMaker({ lang, onBack }: TimetableMakerProps) {
     setRules(DEFAULT_RULE_CONFIG);
     setManualOverrides({});
     setSeed(0);
+    setTeacherStatusMsg(null);
   };
 
-  // Rows to render for School-Wise Master Table (grouped I-II / III-V or expanded I..V)
-  const schoolDisplayRows = useMemo(() => {
-    const rows: Array<{ label: string; classId: string; badge?: string }> = [];
-    const seen = new Set<string>();
-    for (const cls of result.activeClasses) {
-      if (seen.has(cls)) continue;
-      if (
-        groupPrimaryRows &&
-        rules.syncClass3To5 &&
-        ['V', 'IV', 'III'].includes(cls) &&
-        result.activeClasses.includes('III') &&
-        result.activeClasses.includes('IV') &&
-        result.activeClasses.includes('V')
-      ) {
-        rows.push({ label: 'III–V', classId: 'III', badge: isHi ? 'समान' : 'Same' });
-        seen.add('III');
-        seen.add('IV');
-        seen.add('V');
-        continue;
-      }
-      if (
-        groupPrimaryRows &&
-        rules.syncClass1And2 &&
-        ['II', 'I'].includes(cls) &&
-        result.activeClasses.includes('I') &&
-        result.activeClasses.includes('II')
-      ) {
-        rows.push({ label: 'I–II', classId: 'I', badge: isHi ? 'समान' : 'Same' });
-        seen.add('I');
-        seen.add('II');
-        continue;
-      }
-      rows.push({ label: cls, classId: cls });
-      seen.add(cls);
-    }
-    return rows;
-  }, [result.activeClasses, groupPrimaryRows, rules.syncClass1And2, rules.syncClass3To5, isHi]);
+  const schoolDisplayRows = useMemo(
+    () => getSchoolDisplayRows(result.activeClasses, rules.primaryGroupMode, isHi),
+    [result.activeClasses, rules.primaryGroupMode, isHi]
+  );
 
   const formatCellTeacher = (cell: TimetableCell) => {
     if (showShortCodes) {
@@ -503,24 +603,19 @@ export function TimetableMaker({ lang, onBack }: TimetableMakerProps) {
       : cell.teacherName;
   };
 
-  // Build PDF / CSV export payload (ALWAYS with School Name above!)
+  // Build PDF / Print / CSV payload (with School Name + PEEO Name above, NO Rule Tag, NO Pre-Recess!)
   const buildExportPayload = () => {
     const legendNote = `${isHi ? 'शिक्षक कोड' : 'Staff Codes'}: ${teachers
       .map((t) => `${t.shortCode}=${t.name}`)
       .join(' | ')}`;
+    const peeoSegment = peeoName.trim()
+      ? ` · ${isHi ? 'पीईईओ' : 'PEEO'}: ${peeoName.trim()}`
+      : '';
 
     if (viewMode === 'school') {
       const columns = [
         isHi ? 'कक्षा \\ कालांश' : 'CLASS \\ PERIOD',
-        ...Array.from({ length: 8 }, (_, i) =>
-          i === 0
-            ? isHi
-              ? '1 (कक्षाध्यापक)'
-              : '1 (Class Tr)'
-            : i + 1 === rules.recessAfter
-              ? `${i + 1} (${isHi ? 'मध्यांतर पूर्व' : 'Pre-Recess'})`
-              : `${i + 1}`
-        ),
+        ...Array.from({ length: 8 }, (_, i) => `${i + 1}\n${rules.periodTimings[i] || ''}`),
       ];
       const rows = schoolDisplayRows.map(({ label, classId }) => [
         label,
@@ -531,16 +626,11 @@ export function TimetableMaker({ lang, onBack }: TimetableMakerProps) {
       return {
         title: schoolName,
         subtitle: isHi
-          ? `विद्यालय मास्टर समय-सारणी (8 कालांश) · सत्र ${session}${udiseCode ? ` · UDISE: ${udiseCode}` : ''}`
-          : `School-Wise Master Time Table (8 Periods) · Session ${session}${udiseCode ? ` · UDISE: ${udiseCode}` : ''}`,
+          ? `विद्यालय मास्टर समय-सारणी (8 कालांश)${peeoSegment} · सत्र ${session}`
+          : `School Master Time Table (8 Periods)${peeoSegment} · Session ${session}`,
         columns,
         rows,
-        notes: [
-          legendNote,
-          isHi
-            ? 'नियम: प्रथम कालांश कक्षाध्यापक, कठिन विषय (अंग्रेज़ी/गणित/विज्ञान) मध्यांतर पूर्व, कक्षा 11-12 राजनीति विज्ञान/अर्थशास्त्र समानांतर, कक्षा 1-8 अंतिम 2 कालांश ORF व Remedial।'
-            : 'Rules: Period 1 Class Teacher, Hard Subjects (English/Maths/Science) pre-recess, XI-XII Pol.Sci/Economics parallel, ORF & Remedial in P7-P8.',
-        ],
+        notes: [legendNote],
         orientation: 'landscape' as const,
         fileName: `school-master-timetable-${session}.pdf`,
       };
@@ -554,10 +644,9 @@ export function TimetableMaker({ lang, onBack }: TimetableMakerProps) {
         isHi ? 'विषय' : 'Subject',
         isHi ? 'दिवस' : 'Days',
         isHi ? 'शिक्षक' : 'Teacher',
-        isHi ? 'श्रेणी' : 'Rule Tag',
       ];
       const rows = (result.grid[effectiveSelectedClass] ?? []).map((cell, idx) => [
-        `P${idx + 1}${idx + 1 === rules.recessAfter ? (isHi ? ' (मध्यांतर पूर्व)' : ' (Pre-Recess)') : ''}`,
+        `P${idx + 1}`,
         rules.periodTimings[idx] ?? '—',
         cell ? cell.subject : 'Free',
         cell ? cell.daysLabel : '—',
@@ -566,29 +655,12 @@ export function TimetableMaker({ lang, onBack }: TimetableMakerProps) {
             ? `${cell.teacherName} (${cell.teacherCode}) / ${cell.secondaryTeacherName} (${cell.secondaryTeacherCode})`
             : `${cell.teacherName} (${cell.teacherCode})`
           : '—',
-        cell?.isClassTeacherSlot
-          ? isHi
-            ? 'कक्षाध्यापक (P1)'
-            : 'Class Teacher (P1)'
-          : cell?.isParallel
-            ? isHi
-              ? 'समानांतर'
-              : 'Parallel'
-            : cell?.category === 'hard'
-              ? isHi
-                ? 'कठिन (प्रथम वरीयता)'
-                : 'Hard (Priority)'
-              : cell?.category === 'orf-remedial'
-                ? 'ORF / Remedial'
-                : isHi
-                  ? 'नियमित'
-                  : 'Regular',
       ]);
       return {
         title: schoolName,
         subtitle: isHi
-          ? `कक्षा-वार समय-सारणी — कक्षा ${effectiveSelectedClass} · कक्षाध्यापक: ${ct ? ct.name : '—'} · सत्र ${session}`
-          : `Class-Wise Time Table — Class ${effectiveSelectedClass} · Class Teacher: ${ct ? ct.name : '—'} · Session ${session}`,
+          ? `कक्षा-वार समय-सारणी — कक्षा ${effectiveSelectedClass}${peeoSegment} · कक्षाध्यापक: ${ct ? ct.name : '—'}`
+          : `Class-Wise Time Table — Class ${effectiveSelectedClass}${peeoSegment} · Class Teacher: ${ct ? ct.name : '—'}`,
         columns,
         rows,
         notes: [legendNote],
@@ -625,8 +697,8 @@ export function TimetableMaker({ lang, onBack }: TimetableMakerProps) {
     return {
       title: schoolName,
       subtitle: isHi
-        ? `शिक्षक-वार समय-सारणी एवं कार्यभार (8 कालांश) · सत्र ${session}`
-        : `Teacher-Wise Master Schedule & Workload (8 Periods) · Session ${session}`,
+        ? `शिक्षक-वार समय-सारणी एवं कार्यभार (8 कालांश)${peeoSegment} · सत्र ${session}`
+        : `Teacher-Wise Master Schedule (8 Periods)${peeoSegment} · Session ${session}`,
       columns,
       rows,
       notes: [legendNote],
@@ -635,50 +707,50 @@ export function TimetableMaker({ lang, onBack }: TimetableMakerProps) {
     };
   };
 
+  const buildMetaRows = () => [
+    { label: isHi ? 'विद्यालय का नाम' : 'School Name', value: schoolName },
+    ...(peeoName.trim() ? [{ label: isHi ? 'पीईईओ (PEEO)' : 'PEEO Name', value: peeoName.trim() }] : []),
+    { label: isHi ? 'सत्र' : 'Session', value: session },
+    ...(udiseCode.trim() ? [{ label: 'UDISE', value: udiseCode.trim() }] : []),
+    ...(blockDistrict.trim() ? [{ label: isHi ? 'ब्लॉक / जिला' : 'Block / District', value: blockDistrict.trim() }] : []),
+  ];
+
   const handleExportPdf = () => {
     const payload = buildExportPayload();
     exportTablePdf({
       title: payload.title,
       subtitle: payload.subtitle,
-      metaRows: [
-        { label: isHi ? 'विद्यालय का नाम' : 'School Name', value: schoolName },
-        { label: isHi ? 'सत्र' : 'Session', value: session },
-        ...(udiseCode ? [{ label: 'UDISE', value: udiseCode }] : []),
-        {
-          label: isHi ? 'कक्षा स्तर' : 'School Wings',
-          value: activeWings.join(', '),
-        },
-      ],
+      metaRows: buildMetaRows(),
       columns: payload.columns,
       rows: payload.rows,
       notes: payload.notes,
       signatures: isHi
-        ? ['समय-सारणी प्रभारी', 'प्रधानाचार्य / पीईईओ (PEEO)']
-        : ['Timetable In-charge', 'Principal / PEEO'],
+        ? ['समय-सारणी प्रभारी', `प्रधानाचार्य / पीईईओ (${peeoName || 'PEEO'})`]
+        : ['Timetable In-charge', `Principal / PEEO (${peeoName || 'PEEO'})`],
       orientation: payload.orientation,
       fileName: payload.fileName,
       lang,
     });
   };
 
+  // Direct Native Print (prints crisp A4 sheet immediately without blank-iframe issues!)
   const handlePrintSheet = () => {
     const payload = buildExportPayload();
-    printBilingualPdfSheet({
-      title: payload.title,
-      subtitle: payload.subtitle,
-      metaRows: [
-        { label: isHi ? 'विद्यालय' : 'School', value: schoolName },
-        { label: isHi ? 'सत्र' : 'Session', value: session },
-      ],
-      columns: payload.columns,
-      rows: payload.rows,
-      notes: payload.notes,
-      signatures: isHi
-        ? ['समय-सारणी प्रभारी', 'प्रधानाचार्य / पीईईओ']
-        : ['Timetable In-charge', 'Principal / PEEO'],
-      orientation: payload.orientation,
-      lang,
-    });
+    printNativeBilingualPdf(
+      {
+        title: payload.title,
+        subtitle: payload.subtitle,
+        metaRows: buildMetaRows(),
+        columns: payload.columns,
+        rows: payload.rows,
+        notes: payload.notes,
+        signatures: isHi
+          ? ['समय-सारणी प्रभारी', `प्रधानाचार्य / पीईईओ (${peeoName || 'PEEO'})`]
+          : ['Timetable In-charge', `Principal / PEEO (${peeoName || 'PEEO'})`],
+        orientation: payload.orientation,
+      },
+      lang
+    );
   };
 
   const handleExportDocx = async (mode: 'school' | 'class' | 'teacher' | 'all') => {
@@ -686,6 +758,7 @@ export function TimetableMaker({ lang, onBack }: TimetableMakerProps) {
     try {
       await exportTimetableDocx({
         schoolName,
+        peeoName,
         session,
         udiseCode,
         blockDistrict,
@@ -706,7 +779,7 @@ export function TimetableMaker({ lang, onBack }: TimetableMakerProps) {
   const handleExportCsv = () => {
     const payload = buildExportPayload();
     exportCsvFile(
-      payload.columns,
+      payload.columns.map((c) => c.replace(/\n/g, ' ')),
       payload.rows.map((r) => r.map((c) => String(c).replace(/\n/g, ' | '))),
       payload.fileName.replace('.pdf', '.csv')
     );
@@ -720,7 +793,7 @@ export function TimetableMaker({ lang, onBack }: TimetableMakerProps) {
   const currentMappingWing: SchoolWing =
     ALL_CLASS_META.find((c) => c.id === effectiveMappingClass)?.wing ?? '9-12';
 
-  const cellCategoryBadge = (cell: TimetableCell) => {
+  const cellCategoryStyle = (cell: TimetableCell) => {
     if (cell.isClassTeacherSlot) {
       return 'bg-emerald-50/90 dark:bg-emerald-950/35 border-l-2 border-l-emerald-500';
     }
@@ -758,13 +831,13 @@ export function TimetableMaker({ lang, onBack }: TimetableMakerProps) {
                 : 'Rajasthan School 8-Period Timetable Maker'}
             </h1>
             <span className="rounded-md border border-white/20 bg-white/10 px-2 py-0.5 font-mono-tabular text-[11px] font-semibold text-white">
-              PDF + DOCX
+              PDF + DOCX + PRINT
             </span>
           </div>
           <p className="mt-1 text-xs text-[var(--banner-subtitle)] sm:text-sm">
             {isHi
-              ? '1. कक्षाध्यापक मैपिंग · 2. विषय-कक्षा-शिक्षक मैपिंग · 3. कालांश वरीयता · कक्षा 1–5 (1–2, 3–5 समान), 6–8, 9–12 (Pol.Sci/Eco समानांतर)'
-              : '1. Class Teacher Mapping · 2. Subject & Class Mapping · 3. Period Preferences · Wings 1–5 (1–2 & 3–5 Same), 6–8, 9–12 (Parallel Pol.Sci/Eco)'}
+              ? '1. कक्षाध्यापक मैपिंग · 2. विषय-कक्षा-शिक्षक मैपिंग · 3. कालांश वरीयता · 1–5 (1/2-3/4-5), 6–8, 9–10 व 11–12 (कला / विज्ञान)'
+              : '1. Class Teacher Mapping · 2. Subject & Class Mapping · 3. Period Preferences · 1–5 (1/2-3/4-5), 6–8, 9–10 & 11–12 (Arts / Science)'}
           </p>
         </div>
 
@@ -799,11 +872,11 @@ export function TimetableMaker({ lang, onBack }: TimetableMakerProps) {
           <button
             type="button"
             onClick={handlePrintSheet}
-            title={isHi ? 'प्रिंट' : 'Print Preview'}
-            aria-label="Print Sheet"
-            className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-white/15 bg-white/10 text-white hover:bg-white/20"
+            title={isHi ? 'सीधा प्रिंट करें (A4)' : 'Direct Print (A4)'}
+            className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-emerald-300/45 bg-emerald-500/25 px-3 text-xs font-bold text-white hover:bg-emerald-500/35"
           >
             <Printer className="h-4 w-4" />
+            <span>{isHi ? 'प्रिंट' : 'Print'}</span>
           </button>
           <button
             type="button"
@@ -812,17 +885,17 @@ export function TimetableMaker({ lang, onBack }: TimetableMakerProps) {
             className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-sky-300/40 bg-sky-400/20 px-3.5 text-xs font-bold text-white transition-colors hover:bg-sky-400/30 disabled:opacity-50"
           >
             <FileText className="h-4 w-4" />
-            <span>{isHi ? 'DOCX (एडिटेबल)' : 'DOCX (Editable)'}</span>
+            <span>{isHi ? 'DOCX' : 'DOCX'}</span>
           </button>
           <button
             type="button"
             disabled={exportingDocx}
             onClick={() => handleExportDocx('all')}
             title={isHi ? 'विद्यालय + कक्षा + शिक्षक संपूर्ण DOCX' : 'Download Complete School + Class + Teacher Pack (.docx)'}
-            className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-emerald-300/40 bg-emerald-400/20 px-3 text-xs font-bold text-white transition-colors hover:bg-emerald-400/30 disabled:opacity-50"
+            className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-white/20 bg-white/12 px-3 text-xs font-bold text-white transition-colors hover:bg-white/20 disabled:opacity-50"
           >
             <Layers className="h-3.5 w-3.5" />
-            <span>{isHi ? 'ऑल-इन-वन DOCX' : 'All DOCX'}</span>
+            <span>{isHi ? 'ऑल DOCX' : 'All DOCX'}</span>
           </button>
           <button
             type="button"
@@ -835,12 +908,12 @@ export function TimetableMaker({ lang, onBack }: TimetableMakerProps) {
         </div>
       </div>
 
-      {/* School Name, UDISE & Wing Selector Bar (School Name appears above every timetable & export) */}
+      {/* School Name, PEEO Name, UDISE, Wings, 11-12 Stream & 1-5 Grouping Controls */}
       <section className="mt-5 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 shadow-[var(--tile-shadow)] sm:p-5">
         <div className="grid grid-cols-1 gap-3 md:grid-cols-12">
-          <div className="md:col-span-5">
+          <div className="md:col-span-4">
             <label className="mb-1 block text-[11px] font-bold uppercase tracking-wide text-[var(--text-muted)]">
-              {isHi ? 'विद्यालय का नाम (प्रत्येक PDF व DOCX के ऊपर प्रदर्शित)' : 'School Name (Shown Above Every Table, PDF & DOCX)'}
+              {isHi ? 'विद्यालय का नाम (शीर्षक में प्रदर्शित)' : 'School Name (Header Above Table)'}
             </label>
             <input
               type="text"
@@ -850,7 +923,19 @@ export function TimetableMaker({ lang, onBack }: TimetableMakerProps) {
               className="h-10 w-full rounded-xl border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3.5 text-sm font-bold text-[var(--text-primary)] focus:border-[var(--accent-primary)] focus:outline-none"
             />
           </div>
-          <div className="md:col-span-2">
+          <div className="md:col-span-3">
+            <label className="mb-1 block text-[11px] font-bold uppercase tracking-wide text-[var(--text-muted)]">
+              {isHi ? 'पीईईओ का नाम (PEEO Header)' : 'PEEO Name (Shown in Header)'}
+            </label>
+            <input
+              type="text"
+              value={peeoName}
+              onChange={(e) => setPeeoName(e.target.value)}
+              placeholder={isHi ? 'पीईईओ का नाम दर्ज करें' : 'Enter PEEO Name'}
+              className="h-10 w-full rounded-xl border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3 text-xs font-semibold text-[var(--text-primary)] focus:border-[var(--accent-primary)] focus:outline-none"
+            />
+          </div>
+          <div className="md:col-span-1">
             <label className="mb-1 block text-[11px] font-bold uppercase tracking-wide text-[var(--text-muted)]">
               {isHi ? 'सत्र' : 'Session'}
             </label>
@@ -858,7 +943,7 @@ export function TimetableMaker({ lang, onBack }: TimetableMakerProps) {
               type="text"
               value={session}
               onChange={(e) => setSession(e.target.value)}
-              className="h-10 w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 font-mono-tabular text-xs font-semibold text-[var(--text-primary)]"
+              className="h-10 w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2.5 font-mono-tabular text-xs font-semibold text-[var(--text-primary)]"
             />
           </div>
           <div className="md:col-span-2">
@@ -873,7 +958,7 @@ export function TimetableMaker({ lang, onBack }: TimetableMakerProps) {
               className="h-10 w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 font-mono-tabular text-xs text-[var(--text-primary)]"
             />
           </div>
-          <div className="md:col-span-3">
+          <div className="md:col-span-2">
             <label className="mb-1 block text-[11px] font-bold uppercase tracking-wide text-[var(--text-muted)]">
               {isHi ? 'ब्लॉक / जिला' : 'Block / District'}
             </label>
@@ -887,17 +972,17 @@ export function TimetableMaker({ lang, onBack }: TimetableMakerProps) {
           </div>
         </div>
 
-        {/* School Level / Wing Controls: 1-5, 6-8, 9-12, All */}
+        {/* School Wings + 11-12 Stream (Arts / Science / Both) + 1-5 Grouping (1 / 2-3 / 4-5) */}
         <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border-subtle)] pt-3.5">
           <div className="flex flex-wrap items-center gap-2">
             <span className="text-xs font-bold text-[var(--text-secondary)]">
-              {isHi ? 'विद्यालय स्तर चुनें:' : 'School Wings:'}
+              {isHi ? 'विद्यालय स्तर:' : 'Wings:'}
             </span>
             {(
               [
-                { id: '1-5' as SchoolWing, en: '1–5 (Primary)', hi: '1–5 (प्राथमिक)' },
-                { id: '6-8' as SchoolWing, en: '6–8 (Upper Primary)', hi: '6–8 (उच्च प्राथमिक)' },
-                { id: '9-12' as SchoolWing, en: '9–12 (Sec / Sr.Sec)', hi: '9–12 (माध्यमिक/उ.मा.)' },
+                { id: '1-5' as SchoolWing, en: '1–5', hi: '1–5' },
+                { id: '6-8' as SchoolWing, en: '6–8', hi: '6–8' },
+                { id: '9-12' as SchoolWing, en: '9–12', hi: '9–12' },
               ]
             ).map((w) => {
               const on = activeWings.includes(w.id);
@@ -906,7 +991,7 @@ export function TimetableMaker({ lang, onBack }: TimetableMakerProps) {
                   key={w.id}
                   type="button"
                   onClick={() => toggleWing(w.id)}
-                  className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors ${
+                  className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-1.5 text-xs font-bold transition-colors ${
                     on
                       ? 'border-[var(--accent-primary)] bg-[var(--accent-primary)] text-white dark:text-slate-950'
                       : 'border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-[var(--text-secondary)] hover:border-[var(--accent-primary)]'
@@ -917,31 +1002,80 @@ export function TimetableMaker({ lang, onBack }: TimetableMakerProps) {
                 </button>
               );
             })}
+            <button
+              type="button"
+              onClick={() => applyWingPreset(['1-5', '6-8', '9-12'])}
+              className="rounded-md border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2 py-1 text-[11px] font-semibold text-[var(--text-secondary)] hover:border-[var(--accent-primary)]"
+            >
+              {isHi ? 'सभी (1–12)' : 'All (1–12)'}
+            </button>
           </div>
 
-          <div className="flex flex-wrap items-center gap-1.5">
-            <span className="text-[11px] font-medium text-[var(--text-muted)]">
-              {isHi ? 'त्वरित प्रीसेट:' : 'Presets:'}
-            </span>
-            {(
-              [
-                { label: isHi ? 'संपूर्ण 1–12' : 'All (1–12)', wings: ['1-5', '6-8', '9-12'] as SchoolWing[] },
-                { label: '1–5', wings: ['1-5'] as SchoolWing[] },
-                { label: '6–8', wings: ['6-8'] as SchoolWing[] },
-                { label: '9–12', wings: ['9-12'] as SchoolWing[] },
-                { label: '6–12', wings: ['6-8', '9-12'] as SchoolWing[] },
-              ]
-            ).map((p) => (
-              <button
-                key={p.label}
-                type="button"
-                onClick={() => applyWingPreset(p.wings)}
-                className="rounded-md border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2.5 py-1 text-[11px] font-semibold text-[var(--text-secondary)] hover:border-[var(--accent-primary)] hover:text-[var(--accent-primary)]"
-              >
-                {p.label}
-              </button>
-            ))}
-          </div>
+          {/* 11-12 Stream Switcher: Arts / Science / Both */}
+          {activeWings.includes('9-12') && (
+            <div className="flex flex-wrap items-center gap-1.5">
+              <span className="text-xs font-bold text-[var(--text-secondary)]">
+                {isHi ? '11–12 संकाय:' : '11–12 Stream:'}
+              </span>
+              {(
+                [
+                  { id: 'arts' as SeniorStream, en: 'Arts', hi: 'कला (Arts)' },
+                  { id: 'science' as SeniorStream, en: 'Science', hi: 'विज्ञान (Science)' },
+                  { id: 'both' as SeniorStream, en: 'Arts + Science', hi: 'कला + विज्ञान' },
+                ]
+              ).map((st) => {
+                const active = rules.seniorStream === st.id;
+                return (
+                  <button
+                    key={st.id}
+                    type="button"
+                    onClick={() => applyWingPreset(activeWings, st.id)}
+                    className={`rounded-lg border px-2.5 py-1 text-xs font-bold transition-colors ${
+                      active
+                        ? 'border-sky-600 bg-sky-600 text-white'
+                        : 'border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-[var(--text-secondary)] hover:border-sky-500'
+                    }`}
+                  >
+                    {isHi ? st.hi : st.en}
+                  </button>
+                );
+              })}
+            </div>
+          )}
+
+          {/* 1-5 Primary Grouping Mode: 1 / 2-3 / 4-5 | 1-2 & 3-5 | Separate */}
+          {activeWings.includes('1-5') && (
+            <div className="flex flex-wrap items-center gap-1.5">
+              <span className="text-xs font-bold text-[var(--text-secondary)]">
+                {isHi ? '1–5 समूह:' : '1–5 Group:'}
+              </span>
+              {(
+                [
+                  { id: '1_23_45' as PrimaryGroupMode, label: '1 / 2–3 / 4–5' },
+                  { id: '12_35' as PrimaryGroupMode, label: '1–2 / 3–5' },
+                  { id: 'individual' as PrimaryGroupMode, label: '1,2,3,4,5' },
+                ]
+              ).map((gm) => {
+                const active = rules.primaryGroupMode === gm.id;
+                return (
+                  <button
+                    key={gm.id}
+                    type="button"
+                    onClick={() =>
+                      setRules((prev) => ({ ...prev, primaryGroupMode: gm.id }))
+                    }
+                    className={`rounded-lg border px-2.5 py-1 font-mono-tabular text-[11px] font-bold transition-colors ${
+                      active
+                        ? 'border-amber-600 bg-amber-500 text-slate-950'
+                        : 'border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-[var(--text-secondary)] hover:border-amber-500'
+                    }`}
+                  >
+                    {gm.label}
+                  </button>
+                );
+              })}
+            </div>
+          )}
         </div>
       </section>
 
@@ -958,21 +1092,24 @@ export function TimetableMaker({ lang, onBack }: TimetableMakerProps) {
         </div>
         <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3.5 shadow-[var(--tile-shadow)]">
           <p className="text-[11px] font-medium text-[var(--text-muted)]">
-            {isHi ? 'कठिन विषय मध्यांतर पूर्व' : 'Hard Subjects First'}
+            {isHi ? 'कठिन विषय प्रथम वरीयता' : 'Hard Subjects Early'}
           </p>
           <p className="mt-1 font-mono-tabular text-lg font-bold text-[var(--accent-primary)]">
             {result.stats.hardPreRecessPct}%
-            <span className="ml-1.5 text-[11px] font-normal text-[var(--text-muted)]">
-              ({result.stats.hardPreRecess}/{result.stats.hardTotal})
-            </span>
           </p>
         </div>
         <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3.5 shadow-[var(--tile-shadow)]">
           <p className="text-[11px] font-medium text-[var(--text-muted)]">
-            {isHi ? 'Pol.Sci / Eco. समानांतर' : 'Pol.Sci / Eco Parallel'}
+            {rules.seniorStream === 'science'
+              ? isHi
+                ? 'Maths / Biology समानांतर'
+                : 'Maths / Bio Parallel'
+              : isHi
+                ? 'समानांतर (Pol/Eco · Math/Bio)'
+                : 'Parallel Electives (11–12)'}
           </p>
           <p className="mt-1 font-mono-tabular text-lg font-bold text-sky-600 dark:text-sky-400">
-            {result.stats.parallelPolEcoSynced}{' '}
+            {result.stats.parallelSynced}{' '}
             <span className="text-xs font-normal text-[var(--text-muted)]">
               {isHi ? 'कालांश' : 'slots'}
             </span>
@@ -1004,7 +1141,6 @@ export function TimetableMaker({ lang, onBack }: TimetableMakerProps) {
 
       {/* ================================================================= */}
       {/* 3-COMPONENT CONFIGURATION STUDIO                                  */}
-      {/* 1. Class Teacher Mapping | 2. Subject & Class | 3. Preferences    */}
       {/* ================================================================= */}
       <section className="mt-6 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 shadow-[var(--tile-shadow)] sm:p-5">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-subtle)] pb-4">
@@ -1066,83 +1202,212 @@ export function TimetableMaker({ lang, onBack }: TimetableMakerProps) {
           </button>
         </div>
 
-        {/* TAB 1: CLASS TEACHER MAPPING + ADD / DELETE TEACHERS */}
+        {/* TAB 1: CLASS TEACHER MAPPING + IMPROVED ADD / EDIT / DELETE TEACHER */}
         {setupTab === 'class-teacher' && (
           <div className="mt-4 grid grid-cols-1 gap-5 lg:grid-cols-12">
-            {/* Left: Add & Delete Teachers */}
+            {/* Left: Add, Edit & Delete Teachers */}
             <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-4 lg:col-span-5">
               <h2 className="text-xs font-bold uppercase tracking-wide text-[var(--text-secondary)]">
                 {isHi
-                  ? `शिक्षक जोड़ें / हटाएँ (${teachers.length})`
-                  : `Add / Delete Teachers (${teachers.length})`}
+                  ? `शिक्षक जोड़ें / एडिट / हटाएँ (${teachers.length})`
+                  : `Add / Edit / Delete Teachers (${teachers.length})`}
               </h2>
 
-              <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-12">
-                <input
-                  type="text"
-                  value={newTeacherName}
-                  onChange={(e) => {
-                    setNewTeacherName(e.target.value);
-                    if (!newTeacherCode) {
-                      // live placeholder hint handled visually
-                    }
-                  }}
-                  placeholder={isHi ? 'शिक्षक का नाम (जैसे Sh. Ramesh)' : 'Teacher Name (e.g. Sh. Ramesh)'}
-                  className="h-9 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 text-xs text-[var(--text-primary)] sm:col-span-6"
-                />
-                <input
-                  type="text"
-                  value={newTeacherCode}
-                  onChange={(e) => setNewTeacherCode(e.target.value.toUpperCase())}
-                  placeholder={newTeacherName ? makeShortCode(newTeacherName) : 'Code (SK)'}
-                  maxLength={5}
-                  className="h-9 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 font-mono-tabular text-xs uppercase text-[var(--text-primary)] sm:col-span-3"
-                />
-                <input
-                  type="text"
-                  value={newTeacherSubject}
-                  onChange={(e) => setNewTeacherSubject(e.target.value)}
-                  placeholder={isHi ? 'विषय' : 'Subject'}
-                  className="h-9 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 text-xs text-[var(--text-primary)] sm:col-span-3"
-                />
-              </div>
-              <button
-                type="button"
-                onClick={handleAddTeacher}
-                className="mt-2.5 inline-flex h-9 w-full items-center justify-center gap-1.5 rounded-lg bg-[var(--accent-primary)] text-xs font-bold text-white hover:opacity-90 dark:text-slate-950"
-              >
-                <Plus className="h-4 w-4" />
-                <span>{isHi ? 'नया शिक्षक जोड़ें' : 'Add Teacher'}</span>
-              </button>
+              <form onSubmit={handleAddTeacherSubmit} className="mt-3 space-y-2.5">
+                <div className="grid grid-cols-1 gap-2 sm:grid-cols-12">
+                  <input
+                    type="text"
+                    value={newTeacherName}
+                    onChange={(e) => {
+                      setNewTeacherName(e.target.value);
+                      if (teacherStatusMsg?.type === 'err') setTeacherStatusMsg(null);
+                    }}
+                    placeholder={isHi ? 'शिक्षक का नाम * (जैसे Sh. Ramesh)' : 'Teacher Name * (e.g. Sh. Ramesh)'}
+                    className="h-9 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3 text-xs font-medium text-[var(--text-primary)] focus:border-[var(--accent-primary)] focus:outline-none sm:col-span-6"
+                  />
+                  <input
+                    type="text"
+                    value={newTeacherCode}
+                    onChange={(e) => setNewTeacherCode(e.target.value.toUpperCase())}
+                    placeholder={newTeacherName ? makeShortCode(newTeacherName) : 'Code'}
+                    maxLength={5}
+                    className="h-9 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 font-mono-tabular text-xs uppercase text-[var(--text-primary)] sm:col-span-3"
+                  />
+                  <input
+                    type="text"
+                    value={newTeacherSubject}
+                    onChange={(e) => setNewTeacherSubject(e.target.value)}
+                    placeholder={isHi ? 'विषय (Maths/Phy)' : 'Subject (Maths/Phy)'}
+                    className="h-9 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 text-xs text-[var(--text-primary)] sm:col-span-3"
+                  />
+                </div>
 
-              {/* Active Teachers Scrollable List with Delete */}
-              <div className="mt-3 max-h-[280px] space-y-1.5 overflow-y-auto pr-1">
-                {teachers.map((t) => (
-                  <div
-                    key={t.id}
-                    className="flex items-center justify-between gap-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-2 text-xs"
+                {/* Optional Immediate Class Teacher & Class Assignment right when adding! */}
+                <div className="grid grid-cols-1 gap-2 sm:grid-cols-12">
+                  <select
+                    value={newTeacherCTClass}
+                    onChange={(e) => setNewTeacherCTClass(e.target.value)}
+                    aria-label="Class Teacher Of"
+                    className="h-8 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2 text-xs text-[var(--text-primary)] sm:col-span-5"
                   >
-                    <div className="min-w-0">
-                      <span className="mr-2 inline-block rounded bg-[var(--accent-primary-soft)] px-1.5 py-0.5 font-mono-tabular text-[11px] font-bold text-[var(--accent-primary)]">
-                        {t.shortCode}
-                      </span>
-                      <span className="font-semibold text-[var(--text-primary)]">{t.name}</span>
-                      <span className="ml-1.5 text-[11px] text-[var(--text-muted)]">
-                        · {t.primarySubject}
-                      </span>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => handleDeleteTeacher(t.id)}
-                      disabled={teachers.length <= 1}
-                      title={isHi ? 'शिक्षक हटाएँ' : 'Delete Teacher'}
-                      aria-label={`Delete ${t.name}`}
-                      className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-[var(--text-muted)] hover:bg-rose-50 hover:text-rose-600 disabled:opacity-35 dark:hover:bg-rose-950/40"
-                    >
-                      <Trash2 className="h-3.5 w-3.5" />
-                    </button>
+                    <option value="">
+                      {isHi ? 'कक्षाध्यापक (वैकल्पिक)' : 'Class Teacher (Optional)'}
+                    </option>
+                    {result.activeClasses.map((cls) => (
+                      <option key={cls} value={cls}>
+                        CT: {cls}
+                      </option>
+                    ))}
+                  </select>
+                  <div className="flex flex-wrap items-center gap-1 sm:col-span-7">
+                    <span className="text-[10px] font-semibold text-[var(--text-muted)]">
+                      {isHi ? 'कक्षाएँ:' : 'Map Classes:'}
+                    </span>
+                    {result.activeClasses.map((cls) => {
+                      const picked = newTeacherClasses.includes(cls);
+                      return (
+                        <button
+                          key={cls}
+                          type="button"
+                          onClick={() =>
+                            setNewTeacherClasses((prev) =>
+                              prev.includes(cls)
+                                ? prev.filter((c) => c !== cls)
+                                : [...prev, cls]
+                            )
+                          }
+                          className={`rounded border px-1.5 py-0.5 font-mono-tabular text-[10px] font-bold transition-colors ${
+                            picked
+                              ? 'border-[var(--accent-primary)] bg-[var(--accent-primary)] text-white dark:text-slate-950'
+                              : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)]'
+                          }`}
+                        >
+                          {cls}
+                        </button>
+                      );
+                    })}
                   </div>
-                ))}
+                </div>
+
+                <button
+                  type="submit"
+                  className="inline-flex h-9 w-full items-center justify-center gap-1.5 rounded-lg bg-[var(--accent-primary)] text-xs font-bold text-white transition-opacity hover:opacity-90 dark:text-slate-950"
+                >
+                  <Plus className="h-4 w-4" />
+                  <span>{isHi ? 'नया शिक्षक जोड़ें' : 'Add Teacher'}</span>
+                </button>
+              </form>
+
+              {teacherStatusMsg && (
+                <div
+                  className={`mt-2.5 flex items-center justify-between gap-2 rounded-lg px-3 py-1.5 text-xs font-semibold ${
+                    teacherStatusMsg.type === 'ok'
+                      ? 'border border-emerald-300 bg-emerald-50 text-emerald-800 dark:border-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-200'
+                      : 'border border-rose-300 bg-rose-50 text-rose-800 dark:border-rose-800 dark:bg-rose-950/50 dark:text-rose-200'
+                  }`}
+                >
+                  <span>{teacherStatusMsg.text}</span>
+                  <button
+                    type="button"
+                    onClick={() => setTeacherStatusMsg(null)}
+                    aria-label="Dismiss"
+                    className="opacity-70 hover:opacity-100"
+                  >
+                    <X className="h-3.5 w-3.5" />
+                  </button>
+                </div>
+              )}
+
+              {/* Active Teachers List with Inline Edit & Delete */}
+              <div className="mt-3 max-h-[290px] space-y-1.5 overflow-y-auto pr-1">
+                {teachers.map((t) => {
+                  const isEditing = editingTeacherId === t.id;
+                  if (isEditing) {
+                    return (
+                      <div
+                        key={t.id}
+                        className="space-y-1.5 rounded-lg border border-[var(--accent-primary)] bg-[var(--bg-surface)] p-2.5 text-xs"
+                      >
+                        <div className="grid grid-cols-12 gap-1.5">
+                          <input
+                            type="text"
+                            value={editTName}
+                            onChange={(e) => setEditTName(e.target.value)}
+                            className="col-span-6 h-7 rounded border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2 text-xs"
+                          />
+                          <input
+                            type="text"
+                            value={editTCode}
+                            onChange={(e) => setEditTCode(e.target.value.toUpperCase())}
+                            maxLength={5}
+                            className="col-span-2 h-7 rounded border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-1.5 font-mono-tabular text-xs uppercase"
+                          />
+                          <input
+                            type="text"
+                            value={editTSubject}
+                            onChange={(e) => setEditTSubject(e.target.value)}
+                            className="col-span-4 h-7 rounded border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2 text-xs"
+                          />
+                        </div>
+                        <div className="flex justify-end gap-1.5">
+                          <button
+                            type="button"
+                            onClick={() => setEditingTeacherId(null)}
+                            className="rounded border border-[var(--border-subtle)] px-2 py-0.5 text-[11px]"
+                          >
+                            {isHi ? 'रद्द' : 'Cancel'}
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => saveEditTeacher(t.id)}
+                            className="inline-flex items-center gap-1 rounded bg-[var(--accent-primary)] px-2.5 py-0.5 text-[11px] font-bold text-white dark:text-slate-950"
+                          >
+                            <Check className="h-3 w-3" />
+                            {isHi ? 'सेव' : 'Save'}
+                          </button>
+                        </div>
+                      </div>
+                    );
+                  }
+
+                  return (
+                    <div
+                      key={t.id}
+                      className="flex items-center justify-between gap-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-2 text-xs"
+                    >
+                      <div className="min-w-0">
+                        <span className="mr-2 inline-block rounded bg-[var(--accent-primary-soft)] px-1.5 py-0.5 font-mono-tabular text-[11px] font-bold text-[var(--accent-primary)]">
+                          {t.shortCode}
+                        </span>
+                        <span className="font-semibold text-[var(--text-primary)]">{t.name}</span>
+                        <span className="ml-1.5 text-[11px] text-[var(--text-muted)]">
+                          · {t.primarySubject}
+                        </span>
+                      </div>
+                      <div className="flex shrink-0 items-center gap-1">
+                        <button
+                          type="button"
+                          onClick={() => startEditTeacher(t)}
+                          title={isHi ? 'एडिट करें' : 'Edit Teacher'}
+                          aria-label={`Edit ${t.name}`}
+                          className="inline-flex h-7 w-7 items-center justify-center rounded-md text-[var(--text-muted)] hover:bg-[var(--bg-subtle)] hover:text-[var(--accent-primary)]"
+                        >
+                          <Pencil className="h-3.5 w-3.5" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleDeleteTeacher(t.id)}
+                          disabled={teachers.length <= 1}
+                          title={isHi ? 'शिक्षक हटाएँ' : 'Delete Teacher'}
+                          aria-label={`Delete ${t.name}`}
+                          className="inline-flex h-7 w-7 items-center justify-center rounded-md text-[var(--text-muted)] hover:bg-rose-50 hover:text-rose-600 disabled:opacity-35 dark:hover:bg-rose-950/40"
+                        >
+                          <Trash2 className="h-3.5 w-3.5" />
+                        </button>
+                      </div>
+                    </div>
+                  );
+                })}
               </div>
             </div>
 
@@ -1161,8 +1426,11 @@ export function TimetableMaker({ lang, onBack }: TimetableMakerProps) {
 
               <div className="mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-2 xl:grid-cols-3">
                 {result.activeClasses.map((cls) => {
-                  const isSynced12 = rules.syncClass1And2 && ['I', 'II'].includes(cls);
-                  const isSynced35 = rules.syncClass3To5 && ['III', 'IV', 'V'].includes(cls);
+                  const synced = getSyncedPrimaryClasses(cls, rules.primaryGroupMode);
+                  const syncBadge =
+                    synced.length > 1
+                      ? `${synced[0]}–${synced[synced.length - 1]}`
+                      : null;
                   return (
                     <div
                       key={cls}
@@ -1172,14 +1440,9 @@ export function TimetableMaker({ lang, onBack }: TimetableMakerProps) {
                         <span className="text-xs font-extrabold text-[var(--text-primary)]">
                           {isHi ? `कक्षा ${cls}` : `Class ${cls}`}
                         </span>
-                        {isSynced12 && (
-                          <span className="rounded bg-amber-50 px-1.5 py-0.5 text-[10px] font-semibold text-amber-700 dark:bg-amber-950/40 dark:text-amber-300">
-                            1–2 {isHi ? 'समान' : 'Same'}
-                          </span>
-                        )}
-                        {isSynced35 && (
-                          <span className="rounded bg-amber-50 px-1.5 py-0.5 text-[10px] font-semibold text-amber-700 dark:bg-amber-950/40 dark:text-amber-300">
-                            3–5 {isHi ? 'समान' : 'Same'}
+                        {syncBadge && (
+                          <span className="rounded bg-amber-50 px-1.5 py-0.5 font-mono-tabular text-[10px] font-semibold text-amber-700 dark:bg-amber-950/40 dark:text-amber-300">
+                            {syncBadge} {isHi ? 'समान' : 'Same'}
                           </span>
                         )}
                       </div>
@@ -1207,7 +1470,6 @@ export function TimetableMaker({ lang, onBack }: TimetableMakerProps) {
         {/* TAB 2: SUBJECT AND CLASS MAPPING WITH TEACHER */}
         {setupTab === 'subject-mapping' && (
           <div className="mt-4 space-y-4">
-            {/* Class Selector Strip */}
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex flex-wrap items-center gap-1.5">
                 {result.activeClasses.map((cls) => {
@@ -1233,28 +1495,27 @@ export function TimetableMaker({ lang, onBack }: TimetableMakerProps) {
                 {['XI', 'XII'].includes(effectiveMappingClass) && (
                   <span className="rounded-md bg-sky-50 px-2.5 py-1 font-semibold text-sky-700 dark:bg-sky-950/50 dark:text-sky-300">
                     {isHi
-                      ? 'कक्षा 11–12 नियम: राजनीति विज्ञान व अर्थशास्त्र एक ही कालांश में समानांतर चलते हैं'
-                      : '11–12 Rule: Political Science & Economics run Parallel in the same period'}
+                      ? 'कला संकाय: राजनीति विज्ञान / अर्थशास्त्र समानांतर + अंतिम कालांश वैकल्पिक (1/सप्ताह)'
+                      : 'Arts Stream: Political Science / Economics Parallel + Optional P8 (1/wk)'}
                   </span>
                 )}
-                {['I', 'II'].includes(effectiveMappingClass) && rules.syncClass1And2 && (
-                  <span className="rounded-md bg-amber-50 px-2.5 py-1 font-semibold text-amber-700 dark:bg-amber-950/50 dark:text-amber-300">
+                {['XI-Sci', 'XII-Sci'].includes(effectiveMappingClass) && (
+                  <span className="rounded-md bg-sky-50 px-2.5 py-1 font-semibold text-sky-700 dark:bg-sky-950/50 dark:text-sky-300">
                     {isHi
-                      ? 'कक्षा 1–2 नियम: कक्षा 1 व 2 की समय-सारणी स्वतः समान रहेगी (अंतिम 2 कालांश ORF व Remedial)'
-                      : '1–2 Sync Active: Changes apply identically to Class I & II (P7–P8 ORF & Remedial)'}
+                      ? 'विज्ञान संकाय: Physics, Chemistry + Maths / Biology समानांतर + अंतिम कालांश वैकल्पिक'
+                      : 'Science Stream: Physics, Chemistry + Maths / Biology Parallel + Optional P8'}
                   </span>
                 )}
-                {['III', 'IV', 'V'].includes(effectiveMappingClass) && rules.syncClass3To5 && (
-                  <span className="rounded-md bg-amber-50 px-2.5 py-1 font-semibold text-amber-700 dark:bg-amber-950/50 dark:text-amber-300">
+                {['IX', 'X'].includes(effectiveMappingClass) && (
+                  <span className="rounded-md bg-emerald-50 px-2.5 py-1 font-semibold text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300">
                     {isHi
-                      ? 'कक्षा 3–5 नियम: कक्षा 3, 4 व 5 की समय-सारणी स्वतः समान रहेगी (अंतिम 2 कालांश ORF व Remedial)'
-                      : '3–5 Sync Active: Changes apply identically to Class III, IV & V (P7–P8 ORF & Remedial)'}
+                      ? 'कक्षा 9–10 अंतिम कालांश (P8): Computer / Physical Education / Library'
+                      : 'Class 9–10 Last Period (P8): Computer / Physical Education / Library'}
                   </span>
                 )}
               </div>
             </div>
 
-            {/* Mappings Table for Selected Class */}
             <div className="overflow-x-auto rounded-xl border border-[var(--border-subtle)]">
               <table className="w-full min-w-[820px] border-collapse text-left text-xs">
                 <thead>
@@ -1275,7 +1536,7 @@ export function TimetableMaker({ lang, onBack }: TimetableMakerProps) {
                       {isHi ? 'कालांश/दिन' : 'Per Day'}
                     </th>
                     <th className="border-b border-[var(--border-subtle)] px-2.5 py-2.5">
-                      {isHi ? 'वरीयता / श्रेणी' : 'Category'}
+                      {isHi ? 'वरीयता' : 'Priority'}
                     </th>
                     <th className="border-b border-[var(--border-subtle)] px-2.5 py-2.5">
                       {isHi ? 'लॉक कालांश' : 'Lock Slot'}
@@ -1293,7 +1554,7 @@ export function TimetableMaker({ lang, onBack }: TimetableMakerProps) {
                           type="text"
                           value={m.subject}
                           onChange={(e) => handleUpdateMapping(m.id, { subject: e.target.value })}
-                          className="h-8 w-full min-w-[130px] rounded-md border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2 text-xs font-semibold text-[var(--text-primary)]"
+                          className="h-8 w-full min-w-[140px] rounded-md border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2 text-xs font-semibold text-[var(--text-primary)]"
                         />
                         {m.isParallel && (
                           <div className="mt-1 flex items-center gap-1">
@@ -1306,7 +1567,7 @@ export function TimetableMaker({ lang, onBack }: TimetableMakerProps) {
                               onChange={(e) =>
                                 handleUpdateMapping(m.id, { secondarySubject: e.target.value })
                               }
-                              placeholder="Economics"
+                              placeholder={effectiveMappingClass.includes('Sci') ? 'Biology' : 'Economics'}
                               className="h-6 flex-1 rounded border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-1.5 text-[11px]"
                             />
                           </div>
@@ -1348,7 +1609,7 @@ export function TimetableMaker({ lang, onBack }: TimetableMakerProps) {
                           type="text"
                           value={m.daysLabel}
                           onChange={(e) => handleUpdateMapping(m.id, { daysLabel: e.target.value })}
-                          className="h-8 w-20 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2 font-mono-tabular text-xs"
+                          className="h-8 w-24 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2 font-mono-tabular text-xs"
                         />
                       </td>
                       <td className="px-2.5 py-2 text-center">
@@ -1373,16 +1634,19 @@ export function TimetableMaker({ lang, onBack }: TimetableMakerProps) {
                               category: cat,
                               isParallel: cat === 'parallel',
                               secondarySubject:
-                                cat === 'parallel' ? m.secondarySubject || 'Economics' : m.secondarySubject,
+                                cat === 'parallel'
+                                  ? m.secondarySubject ||
+                                    (effectiveMappingClass.includes('Sci') ? 'Biology' : 'Economics')
+                                  : m.secondarySubject,
                             });
                           }}
                           className="h-8 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2 text-xs"
                         >
-                          <option value="hard">Hard (Morning 1st)</option>
-                          <option value="parallel">Parallel (Pol/Eco)</option>
+                          <option value="hard">Hard (First)</option>
+                          <option value="parallel">Parallel (11–12)</option>
                           <option value="orf-remedial">ORF / Remedial (P7–P8)</option>
                           <option value="medium">Medium</option>
-                          <option value="light">Light / Activity</option>
+                          <option value="light">Light / Last Period</option>
                         </select>
                       </td>
                       <td className="px-2.5 py-2">
@@ -1419,7 +1683,7 @@ export function TimetableMaker({ lang, onBack }: TimetableMakerProps) {
               </table>
             </div>
 
-            {/* Quick Add Subject Row to Selected Class */}
+            {/* Quick Add Subject Row */}
             <div className="rounded-xl border border-dashed border-[var(--border-strong)] bg-[var(--bg-canvas)] p-3.5">
               <div className="mb-2 flex flex-wrap items-center gap-1.5">
                 <span className="text-[11px] font-bold text-[var(--text-secondary)]">
@@ -1436,6 +1700,9 @@ export function TimetableMaker({ lang, onBack }: TimetableMakerProps) {
                       if (subj === 'Political Science' && ['XI', 'XII'].includes(effectiveMappingClass)) {
                         setNewSubjIsParallel(true);
                         setNewSubjSecondName('Economics');
+                      } else if (subj === 'Maths' && ['XI-Sci', 'XII-Sci'].includes(effectiveMappingClass)) {
+                        setNewSubjIsParallel(true);
+                        setNewSubjSecondName('Biology');
                       }
                     }}
                     className="rounded border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2 py-0.5 text-[10px] font-medium text-[var(--text-secondary)] hover:border-[var(--accent-primary)] hover:text-[var(--accent-primary)]"
@@ -1501,7 +1768,11 @@ export function TimetableMaker({ lang, onBack }: TimetableMakerProps) {
                     type="text"
                     value={newSubjSecondName}
                     onChange={(e) => setNewSubjSecondName(e.target.value)}
-                    placeholder={isHi ? 'समानांतर विषय (जैसे Economics)' : 'Parallel Subject (e.g. Economics)'}
+                    placeholder={
+                      effectiveMappingClass.includes('Sci')
+                        ? 'Parallel Subject (e.g. Biology)'
+                        : 'Parallel Subject (e.g. Economics)'
+                    }
                     className="h-8 rounded-lg border border-sky-300 bg-[var(--bg-surface)] px-2.5 text-xs"
                   />
                   <select
@@ -1509,7 +1780,9 @@ export function TimetableMaker({ lang, onBack }: TimetableMakerProps) {
                     onChange={(e) => setNewSubjSecondTeacherId(e.target.value)}
                     className="h-8 rounded-lg border border-sky-300 bg-[var(--bg-surface)] px-2 text-xs"
                   >
-                    <option value="">{isHi ? 'द्वितीय समानांतर शिक्षक चुनें' : 'Select 2nd Parallel Teacher'}</option>
+                    <option value="">
+                      {isHi ? 'द्वितीय समानांतर शिक्षक चुनें' : 'Select 2nd Parallel Teacher'}
+                    </option>
                     {teachers.map((t) => (
                       <option key={t.id} value={t.id}>
                         {t.shortCode} · {t.name}
@@ -1525,7 +1798,6 @@ export function TimetableMaker({ lang, onBack }: TimetableMakerProps) {
         {/* TAB 3: PERIOD PREFERENCES & RAJASTHAN RULES */}
         {setupTab === 'preferences' && (
           <div className="mt-4 grid grid-cols-1 gap-5 lg:grid-cols-12">
-            {/* Global Rajasthan Rules */}
             <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-4 lg:col-span-6">
               <h2 className="text-xs font-bold uppercase tracking-wide text-[var(--text-secondary)]">
                 {isHi ? 'राजस्थान राजकीय समय-सारणी नियम (8 कालांश)' : 'Rajasthan Govt 8-Period Rules'}
@@ -1540,28 +1812,23 @@ export function TimetableMaker({ lang, onBack }: TimetableMakerProps) {
                     },
                     {
                       key: 'hardSubjectsFirst' as const,
-                      en: 'Hard Subjects First (English, Maths, Science in Morning Pre-Recess)',
-                      hi: 'कठिन विषय प्रथम वरीयता (अंग्रेज़ी, गणित, विज्ञान मध्यांतर पूर्व)',
+                      en: 'Hard Subjects First (English, Maths, Science / Physics, Chemistry)',
+                      hi: 'कठिन विषय प्रथम वरीयता (अंग्रेज़ी, गणित, विज्ञान / भौतिकी, रसायन)',
                     },
                     {
-                      key: 'parallelPolEco' as const,
-                      en: 'Class 11–12: Political Science & Economics run Parallel in same period',
-                      hi: 'कक्षा 11–12: राजनीति विज्ञान व अर्थशास्त्र एक साथ समानांतर',
+                      key: 'parallelElectives11to12' as const,
+                      en: 'Class 11–12 Parallel Electives (Pol.Sci / Eco in Arts · Maths / Bio in Science)',
+                      hi: 'कक्षा 11–12 समानांतर विषय (कला: राजनीति/अर्थशास्त्र · विज्ञान: गणित/जीवविज्ञान)',
+                    },
+                    {
+                      key: 'optionalLastPeriod9to12' as const,
+                      en: 'Class 9–12 Last Period (P8): Computer / Phy.Edu / Library (Optional 1/wk for 11–12)',
+                      hi: 'कक्षा 9–12 अंतिम कालांश (P8): Computer / Phy.Edu / Library (11–12 हेतु वैकल्पिक 1/सप्ताह)',
                     },
                     {
                       key: 'orfRemedialLastTwo' as const,
                       en: 'Class 1–5 & 6–8: Last 2 Periods (P7–P8) for ORF (Hindi/Eng) & Remedial',
                       hi: 'कक्षा 1–5 व 6–8: अंतिम 2 कालांश (P7–P8) ORF व Remedial हेतु',
-                    },
-                    {
-                      key: 'syncClass1And2' as const,
-                      en: 'Class 1–2: Same Synchronized Timetable',
-                      hi: 'कक्षा 1–2: समान समय-सारणी',
-                    },
-                    {
-                      key: 'syncClass3To5' as const,
-                      en: 'Class 3–5: Same Synchronized Timetable',
-                      hi: 'कक्षा 3–5: समान समय-सारणी',
                     },
                   ]
                 ).map((item) => (
@@ -1585,26 +1852,15 @@ export function TimetableMaker({ lang, onBack }: TimetableMakerProps) {
 
                 <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-2.5">
                   <span className="font-semibold text-[var(--text-primary)]">
-                    {isHi ? 'मध्यांतर (Recess) किस कालांश के बाद:' : 'Recess After Period:'}
+                    {isHi ? 'शिविरा समय प्रीसेट:' : 'Shivira Timing Preset:'}
                   </span>
                   <div className="flex items-center gap-2">
-                    <select
-                      value={rules.recessAfter}
-                      onChange={(e) =>
-                        setRules((prev) => ({ ...prev, recessAfter: Number(e.target.value) }))
-                      }
-                      className="h-8 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2 font-mono-tabular text-xs font-bold"
-                    >
-                      <option value={3}>After P3</option>
-                      <option value={4}>After P4 (Standard)</option>
-                      <option value={5}>After P5</option>
-                    </select>
                     <button
                       type="button"
                       onClick={() =>
                         setRules((prev) => ({ ...prev, periodTimings: [...DEFAULT_PERIOD_TIMINGS] }))
                       }
-                      className="rounded-md border border-[var(--border-subtle)] px-2 py-1 text-[11px] font-semibold hover:border-[var(--accent-primary)]"
+                      className="rounded-md border border-[var(--border-subtle)] px-2.5 py-1 text-[11px] font-semibold hover:border-[var(--accent-primary)]"
                     >
                       {isHi ? 'ग्रीष्म 7:45' : 'Summer 7:45'}
                     </button>
@@ -1613,7 +1869,7 @@ export function TimetableMaker({ lang, onBack }: TimetableMakerProps) {
                       onClick={() =>
                         setRules((prev) => ({ ...prev, periodTimings: [...WINTER_TIMINGS] }))
                       }
-                      className="rounded-md border border-[var(--border-subtle)] px-2 py-1 text-[11px] font-semibold hover:border-[var(--accent-primary)]"
+                      className="rounded-md border border-[var(--border-subtle)] px-2.5 py-1 text-[11px] font-semibold hover:border-[var(--accent-primary)]"
                     >
                       {isHi ? 'शीत 10:00' : 'Winter 10:00'}
                     </button>
@@ -1622,7 +1878,6 @@ export function TimetableMaker({ lang, onBack }: TimetableMakerProps) {
               </div>
             </div>
 
-            {/* Custom Teacher Period Preferences + Editable Timings */}
             <div className="space-y-4 lg:col-span-6">
               <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-4">
                 <h2 className="text-xs font-bold uppercase tracking-wide text-[var(--text-secondary)]">
@@ -1720,7 +1975,6 @@ export function TimetableMaker({ lang, onBack }: TimetableMakerProps) {
                 )}
               </div>
 
-              {/* Editable 8 Period Timings */}
               <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-4">
                 <h3 className="text-xs font-bold uppercase tracking-wide text-[var(--text-secondary)]">
                   {isHi ? '8 कालांश समय-सारणी समय (एडिटेबल)' : '8 Period Timings (Editable)'}
@@ -1754,7 +2008,6 @@ export function TimetableMaker({ lang, onBack }: TimetableMakerProps) {
       {/* GENERATED TIMETABLE OUTPUT (SCHOOL-WISE / CLASS-WISE / TEACHER)   */}
       {/* ================================================================= */}
       <section className="mt-6 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 shadow-[var(--tile-shadow)] sm:p-6">
-        {/* View Mode Tabs & Display Options */}
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-subtle)] pb-4">
           <div className="flex items-center gap-1 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-1">
             {(
@@ -1786,36 +2039,19 @@ export function TimetableMaker({ lang, onBack }: TimetableMakerProps) {
 
           <div className="flex flex-wrap items-center gap-2">
             {viewMode === 'school' && (
-              <>
-                <button
-                  type="button"
-                  onClick={() => setShowShortCodes((v) => !v)}
-                  className="h-8 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2.5 text-xs font-semibold text-[var(--text-secondary)] hover:border-[var(--accent-primary)]"
-                >
-                  {showShortCodes
-                    ? isHi
-                      ? 'कोड: SK / DK'
-                      : 'Show: Short Codes'
-                    : isHi
-                      ? 'पूरा नाम'
-                      : 'Show: Full Names'}
-                </button>
-                {activeWings.includes('1-5') && (
-                  <button
-                    type="button"
-                    onClick={() => setGroupPrimaryRows((v) => !v)}
-                    className="h-8 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2.5 text-xs font-semibold text-[var(--text-secondary)] hover:border-[var(--accent-primary)]"
-                  >
-                    {groupPrimaryRows
-                      ? isHi
-                        ? 'प्राथमिक: I–II, III–V'
-                        : 'Primary: I–II, III–V'
-                      : isHi
-                        ? 'प्राथमिक: I, II, III, IV, V'
-                        : 'Primary: Expanded I–V'}
-                  </button>
-                )}
-              </>
+              <button
+                type="button"
+                onClick={() => setShowShortCodes((v) => !v)}
+                className="h-8 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2.5 text-xs font-semibold text-[var(--text-secondary)] hover:border-[var(--accent-primary)]"
+              >
+                {showShortCodes
+                  ? isHi
+                    ? 'कोड: SK / DK'
+                    : 'Show: Short Codes'
+                  : isHi
+                    ? 'पूरा नाम'
+                    : 'Show: Full Names'}
+              </button>
             )}
 
             {viewMode === 'class' && (
@@ -1850,12 +2086,18 @@ export function TimetableMaker({ lang, onBack }: TimetableMakerProps) {
           </div>
         </div>
 
-        {/* OFFICIAL SCHOOL NAME HEADER ABOVE TIMETABLE */}
+        {/* OFFICIAL SCHOOL NAME + PEEO NAME HEADER ABOVE TIMETABLE */}
         <div className="mt-4 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-4 py-3.5 text-center">
           <h2 className="text-base font-extrabold uppercase tracking-wide text-[var(--text-primary)] sm:text-lg">
             {schoolName}
           </h2>
-          <p className="mt-0.5 text-xs font-semibold text-[var(--accent-primary)]">
+          {peeoName.trim() && (
+            <p className="mt-0.5 text-xs font-bold text-[var(--accent-primary)]">
+              {isHi ? 'पीईईओ (PEEO): ' : 'PEEO: '}
+              {peeoName}
+            </p>
+          )}
+          <p className="mt-0.5 text-xs font-semibold text-[var(--text-secondary)]">
             {viewMode === 'school'
               ? isHi
                 ? `विद्यालय मास्टर समय-सारणी (8 कालांश) · सत्र ${session}`
@@ -1875,7 +2117,7 @@ export function TimetableMaker({ lang, onBack }: TimetableMakerProps) {
           )}
         </div>
 
-        {/* 1. SCHOOL-WISE MASTER TABLE (Authentic Rajasthan 3-Line Printed Format) */}
+        {/* 1. SCHOOL-WISE MASTER TABLE (No Pre-Recess labels, clean 1..8 periods) */}
         {viewMode === 'school' && (
           <div className="mt-4 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-[var(--text-muted)]">
@@ -1886,11 +2128,11 @@ export function TimetableMaker({ lang, onBack }: TimetableMakerProps) {
                 </span>
                 <span className="inline-flex items-center gap-1">
                   <span className="h-2.5 w-2.5 rounded-xs bg-teal-500" />
-                  {isHi ? 'कठिन विषय (मध्यांतर पूर्व)' : 'Hard Subject'}
+                  {isHi ? 'कठिन विषय' : 'Hard Subject'}
                 </span>
                 <span className="inline-flex items-center gap-1">
                   <span className="h-2.5 w-2.5 rounded-xs bg-sky-500" />
-                  {isHi ? 'Pol.Sci / Eco. समानांतर' : 'Parallel (Pol.Sci / Eco)'}
+                  {isHi ? 'समानांतर (11–12)' : 'Parallel (11–12)'}
                 </span>
                 <span className="inline-flex items-center gap-1">
                   <span className="h-2.5 w-2.5 rounded-xs bg-amber-500" />
@@ -1913,21 +2155,11 @@ export function TimetableMaker({ lang, onBack }: TimetableMakerProps) {
                     {Array.from({ length: 8 }, (_, idx) => (
                       <th
                         key={idx}
-                        className={`border border-white/20 px-2 py-2.5 font-mono-tabular ${
-                          idx + 1 === rules.recessAfter ? 'border-r-[3px] border-r-amber-400' : ''
-                        }`}
+                        className="border border-white/20 px-2 py-2.5 font-mono-tabular"
                       >
                         <div className="text-sm font-extrabold">{idx + 1}</div>
                         <div className="text-[10px] font-normal text-emerald-100/90">
-                          {idx === 0
-                            ? isHi
-                              ? 'कक्षाध्यापक'
-                              : 'Class Tr'
-                            : idx + 1 === rules.recessAfter
-                              ? isHi
-                                ? 'मध्यांतर पूर्व'
-                                : 'Pre-Recess'
-                              : rules.periodTimings[idx]}
+                          {rules.periodTimings[idx]}
                         </div>
                       </th>
                     ))}
@@ -1966,8 +2198,8 @@ export function TimetableMaker({ lang, onBack }: TimetableMakerProps) {
                               : 'Click to assign period'
                           }
                           className={`cursor-pointer border border-[var(--border-subtle)] px-2 py-2 align-middle transition-colors hover:ring-2 hover:ring-inset hover:ring-[var(--accent-primary)] ${
-                            pIdx + 1 === rules.recessAfter ? 'border-r-[3px] border-r-amber-400' : ''
-                          } ${cell ? cellCategoryBadge(cell) : ''}`}
+                            cell ? cellCategoryStyle(cell) : ''
+                          }`}
                         >
                           {cell ? (
                             <div className="space-y-0.5 leading-tight">
@@ -1992,7 +2224,7 @@ export function TimetableMaker({ lang, onBack }: TimetableMakerProps) {
               </table>
             </div>
 
-            {/* Staff Short Code Legend (like official school board printouts) */}
+            {/* Staff Short Code Legend */}
             <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-4 py-3">
               <p className="mb-1.5 text-[11px] font-bold uppercase tracking-wide text-[var(--text-secondary)]">
                 {isHi ? 'शिक्षक संक्षिप्त कोड सूची (Legend)' : 'Teacher Short-Code Legend'}
@@ -2011,7 +2243,7 @@ export function TimetableMaker({ lang, onBack }: TimetableMakerProps) {
           </div>
         )}
 
-        {/* 2. CLASS-WISE VIEW */}
+        {/* 2. CLASS-WISE VIEW (Clean — Rule Tag & Pre-Recess Removed!) */}
         {viewMode === 'class' && (
           <div className="mt-4 overflow-x-auto rounded-xl border border-[var(--border-subtle)]">
             <table className="w-full border-collapse text-left text-xs">
@@ -2022,24 +2254,13 @@ export function TimetableMaker({ lang, onBack }: TimetableMakerProps) {
                   <th className="border border-white/15 px-3 py-2.5">{isHi ? 'विषय' : 'Subject'}</th>
                   <th className="border border-white/15 px-3 py-2.5">{isHi ? 'दिवस' : 'Days'}</th>
                   <th className="border border-white/15 px-3 py-2.5">{isHi ? 'शिक्षक' : 'Teacher'}</th>
-                  <th className="border border-white/15 px-3 py-2.5">{isHi ? 'नियम / श्रेणी' : 'Rule Tag'}</th>
                 </tr>
               </thead>
               <tbody>
                 {(result.grid[effectiveSelectedClass] ?? []).map((cell, idx) => (
-                  <tr
-                    key={idx}
-                    className={`hover:bg-[var(--bg-subtle)]/40 ${
-                      idx + 1 === rules.recessAfter ? 'border-b-2 border-b-amber-400' : ''
-                    }`}
-                  >
+                  <tr key={idx} className="hover:bg-[var(--bg-subtle)]/40">
                     <td className="border border-[var(--border-subtle)] px-3 py-2.5 font-mono-tabular font-bold">
                       P{idx + 1}
-                      {idx + 1 === rules.recessAfter && (
-                        <span className="ml-1.5 rounded bg-amber-100 px-1.5 py-0.5 text-[10px] text-amber-800 dark:bg-amber-950 dark:text-amber-300">
-                          {isHi ? 'मध्यांतर पूर्व' : 'Pre-Recess'}
-                        </span>
-                      )}
                     </td>
                     <td className="border border-[var(--border-subtle)] px-3 py-2.5 font-mono-tabular text-[var(--text-muted)]">
                       {rules.periodTimings[idx] ?? '—'}
@@ -2056,29 +2277,6 @@ export function TimetableMaker({ lang, onBack }: TimetableMakerProps) {
                           ? `${cell.teacherName} (${cell.teacherCode}) / ${cell.secondaryTeacherName} (${cell.secondaryTeacherCode})`
                           : `${cell.teacherName} (${cell.teacherCode})`
                         : '—'}
-                    </td>
-                    <td className="border border-[var(--border-subtle)] px-3 py-2.5">
-                      {cell?.isClassTeacherSlot ? (
-                        <span className="rounded bg-emerald-100 px-2 py-0.5 text-[11px] font-bold text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300">
-                          {isHi ? 'कक्षाध्यापक (P1)' : 'Class Teacher (P1)'}
-                        </span>
-                      ) : cell?.isParallel ? (
-                        <span className="rounded bg-sky-100 px-2 py-0.5 text-[11px] font-bold text-sky-800 dark:bg-sky-950 dark:text-sky-300">
-                          {isHi ? 'समानांतर (Pol.Sci / Eco)' : 'Parallel Elective'}
-                        </span>
-                      ) : cell?.category === 'hard' ? (
-                        <span className="rounded bg-teal-100 px-2 py-0.5 text-[11px] font-bold text-teal-800 dark:bg-teal-950 dark:text-teal-300">
-                          {isHi ? 'कठिन विषय (प्रथम वरीयता)' : 'Hard Subject (Priority)'}
-                        </span>
-                      ) : cell?.category === 'orf-remedial' ? (
-                        <span className="rounded bg-amber-100 px-2 py-0.5 text-[11px] font-bold text-amber-800 dark:bg-amber-950 dark:text-amber-300">
-                          ORF / Remedial
-                        </span>
-                      ) : (
-                        <span className="text-[var(--text-muted)]">
-                          {isHi ? 'नियमित' : 'Regular'}
-                        </span>
-                      )}
                     </td>
                   </tr>
                 ))}
@@ -2133,7 +2331,6 @@ export function TimetableMaker({ lang, onBack }: TimetableMakerProps) {
               </div>
             )}
 
-            {/* All Teachers Master Workload Table */}
             <div className="overflow-x-auto rounded-xl border border-[var(--border-subtle)]">
               <table className="w-full min-w-[840px] border-collapse text-left text-xs">
                 <thead>
@@ -2202,13 +2399,12 @@ export function TimetableMaker({ lang, onBack }: TimetableMakerProps) {
           </div>
         )}
 
-        {/* Unplaced Warning Banner (if user assigns > 8 periods to one teacher across classes) */}
         {result.unplaced.length > 0 && (
           <div className="mt-4 rounded-xl border border-amber-300 bg-amber-50/80 p-3 text-xs text-amber-900 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-200">
             <p className="flex items-center gap-1.5 font-bold">
               <Sparkles className="h-4 w-4" />
               {isHi
-                ? `${result.unplaced.length} कालांश शिक्षक की व्यस्तता (8 से अधिक कालांश) के कारण समायोजित नहीं हो सके — कृपया अतिरिक्त शिक्षक मैप करें या Auto बटन दबाएँ:`
+                ? `${result.unplaced.length} कालांश शिक्षक की व्यस्तता के कारण समायोजित नहीं हो सके — कृपया अतिरिक्त शिक्षक मैप करें या Auto बटन दबाएँ:`
                 : `${result.unplaced.length} slot(s) could not be placed because the assigned teacher has no free period left — map another teacher or click Auto:`}
             </p>
             <p className="mt-1">

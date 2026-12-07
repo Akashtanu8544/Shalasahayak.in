@@ -15,15 +15,17 @@ import {
   WidthType,
 } from 'docx';
 import type { Language } from '../types/portal';
-import type {
-  TeacherRecord,
-  TimetableCell,
-  TimetableResult,
-  TimetableRuleConfig,
+import {
+  getSchoolDisplayRows,
+  type TeacherRecord,
+  type TimetableCell,
+  type TimetableResult,
+  type TimetableRuleConfig,
 } from './timetableEngine';
 
 export interface TimetableDocxOptions {
   schoolName: string;
+  peeoName?: string;
   session: string;
   udiseCode?: string;
   blockDistrict?: string;
@@ -50,6 +52,7 @@ const TABLE_BORDERS = {
 function makeSchoolHeaderParagraphs(opts: TimetableDocxOptions, sectionTitle: string): Paragraph[] {
   const isHi = opts.lang === 'hi';
   const subParts = [
+    opts.peeoName ? `${isHi ? 'पीईईओ (PEEO)' : 'PEEO'}: ${opts.peeoName}` : '',
     `${isHi ? 'सत्र' : 'Session'}: ${opts.session}`,
     opts.udiseCode ? `UDISE: ${opts.udiseCode}` : '',
     opts.blockDistrict ? opts.blockDistrict : '',
@@ -58,7 +61,7 @@ function makeSchoolHeaderParagraphs(opts: TimetableDocxOptions, sectionTitle: st
   return [
     new Paragraph({
       alignment: AlignmentType.CENTER,
-      spacing: { after: 60 },
+      spacing: { after: 50 },
       children: [
         new TextRun({
           text: opts.schoolName.toUpperCase(),
@@ -69,14 +72,31 @@ function makeSchoolHeaderParagraphs(opts: TimetableDocxOptions, sectionTitle: st
         }),
       ],
     }),
+    ...(opts.peeoName
+      ? [
+          new Paragraph({
+            alignment: AlignmentType.CENTER,
+            spacing: { after: 45 },
+            children: [
+              new TextRun({
+                text: `${isHi ? 'पीईईओ (PEEO): ' : 'PEEO: '}${opts.peeoName}`,
+                bold: true,
+                size: 20,
+                color: '0F5247',
+                font: 'Calibri',
+              }),
+            ],
+          }),
+        ]
+      : []),
     new Paragraph({
       alignment: AlignmentType.CENTER,
-      spacing: { after: 60 },
+      spacing: { after: 50 },
       children: [
         new TextRun({
           text: sectionTitle,
           bold: true,
-          size: 23, // 11.5pt
+          size: 22,
           color: '1E293B',
           font: 'Calibri',
         }),
@@ -84,11 +104,11 @@ function makeSchoolHeaderParagraphs(opts: TimetableDocxOptions, sectionTitle: st
     }),
     new Paragraph({
       alignment: AlignmentType.CENTER,
-      spacing: { after: 160 },
+      spacing: { after: 150 },
       children: [
         new TextRun({
           text: subParts.join('   |   '),
-          size: 18,
+          size: 17,
           color: '475569',
           font: 'Calibri',
         }),
@@ -156,54 +176,12 @@ function buildSchoolMasterTable(opts: TimetableDocxOptions): Table {
     children: [
       makeHeaderCell(isHi ? 'कक्षा \\ कालांश' : 'CLASS \\ PERIOD'),
       ...Array.from({ length: 8 }, (_, idx) =>
-        makeHeaderCell(
-          `${idx + 1}`,
-          idx === 0
-            ? isHi
-              ? 'कक्षाध्यापक'
-              : 'Class Teacher'
-            : idx + 1 === rules.recessAfter
-              ? isHi
-                ? 'मध्यांतर पूर्व'
-                : 'Pre-Recess'
-              : rules.periodTimings[idx] || ''
-        )
+        makeHeaderCell(`${idx + 1}`, rules.periodTimings[idx] || '')
       ),
     ],
   });
 
-  // Group I-II and III-V cleanly if synced and present
-  const displayRows: Array<{ label: string; classId: string }> = [];
-  const handled = new Set<string>();
-  for (const cls of result.activeClasses) {
-    if (handled.has(cls)) continue;
-    if (
-      rules.syncClass3To5 &&
-      ['V', 'IV', 'III'].includes(cls) &&
-      result.activeClasses.includes('III') &&
-      result.activeClasses.includes('IV') &&
-      result.activeClasses.includes('V')
-    ) {
-      displayRows.push({ label: 'III–V', classId: 'III' });
-      handled.add('III');
-      handled.add('IV');
-      handled.add('V');
-      continue;
-    }
-    if (
-      rules.syncClass1And2 &&
-      ['II', 'I'].includes(cls) &&
-      result.activeClasses.includes('I') &&
-      result.activeClasses.includes('II')
-    ) {
-      displayRows.push({ label: 'I–II', classId: 'I' });
-      handled.add('I');
-      handled.add('II');
-      continue;
-    }
-    displayRows.push({ label: cls, classId: cls });
-    handled.add(cls);
-  }
+  const displayRows = getSchoolDisplayRows(result.activeClasses, rules.primaryGroupMode, isHi);
 
   const bodyRows = displayRows.map(({ label, classId }) => {
     const slots = result.grid[classId] ?? [];
@@ -251,7 +229,6 @@ function buildSchoolMasterTable(opts: TimetableDocxOptions): Table {
             verticalAlign: VerticalAlign.CENTER,
             shading: { type: ShadingType.CLEAR, fill, color: 'auto' },
             children: [
-              // Line 1: Subject (matching authentic Rajasthan govt timetable)
               new Paragraph({
                 alignment: AlignmentType.CENTER,
                 spacing: { before: 35, after: 15 },
@@ -265,7 +242,6 @@ function buildSchoolMasterTable(opts: TimetableDocxOptions): Table {
                   }),
                 ],
               }),
-              // Line 2: Days (e.g. 1-6 or 1-3, 4-6)
               new Paragraph({
                 alignment: AlignmentType.CENTER,
                 spacing: { before: 0, after: 15 },
@@ -278,7 +254,6 @@ function buildSchoolMasterTable(opts: TimetableDocxOptions): Table {
                   }),
                 ],
               }),
-              // Line 3: Teacher Code / Name
               new Paragraph({
                 alignment: AlignmentType.CENTER,
                 spacing: { before: 0, after: 35 },
@@ -306,7 +281,7 @@ function buildSchoolMasterTable(opts: TimetableDocxOptions): Table {
   });
 }
 
-function buildClassTable(opts: TimetableDocxOptions, classId: string): Paragraph[] | (Paragraph | Table)[] {
+function buildClassTable(opts: TimetableDocxOptions, classId: string): (Paragraph | Table)[] {
   const { result, rules, teachers, classTeachers, lang } = opts;
   const isHi = lang === 'hi';
   const ct = teachers.find((t) => t.id === classTeachers[classId]);
@@ -340,30 +315,12 @@ function buildClassTable(opts: TimetableDocxOptions, classId: string): Paragraph
           makeHeaderCell(isHi ? 'विषय' : 'Subject'),
           makeHeaderCell(isHi ? 'दिवस' : 'Days'),
           makeHeaderCell(isHi ? 'शिक्षक का नाम' : 'Teacher'),
-          makeHeaderCell(isHi ? 'नियम / श्रेणी' : 'Rule Tag'),
         ],
       }),
       ...slots.map((cell, idx) => {
-        const tag = cell?.isClassTeacherSlot
-          ? isHi
-            ? 'कक्षाध्यापक (P1)'
-            : 'Class Teacher (P1)'
-          : cell?.isParallel
-            ? isHi
-              ? 'समानांतर विषय'
-              : 'Parallel Subject'
-            : cell?.category === 'hard'
-              ? isHi
-                ? 'कठिन विषय (प्रथम वरीयता)'
-                : 'Hard Subject (Priority)'
-              : cell?.category === 'orf-remedial'
-                ? 'ORF / Remedial'
-                : isHi
-                  ? 'नियमित'
-                  : 'Regular';
         return new TableRow({
           children: [
-            `P${idx + 1}${idx + 1 === rules.recessAfter ? (isHi ? ' (मध्यांतर पूर्व)' : ' (Pre-Recess)') : ''}`,
+            `P${idx + 1}`,
             rules.periodTimings[idx] ?? '—',
             cell ? cell.subject : 'Free',
             cell ? cell.daysLabel : '—',
@@ -372,7 +329,6 @@ function buildClassTable(opts: TimetableDocxOptions, classId: string): Paragraph
                 ? `${cell.teacherName} (${cell.teacherCode}) / ${cell.secondaryTeacherName} (${cell.secondaryTeacherCode})`
                 : `${cell.teacherName} (${cell.teacherCode})`
               : '—',
-            tag,
           ].map(
             (val, cIdx) =>
               new TableCell({
@@ -522,7 +478,7 @@ function buildLegendAndSignatures(opts: TimetableDocxOptions): Paragraph[] {
 
   return [
     new Paragraph({
-      spacing: { before: 140, after: 80 },
+      spacing: { before: 140, after: 120 },
       children: [
         new TextRun({
           text: `${isHi ? 'शिक्षक संक्षिप्त कोड सूची: ' : 'Teacher Short-Code Legend: '}`,
@@ -540,27 +496,13 @@ function buildLegendAndSignatures(opts: TimetableDocxOptions): Paragraph[] {
       ],
     }),
     new Paragraph({
-      spacing: { before: 80, after: 260 },
-      children: [
-        new TextRun({
-          text: isHi
-            ? 'नोट: राजस्थान राजकीय विद्यालय समय-सारणी नियमों के अनुसार 8 कालांश — प्रथम कालांश कक्षाध्यापक, कठिन विषय (गणित/विज्ञान/अंग्रेज़ी) मध्यांतर पूर्व, कक्षा 11-12 राजनीति विज्ञान/अर्थशास्त्र समानांतर एवं कक्षा 1-8 अंतिम 2 कालांश ORF व Remedial हेतु निर्धारित।'
-            : 'Note: Prepared per Rajasthan Govt School 8-period timetable rules — Period 1 assigned to Class Teacher, Hard subjects (English/Maths/Science) prioritized pre-recess, Class 11-12 Political Science & Economics scheduled in parallel, and ORF/Remedial in final 2 periods.',
-          italics: true,
-          size: 15,
-          color: '475569',
-          font: 'Calibri',
-        }),
-      ],
-    }),
-    new Paragraph({
       alignment: AlignmentType.RIGHT,
-      spacing: { before: 120 },
+      spacing: { before: 220 },
       children: [
         new TextRun({
           text: isHi
-            ? 'समय-सारणी प्रभारी                                                                     प्रधानाचार्य / संस्थाप्रधान (पीईईओ)'
-            : 'Timetable In-charge                                                                   Principal / Headmaster (PEEO)',
+            ? `समय-सारणी प्रभारी                                                                     प्रधानाचार्य / पीईईओ (${opts.peeoName || 'PEEO'})`
+            : `Timetable In-charge                                                                   Principal / PEEO (${opts.peeoName || 'PEEO'})`,
           bold: true,
           size: 18,
           color: '0F172A',
@@ -596,7 +538,7 @@ export async function exportTimetableDocx(opts: TimetableDocxOptions): Promise<v
       children: [
         ...makeSchoolHeaderParagraphs(
           opts,
-          isHi ? 'विद्यालय मास्टर समय-सारणी (8 कालांश · सभी कक्षाएँ)' : 'SCHOOL MASTER TIME TABLE (8 PERIODS · SCHOOL-WISE)'
+          isHi ? 'विद्यालय मास्टर समय-सारणी (8 कालांश)' : 'SCHOOL MASTER TIME TABLE (8 PERIODS)'
         ),
         buildSchoolMasterTable(opts),
         ...buildLegendAndSignatures(opts),
