@@ -709,6 +709,9 @@ const WORKSPACE_TO_PILLAR: Record<WorkspaceToolId, { pillar: PillarSlug; subClus
   'incharge-ftb': { pillar: 'student-welfare-mdm-schemes-rsr-rules', subClusterId: 'student-schemes' },
   'incharge-udise': { pillar: 'student-welfare-mdm-schemes-rsr-rules', subClusterId: 'student-schemes' },
   'blogs-hub': { pillar: 'student-welfare-mdm-schemes-rsr-rules', subClusterId: 'rsr-scheme-guides' },
+  'da-orders-ifms': { pillar: 'ifms-ddo-salary-audit-accounts', subClusterId: 'salary-audits' },
+  'service-forms-kit': { pillar: 'rajasthan-7th-8th-cpc-salary-arrear', subClusterId: 'fixation-cpc' },
+  'mdm-shaladarpan-hub': { pillar: 'student-welfare-mdm-schemes-rsr-rules', subClusterId: 'mdm-poshan' },
 };
 
 const CALCULATOR_TO_PILLAR: Record<CalculatorId, { pillar: PillarSlug; subClusterId: string }> = {
@@ -840,6 +843,18 @@ const WORKSPACE_LABELS: Record<WorkspaceToolId, { title: BilingualText; descript
   'employee-suite': {
     title: { en: 'Master 67-Tool Employee Utility Index', hi: 'संपूर्ण 67 कर्मचारी यूटिलिटी इंडेक्स' },
     description: { en: 'Searchable master directory of all 67 salary, audit & rule tools.', hi: 'सभी 67 वेतन, ऑडिट एवं नियम टूल्स की खोज-योग्य सूची।' },
+  },
+  'da-orders-ifms': {
+    title: { en: 'DA Order Tracker (58→60→63%) & IFMS 3.0 Slip Guide', hi: 'राजस्थान DA आदेश (58→60→63%) व IFMS 3.0 वेतन पर्ची गाइड' },
+    description: { en: 'Finance Dept DA 60% to 63% & 58% to 60% arrear breakdown plus IFMS 3.0 / PayManager PDF download steps.', hi: 'वित्त विभाग DA 60→63% व 58→60% एरियर गणना और IFMS 3.0 / पे-मैनेजर सैलरी स्लिप डाउनलोड गाइड।' },
+  },
+  'service-forms-kit': {
+    title: { en: 'MACP Option Form (English) & 9-18-27 Selection Grade (Hindi) PDF Kit', hi: 'MACP ऑप्शन फॉर्म (अंग्रेज़ी) व 9-18-27 चयनित वेतनमान (हिंदी) PDF किट' },
+    description: { en: 'Fillable printable MACP Option Form, 9-18-27 Selection Grade proforma & Option-I vs Option-II loss checker.', hi: 'भरने-योग्य MACP ऑप्शन फॉर्म, 9-18-27 चयनित वेतनमान हिंदी प्रपत्र व स्थिरीकरण हानि जांच टूल।' },
+  },
+  'mdm-shaladarpan-hub': {
+    title: { en: 'MDM Cook Salary 2026 Order, In-Charge Register & Shala Darpan Staff Hub', hi: 'मिड डे मील कुक मानदेय 2026 आदेश, प्रभारी रजिस्टर व शाला दर्पण स्टाफ़ हब' },
+    description: { en: '2026 MDM Cook-cum-Helper honorarium PDF generator, MDM In-charge duties & Shala Darpan Staff Window guide.', hi: '2026 मिड डे मील कुक मानदेय PDF, प्रभारी का नाम/पंजिका व शाला दर्पण स्टाफ़ लॉगिन मार्गदर्शिका।' },
   },
 };
 

@@ -306,6 +306,97 @@ export function MainHubView({
         </div>
       </section>
 
+      {/* 1b. High-CTR 5-Cluster Direct Access Strip (2026 Rajasthan Teacher Tools & Printable Forms) */}
+      <section aria-labelledby="top-teacher-clusters-heading" className="mt-6">
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+          <h2
+            id="top-teacher-clusters-heading"
+            className="text-xs font-bold tracking-wide text-[var(--text-secondary)]"
+          >
+            {lang === 'hi'
+              ? 'प्रमुख राजस्थान शिक्षक टूल्स एवं प्रिंटेबल फ़ॉर्म हब (2026)'
+              : 'Top Rajasthan Teacher Tools & Printable Forms (2026)'}
+          </h2>
+        </div>
+
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
+          {[
+            {
+              id: 'eighth-cpc' as WorkspaceToolId,
+              tag: '8TH CPC · FITMENT',
+              titleEn: '8th Pay Commission Calculator',
+              titleHi: '8वां वेतन आयोग सैलरी कैलकुलेटर',
+              descEn: '3rd & 2nd Grade L-10/L-11 fitment slider (1.92–2.86), 9%/18% HRA & DA.',
+              descHi: 'तृतीय व द्वितीय श्रेणी (L-10/L-11) फ़िटमेंट स्लाइडर, 9%/18% HRA व DA।',
+            },
+            {
+              id: 'da-orders-ifms' as WorkspaceToolId,
+              tag: 'DA 60→63% · IFMS 3.0',
+              titleEn: 'DA Orders & IFMS Salary Slip',
+              titleHi: 'DA आदेश (60→63%) व IFMS स्लिप',
+              descEn: 'FD DA order table (58→60% & 60→63%), arrear PDF & PayManager slip guide.',
+              descHi: 'वित्त विभाग DA तालिका, एरियर शीट PDF व IFMS 3.0 वेतन पर्ची चरण।',
+            },
+            {
+              id: 'service-forms-kit' as WorkspaceToolId,
+              tag: 'MACP · 9-18-27 PDF',
+              titleEn: 'MACP & 9-18-27 Service Forms',
+              titleHi: 'MACP व 9-18-27 चयनित वेतनमान फ़ॉर्म',
+              descEn: 'Fillable English MACP Option Form, Hindi 9-18-27 PDF & Option-I/II checker.',
+              descHi: 'अंग्रेजी MACP विकल्प प्रपत्र, हिंदी 9-18-27 PDF व Option-I/II तुलना।',
+            },
+            {
+              id: 'timetable' as WorkspaceToolId,
+              tag: '2-TEACHER · CLASS PDF',
+              titleEn: 'School Timetable & Seating Plan',
+              titleHi: '2-शिक्षक व कक्षा समय-सारणी PDF',
+              descEn: '1-click 2-Teacher Primary (1–5), Class/Teacher PDF & Seating Plan guide.',
+              descHi: '1-क्लिक 2-शिक्षक प्राथमिक (1–5), कक्षा/शिक्षक PDF व बैठक व्यवस्था।',
+            },
+            {
+              id: 'mdm-shaladarpan-hub' as WorkspaceToolId,
+              tag: 'MDM 2026 · STAFF LOGIN',
+              titleEn: 'MDM Cook Salary & Staff Hub',
+              titleHi: 'MDM कुक मानदेय व शाला दर्पण हब',
+              descEn: '2026 MDM cook honorarium bill, MDM In-Charge order & Staff Window login.',
+              descHi: '2026 कुक मानदेय बिल, मिड डे मील प्रभारी आदेश व स्टाफ विंडो लॉगिन।',
+            },
+          ].map((item) => {
+            const href = getWorkspaceHref(item.id);
+            return (
+              <Card key={item.id} variant="interactive" padding="sm" className="flex flex-col">
+                <a
+                  href={href}
+                  onClick={(e) => {
+                    if (isPlainLeftClick(e)) {
+                      e.preventDefault();
+                      onOpenWorkspace(item.id);
+                    }
+                  }}
+                  className="group flex h-full flex-col justify-between"
+                >
+                  <div>
+                    <span className="font-mono-tabular text-[10px] font-bold uppercase tracking-wider text-[var(--accent-heritage)]">
+                      {item.tag}
+                    </span>
+                    <h3 className="mt-1 text-xs font-bold leading-snug text-[var(--text-primary)] group-hover:text-[var(--accent-primary)]">
+                      {lang === 'hi' ? item.titleHi : item.titleEn}
+                    </h3>
+                    <p className="mt-1 text-[11px] leading-relaxed text-[var(--text-secondary)]">
+                      {lang === 'hi' ? item.descHi : item.descEn}
+                    </p>
+                  </div>
+                  <span className="mt-2 inline-flex items-center gap-1 text-[11px] font-semibold text-[var(--accent-primary)]">
+                    <span>{lang === 'hi' ? 'टूल खोलें' : 'Open Tool'}</span>
+                    <ChevronRight className="h-3 w-3 transition-transform group-hover:translate-x-0.5" />
+                  </span>
+                </a>
+              </Card>
+            );
+          })}
+        </div>
+      </section>
+
       {/* 2. Primary Icon-First Launcher Grid (Every tile links to its own .html page) */}
       <section id="subdomain-desks" aria-labelledby="desks-tools-heading" className="mt-7">
         <div className="mb-3.5 flex items-center justify-between gap-3">

@@ -82,9 +82,33 @@
   status = 200
   force = false
 
+[[headers]]
+  for = "/1981280bd828442486feb0ae14a491b8.txt"
+  [headers.values]
+    Content-Type = "text/plain; charset=utf-8"
+    X-Content-Type-Options = "nosniff"
+
+[[headers]]
+  for = "/8a28f48581e642f2ae9392240e64320e.txt"
+  [headers.values]
+    Content-Type = "text/plain; charset=utf-8"
+    X-Content-Type-Options = "nosniff"
+
 [[redirects]]
   from = "/ai-catalog.json"
   to = "/ai-catalog.json"
+  status = 200
+  force = false
+
+[[redirects]]
+  from = "/1981280bd828442486feb0ae14a491b8.txt"
+  to = "/1981280bd828442486feb0ae14a491b8.txt"
+  status = 200
+  force = false
+
+[[redirects]]
+  from = "/8a28f48581e642f2ae9392240e64320e.txt"
+  to = "/8a28f48581e642f2ae9392240e64320e.txt"
   status = 200
   force = false
 

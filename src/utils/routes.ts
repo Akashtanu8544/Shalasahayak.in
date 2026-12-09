@@ -90,6 +90,9 @@ export const WORKSPACE_PATHS: Record<WorkspaceToolId, string> = {
   'blogs-hub': '/helping-blogs-hub.html',
   'videos-hub': '/youtube-tutorial-videos.html',
   'employee-suite': '/employee-utility-suite.html',
+  'da-orders-ifms': '/da-order-rajasthan-ifms-salary-slip.html',
+  'service-forms-kit': '/macp-9-18-27-selection-grade-forms.html',
+  'mdm-shaladarpan-hub': '/mdm-cook-salary-shaladarpan-staff-hub.html',
 };
 
 export const WORKSPACE_PARENT_SUBDOMAIN: Record<WorkspaceToolId, SubdomainId> = {
@@ -120,6 +123,9 @@ export const WORKSPACE_PARENT_SUBDOMAIN: Record<WorkspaceToolId, SubdomainId> = 
   'blogs-hub': 'blogs',
   'videos-hub': 'videos',
   'employee-suite': 'teacher',
+  'da-orders-ifms': 'office',
+  'service-forms-kit': 'teacher',
+  'mdm-shaladarpan-hub': 'mdm',
 };
 
 export const CALCULATOR_PATHS: Record<CalculatorId, string> = {

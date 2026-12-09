@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import {
   ArrowLeft,
+  ArrowRight,
   Calculator,
   Database,
   FileDown,
@@ -13,27 +14,41 @@ import { useSchoolData } from '../context/SchoolDataContext';
 import { RAJASTHAN_PAY_MATRIX } from '../data/rajasthanPayMatrix';
 import type { Language } from '../types/portal';
 import { exportTablePdf, printBilingualPdfSheet } from '../utils/pdfExport';
+import { isPlainLeftClick } from '../utils/routes';
 
 interface EighthCpcCalculatorProps {
   lang: Language;
   onBack: () => void;
   onOpenDataHub: () => void;
+  onNavigatePath?: (href: string) => void;
 }
+
+const TEACHER_POST_PRESETS = [
+  { id: 'grade3', level: 'L-10', basic: 33800, en: '3rd Grade (L-10)', hi: 'तृतीय श्रेणी (L-10)' },
+  { id: 'grade2', level: 'L-11', basic: 37800, en: '2nd Grade (L-11)', hi: 'द्वितीय श्रेणी (L-11)' },
+  { id: 'grade1', level: 'L-12', basic: 44300, en: '1st Grade (L-12)', hi: 'व्याख्याता (L-12)' },
+  { id: 'vp', level: 'L-14', basic: 56100, en: 'Vice Principal (L-14)', hi: 'उप-प्रधानाचार्य (L-14)' },
+  { id: 'principal', level: 'L-16', basic: 67300, en: 'Principal (L-16)', hi: 'प्रधानाचार्य (L-16)' },
+];
 
 const FITMENT_PRESETS = [
   { value: 1.92, en: '1.92x (Conservative Proposal)', hi: '1.92x (न्यूनतम संभावित फ़ैक्टर)' },
-  { value: 2.08, en: '2.08x (Moderate Estimate)', hi: '2.08x (मध्यम अनुमानित फ़ैक्टर)' },
-  { value: 2.22, en: '2.22x (Most Discussed 8th CPC)', hi: '2.22x (चर्चित 8वां CPC फ़ैक्टर / Most Discussed)' },
+  { value: 2.15, en: '2.15x (Moderate Estimate)', hi: '2.15x (मध्यम अनुमानित फ़ैक्टर)' },
+  { value: 2.28, en: '2.28x (Most Discussed 8th CPC)', hi: '2.28x (चर्चित 8वां CPC फ़ैक्टर)' },
   { value: 2.57, en: '2.57x (7th CPC Equivalent)', hi: '2.57x (7वें वेतन आयोग समतुल्य)' },
   { value: 2.86, en: '2.86x (Employee Union Demand)', hi: '2.86x (कर्मचारी संघ प्रस्तावित)' },
-  { value: 3.0, en: '3.00x (Upper Projection)', hi: '3.00x (उच्चतम अनुमान)' },
 ];
 
 function formatInr(amount: number): string {
   return `₹${Math.round(amount).toLocaleString('en-IN')}`;
 }
 
-export function EighthCpcCalculator({ lang, onBack, onOpenDataHub }: EighthCpcCalculatorProps) {
+export function EighthCpcCalculator({
+  lang,
+  onBack,
+  onOpenDataHub,
+  onNavigatePath,
+}: EighthCpcCalculatorProps) {
   const { employees, schoolProfile } = useSchoolData();
 
   const [selectedEmpId, setSelectedEmpId] = useState('');
@@ -42,16 +57,23 @@ export function EighthCpcCalculator({ lang, onBack, onOpenDataHub }: EighthCpcCa
 
   const [payLevel, setPayLevel] = useState('L-10');
   const [currentBasic, setCurrentBasic] = useState<number>(38000);
-  const [currentDaPct, setCurrentDaPct] = useState<number>(60);
-  const [hraPct, setHraPct] = useState<number>(10);
+  const [currentDaPct, setCurrentDaPct] = useState<number>(63);
+  const [hraPct, setHraPct] = useState<number>(9);
 
   const [gpfDed, setGpfDed] = useState<number>(2100);
   const [siDed, setSiDed] = useState<number>(2200);
   const [rghsDed, setRghsDed] = useState<number>(440);
   const [taxDed, setTaxDed] = useState<number>(2000);
 
-  const [fitmentFactor, setFitmentFactor] = useState<number>(2.22);
-  const [startingDaPct, setStartingDaPct] = useState<number>(3);
+  const [fitmentFactor, setFitmentFactor] = useState<number>(2.28);
+  const [startingDaPct, setStartingDaPct] = useState<number>(0);
+
+  const handleLinkNav = (e: React.MouseEvent<HTMLAnchorElement>, href: string) => {
+    if (onNavigatePath && isPlainLeftClick(e)) {
+      e.preventDefault();
+      onNavigatePath(href);
+    }
+  };
 
   const handleSelectEmployee = (id: string) => {
     setSelectedEmpId(id);
@@ -87,14 +109,14 @@ export function EighthCpcCalculator({ lang, onBack, onOpenDataHub }: EighthCpcCa
     setEmpCode('');
     setPayLevel('L-10');
     setCurrentBasic(38000);
-    setCurrentDaPct(60);
-    setHraPct(10);
+    setCurrentDaPct(63);
+    setHraPct(9);
     setGpfDed(2100);
     setSiDed(2200);
     setRghsDed(440);
     setTaxDed(2000);
-    setFitmentFactor(2.22);
-    setStartingDaPct(3);
+    setFitmentFactor(2.28);
+    setStartingDaPct(0);
   };
 
   const calc = useMemo(() => {
@@ -286,6 +308,23 @@ export function EighthCpcCalculator({ lang, onBack, onOpenDataHub }: EighthCpcCa
         </div>
       </div>
 
+      {/* Featured Snippet Direct Answer Box (40-50 words for Search & AI Overviews) */}
+      <section
+        aria-label={lang === 'en' ? 'Quick 8th CPC Summary' : '8वां वेतन आयोग त्वरित उत्तर'}
+        className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-3.5 text-xs leading-relaxed text-[var(--text-secondary)]"
+      >
+        <p>
+          <strong className="text-[var(--text-primary)]">
+            {lang === 'en'
+              ? 'Rajasthan 8th Pay Commission Teacher Salary Formula: '
+              : 'राजस्थान 8वां वेतन आयोग शिक्षक वेतन सूत्र: '}
+          </strong>
+          {lang === 'en'
+            ? 'Multiply your current 7th CPC Basic Pay (Level-10 ₹33,800 for 3rd Grade or Level-11 ₹37,800 for 2nd Grade) by the proposed fitment factor (1.92–2.86), then add Rajasthan HRA (9% rural or 18% major cities) and revised DA to estimate net in-hand pay.'
+            : 'वर्तमान 7वें वेतन आयोग के मूल वेतन (तृतीय श्रेणी L-10 ₹33,800 या द्वितीय श्रेणी L-11 ₹37,800) को प्रस्तावित फ़िटमेंट फ़ैक्टर (1.92–2.86) से गुणा करें और राजस्थान HRA (9% ग्रामीण / 18% बड़े शहर) व संशोधित DA जोड़कर अनुमानित नेट वेतन प्राप्त करें।'}
+        </p>
+      </section>
+
       {/* Optional Local DB Quick Employee Picker */}
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-3 shadow-sm dark:border-slate-800 dark:bg-slate-900">
         <div className="flex flex-wrap items-center gap-3">
@@ -344,6 +383,35 @@ export function EighthCpcCalculator({ lang, onBack, onOpenDataHub }: EighthCpcCa
               </span>
             </div>
 
+            {/* Quick Rajasthan Teacher Post Presets */}
+            <div className="space-y-1.5">
+              <span className="text-xs font-semibold text-slate-600 dark:text-slate-300">
+                {lang === 'en' ? 'Quick Teacher Post Preset' : 'त्वरित शिक्षक पद प्रीसेट'}
+              </span>
+              <div className="flex flex-wrap gap-1.5">
+                {TEACHER_POST_PRESETS.map((preset) => {
+                  const isActive = payLevel === preset.level && currentBasic === preset.basic;
+                  return (
+                    <button
+                      key={preset.id}
+                      type="button"
+                      onClick={() => {
+                        setPayLevel(preset.level);
+                        setCurrentBasic(preset.basic);
+                      }}
+                      className={`rounded-lg border px-2.5 py-1 text-[11px] font-semibold transition ${
+                        isActive
+                          ? 'border-[#0b453c] bg-[#0b453c] text-white'
+                          : 'border-slate-200 bg-slate-50 text-slate-700 hover:border-emerald-600 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-200'
+                      }`}
+                    >
+                      {preset[lang]}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
             <label className="block space-y-1">
               <span className="text-xs font-semibold text-slate-600 dark:text-slate-300">
                 {lang === 'en' ? 'Pay Matrix Level (L-1 to L-16)' : 'पे मैट्रिक्स लेवल (L-1 से L-16)'}
@@ -383,12 +451,12 @@ export function EighthCpcCalculator({ lang, onBack, onOpenDataHub }: EighthCpcCa
                   <span className="font-mono-tabular font-bold text-amber-600">{currentDaPct}%</span>
                 </div>
                 <div className="flex flex-wrap gap-1.5">
-                  {[50, 53, 55, 60].map((v) => (
+                  {[58, 60, 63].map((v) => (
                     <button
                       key={v}
                       type="button"
                       onClick={() => setCurrentDaPct(v)}
-                      className={`rounded-lg px-2 py-1 font-mono-tabular text-xs font-bold transition ${
+                      className={`rounded-lg px-2.5 py-1 font-mono-tabular text-xs font-bold transition ${
                         currentDaPct === v
                           ? 'bg-[#0b453c] text-white'
                           : 'bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300'
@@ -409,22 +477,24 @@ export function EighthCpcCalculator({ lang, onBack, onOpenDataHub }: EighthCpcCa
               <div className="space-y-1.5">
                 <div className="flex items-center justify-between text-xs">
                   <span className="font-semibold text-slate-600 dark:text-slate-300">
-                    {lang === 'en' ? 'HRA %' : 'एचआरए %'}
+                    {lang === 'en' ? 'Rajasthan HRA %' : 'राजस्थान HRA %'}
                   </span>
                   <span className="font-mono-tabular font-bold text-emerald-700 dark:text-emerald-400">
                     {hraPct}%
                   </span>
                 </div>
-                <div className="flex gap-1.5">
+                <div className="flex flex-wrap gap-1.5">
                   {[
-                    { v: 10, l: '10% (Z)' },
-                    { v: 20, l: '20% (Y)' },
+                    { v: 9, l: lang === 'en' ? '9% Rural' : '9% ग्रामीण' },
+                    { v: 18, l: lang === 'en' ? '18% City' : '18% शहर' },
+                    { v: 10, l: '10%' },
+                    { v: 20, l: '20%' },
                   ].map((opt) => (
                     <button
                       key={opt.v}
                       type="button"
                       onClick={() => setHraPct(opt.v)}
-                      className={`rounded-lg px-2.5 py-1 text-xs font-bold transition ${
+                      className={`rounded-lg px-2 py-1 text-xs font-bold transition ${
                         hraPct === opt.v
                           ? 'bg-[#0b453c] text-white'
                           : 'bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300'
@@ -433,13 +503,12 @@ export function EighthCpcCalculator({ lang, onBack, onOpenDataHub }: EighthCpcCa
                       {opt.l}
                     </button>
                   ))}
-                  <input
-                    type="number"
-                    value={hraPct}
-                    onChange={(e) => setHraPct(Number(e.target.value))}
-                    className="w-14 rounded-lg border border-slate-200 bg-slate-50 px-2 py-1 font-mono-tabular text-xs dark:border-slate-700 dark:bg-slate-950"
-                  />
                 </div>
+                <p className="text-[10px] text-slate-500">
+                  {lang === 'en'
+                    ? '18%: Jaipur, Jodhpur, Udaipur, Kota, Bikaner, Ajmer · 9%: Other blocks'
+                    : '18%: जयपुर, जोधपुर, उदयपुर, कोटा, बीकानेर, अजमेर · 9%: अन्य ब्लॉक'}
+                </p>
               </div>
             </div>
 
@@ -495,8 +564,46 @@ export function EighthCpcCalculator({ lang, onBack, onOpenDataHub }: EighthCpcCa
                   {p[lang]}
                 </option>
               ))}
-              <option value="custom">Custom Factor ({fitmentFactor}x)</option>
+              <option value="custom">Custom Factor ({fitmentFactor.toFixed(2)}x)</option>
             </select>
+
+            {/* Interactive Fitment Factor Slider (1.92x - 2.86x) + Quick Buttons */}
+            <div className="space-y-2 rounded-xl border border-amber-200/80 bg-white/80 p-3 dark:border-amber-900/50 dark:bg-slate-900/60">
+              <div className="flex items-center justify-between text-xs">
+                <span className="font-semibold text-slate-700 dark:text-amber-100">
+                  {lang === 'en' ? 'Fitment Factor Slider (1.92 – 2.86)' : 'फ़िटमेंट फ़ैक्टर स्लाइडर (1.92 – 2.86)'}
+                </span>
+                <span className="font-mono-tabular font-bold text-amber-700 dark:text-amber-300">
+                  {fitmentFactor.toFixed(2)}x
+                </span>
+              </div>
+              <input
+                type="range"
+                min={1.92}
+                max={2.86}
+                step={0.01}
+                value={Math.min(2.86, Math.max(1.92, fitmentFactor))}
+                onChange={(e) => setFitmentFactor(Number(e.target.value))}
+                aria-label="8th CPC Fitment Factor Slider"
+                className="w-full accent-amber-600"
+              />
+              <div className="flex flex-wrap gap-1.5">
+                {[1.92, 2.15, 2.28, 2.57, 2.86].map((val) => (
+                  <button
+                    key={val}
+                    type="button"
+                    onClick={() => setFitmentFactor(val)}
+                    className={`rounded-md px-2 py-0.5 font-mono-tabular text-[11px] font-bold transition ${
+                      Math.abs(fitmentFactor - val) < 0.005
+                        ? 'bg-amber-600 text-white'
+                        : 'bg-amber-100/80 text-amber-900 hover:bg-amber-200 dark:bg-amber-950/60 dark:text-amber-200'
+                    }`}
+                  >
+                    {val.toFixed(2)}x
+                  </button>
+                ))}
+              </div>
+            </div>
 
             <div className="flex items-center justify-between rounded-xl border border-amber-200 bg-white/90 px-3.5 py-2.5 dark:border-amber-900/50 dark:bg-slate-900/80">
               <div>
@@ -726,6 +833,96 @@ export function EighthCpcCalculator({ lang, onBack, onOpenDataHub }: EighthCpcCa
                   </tr>
                 </tbody>
               </table>
+            </div>
+          </div>
+
+          {/* Inline DA Order Comparison Table (58%->60% vs 60%->63%) + Cluster 2/3 Internal Links */}
+          <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-3 dark:border-slate-800">
+              <div>
+                <h3 className="text-sm font-bold text-slate-900 dark:text-white">
+                  {lang === 'en'
+                    ? `Rajasthan DA Order Impact on Basic ${formatInr(calc.basic7)} (58%→60% vs 60%→63%)`
+                    : `मूल वेतन ${formatInr(calc.basic7)} पर राजस्थान DA आदेश तुलना (58%→60% बनाम 60%→63%)`}
+                </h3>
+                <p className="text-[11px] text-slate-500">
+                  {lang === 'en'
+                    ? 'Compare monthly DA hike and 3-month arrear before switching to 8th CPC projection.'
+                    : '8वें वेतन आयोग से पहले 2% व 3% महंगाई भत्ता वृद्धि का मासिक व त्रैमासिक एरियर अंतर देखें।'}
+                </p>
+              </div>
+              <a
+                href="/da-order-rajasthan-ifms-salary-slip.html"
+                onClick={(e) => handleLinkNav(e, '/da-order-rajasthan-ifms-salary-slip.html')}
+                className="inline-flex items-center gap-1 text-xs font-semibold text-[#0b453c] hover:underline dark:text-emerald-400"
+              >
+                <span>{lang === 'en' ? 'Full DA Order & IFMS Guide' : 'DA आदेश व IFMS गाइड'}</span>
+                <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+              </a>
+            </div>
+
+            <div className="mt-3 overflow-x-auto">
+              <table className="w-full border-collapse text-left text-xs">
+                <thead>
+                  <tr className="border-b border-slate-200 text-slate-500 dark:border-slate-800">
+                    <th className="py-2 font-semibold">{lang === 'en' ? 'DA Revision' : 'DA संशोधन'}</th>
+                    <th className="py-2 text-right font-semibold">{lang === 'en' ? 'Hike %' : 'वृद्धि %'}</th>
+                    <th className="py-2 text-right font-semibold">{lang === 'en' ? 'Monthly Extra' : 'मासिक वृद्धि'}</th>
+                    <th className="py-2 text-right font-semibold">{lang === 'en' ? '3-Month Arrear' : '3 माह एरियर'}</th>
+                    <th className="py-2 text-right font-semibold">{lang === 'en' ? '6-Month Arrear' : '6 माह एरियर'}</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100 font-mono-tabular dark:divide-slate-800">
+                  {[
+                    { label: '58% → 60%', pct: 2 },
+                    { label: '60% → 63%', pct: 3 },
+                  ].map((row) => {
+                    const monthly = Math.round((calc.basic7 * row.pct) / 100);
+                    return (
+                      <tr key={row.label}>
+                        <td className="py-2 font-sans font-semibold text-slate-800 dark:text-slate-200">
+                          {row.label}
+                        </td>
+                        <td className="py-2 text-right text-amber-600">+{row.pct}%</td>
+                        <td className="py-2 text-right font-semibold text-emerald-700 dark:text-emerald-400">
+                          +{formatInr(monthly)}
+                        </td>
+                        <td className="py-2 text-right">{formatInr(monthly * 3)}</td>
+                        <td className="py-2 text-right font-bold">{formatInr(monthly * 6)}</td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+
+            <div className="mt-3.5 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-slate-200 pt-3 text-xs dark:border-slate-800">
+              <a
+                href="/da-order-rajasthan-ifms-salary-slip.html"
+                onClick={(e) => handleLinkNav(e, '/da-order-rajasthan-ifms-salary-slip.html')}
+                className="inline-flex items-center gap-1 font-semibold text-[#0b453c] hover:underline dark:text-emerald-400"
+              >
+                <span>{lang === 'en' ? 'IFMS 3.0 PayManager Slip & DA Orders' : 'IFMS 3.0 पे-मैनेजर पर्ची व DA आदेश'}</span>
+                <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+              </a>
+              <span className="text-slate-300 dark:text-slate-700" aria-hidden="true">·</span>
+              <a
+                href="/macp-9-18-27-selection-grade-forms.html"
+                onClick={(e) => handleLinkNav(e, '/macp-9-18-27-selection-grade-forms.html')}
+                className="inline-flex items-center gap-1 font-semibold text-[#0b453c] hover:underline dark:text-emerald-400"
+              >
+                <span>{lang === 'en' ? 'MACP & 9-18-27 Selection Grade Forms' : 'MACP व 9-18-27 चयनित वेतनमान फ़ॉर्म'}</span>
+                <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+              </a>
+              <span className="text-slate-300 dark:text-slate-700" aria-hidden="true">·</span>
+              <a
+                href="/compare/7th-cpc-vs-8th-cpc-rajasthan.html"
+                onClick={(e) => handleLinkNav(e, '/compare/7th-cpc-vs-8th-cpc-rajasthan.html')}
+                className="inline-flex items-center gap-1 font-semibold text-[#0b453c] hover:underline dark:text-emerald-400"
+              >
+                <span>{lang === 'en' ? '7th vs 8th CPC Matrix' : '7th बनाम 8th CPC तुलना'}</span>
+                <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+              </a>
             </div>
           </div>
         </div>

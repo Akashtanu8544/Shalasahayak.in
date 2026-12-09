@@ -5,7 +5,9 @@ import path from 'path';
 import { GoogleGenAI } from '@google/genai';
 import { createServer as createViteServer } from 'vite';
 import {
+  DEFAULT_INDEXNOW_KEY,
   DEFAULT_SITE_ORIGIN,
+  INDEXNOW_HOSTED_KEYS,
   buildAiCatalogJson,
   buildIndexNowPayload,
   buildLlmsFullTxt,
@@ -206,35 +208,170 @@ async function startServer() {
     res.status(404).setHeader('Content-Type', 'text/plain; charset=utf-8').send('XML resource not found');
   });
 
-  // Bing / IndexNow key verification & batch submission route when INDEXNOW_KEY env var is configured
-  const indexNowKey = process.env.INDEXNOW_KEY?.trim();
-  if (indexNowKey && /^[a-zA-Z0-9-]{8,128}$/.test(indexNowKey)) {
-    app.get(`/${indexNowKey}.txt`, (_req, res) => {
-      res.type('text/plain; charset=utf-8').send(indexNowKey);
-    });
+  // Bing / IndexNow UTF-8 key verification files & single/bulk URL submission API
+  const envIndexNowKey = process.env.INDEXNOW_KEY?.trim();
+  const validEnvKey =
+    envIndexNowKey && /^[a-zA-Z0-9-]{8,128}$/.test(envIndexNowKey) ? envIndexNowKey : null;
+  const activeIndexNowKey = DEFAULT_INDEXNOW_KEY;
+  const hostedKeys = Array.from(
+    new Set<string>([...INDEXNOW_HOSTED_KEYS, ...(validEnvKey ? [validEnvKey] : [])])
+  );
 
-    app.post('/api/indexnow/ping', async (req, res) => {
-      const clientIp = req.ip || 'unknown';
-      if (!checkRateLimit(`indexnow:${clientIp}`, 5, 300_000)) {
-        res.status(429).json({ error: 'Rate limit exceeded for IndexNow submissions.' });
-        return;
-      }
-      const payload = buildIndexNowPayload(resolveSiteOrigin(), indexNowKey);
-      try {
-        const upstream = await fetch('https://api.indexnow.org/indexnow', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json; charset=utf-8' },
-          body: JSON.stringify(payload),
-        });
-        res.status(upstream.ok ? 200 : 502).json({
-          submittedCount: payload.urlList.length,
-          status: upstream.status,
-        });
-      } catch {
-        res.status(502).json({ error: 'Unable to reach IndexNow API.' });
-      }
+  for (const keyToken of hostedKeys) {
+    app.get(`/${keyToken}.txt`, (_req, res) => {
+      res
+        .status(200)
+        .setHeader('Content-Type', 'text/plain; charset=utf-8')
+        .setHeader('X-Content-Type-Options', 'nosniff')
+        .setHeader('Cache-Control', 'public, max-age=3600')
+        .send(keyToken);
     });
   }
+
+  const INDEXNOW_STATUS_REASONS: Record<number, string> = {
+    200: 'OK — URLs submitted successfully',
+    202: 'Accepted — URLs received and queued for key validation',
+    400: 'Bad Request — Invalid payload format',
+    403: 'Forbidden — Key not valid or key file content mismatch',
+    422: 'Unprocessable Entity — URLs do not belong to the host or invalid key schema',
+    429: 'Too Many Requests — Rate limited by IndexNow (potential spam)',
+  };
+
+  app.get('/api/indexnow/status', (_req, res) => {
+    const origin = resolveSiteOrigin();
+    const payload = buildIndexNowPayload(origin, activeIndexNowKey);
+    res.json({
+      host: payload.host,
+      activeKey: payload.key,
+      keyLocation: payload.keyLocation,
+      hostedKeyFiles: hostedKeys.map((k) => ({
+        key: k,
+        url: `${origin}/${k}.txt`,
+      })),
+      totalIndexableUrls: payload.urlList.length,
+      endpoint: 'https://api.indexnow.org/IndexNow',
+    });
+  });
+
+  app.post('/api/indexnow/ping', async (req, res) => {
+    const clientIp = req.ip || 'unknown';
+    if (!checkRateLimit(`indexnow:${clientIp}`, 10, 300_000)) {
+      res.status(429).json({
+        status: 429,
+        reason: INDEXNOW_STATUS_REASONS[429],
+        error: 'Rate limit exceeded for IndexNow submissions.',
+      });
+      return;
+    }
+
+    const origin = resolveSiteOrigin();
+    const expectedHost = new URL(origin).host;
+
+    const requestedKey =
+      typeof req.body?.key === 'string' && hostedKeys.includes(req.body.key.trim())
+        ? req.body.key.trim()
+        : activeIndexNowKey;
+
+    const dryRun = req.body?.dryRun === true;
+
+    let customUrls: string[] | undefined;
+    if (Array.isArray(req.body?.urls) && req.body.urls.length > 0) {
+      const normalized: string[] = [];
+      for (const item of req.body.urls.slice(0, 10_000)) {
+        if (typeof item !== 'string' || !item.trim()) continue;
+        const candidate = item.trim().startsWith('/')
+          ? `${origin}${item.trim()}`
+          : item.trim();
+        try {
+          const parsed = new URL(candidate);
+          if (parsed.host !== expectedHost) {
+            res.status(422).json({
+              status: 422,
+              reason: INDEXNOW_STATUS_REASONS[422],
+              error: `URL host "${parsed.host}" does not match "${expectedHost}".`,
+            });
+            return;
+          }
+          normalized.push(parsed.toString());
+        } catch {
+          res.status(400).json({
+            status: 400,
+            reason: INDEXNOW_STATUS_REASONS[400],
+            error: `Invalid URL provided: ${item}`,
+          });
+          return;
+        }
+      }
+      if (normalized.length > 0) {
+        customUrls = normalized;
+      }
+    }
+
+    let customKeyLocation: string | undefined;
+    if (typeof req.body?.keyLocation === 'string' && req.body.keyLocation.trim()) {
+      try {
+        const parsedKeyLoc = new URL(req.body.keyLocation.trim());
+        if (parsedKeyLoc.host !== expectedHost || (parsedKeyLoc.protocol !== 'https:' && parsedKeyLoc.protocol !== 'http:')) {
+          res.status(422).json({
+            status: 422,
+            reason: INDEXNOW_STATUS_REASONS[422],
+            error: `keyLocation host "${parsedKeyLoc.host}" does not match "${expectedHost}".`,
+          });
+          return;
+        }
+        customKeyLocation = parsedKeyLoc.toString();
+      } catch {
+        res.status(400).json({
+          status: 400,
+          reason: INDEXNOW_STATUS_REASONS[400],
+          error: 'Invalid keyLocation URL provided.',
+        });
+        return;
+      }
+    }
+
+    const payload = buildIndexNowPayload(origin, requestedKey, customUrls, customKeyLocation);
+
+    if (dryRun) {
+      res.status(200).json({
+        dryRun: true,
+        status: 200,
+        reason: 'Dry-run validated — payload ready for POST https://api.indexnow.org/IndexNow',
+        submittedCount: payload.urlList.length,
+        payload,
+      });
+      return;
+    }
+
+    try {
+      const upstream = await fetch('https://api.indexnow.org/IndexNow', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json; charset=utf-8',
+        },
+        body: JSON.stringify(payload),
+      });
+      const reason =
+        INDEXNOW_STATUS_REASONS[upstream.status] ??
+        `IndexNow returned HTTP ${upstream.status}`;
+      const ok = upstream.status === 200 || upstream.status === 202;
+      res.status(ok ? 200 : upstream.status >= 400 && upstream.status < 500 ? upstream.status : 502).json({
+        ok,
+        status: upstream.status,
+        reason,
+        host: payload.host,
+        key: payload.key,
+        keyLocation: payload.keyLocation,
+        submittedCount: payload.urlList.length,
+      });
+    } catch {
+      res.status(502).json({
+        ok: false,
+        status: 502,
+        error: 'Unable to reach https://api.indexnow.org/IndexNow.',
+      });
+    }
+  });
 
   // =========================================================================
   // 1. Gemini Google Search Grounding API (gemini-4-hydrogen + googleSearch)

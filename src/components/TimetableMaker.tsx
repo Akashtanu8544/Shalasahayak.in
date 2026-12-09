@@ -1,6 +1,7 @@
 import { useMemo, useState, type FormEvent } from 'react';
 import {
   ArrowLeft,
+  ArrowRight,
   BookOpen,
   Building2,
   Check,
@@ -31,6 +32,7 @@ import {
   exportTablePdf,
   printNativeBilingualPdf,
 } from '../utils/pdfExport';
+import { isPlainLeftClick } from '../utils/routes';
 import { exportTimetableDocx } from '../utils/timetableDocxExport';
 import {
   ALL_CLASS_META,
@@ -58,6 +60,7 @@ import {
 interface TimetableMakerProps {
   lang: Language;
   onBack: () => void;
+  onNavigatePath?: (href: string) => void;
 }
 
 type SetupTab = 'class-teacher' | 'subject-mapping' | 'preferences';
@@ -95,9 +98,16 @@ const QUICK_SUBJECT_PRESETS: Record<SchoolWing, string[]> = {
   ],
 };
 
-export function TimetableMaker({ lang, onBack }: TimetableMakerProps) {
+export function TimetableMaker({ lang, onBack, onNavigatePath }: TimetableMakerProps) {
   const isHi = lang === 'hi';
   const { employees: dbEmployees, schoolProfile } = useSchoolData();
+
+  const handleLinkNav = (e: React.MouseEvent<HTMLAnchorElement>, href: string) => {
+    if (onNavigatePath && isPlainLeftClick(e)) {
+      e.preventDefault();
+      onNavigatePath(href);
+    }
+  };
 
   // School & PEEO Header Info (Displayed prominently above every table, Print, PDF & DOCX)
   const [schoolName, setSchoolName] = useState(
@@ -224,6 +234,110 @@ export function TimetableMaker({ lang, onBack }: TimetableMakerProps) {
       setSelectedClass(firstCls);
       setMappingClassFilter(firstCls);
     }
+  };
+
+  // One-click 2-Teacher Primary School (Classes 1-5) clash-free multigrade preset
+  const applyTwoTeacherPrimaryPreset = () => {
+    const t1: TeacherRecord = {
+      id: 'pt-1',
+      name: isHi ? 'शिक्षक-1 (L-1 हिंदी/पर्यावरण)' : 'Teacher 1 (L-1 Hindi / EVS)',
+      shortCode: 'T1',
+      primarySubject: 'Hindi / EVS',
+    };
+    const t2: TeacherRecord = {
+      id: 'pt-2',
+      name: isHi ? 'शिक्षक-2 (L-1 गणित/अंग्रेजी)' : 'Teacher 2 (L-1 Maths / English)',
+      shortCode: 'T2',
+      primarySubject: 'Maths / English',
+    };
+    const nextTeachers = [t1, t2];
+    const nextClassTeachers: Record<string, string> = {
+      I: 'pt-1',
+      II: 'pt-1',
+      III: 'pt-2',
+      IV: 'pt-2',
+      V: 'pt-2',
+    };
+    const groupA = ['I', 'II'];
+    const groupB = ['III', 'IV', 'V'];
+    const planA: Array<{ subj: string; tid: string; p: number; cat: SubjectCategory }> = [
+      { subj: 'Hindi', tid: 'pt-1', p: 1, cat: 'medium' },
+      { subj: 'Maths', tid: 'pt-2', p: 2, cat: 'hard' },
+      { subj: 'English', tid: 'pt-2', p: 3, cat: 'hard' },
+      { subj: 'EVS / Balgeet', tid: 'pt-1', p: 4, cat: 'medium' },
+      { subj: 'ORF (Hindi)', tid: 'pt-1', p: 5, cat: 'orf-remedial' },
+      { subj: 'Maths Practice', tid: 'pt-2', p: 6, cat: 'medium' },
+      { subj: 'English Reading', tid: 'pt-2', p: 7, cat: 'medium' },
+      { subj: 'Remedial / Khel', tid: 'pt-1', p: 8, cat: 'orf-remedial' },
+    ];
+    const planB: Array<{ subj: string; tid: string; p: number; cat: SubjectCategory }> = [
+      { subj: 'Maths', tid: 'pt-2', p: 1, cat: 'hard' },
+      { subj: 'Hindi', tid: 'pt-1', p: 2, cat: 'medium' },
+      { subj: 'EVS', tid: 'pt-1', p: 3, cat: 'medium' },
+      { subj: 'English', tid: 'pt-2', p: 4, cat: 'hard' },
+      { subj: 'Maths Workbook', tid: 'pt-2', p: 5, cat: 'medium' },
+      { subj: 'ORF (Hindi/Eng)', tid: 'pt-1', p: 6, cat: 'orf-remedial' },
+      { subj: 'Hindi Writing', tid: 'pt-1', p: 7, cat: 'medium' },
+      { subj: 'Remedial / Activity', tid: 'pt-2', p: 8, cat: 'orf-remedial' },
+    ];
+    const nextMappings: ClassSubjectMapping[] = [];
+    groupA.forEach((cls) => {
+      planA.forEach((item, idx) => {
+        nextMappings.push({
+          id: `2t-${cls}-${idx}`,
+          classId: cls,
+          subject: item.subj,
+          teacherId: item.tid,
+          daysLabel: '1-6',
+          periodsPerDay: 1,
+          category: item.cat,
+          lockedPeriod: item.p,
+        });
+      });
+    });
+    groupB.forEach((cls) => {
+      planB.forEach((item, idx) => {
+        nextMappings.push({
+          id: `2t-${cls}-${idx}`,
+          classId: cls,
+          subject: item.subj,
+          teacherId: item.tid,
+          daysLabel: '1-6',
+          periodsPerDay: 1,
+          category: item.cat,
+          lockedPeriod: item.p,
+        });
+      });
+    });
+
+    setSchoolName(
+      schoolProfile.schoolName ||
+        (isHi ? 'राजकीय प्राथमिक विद्यालय (2-शिक्षक प्रारूप)' : 'Govt. Primary School (2-Teacher Format)')
+    );
+    setActiveWings(['1-5']);
+    setRules((prev) => ({ ...prev, primaryGroupMode: '12_35' }));
+    setTeachers(nextTeachers);
+    setClassTeachers(nextClassTeachers);
+    setMappings(nextMappings);
+    setPreferences([]);
+    setManualOverrides({});
+    setSelectedClass('I');
+    setMappingClassFilter('I');
+    setSelectedTeacherId('pt-1');
+    setViewMode('school');
+  };
+
+  // One-click 5-Teacher Upper Primary School (Classes 1-8) preset
+  const applyUpperPrimaryPreset = () => {
+    setActiveWings(['1-5', '6-8']);
+    setRules((prev) => ({ ...prev, primaryGroupMode: '12_35' }));
+    setTeachers(createInitialTeachers().slice(0, 6));
+    setClassTeachers(createInitialClassTeachers());
+    setMappings(createInitialMappings());
+    setManualOverrides({});
+    setSelectedClass('VIII');
+    setMappingClassFilter('VIII');
+    setViewMode('school');
   };
 
   // Add Teacher (works on Enter or Button click, deduplicates short codes, optionally maps CT & Classes right away!)
@@ -907,6 +1021,55 @@ export function TimetableMaker({ lang, onBack }: TimetableMakerProps) {
           </button>
         </div>
       </div>
+
+      {/* Featured Snippet Direct Answer Box + 1-Click 2-Teacher Primary / Upper Primary / Full Sr. Sec. Presets */}
+      <section
+        aria-label={isHi ? 'त्वरित समय-सारणी प्रीसेट' : 'Quick Timetable Presets'}
+        className="mt-4 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-3.5"
+      >
+        <p className="text-xs leading-relaxed text-[var(--text-secondary)]">
+          <strong className="text-[var(--text-primary)]">
+            {isHi
+              ? 'विद्यालय समय-सारणी (कक्षा-वार, शिक्षक-वार व 2-शिक्षक प्राथमिक PDF): '
+              : 'Class-Wise, Teacher-Wise & 2-Teacher Primary School Time Table PDF: '}
+          </strong>
+          {isHi
+            ? 'राजस्थान प्राथमिक (1–5), उच्च प्राथमिक (1–8) व उच्च माध्यमिक (1–12) विद्यालयों के लिए बिना क्लैश वाली 8-कालांश समय-सारणी बनाएँ और एक क्लिक में A4 PDF, Word (DOCX) व प्रिंट शीट डाउनलोड करें।'
+            : 'Generate clash-free 8-period Rajasthan school timetables for 2-Teacher Primary (Classes 1–5 multigrade I–II & III–V), Upper Primary (1–8), and Senior Secondary (1–12), then download Class-Wise and Teacher-Wise PDF or DOCX instantly.'}
+        </p>
+
+        <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-[var(--border-subtle)] pt-3">
+          <span className="text-[11px] font-bold uppercase tracking-wide text-[var(--text-muted)]">
+            {isHi ? '1-क्लिक तैयार टेम्पलेट:' : '1-Click Ready Presets:'}
+          </span>
+          <button
+            type="button"
+            onClick={applyTwoTeacherPrimaryPreset}
+            className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--accent-primary)] px-3 py-1.5 text-xs font-bold text-white transition-opacity hover:opacity-90 dark:text-slate-950"
+          >
+            <Users className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>
+              {isHi
+                ? '2-शिक्षक प्राथमिक विद्यालय (कक्षा 1–5)'
+                : '2-Teacher Primary School (Classes 1–5)'}
+            </span>
+          </button>
+          <button
+            type="button"
+            onClick={applyUpperPrimaryPreset}
+            className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 py-1.5 text-xs font-semibold text-[var(--text-primary)] hover:border-[var(--accent-primary)] hover:text-[var(--accent-primary)]"
+          >
+            <span>{isHi ? 'उच्च प्राथमिक (कक्षा 1–8)' : 'Upper Primary (Classes 1–8)'}</span>
+          </button>
+          <button
+            type="button"
+            onClick={handleResetAll}
+            className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 py-1.5 text-xs font-semibold text-[var(--text-primary)] hover:border-[var(--accent-primary)] hover:text-[var(--accent-primary)]"
+          >
+            <span>{isHi ? 'पूर्ण उ.मा.वि. (कक्षा 1–12)' : 'Full Sr. Sec. (Classes 1–12)'}</span>
+          </button>
+        </div>
+      </section>
 
       {/* School Name, PEEO Name, UDISE, Wings, 11-12 Stream & 1-5 Grouping Controls */}
       <section className="mt-5 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 shadow-[var(--tile-shadow)] sm:p-5">
@@ -2539,6 +2702,62 @@ export function TimetableMaker({ lang, onBack }: TimetableMakerProps) {
           </div>
         </div>
       )}
+
+      {/* Bilingual Exam Seating Plan vs Sitting Plan Meaning (Hindi & English) + Cluster 4/5 Internal Links */}
+      <section
+        aria-label={isHi ? 'परीक्षा बैठक व्यवस्था व संबंधित टूल्स' : 'Exam Seating Plan vs Sitting Plan Reference'}
+        className="mt-6 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5"
+      >
+        <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[var(--border-subtle)] pb-3">
+          <div>
+            <h2 className="text-sm font-bold text-[var(--text-primary)] sm:text-base">
+              {isHi
+                ? 'Sitting Plan या Seating Plan का हिंदी में सही अर्थ (परीक्षा बैठक व्यवस्था)'
+                : 'Seating Plan vs Sitting Plan Meaning in Hindi (परीक्षा बैठक व्यवस्था)'}
+            </h2>
+            <p className="mt-1 text-xs leading-relaxed text-[var(--text-secondary)]">
+              {isHi
+                ? 'अंग्रेजी में विद्यालय व बोर्ड परीक्षा की कक्ष-वार रोल नंबर व्यवस्था के लिए सही शब्द "Seating Plan" (सीटिंग प्लान = बैठक व्यवस्था / आसन योजना) है। बोलचाल में अक्सर "Sitting Plan" खोजा जाता है, किंतु आधिकारिक RBSE व शाला दर्पण अभिलेखों में "Exam Seating Arrangement / परीक्षा बैठक व्यवस्था" लिखा जाता है।'
+                : 'In official RBSE and Rajasthan school records, "Seating Plan" (बैठक व्यवस्था / आसन योजना) is the grammatically correct term for assigning student roll numbers to exam rooms and benches. "Sitting Plan" is a common everyday search spelling for the same room-wise examination seating chart.'}
+            </p>
+          </div>
+        </div>
+
+        <div className="mt-3.5 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs">
+          <a
+            href="/board-exam-seating-arrangement.html"
+            onClick={(e) => handleLinkNav(e, '/board-exam-seating-arrangement.html')}
+            className="inline-flex items-center gap-1 font-semibold text-[var(--accent-primary)] hover:underline"
+          >
+            <span>
+              {isHi ? 'RBSE बोर्ड परीक्षा बैठक व्यवस्था (Seating Plan PDF)' : 'RBSE Board Exam Seating Plan Maker'}
+            </span>
+            <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+          </a>
+          <span className="text-[var(--border-strong)]" aria-hidden="true">·</span>
+          <a
+            href="/local-exam-seating-arrangement.html"
+            onClick={(e) => handleLinkNav(e, '/local-exam-seating-arrangement.html')}
+            className="inline-flex items-center gap-1 font-semibold text-[var(--accent-primary)] hover:underline"
+          >
+            <span>
+              {isHi ? 'स्थानीय परीक्षा सीटिंग प्लान (कक्षा 1–9 व 11)' : 'Local Exam Seating Chart (Classes 1–9 & 11)'}
+            </span>
+            <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+          </a>
+          <span className="text-[var(--border-strong)]" aria-hidden="true">·</span>
+          <a
+            href="/mdm-cook-salary-shaladarpan-staff-hub.html"
+            onClick={(e) => handleLinkNav(e, '/mdm-cook-salary-shaladarpan-staff-hub.html')}
+            className="inline-flex items-center gap-1 font-semibold text-[var(--accent-primary)] hover:underline"
+          >
+            <span>
+              {isHi ? 'MDM कुक मानदेय 2026 व शाला दर्पण स्टाफ लॉगिन हब' : 'MDM Cook Honorarium 2026 & Shala Darpan Staff Hub'}
+            </span>
+            <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+          </a>
+        </div>
+      </section>
     </div>
   );
 }

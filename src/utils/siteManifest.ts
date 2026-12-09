@@ -160,15 +160,36 @@ export function buildSitemapXml(origin = DEFAULT_SITE_ORIGIN): string {
   ].join('\n');
 }
 
-export function buildIndexNowPayload(origin = DEFAULT_SITE_ORIGIN, key: string) {
+export const DEFAULT_INDEXNOW_KEY = '9c40a8e7418f47c88668a5e2845a569a';
+
+export const INDEXNOW_HOSTED_KEYS = [
+  '9c40a8e7418f47c88668a5e2845a569a',
+  '1981280bd828442486feb0ae14a491b8',
+  '8a28f48581e642f2ae9392240e64320e',
+] as const;
+
+export function buildIndexNowPayload(
+  origin = DEFAULT_SITE_ORIGIN,
+  key = DEFAULT_INDEXNOW_KEY,
+  customUrls?: string[],
+  keyLocationOverride?: string
+) {
   const parsed = new URL(origin);
-  const urlList = getAllIndexableRoutes()
-    .slice(0, 10_000)
-    .map((r) => encodeSitemapUrl(origin, getRoutePath(r)));
+  const urlList =
+    customUrls && customUrls.length > 0
+      ? Array.from(new Set(customUrls)).slice(0, 10_000)
+      : getAllIndexableRoutes()
+          .slice(0, 10_000)
+          .map((r) => encodeSitemapUrl(origin, getRoutePath(r)));
+
+  const keyLocation = keyLocationOverride?.trim()
+    ? keyLocationOverride.trim()
+    : encodeSitemapUrl(origin, `/${key}.txt`);
+
   return {
     host: parsed.host,
     key,
-    keyLocation: encodeSitemapUrl(origin, `/${key}.txt`),
+    keyLocation,
     urlList,
   };
 }

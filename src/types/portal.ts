@@ -64,7 +64,10 @@ export type WorkspaceToolId =
   | 'work-incharge'
   | 'blogs-hub'
   | 'videos-hub'
-  | 'employee-suite';
+  | 'employee-suite'
+  | 'da-orders-ifms'
+  | 'service-forms-kit'
+  | 'mdm-shaladarpan-hub';
 
 export type LegalSectionId = 'privacy' | 'terms' | 'contact' | 'disclaimer';
 

@@ -20,6 +20,7 @@ import {
 } from './src/utils/routes';
 import {
   DEFAULT_SITE_ORIGIN,
+  INDEXNOW_HOSTED_KEYS,
   buildAiCatalogJson,
   buildLlmsFullTxt,
   buildLlmsTxt,
@@ -475,6 +476,12 @@ function handleDiscoveryEndpoint(
     sendDiscoveryResponse(req.method, res, 'application/json; charset=utf-8', buildAiCatalogJson(SITE_ORIGIN));
     return true;
   }
+  for (const keyToken of INDEXNOW_HOSTED_KEYS) {
+    if (pathname === `/${keyToken}.txt`) {
+      sendDiscoveryResponse(req.method, res, 'text/plain; charset=utf-8', keyToken);
+      return true;
+    }
+  }
   if (pathname && /^\/.*\.xml$/i.test(pathname)) {
     res.statusCode = 404;
     res.setHeader('Content-Type', 'text/plain; charset=utf-8');
@@ -544,6 +551,9 @@ function shalasahayakStaticHtmlPlugin(): Plugin {
         'llms-full.txt': buildLlmsFullTxt(SITE_ORIGIN),
         'ai-catalog.json': buildAiCatalogJson(SITE_ORIGIN),
       };
+      for (const keyToken of INDEXNOW_HOSTED_KEYS) {
+        generatedFiles[`${keyToken}.txt`] = keyToken;
+      }
 
       for (const [fileName, content] of Object.entries(generatedFiles)) {
         fs.writeFileSync(path.join(distDir, fileName), content, 'utf-8');

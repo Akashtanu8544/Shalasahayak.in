@@ -271,12 +271,12 @@ const WORKSPACE_SPECS: Record<WorkspaceToolId, TopicSpec> = {
   },
   timetable: {
     title: {
-      en: 'Rajasthan School Time Table Maker (Teacher, Class & School Wise)',
-      hi: 'राजस्थान विद्यालय समय-सारणी मेकर (शिक्षक, कक्षा एवं विद्यालय वार)',
+      en: 'School Time Table PDF (Class, Teacher & 2-Teacher Format)',
+      hi: 'विद्यालय समय-सारणी PDF (कक्षावार, शिक्षकवार व 2-शिक्षक प्रारूप)',
     },
     seoDesc: {
-      en: 'Auto-generate clash-free Class-wise, Teacher-wise, and School Master Time Tables following Rajasthan Govt rules: Class Teacher in Period 1 and hard subjects first.',
-      hi: 'राजस्थान सरकारी नियमों (प्रथम कालांश कक्षाध्यापक व कठिन विषय पहले) के अनुसार स्वतः कक्षावार, शिक्षकवार व संपूर्ण विद्यालय समय-सारणी PDF बनाएँ।',
+      en: 'Generate printable Class-wise, Teacher-wise & 2-Teacher Primary School Time Table PDF (2026-27) without clashes, plus Exam Seating Plan formats.',
+      hi: 'कक्षावार, शिक्षकवार व 2-शिक्षक प्राथमिक विद्यालय समय-सारणी PDF (2026-27) बिना टकराव बनाएँ तथा परीक्षा बैठक व्यवस्था (Seating Plan) प्रारूप डाउनलोड करें।',
     },
     schemaType: 'WebApplication',
     departmentRef: { en: 'Rajasthan Shivira & Academic Timetable Rules', hi: 'राजस्थान शिविरा एवं विद्यालय समय-सारणी नियम' },
@@ -610,12 +610,12 @@ const WORKSPACE_SPECS: Record<WorkspaceToolId, TopicSpec> = {
   },
   'eighth-cpc': {
     title: {
-      en: '8th Pay Commission (8th CPC) Salary Comparison Calculator Rajasthan',
-      hi: '8वां वेतन आयोग (8th CPC) वेतन तुलना कैलकुलेटर राजस्थान',
+      en: 'Rajasthan 8th Pay Commission Salary Calculator 2026',
+      hi: 'राजस्थान 8वां वेतन आयोग सैलरी कैलकुलेटर 2026 (3rd व 2nd ग्रेड)',
     },
     seoDesc: {
-      en: 'Compare current 7th CPC salary vs projected 8th Pay Commission salary for Rajasthan teachers (L-1 to L-16) with fitment factors 1.92x–3.00x, DA %, HRA & PDF slip.',
-      hi: 'राजस्थान शिक्षकों (L-1 से L-16) हेतु वर्तमान 7वें बनाम संभावित 8वें वेतन आयोग की 1.92x–3.00x फ़िटमेंट फ़ैक्टर, डीए, एचआरए और इन-हैंड वृद्धि की तुलना करें व PDF निकालें।',
+      en: 'Calculate Rajasthan 3rd Grade (L-10) & 2nd Grade (L-11) teacher salary after 8th Pay Commission fitment factor (1.92-2.86), DA 60% to 63% & HRA.',
+      hi: 'राजस्थान तृतीय श्रेणी (L-10) व द्वितीय श्रेणी (L-11) शिक्षक 8वां वेतन आयोग फ़िटमेंट फ़ैक्टर (1.92–2.86), DA 60% से 63% व 9%/18% HRA गणना करें।',
     },
     schemaType: 'WebApplication',
     departmentRef: { en: '7th vs Projected 8th Central / Rajasthan Pay Commission Projection', hi: '7वां बनाम संभावित 8वां वेतन आयोग तुलनात्मक विश्लेषण' },
@@ -2436,6 +2436,292 @@ const WORKSPACE_SPECS: Record<WorkspaceToolId, TopicSpec> = {
       { label: { en: 'MACP 9/18/27 Pay Fixation', hi: 'MACP 9/18/27 वेतन स्थिरीकरण' }, href: getSuiteToolHref('macp-acp-9-18-27-pay-matrix-calculator'), tag: { en: 'Fixation', hi: 'स्थिरीकरण' } },
       { label: { en: 'Pay Matrix L-1 to L-24 Table', hi: 'पे-मैट्रिक्स L-1 से L-24 तालिका' }, href: getSuiteToolHref('7th-cpc-pay-matrix-table-l1-to-l24'), tag: { en: 'Matrix', hi: 'मैट्रिक्स' } },
       { label: { en: 'Shivira Panchang 2026-27', hi: 'शिविरा पंचांग 2026-27' }, href: getSuiteToolHref('shivira-panchang-academic-calendar-2026-27'), tag: { en: 'Shivira', hi: 'शिविरा' } },
+    ],
+  },
+  'da-orders-ifms': {
+    title: {
+      en: 'Rajasthan DA Order 60 to 63% & IFMS 3.0 Slip PDF Guide',
+      hi: 'राजस्थान DA आदेश 60 से 63% व IFMS 3.0 सैलरी स्लिप PDF गाइड',
+    },
+    seoDesc: {
+      en: 'Track Rajasthan DA orders (58% to 60% & 60% to 63%), compute cash vs GPF arrear sheets, and download IFMS 3.0 / PayManager salary slip PDFs step by step.',
+      hi: 'राजस्थान वित्त विभाग DA आदेश (58%→60% व 60%→63%) ट्रैक करें, कैश बनाम GPF एरियर शीट बनाएँ और IFMS 3.0 / पे-मैनेजर सैलरी स्लिप PDF डाउनलोड करें।',
+    },
+    schemaType: 'WebApplication',
+    departmentRef: {
+      en: 'Rajasthan Finance Department (Rules Division) & IFMS 3.0 / PayManager',
+      hi: 'राजस्थान वित्त विभाग (नियम अनुभाग) एवं IFMS 3.0 / पे-मैनेजर',
+    },
+    overviewEn: [
+      'Rajasthan government teachers and state employees regularly verify Finance Department Dearness Allowance (DA) enhancement orders—specifically the 58% to 60% and 60% to 63% revisions—alongside downloading monthly salary slips and GA-55 annual statements from IFMS 3.0 and PayManager.',
+      'This dedicated DA Order Tracker and IFMS 3.0 Slip Download Hub consolidates every Rajasthan DA revision table, cash versus GPF/GPF-2004 deposit rules, an instant print-ready DA arrear breakdown calculator for Levels L-1 to L-24, and verified SSO / IFMS 3.0 ESS Portal salary slip PDF download steps.',
+    ],
+    overviewHi: [
+      'राजस्थान के राजकीय शिक्षक व कर्मचारी वित्त विभाग के महंगाई भत्ता (DA) वृद्धि आदेशों—विशेष रूप से 58% से 60% तथा 60% से 63%—का सत्यापन करने के साथ IFMS 3.0 व पे-मैनेजर से मासिक वेतन पर्ची एवं GA-55 विवरण डाउनलोड करते हैं।',
+      'यह समर्पित DA ऑर्डर ट्रैकर एवं IFMS 3.0 स्लिप गाइड हब सभी DA संशोधन आदेशों की तालिका, कैश बनाम GPF/GPF-2004 जमा नियम, लेवल L-1 से L-24 हेतु त्वरित DA एरियर कैलकुलेटर (प्रिंट-रेडी PDF सहित) और SSO / IFMS 3.0 वेतन पर्ची डाउनलोड चरण एक स्थान पर प्रदान करता है।',
+    ],
+    prereqEn: [
+      'Active Rajasthan SSO ID (RJ...) mapped to your Employee ID on IFMS 3.0 Employee Self Service (ESS).',
+      'Current 7th CPC Basic Pay and Pay Matrix Level (e.g. L-10 3rd Grade, L-11 2nd Grade, L-12 Lecturer).',
+      'Registered mobile number linked to Jan Aadhaar / SSO for PayManager & IFMS 3.0 OTP verification.',
+    ],
+    prereqHi: [
+      'आपकी सक्रिय राजस्थान SSO आईडी (RJ...) जो IFMS 3.0 एम्प्लॉयी सेल्फ सर्विस (ESS) से जुड़ी हो।',
+      'वर्तमान 7वां वेतन मूल वेतन और पे-मैट्रिक्स लेवल (L-10, L-11, L-12 आदि)।',
+      'IFMS 3.0 व पे-मैनेजर OTP सत्यापन हेतु पंजीकृत मोबाइल नंबर।',
+    ],
+    steps: [
+      {
+        heading: { en: 'Step 1: Verify Applicable DA Order (58%→60% or 60%→63%)', hi: 'चरण 1: लागू DA आदेश (58%→60% या 60%→63%) जांचें' },
+        body: {
+          en: 'Inspect the Rajasthan Finance Department DA order table above to confirm the effective date, applicable months, and whether the arrear portion credits to GPF / GPF-2004 or pays in cash.',
+          hi: 'ऊपर दी गई राजस्थान वित्त विभाग DA तालिका में प्रभावी तिथि, देय माह तथा कैश बनाम GPF / GPF-2004 जमा नियम की पुष्टि करें।',
+        },
+      },
+      {
+        heading: { en: 'Step 2: Calculate Monthly DA Hike & Print Arrear Sheet PDF', hi: 'चरण 2: मासिक DA वृद्धि गणना व एरियर शीट PDF प्रिंट करें' },
+        body: {
+          en: 'Select your Pay Level (L-10, L-11, L-12, etc.), Basic Pay, and arrear months in the interactive calculator to inspect exact Due vs Drawn DA differences and print a clean PDF sheet for DDO verification.',
+          hi: 'इंटरैक्टिव कैलकुलेटर में अपना पे-लेवल, मूल वेतन व माह चुनकर देय बनाम आहरित DA अंतर देखें और डीडीओ सत्यापन हेतु PDF प्रिंट करें।',
+        },
+      },
+      {
+        heading: { en: 'Step 3: Download Salary Slip PDF from IFMS 3.0 (SSO)', hi: 'चरण 3: IFMS 3.0 (SSO) से वेतन पर्ची PDF डाउनलोड करें' },
+        body: {
+          en: 'Sign in at sso.rajasthan.gov.in → open the IFMS 3.0 icon → click Employee Self Service (ESS) → navigate to Employee Reports → Salary Slip → pick Financial Year & Month → click Download PDF.',
+          hi: 'sso.rajasthan.gov.in पर लॉगिन करें → IFMS 3.0 ऐप खोलें → Employee Self Service (ESS) → Employee Reports → Salary Slip → वर्ष व माह चुनें → Download PDF पर क्लिक करें।',
+        },
+      },
+      {
+        heading: { en: 'Step 4: Cross-Check Legacy PayManager Slips & GA-55', hi: 'चरण 4: पुराने पे-मैनेजर बिल व GA-55 का मिलान करें' },
+        body: {
+          en: 'For pre-IFMS 3.0 financial years, log in to paymanager.rajasthan.gov.in using Employee Login, open Employee Corner → Employee Report → Pay Slip / GA-55, and match GPF/SI/RGHS deductions before tax filing.',
+          hi: 'पूर्व वित्तीय वर्षों के लिए paymanager.rajasthan.gov.in पर Employee Login से Employee Corner → Pay Slip / GA-55 डाउनलोड कर GPF/SI/RGHS कटौतियों का मिलान करें।',
+        },
+      },
+    ],
+    rulesEn: [
+      'Rajasthan DA arrears for prior months are typically credited to the employee GPF / GPF-2004 account (for OPS/post-2004 state staff) while subsequent monthly bills reflect enhanced DA in cash.',
+      'Always verify the official Finance Department (Rules Division) order number on finance.rajasthan.gov.in before DDO bill submission.',
+    ],
+    rulesHi: [
+      'राजस्थान में पूर्व माह का DA एरियर सामान्यतः कार्मिक के GPF / GPF-2004 खाते में जमा होता है जबकि आदेश उपरांत मासिक वेतन में बढ़ा हुआ DA नकद देय होता है।',
+      'डीडीओ बिल प्रस्तुत करने से पूर्व finance.rajasthan.gov.in पर जारी आधिकारिक वित्त विभाग आदेश संख्या से मिलान अवश्य करें।',
+    ],
+    faqs: [
+      {
+        question: { en: 'How do I download my salary slip PDF from IFMS 3.0 Rajasthan?', hi: 'IFMS 3.0 राजस्थान से सैलरी स्लिप PDF कैसे डाउनलोड करें?' },
+        answer: {
+          en: 'Log in to Rajasthan SSO (sso.rajasthan.gov.in), launch IFMS 3.0, choose Employee Self Service (ESS), open Employee Reports > Salary Slip, select the financial year and month, and export the official PDF.',
+          hi: 'राजस्थान SSO पर लॉगिन कर IFMS 3.0 खोलें, Employee Self Service (ESS) में Employee Reports > Salary Slip चुनें, वर्ष व माह चुनकर आधिकारिक PDF डाउनलोड करें।',
+        },
+      },
+      {
+        question: { en: 'What is the monthly DA increase when Rajasthan DA rises from 60% to 63%?', hi: 'राजस्थान में DA 60% से 63% होने पर मासिक वेतन कितना बढ़ता है?' },
+        answer: {
+          en: 'A 3% DA hike adds 3% of your Basic Pay every month. For example, on a Basic Pay of ₹38,000 (Level-10 3rd Grade Teacher), monthly DA rises by ₹1,140 (from ₹22,800 to ₹23,940).',
+          hi: '3% DA वृद्धि से आपके मूल वेतन का 3% प्रति माह बढ़ता है। उदाहरणतः ₹38,000 मूल वेतन (L-10 तृतीय श्रेणी शिक्षक) पर मासिक DA ₹1,140 बढ़कर ₹23,940 हो जाता है।',
+        },
+      },
+      {
+        question: { en: 'What was the difference in the Rajasthan 58% to 60% DA order vs 60% to 63%?', hi: 'राजस्थान DA 58% से 60% और 60% से 63% आदेश में क्या अंतर है?' },
+        answer: {
+          en: 'The 58% to 60% revision granted a 2% DA increment, whereas the 60% to 63% revision adds a 3% DA increment on the same 7th CPC Basic Pay matrix. Both follow Rajasthan Finance Dept rounding to the nearest rupee.',
+          hi: '58% से 60% संशोधन में 2% की वृद्धि थी जबकि 60% से 63% संशोधन में 3% की वृद्धि होती है। दोनों में राजस्थान वित्त विभाग के निकटतम रुपये पूर्णांकन नियम लागू होते हैं।',
+        },
+      },
+    ],
+    related: [
+      { label: { en: '8th Pay Commission Salary Calculator', hi: '8वां वेतन आयोग सैलरी कैलकुलेटर' }, href: getWorkspaceHref('eighth-cpc'), tag: { en: '8th CPC', hi: '8th CPC' } },
+      { label: { en: 'MACP & 9-18-27 Selection Grade Forms', hi: 'MACP व 9-18-27 चयनित वेतनमान फॉर्म' }, href: getWorkspaceHref('service-forms-kit'), tag: { en: 'Forms', hi: 'फॉर्म' } },
+      { label: { en: 'IFMS 3.0 vs PayManager Comparison', hi: 'IFMS 3.0 बनाम पे-मैनेजर तुलना' }, href: getComparisonHref('ifms-3-vs-paymanager-rajasthan'), tag: { en: 'Compare', hi: 'तुलना' } },
+      { label: { en: 'DA 60% to 63% Master Sheet Tool', hi: 'DA 60→63% मास्टर शीट टूल' }, href: getSuiteToolHref('da-arrear-calculator-60-to-63'), tag: { en: 'Arrear', hi: 'एरियर' } },
+    ],
+  },
+  'service-forms-kit': {
+    title: {
+      en: 'MACP Option Form (English) & 9-18-27 Form (Hindi) PDF',
+      hi: 'MACP ऑप्शन फॉर्म (अंग्रेज़ी) व 9-18-27 चयनित वेतनमान (हिंदी) PDF',
+    },
+    seoDesc: {
+      en: 'Download fillable printable MACP Option Form Rajasthan PDF in English, 9-18-27 Selection Grade Form in Hindi & check Option-I vs Option-II fixation gain.',
+      hi: 'राजस्थान MACP ऑप्शन फॉर्म (अंग्रेज़ी PDF), 9-18-27 चयनित वेतनमान आवेदन प्रपत्र (हिंदी PDF) भरें व प्रिंट करें तथा Option-I बनाम Option-II स्थिरीकरण लाभ जांचें।',
+    },
+    schemaType: 'WebApplication',
+    departmentRef: {
+      en: 'Rajasthan Civil Services (Revised Pay) Rules 2017 — MACP & 9-18-27 Selection Grade',
+      hi: 'राजस्थान सिविल सेवा (संशोधित वेतन) नियम 2017 — MACP एवं 9-18-27 चयनित वेतनमान',
+    },
+    overviewEn: [
+      'Completing 9, 18, or 27 years of regular service in Rajasthan Education Department entitles teachers and state staff to Selection Grade / Modified Assured Career Progression (MACP). Submitting the correct MACP Option Form (English) and 9-18-27 Selection Grade Application Form (Hindi) within the statutory 1-month window is essential to avoid permanent monthly pay fixation loss.',
+      'This interactive Rajasthan Teacher Service Forms & Fixation Kit lets you auto-fill staff records from your Local Data Hub (or enter details manually), compare Option-I (date of MACP) vs Option-II (next 1 July annual increment date), and print or save crisp bilingual official PDF forms directly from your browser.',
+    ],
+    overviewHi: [
+      'राजस्थान शिक्षा विभाग में 9, 18 अथवा 27 वर्ष की नियमित सेवा पूर्ण करने पर शिक्षकों व कार्मिकों को चयनित वेतनमान (9-18-27 / MACP) देय होता है। वेतन स्थिरीकरण हानि से बचने के लिए निर्धारित 1 माह की अवधि में सही MACP ऑप्शन फॉर्म (अंग्रेज़ी) तथा 9-18-27 चयनित वेतनमान प्रपत्र (हिंदी) जमा करना अनिवार्य है।',
+      'यह इंटरैक्टिव राजस्थान शिक्षक सेवा प्रपत्र व स्थिरीकरण किट आपको लोकल डेटाबेस से कार्मिक विवरण भरकर Option-I (MACP तिथि) बनाम Option-II (आगामी 1 जुलाई वेतन वृद्धि तिथि) की तुलना करने तथा तुरंत स्वच्छ PDF डाउनलोड/प्रिंट करने की सुविधा देती है।',
+    ],
+    prereqEn: [
+      'First regular appointment order date, Probation Confirmation order copy, and Service Book verification page.',
+      'Last 7 years satisfactory APAR summary, No Departmental Enquiry (16/17 CCA) certificate, and Child Count declaration.',
+      'Current 7th CPC Pay Level and Basic Pay from your latest IFMS 3.0 salary slip.',
+    ],
+    prereqHi: [
+      'प्रथम नियमित नियुक्ति आदेश तिथि, परिवीक्षा स्थायीकरण आदेश एवं सेवा पुस्तिका सत्यापन पृष्ठ।',
+      'विगत 7 वर्षों के संतोषजनक APAR, विभागीय जांच न होने (16/17 CCA) का प्रमाण-पत्र एवं संतान संबंधी घोषणा-पत्र।',
+      'नवीनतम IFMS 3.0 वेतन पर्ची से वर्तमान 7वां पे-लेवल एवं मूल वेतन।',
+    ],
+    steps: [
+      {
+        heading: { en: 'Step 1: Compare Option-I vs Option-II Before Signing', hi: 'चरण 1: हस्ताक्षर से पूर्व Option-I बनाम Option-II जांचें' },
+        body: {
+          en: 'Use the built-in Fixation Loss Checker above. When your MACP completion date falls between January and June, choosing Option-II (deferring fixation to 1 July) often protects your regular annual increment plus MACP increment together.',
+          hi: 'ऊपर दिए गए स्थिरीकरण हानि चेकर से जांचें। यदि आपकी MACP तिथि जनवरी से जून के बीच है, तो Option-II (1 जुलाई को स्थिरीकरण) चुनने से वार्षिक वेतन वृद्धि और MACP दोनों का लाभ सुरक्षित रहता है।',
+        },
+      },
+      {
+        heading: { en: 'Step 2: Fill MACP Option Form (English) or 9-18-27 Form (Hindi)', hi: 'चरण 2: MACP ऑप्शन फॉर्म (अंग्रेज़ी) या 9-18-27 फॉर्म (हिंदी) भरें' },
+        body: {
+          en: 'Switch between the English MACP Option Form and Hindi 9-18-27 Selection Grade Proforma tabs, enter your Employee ID, school name, appointment date, and pay level, or pick directly from Local DB.',
+          hi: 'अंग्रेज़ी MACP ऑप्शन फॉर्म अथवा हिंदी 9-18-27 चयनित वेतनमान टैब चुनें और कार्मिक आईडी, विद्यालय नाम, नियुक्ति तिथि व पे-लेवल भरें।',
+        },
+      },
+      {
+        heading: { en: 'Step 3: Print / Save Official PDF & Attach Checklist Enclosures', hi: 'चरण 3: आधिकारिक PDF प्रिंट करें व संलग्नक जोड़ें' },
+        body: {
+          en: 'Click Print / Save PDF to export an A4 office-ready form, sign at the employee block, get PEEO/Principal countersignature, and forward to CBEO/DEO along with the 7-year APAR and child declaration.',
+          hi: 'Print / Save PDF बटन से A4 कार्यालय-उपयोगी प्रपत्र डाउनलोड करें, कार्मिक व संस्थाप्रधान हस्ताक्षर कराकर 7-वर्ष APAR व संतान घोषणा के साथ CBEO/DEO को भिजवाएँ।',
+        },
+      },
+    ],
+    rulesEn: [
+      'Option Once Exercised Is Final: Under RCS (Revised Pay) Rules 2017 Rule 14/15, your MACP option must be submitted within 1 month of the order date.',
+      'Always attach the self-attested Child Count Declaration (post-01.06.2002 norm) and Non-Pendency of 16/17 CCA enquiry certificate.',
+    ],
+    rulesHi: [
+      'विकल्प एक बार देने पर अंतिम माना जाता है: RCS (संशोधित वेतन) नियम 2017 के तहत आदेश जारी होने के 1 माह के भीतर विकल्प पत्र देना आवश्यक है।',
+      'आवेदन के साथ स्व-प्रमाणित संतान घोषणा-पत्र (01.06.2002 नियम) व 16/17 CCA जांच लंबित न होने का प्रमाण-पत्र अवश्य संलग्न करें।',
+    ],
+    faqs: [
+      {
+        question: { en: 'Where can I download the MACP Option Form Rajasthan PDF in English?', hi: 'राजस्थान का MACP ऑप्शन फॉर्म अंग्रेज़ी PDF कहाँ से डाउनलोड करें?' },
+        answer: {
+          en: 'Use the interactive MACP Option Form (English) tab on this page to fill your details (or keep fields blank for handwritten entry) and export a clean A4 printable PDF immediately.',
+          hi: 'इसी पृष्ठ पर दिए गए MACP Option Form (English) टैब में विवरण भरकर (या रिक्त छोड़कर) तुरंत स्वच्छ A4 प्रिंट-रेडी PDF डाउनलोड कर सकते हैं।',
+        },
+      },
+      {
+        question: { en: 'How do I avoid pay fixation loss while filling the 9-18-27 Selection Grade form?', hi: '9-18-27 चयनित वेतनमान प्रपत्र भरते समय वेतन स्थिरीकरण हानि से कैसे बचें?' },
+        answer: {
+          en: 'Check whether your 9/18/27 completion date precedes 1 July. If it falls within 1–6 months before 1 July, Option-II (fixation on 1 July after drawing the annual increment in the existing level) prevents losing 6–11 months of increment progression.',
+          hi: 'यदि आपकी 9/18/27 सेवा पूर्ण तिथि 1 जुलाई से 1–6 माह पूर्व आती है, तो Option-II (1 जुलाई को वार्षिक वेतन वृद्धि के बाद स्थिरीकरण) चुनने से वेतन हानि से बचा जा सकता है।',
+        },
+      },
+      {
+        question: { en: 'What documents are required with the 9-18-27 Selection Grade Hindi application?', hi: '9-18-27 चयनित वेतनमान हिंदी आवेदन के साथ कौन-से दस्तावेज़ लगते हैं?' },
+        answer: {
+          en: 'Attach your First Appointment Order, Probation Confirmation Order, previous Selection Grade order (for 18/27 years), 7-year APAR satisfactory report, Child Count certificate, and Principal/PEEO forwarding letter.',
+          hi: 'प्रथम नियुक्ति आदेश, स्थायीकरण आदेश, पूर्व चयनित वेतनमान आदेश (18/27 वर्ष हेतु), 7 वर्ष की APAR रिपोर्ट, संतान घोषणा व संस्थाप्रधान अग्रेषण पत्र संलग्न करें।',
+        },
+      },
+    ],
+    related: [
+      { label: { en: 'IFMS 3.0 PayManager Salary Slip Guide', hi: 'IFMS 3.0 पे-मैनेजर सैलरी स्लिप गाइड' }, href: getWorkspaceHref('da-orders-ifms'), tag: { en: 'IFMS', hi: 'IFMS' } },
+      { label: { en: 'Auto Fixation Arrear Calculator', hi: 'ऑटो स्थिरीकरण एरियर कैलकुलेटर' }, href: getWorkspaceHref('fixation'), tag: { en: 'Arrear', hi: 'एरियर' } },
+      { label: { en: 'Shala Darpan Staff Login & MDM Hub', hi: 'शाला दर्पण स्टाफ़ लॉगिन व MDM हब' }, href: getWorkspaceHref('mdm-shaladarpan-hub'), tag: { en: 'ShalaDarpan', hi: 'शाला दर्पण' } },
+      { label: { en: '8th Pay Commission Salary Calculator', hi: '8वां वेतन आयोग सैलरी कैलकुलेटर' }, href: getWorkspaceHref('eighth-cpc'), tag: { en: '8th CPC', hi: '8th CPC' } },
+    ],
+  },
+  'mdm-shaladarpan-hub': {
+    title: {
+      en: 'MDM Cook Salary 2026 PDF, In-Charge & Shala Darpan Staff',
+      hi: 'मिड डे मील कुक मानदेय 2026 PDF, प्रभारी व शाला दर्पण स्टाफ़ लॉगिन',
+    },
+    seoDesc: {
+      en: 'Check Rajasthan Mid-Day Meal (PM POSHAN) 2026 Cook-cum-Helper monthly honorarium PDF, MDM In-charge register format & Shala Darpan Staff Login steps.',
+      hi: 'राजस्थान मिड डे मील (PM POSHAN) 2026 कुक-कम-हेल्पर मासिक मानदेय PDF, मिड डे मील प्रभारी का नाम/पंजिका प्रारूप व शाला दर्पण स्टाफ़ लॉगिन गाइड देखें।',
+    },
+    schemaType: 'WebApplication',
+    departmentRef: {
+      en: 'Mid-Day Meal (PM POSHAN) Rajasthan Commissionerate & Shala Darpan Staff Window',
+      hi: 'आयुक्तालय मिड डे मील (PM POSHAN) राजस्थान एवं शाला दर्पण स्टाफ़ विंडो',
+    },
+    overviewEn: [
+      'Every Rajasthan government primary and upper primary school manages two high-frequency administrative tasks: maintaining PM POSHAN (Mid-Day Meal) Cook-cum-Helper monthly honorarium registers under the appointed School MDM In-charge, and completing daily teacher workflows on the Shala Darpan Staff Window (leave, APAR, joining, and attendance across Udaipur and all 41 districts).',
+      'This unified MDM Honorarium & Shala Darpan Quick-Action Hub provides a 2026 Cook-cum-Helper monthly honorarium bill & MDM In-charge order PDF generator, an official MDM In-charge (मिड डे मील प्रभारी) duties checklist, and a direct step-by-step Shala Darpan Staff Login workflow guide.',
+    ],
+    overviewHi: [
+      'राजस्थान के प्रत्येक राजकीय प्राथमिक व उच्च प्राथमिक विद्यालय में दो महत्वपूर्ण दैनिक कार्य नियमित रूप से संचालित होते हैं: विद्यालय के मिड डे मील प्रभारी के निर्देशन में PM POSHAN (MDM) कुक-कम-हेल्पर मासिक मानदेय पंजिका संधारण, तथा शाला दर्पण स्टाफ़ विंडो (अवकाश, APAR, उपस्थिति व कार्यग्रहण—उदयपुर सहित राजस्थान के सभी जिलों हेतु) का संचालन।',
+      'यह एकीकृत मिड डे मील मानदेय एवं शाला दर्पण त्वरित कार्य हब आपको 2026 कुक-कम-हेल्पर मासिक मानदेय बिल व मिड डे मील प्रभारी आदेश PDF जनरेटर, प्रभारी कर्तव्य चेकलिस्ट तथा शाला दर्पण स्टाफ़ लॉगिन की संपूर्ण प्रक्रिया उपलब्ध कराता है।',
+    ],
+    prereqEn: [
+      'School UDISE Code, District/Block name, appointed MDM In-charge Teacher name (मिड डे मील प्रभारी का नाम), and active Cook-cum-Helper list.',
+      'Shala Darpan Staff Window NIC-SD Staff ID and password for teacher self-service login.',
+      'Monthly student beneficiary attendance count (Classes 1–5 and 6–8) for PM POSHAN stock & honorarium verification.',
+    ],
+    prereqHi: [
+      'विद्यालय UDISE कोड, जिला/ब्लॉक, नियुक्त मिड डे मील प्रभारी का नाम व कार्यरत कुक-कम-हेल्पर सूची।',
+      'शिक्षक सेल्फ-सर्विस लॉगिन हेतु शाला दर्पण स्टाफ़ विंडो NIC-SD आईडी एवं पासवर्ड।',
+      'PM POSHAN खाद्यान्न व मानदेय सत्यापन हेतु कक्षा 1–5 व 6–8 की मासिक लाभार्थी छात्र उपस्थिति।',
+    ],
+    steps: [
+      {
+        heading: { en: 'Step 1: Enter School Details, MDM In-Charge Name & Cooks', hi: 'चरण 1: विद्यालय विवरण, मिड डे मील प्रभारी का नाम व कुक जोड़ें' },
+        body: {
+          en: 'Fill your School Name, District (e.g., Udaipur, Jaipur, Jodhpur), appointed MDM In-charge name (मिड डे मील योजना के प्रभारी का नाम), and Cook-cum-Helper roster with current monthly honorarium rate.',
+          hi: 'विद्यालय नाम, जिला (जैसे उदयपुर, जयपुर, जोधपुर), नियुक्त मिड डे मील प्रभारी का नाम तथा कुक-कम-हेल्पर विवरण व मासिक मानदेय दर दर्ज करें।',
+        },
+      },
+      {
+        heading: { en: 'Step 2: Export Official 2026 MDM Honorarium & In-Charge PDF', hi: 'चरण 2: 2026 MDM मानदेय व प्रभारी आदेश PDF डाउनलोड करें' },
+        body: {
+          en: 'Click Print / Save PDF to generate a signed-ready Cook-cum-Helper monthly honorarium verification sheet and MDM In-charge order format for SMC/PEEO records.',
+          hi: 'Print / Save PDF बटन से एसएमसी/पीईईओ रिकॉर्ड हेतु हस्ताक्षर-योग्य कुक-कम-हेल्पर मासिक मानदेय सत्यापन शीट व मिड डे मील प्रभारी आदेश डाउनलोड करें।',
+        },
+      },
+      {
+        heading: { en: 'Step 3: Open Shala Darpan Staff Window & Complete Teacher Tasks', hi: 'चरण 3: शाला दर्पण स्टाफ़ विंडो खोलें व दैनिक कार्य पूर्ण करें' },
+        body: {
+          en: 'Use the official Shala Darpan Staff Login portal link (rajshaladarpan.rajasthan.gov.in), enter your Staff NIC-SD ID, password, and captcha, and navigate directly to Apply for Leave, APAR, or Staff Profile.',
+          hi: 'आधिकारिक शाला दर्पण स्टाफ़ लॉगिन लिंक (rajshaladarpan.rajasthan.gov.in) पर अपनी Staff NIC-SD आईडी, पासवर्ड व कैप्चा से लॉगिन कर अवकाश (CL/PL), APAR या प्रोफ़ाइल कार्य पूर्ण करें।',
+        },
+      },
+    ],
+    rulesEn: [
+      'MDM Cook-cum-Helper monthly honorarium is paid for 10 academic working months per session as per Rajasthan MDM Commissionerate circulars and transferred directly via DBT/SMC bank account.',
+      'School-level MDM In-charge (मिड डे मील प्रभारी) is formally appointed by the Principal/Headmaster via written office order and recorded in the Shivira Work Distribution Register.',
+    ],
+    rulesHi: [
+      'राजस्थान मिड डे मील आयुक्तालय आदेशों के अनुसार कुक-कम-हेल्पर मानदेय सत्र के 10 कार्यशील माह हेतु देय होता है तथा भुगतान सीधे बैंक खाते (DBT/SMC) के माध्यम से किया जाता है।',
+      'विद्यालय स्तर पर मिड डे मील प्रभारी की नियुक्ति प्रधानाचार्य/संस्थाप्रधान द्वारा लिखित कार्यालय आदेश एवं शिविरा कार्य विभाजन पंजिका में दर्ज कर की जाती है।',
+    ],
+    faqs: [
+      {
+        question: { en: 'What is the Rajasthan Mid-Day Meal (MDM) Cook-cum-Helper salary per month in 2026?', hi: 'राजस्थान में मिड डे मील कुक-कम-हेल्पर का 2026 में मासिक मानदेय कितना है?' },
+        answer: {
+          en: 'Following Rajasthan State Budget honorarium revisions (incremental annual 10% enhancements notified by the Rajasthan MDM Commissionerate over the ₹2,000+ state-top-up structure), schools verify the active monthly rate per the latest district DEO/MDM order and disburse honorarium for 10 school working months.',
+          hi: 'राजस्थान सरकार के बजट मानदेय संशोधनों एवं आयुक्तालय मिड डे मील के वार्षिक वृद्धि परिपत्रों के अनुसार विद्यालय जिला शिक्षा अधिकारी (MDM) के नवीनतम आदेशित मासिक दर से 10 कार्यशील माह का मानदेय भुगतान करते हैं।',
+        },
+      },
+      {
+        question: { en: 'मिड डे मील योजना के प्रभारी का नाम कैसे व कहाँ दर्ज होता है?', hi: 'मिड डे मील योजना के प्रभारी का नाम कैसे व कहाँ दर्ज होता है?' },
+        answer: {
+          en: 'In Rajasthan government schools, the Principal or Headmaster appoints a regular teacher as School MDM In-charge (मिड डे मील प्रभारी) through the annual Shivira Work Distribution Order and updates the In-charge details on Shala Darpan and the MDM Stock/Taste Register.',
+          hi: 'राजस्थान के राजकीय विद्यालयों में प्रधानाचार्य/संस्थाप्रधान वार्षिक शिविरा कार्य विभाजन आदेश द्वारा किसी नियमित शिक्षक को विद्यालय मिड डे मील प्रभारी नियुक्त करते हैं तथा उनका नाम शाला दर्पण व MDM स्टॉक/चखना पंजिका में दर्ज किया जाता है।',
+        },
+      },
+      {
+        question: { en: 'How do teachers in Udaipur and Rajasthan access Shala Darpan Staff Login?', hi: 'उदयपुर व राजस्थान के शिक्षक शाला दर्पण स्टाफ़ लॉगिन कैसे खोलें?' },
+        answer: {
+          en: 'Shala Darpan Staff Window is a unified statewide online portal (rajshaladarpan.rajasthan.gov.in) used by teachers in Udaipur and all 41 Rajasthan districts. Click Staff Window → Staff Login, enter your 7-digit Staff NIC-SD ID, password, and captcha.',
+          hi: 'शाला दर्पण स्टाफ़ विंडो (rajshaladarpan.rajasthan.gov.in) उदयपुर सहित राजस्थान के सभी 41 जिलों के शिक्षकों हेतु एकीकृत ऑनलाइन पोर्टल है। Staff Window → Staff Login पर अपनी 7-अंकीय Staff NIC-SD आईडी व पासवर्ड से लॉगिन करें।',
+        },
+      },
+    ],
+    related: [
+      { label: { en: 'School Time Table PDF Maker', hi: 'विद्यालय समय-सारणी PDF मेकर' }, href: getWorkspaceHref('timetable'), tag: { en: 'Timetable', hi: 'समय-सारणी' } },
+      { label: { en: 'MDM PM POSHAN Ration Calculator', hi: 'MDM राशन व कुकिंग कॉस्ट कैलकुलेटर' }, href: getCalculatorHref('mdm'), tag: { en: 'MDM Calc', hi: 'MDM कैलक' } },
+      { label: { en: 'Work Incharge Maker (Shivira)', hi: 'शिविरा कार्य प्रभारी मेकर' }, href: getWorkspaceHref('work-incharge'), tag: { en: 'Incharge', hi: 'प्रभारी' } },
+      { label: { en: 'MACP & 9-18-27 Selection Grade Forms', hi: 'MACP व 9-18-27 चयनित वेतनमान फॉर्म' }, href: getWorkspaceHref('service-forms-kit'), tag: { en: 'Forms', hi: 'फॉर्म' } },
     ],
   },
   'work-incharge': {

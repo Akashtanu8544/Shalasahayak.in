@@ -3,6 +3,7 @@ import { AutomationScriptsWorkspace } from './components/AutomationScriptsWorksp
 import { CalculatorPage } from './components/CalculatorPage';
 import { ClusterMapPage } from './components/ClusterMapPage';
 import { ComparisonPage } from './components/ComparisonPage';
+import { DaOrdersIfmsHub } from './components/DaOrdersIfmsHub';
 import { DataHubWorkspace } from './components/DataHubWorkspace';
 import { DocumentReaderPage } from './components/DocumentReaderPage';
 import { EighthCpcCalculator } from './components/EighthCpcCalculator';
@@ -14,12 +15,14 @@ import { IncrementMaker } from './components/IncrementMaker';
 import { Footer, Header } from './components/layout';
 import { LegalPage } from './components/LegalPage';
 import { MainHubView } from './components/MainHubView';
+import { MdmShalaDarpanHub } from './components/MdmShalaDarpanHub';
 import { PageSeoContentSection } from './components/PageSeoContentSection';
 import { PdfPreviewModal } from './components/PdfPreviewModal';
 import { PeeoOrderMaker } from './components/PeeoOrderMaker';
 import { PillarPage } from './components/PillarPage';
 import { ResourcesWorkspace } from './components/ResourcesWorkspace';
 import { ScrollProgressBar } from './components/ScrollProgressBar';
+import { ServiceFormsKit } from './components/ServiceFormsKit';
 import { ShiviraWorkspace } from './components/ShiviraWorkspace';
 import { SubdomainNav } from './components/SubdomainNav';
 import { SubdomainView } from './components/SubdomainView';
@@ -290,7 +293,13 @@ function AppShell() {
       case 'data-hub':
         return <DataHubWorkspace lang={lang} onBack={handleBackFromWorkspace} />;
       case 'timetable':
-        return <TimetableMaker lang={lang} onBack={handleBackFromWorkspace} />;
+        return (
+          <TimetableMaker
+            lang={lang}
+            onBack={handleBackFromWorkspace}
+            onNavigatePath={navigateToPath}
+          />
+        );
       case 'increment':
         return <IncrementMaker lang={lang} onBack={handleBackFromWorkspace} />;
       case 'fixation':
@@ -312,6 +321,7 @@ function AppShell() {
             lang={lang}
             onBack={handleBackFromWorkspace}
             onOpenDataHub={() => handleOpenWorkspace('data-hub')}
+            onNavigatePath={navigateToPath}
           />
         );
       case 'lesson-plan':
@@ -415,6 +425,33 @@ function AppShell() {
             onOpenSuiteTool={handleOpenSuiteTool}
             onCloseSuiteTool={() => handleOpenWorkspace('employee-suite')}
             onOpenExistingWorkspace={handleOpenWorkspace}
+          />
+        );
+      case 'da-orders-ifms':
+        return (
+          <DaOrdersIfmsHub
+            lang={lang}
+            onBack={handleBackFromWorkspace}
+            onOpenDataHub={() => handleOpenWorkspace('data-hub')}
+            onNavigatePath={navigateToPath}
+          />
+        );
+      case 'service-forms-kit':
+        return (
+          <ServiceFormsKit
+            lang={lang}
+            onBack={handleBackFromWorkspace}
+            onOpenDataHub={() => handleOpenWorkspace('data-hub')}
+            onNavigatePath={navigateToPath}
+          />
+        );
+      case 'mdm-shaladarpan-hub':
+        return (
+          <MdmShalaDarpanHub
+            lang={lang}
+            onBack={handleBackFromWorkspace}
+            onOpenDataHub={() => handleOpenWorkspace('data-hub')}
+            onNavigatePath={navigateToPath}
           />
         );
     }

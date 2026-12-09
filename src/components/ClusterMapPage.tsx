@@ -3,11 +3,14 @@ import {
   ArrowRight,
   CheckCircle2,
   Compass,
+  ExternalLink,
   Globe,
+  KeyRound,
   Layers,
   Network,
   Scale,
   Search,
+  Send,
   ShieldCheck,
   Sparkles,
   Users,
@@ -27,7 +30,12 @@ import {
   computeLiveSeoAudit,
   type SearchIntentType,
 } from '../utils/seoAudit';
-import { getAllIndexableRoutes } from '../utils/siteManifest';
+import {
+  DEFAULT_INDEXNOW_KEY,
+  DEFAULT_SITE_ORIGIN,
+  INDEXNOW_HOSTED_KEYS,
+  getAllIndexableRoutes,
+} from '../utils/siteManifest';
 import { Card } from './ui/Card';
 
 interface ClusterMapPageProps {
@@ -49,6 +57,54 @@ export function ClusterMapPage({ lang, onNavigatePath }: ClusterMapPageProps) {
   const [activePillarSlug, setActivePillarSlug] = useState<PillarSlug>(PILLAR_TOPICS[0].slug);
   const [intentFilter, setIntentFilter] = useState<'all' | SearchIntentType>('all');
   const [kwQuery, setKwQuery] = useState('');
+  const [selectedIndexNowKey, setSelectedIndexNowKey] = useState<string>(DEFAULT_INDEXNOW_KEY);
+  const [singleIndexNowUrl, setSingleIndexNowUrl] = useState<string>(`${DEFAULT_SITE_ORIGIN}/`);
+  const [indexNowBusy, setIndexNowBusy] = useState(false);
+  const [indexNowResult, setIndexNowResult] = useState<{
+    ok: boolean;
+    status: number;
+    reason: string;
+    submittedCount?: number;
+  } | null>(null);
+
+  const handleSubmitIndexNow = async (mode: 'bulk' | 'single') => {
+    setIndexNowBusy(true);
+    setIndexNowResult(null);
+    try {
+      const bodyPayload =
+        mode === 'single'
+          ? { key: selectedIndexNowKey, urls: [singleIndexNowUrl.trim()] }
+          : { key: selectedIndexNowKey };
+      const resp = await fetch('/api/indexnow/ping', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json; charset=utf-8' },
+        body: JSON.stringify(bodyPayload),
+      });
+      const data = await resp.json().catch(() => ({}));
+      setIndexNowResult({
+        ok: Boolean(data.ok ?? resp.ok),
+        status: typeof data.status === 'number' ? data.status : resp.status,
+        reason:
+          typeof data.reason === 'string'
+            ? data.reason
+            : typeof data.error === 'string'
+              ? data.error
+              : `HTTP ${resp.status}`,
+        submittedCount: typeof data.submittedCount === 'number' ? data.submittedCount : undefined,
+      });
+    } catch {
+      setIndexNowResult({
+        ok: false,
+        status: 502,
+        reason:
+          lang === 'hi'
+            ? 'IndexNow सर्वर से संपर्क नहीं हो सका।'
+            : 'Unable to reach /api/indexnow/ping endpoint.',
+      });
+    } finally {
+      setIndexNowBusy(false);
+    }
+  };
 
   const allRoutes = useMemo(() => getAllIndexableRoutes(), []);
   const audit = useMemo(() => computeLiveSeoAudit(allRoutes), [allRoutes]);
@@ -469,6 +525,139 @@ export function ClusterMapPage({ lang, onNavigatePath }: ClusterMapPageProps) {
               </p>
             </div>
           ))}
+        </div>
+
+        {/* IndexNow Root Key Files & Instant URL Submission Console */}
+        <div className="mt-5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-4">
+          <div className="flex flex-col gap-2 border-b border-[var(--border-subtle)] pb-3 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <h3 className="flex items-center gap-1.5 text-xs font-bold text-[var(--text-primary)] sm:text-sm">
+                <KeyRound className="h-4 w-4 text-[var(--accent-primary)]" aria-hidden="true" />
+                <span>
+                  {lang === 'hi'
+                    ? 'IndexNow की-फ़ाइल सत्यापन एवं त्वरित URL सबमिशन (Bing / Yandex / Seznam)'
+                    : 'IndexNow Key File Verification & Instant URL Submission (api.indexnow.org)'}
+                </span>
+              </h3>
+              <p className="mt-0.5 text-[11px] text-[var(--text-secondary)]">
+                {lang === 'hi'
+                  ? `रूट पर होस्ट की गई UTF-8 की-फ़ाइलें सत्यापित करें और एक या सभी ${audit.totalRoutes} URL सीधे IndexNow पर सबमिट करें।`
+                  : `Verify root-hosted UTF-8 key files and submit individual or all ${audit.totalRoutes} canonical URLs via POST /IndexNow.`}
+              </p>
+            </div>
+            <a
+              href="https://www.bing.com/webmasters"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex h-8 shrink-0 items-center gap-1 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 text-[11px] font-semibold text-[var(--accent-primary)] hover:border-[var(--accent-primary)]"
+            >
+              <span>Bing Webmaster Tools</span>
+              <ExternalLink className="h-3 w-3" aria-hidden="true" />
+            </a>
+          </div>
+
+          <div className="mt-3 grid grid-cols-1 gap-3 lg:grid-cols-12">
+            <div className="space-y-2 lg:col-span-5">
+              <div className="text-[11px] font-semibold text-[var(--text-muted)]">
+                {lang === 'hi' ? 'होस्ट की गई UTF-8 की-फ़ाइल चुनें:' : 'Select Hosted UTF-8 Root Key File:'}
+              </div>
+              <div className="space-y-1.5">
+                {INDEXNOW_HOSTED_KEYS.map((keyToken) => {
+                  const isSelected = selectedIndexNowKey === keyToken;
+                  return (
+                    <div
+                      key={keyToken}
+                      className={`flex items-center justify-between gap-2 rounded-lg border px-2.5 py-2 text-[11px] ${
+                        isSelected
+                          ? 'border-[var(--accent-primary)] bg-[var(--accent-soft)]'
+                          : 'border-[var(--border-subtle)] bg-[var(--bg-surface)]'
+                      }`}
+                    >
+                      <label className="flex min-w-0 cursor-pointer items-center gap-2">
+                        <input
+                          type="radio"
+                          name="indexnow-key"
+                          value={keyToken}
+                          checked={isSelected}
+                          onChange={() => setSelectedIndexNowKey(keyToken)}
+                          className="accent-[var(--accent-primary)]"
+                        />
+                        <span className="truncate font-mono-tabular font-semibold text-[var(--text-primary)]">
+                          /{keyToken}.txt
+                        </span>
+                      </label>
+                      <a
+                        href={`/${keyToken}.txt`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="shrink-0 font-semibold text-[var(--accent-primary)] hover:underline"
+                      >
+                        {lang === 'hi' ? 'खोलें' : 'Verify'}
+                      </a>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div className="space-y-2.5 lg:col-span-7">
+              <div className="flex flex-col gap-2 sm:flex-row">
+                <input
+                  type="url"
+                  value={singleIndexNowUrl}
+                  onChange={(e) => setSingleIndexNowUrl(e.target.value)}
+                  placeholder="https://shalasahayak.in/"
+                  aria-label="Single URL for IndexNow submission"
+                  className="h-9 flex-1 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 font-mono-tabular text-xs text-[var(--text-primary)] focus:border-[var(--accent-primary)] focus:outline-none"
+                />
+                <button
+                  type="button"
+                  disabled={indexNowBusy}
+                  onClick={() => handleSubmitIndexNow('single')}
+                  className="inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 text-xs font-semibold text-[var(--text-primary)] transition-colors hover:border-[var(--accent-primary)] hover:text-[var(--accent-primary)] disabled:opacity-50"
+                >
+                  <Send className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>{lang === 'hi' ? '1 URL भेजें' : 'Submit 1 URL'}</span>
+                </button>
+                <button
+                  type="button"
+                  disabled={indexNowBusy}
+                  onClick={() => handleSubmitIndexNow('bulk')}
+                  className="inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-lg bg-[var(--accent-primary)] px-3.5 text-xs font-bold text-white transition-opacity hover:opacity-90 disabled:opacity-50 dark:text-slate-950"
+                >
+                  <Send className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>
+                    {indexNowBusy
+                      ? lang === 'hi'
+                        ? 'भेजा जा रहा है...'
+                        : 'Submitting...'
+                      : lang === 'hi'
+                        ? `सभी ${audit.totalRoutes} URL भेजें`
+                        : `Bulk Submit ${audit.totalRoutes} URLs`}
+                  </span>
+                </button>
+              </div>
+
+              {indexNowResult && (
+                <div
+                  className={`rounded-lg border px-3 py-2 text-xs ${
+                    indexNowResult.ok
+                      ? 'border-emerald-200 bg-emerald-50 text-emerald-900 dark:border-emerald-800/60 dark:bg-emerald-950/50 dark:text-emerald-200'
+                      : 'border-amber-200 bg-amber-50 text-amber-900 dark:border-amber-800/60 dark:bg-amber-950/50 dark:text-amber-200'
+                  }`}
+                >
+                  <span className="font-mono-tabular font-bold">HTTP {indexNowResult.status}</span>
+                  {' · '}
+                  <span>{indexNowResult.reason}</span>
+                  {typeof indexNowResult.submittedCount === 'number' && (
+                    <span className="ml-1.5 font-mono-tabular">
+                      ({indexNowResult.submittedCount} URLs)
+                    </span>
+                  )}
+                </div>
+              )}
+            </div>
+          </div>
         </div>
       </Card>
 

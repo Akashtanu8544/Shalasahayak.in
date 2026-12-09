@@ -35,7 +35,7 @@
       ]
     },
     {
-      "source": "/(robots|llms|llms-full).txt",
+      "source": "/(robots|llms|llms-full|1981280bd828442486feb0ae14a491b8|8a28f48581e642f2ae9392240e64320e).txt",
       "headers": [
         { "key": "Content-Type", "value": "text/plain; charset=utf-8" },
         { "key": "X-Content-Type-Options", "value": "nosniff" }
