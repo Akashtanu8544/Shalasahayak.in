@@ -448,6 +448,9 @@ export function Header({
               <img
                 src={BRAND_LOGO_PATH}
                 alt={copy.brandName}
+                width={36}
+                height={36}
+                decoding="async"
                 className="h-full w-full object-contain"
               />
             </span>

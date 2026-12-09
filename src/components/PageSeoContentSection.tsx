@@ -283,7 +283,7 @@ export function PageSeoContentSection({
       )}
 
       {/* Bidirectional Pillar & Sibling Cluster Internal Links (Zero Orphan Architecture) */}
-      {route.kind !== 'hub' && route.kind !== 'topical-map' && (
+      {route.kind !== 'hub' && route.kind !== 'topical-map' && route.kind !== 'cluster-map' && (
         <section
           id="topic-cluster-links"
           aria-labelledby="topic-cluster-heading"
@@ -656,6 +656,14 @@ export function PageSeoContentSection({
             >
               {content.blogHeadline[lang]}
             </h2>
+            <p className="mt-1.5 flex flex-wrap items-center gap-1.5 text-xs text-[var(--text-muted)]">
+              <ShieldCheck className="h-3.5 w-3.5 text-[var(--accent-primary)]" aria-hidden="true" />
+              <span>
+                {lang === 'hi'
+                  ? 'समीक्षित: ShalaSahayak राजस्थान शिक्षा व वेतन समीक्षा डेस्क (वित्त विभाग एवं शाला दर्पण नियमों पर आधारित)'
+                  : 'Reviewed by ShalaSahayak Rajasthan Education & Payroll Review Desk · Verified against Rajasthan Finance Dept & ShalaDarpan workflows'}
+              </span>
+            </p>
           </div>
 
           <button

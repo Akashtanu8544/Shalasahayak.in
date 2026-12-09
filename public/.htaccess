@@ -1,0 +1,21 @@
+<IfModule mod_mime.c>
+  AddType application/xml .xml
+  AddType application/json .json
+  AddType text/plain .txt
+</IfModule>
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteBase /
+
+  # Serve existing files and directories directly (never rewrite sitemap.xml to HTML)
+  RewriteCond %{REQUEST_FILENAME} -f [OR]
+  RewriteCond %{REQUEST_FILENAME} -d
+  RewriteRule ^ - [L]
+
+  # Never return index.html for missing non-HTML asset/sitemap extensions
+  RewriteRule \.(xml|txt|json|xsl|js|css|map|png|jpe?g|webp|gif|svg|ico|woff2?|pdf)$ - [R=404,L]
+
+  # Route SPA paths to index.html
+  RewriteRule . /index.html [L]
+</IfModule>

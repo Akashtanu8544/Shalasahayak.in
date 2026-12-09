@@ -1,0 +1,194 @@
+# ShalaSahayak.in (शाला सहायक)
+
+> Independent bilingual (English & Hindi) utility portal for Rajasthan Government school teachers, principals, PEEOs, DDOs, and state employees covering 7th/8th CPC salary, DA Arrear (60%→63%), IFMS 3.0 audits, ShalaDarpan, RBSE exams, Shivira Panchang 2026–27, MDM, and RSR 1951 rules.
+
+- **Canonical Origin**: https://shalasahayak.in/
+- **Topical Architecture**: 7 Authority Pillars · 120 Cluster Pages · 100% Route Coverage · 0 Orphan Pages
+- **Privacy Model**: 100% client-side browser computation (zero employee or student data uploaded to external servers).
+
+## Discovery & Machine-Readable Endpoints
+
+- [Topical Authority Map & Coverage Hub](https://shalasahayak.in/topical-map.html): Complete 7-Pillar visual map, cluster breakdown, and route coverage audit.
+- [Full AI Knowledge Digest (llms-full.txt)](https://shalasahayak.in/llms-full.txt): Complete answer-first pillar summaries, Rajasthan rule references, and FAQs.
+- [Structured JSON Catalog (ai-catalog.json)](https://shalasahayak.in/ai-catalog.json): Machine-readable Pillar-Cluster graph with search intents and URLs.
+- [XML Sitemap](https://shalasahayak.in/sitemap.xml): All 133 indexable URLs with bilingual en-IN / hi-IN hreflang.
+- [RSS Feed](https://shalasahayak.in/rss.xml): Latest circulars, guides, and utility updates.
+
+## Authority Pillars (Topical Hubs)
+
+- [Pillar 01: Rajasthan 7th & 8th CPC Salary, DA Arrear (60→63%) & Pay Matrix Pillar](https://shalasahayak.in/pillar/rajasthan-7th-8th-cpc-salary-arrear.html): Authoritative hub uniting Rajasthan Finance Department DA arrear calculations (50% to 63%), 7th CPC Pay Matrix stages, Probation Confirmation fitting, MACP (9/18/27), GA-55 income tax, RGHS/GPF/SI/GIS slabs, and 8th Pay Commission projections.
+- [Pillar 02: PEEO, Principal & School Office Administration Pillar](https://shalasahayak.in/pillar/peeo-principal-school-administration.html): Central governance pillar for Rajasthan PEEOs, Principals, and Headmasters—combining clash-free 8-period Timetable generation, Shivira Work Incharge allocation, 1st July Annual Increment orders, Class Teacher allotments, and official sanction orders.
+- [Pillar 03: IFMS 3.0, DDO Accounts, Salary Audits & SNA Grant Pillar](https://shalasahayak.in/pillar/ifms-ddo-salary-audit-accounts.html): Dedicated audit and accounts hub for Rajasthan DDOs, UDCs, LDCs, and establishment clerks—covering all 8 IFMS 3.0 statutory audits, 10 client-side Excel/PDF/Word DDO template packs, and Samagra Shiksha SNA grant compliance.
+- [Pillar 04: RBSE Board, Local Exam Seating, Invigilation & Grading Pillar](https://shalasahayak.in/pillar/rbse-board-local-exam-management.html): End-to-end examination management hub for Rajasthan schools—automating RBSE 10th/12th and 5th/8th board seating plans, local exam shared-bench charts, zero-clash invigilator rosters, and CCE percentage/grade sheets.
+- [Pillar 05: Shivira Panchang 2026–27, Holidays, No-Bag-Day & Events Pillar](https://shalasahayak.in/pillar/shivira-panchang-academic-calendar.html): Complete Rajasthan Education Directorate Shivira Panchang 2026–27 knowledge hub—covering month-by-month working days, gazetted holidays, Diwali & winter vacations, Saturday No-Bag-Day themes, PTM dates, and lesson planning.
+- [Pillar 06: ShalaDarpan, UDISE+, Krutidev & School PDF Automation Pillar](https://shalasahayak.in/pillar/shaladarpan-udise-digital-school-tools.html): Privacy-first digital productivity suite for Rajasthan school computer operators and portal in-charges—featuring ShalaDarpan module assistants, Krutidev 010 <-> Unicode Mangal conversion, offline PDF merge/split/compress (<100KB), SSO photo/signature resizing, and office letter/invitation makers.
+- [Pillar 07: PM POSHAN MDM, Student Welfare Schemes & RSR 1951 Rules Pillar](https://shalasahayak.in/pillar/student-welfare-mdm-schemes-rsr-rules.html): Unified hub for Rajasthan school scheme in-charges and employees—covering PM POSHAN Mid-Day Meal conversion cost & grain calculations, Bal Gopal milk powder norms, Lado Protsahan, Free Textbooks, UDISE+ APAAR/PEN, Transport Vouchers, and Rajasthan Service Rules (RSR 1951).
+
+## Pillar 01: Salary, DA & Pay Matrix
+
+- Pillar Hub: https://shalasahayak.in/pillar/rajasthan-7th-8th-cpc-salary-arrear.html
+- Entities: Rajasthan Civil Services (Revised Pay) Rules, 2017, Rajasthan Finance Department DA Orders, OPS / GPF / RGHS / SI Statutory Slabs, IFMS 3.0 & PayManager Salary Matrix
+
+- [Teacher Desk — Lesson Plan, Fixation & Pay](https://shalasahayak.in/teacher-desk.html): Lesson Plan Maker, Salary Arrear, Fixation Form, 7th & 8th Pay Salary Calculators
+- [Auto Fixation & Arrear Calculator](https://shalasahayak.in/auto-fixation-arrear-calculator.html): Due/Drawn monthly fixation arrear calculation sheet PDF.
+- [Pay Fixation Form Maker (Probation/ACP)](https://shalasahayak.in/pay-fixation-form-maker.html): Official Probation, MACP & DPC pay fixation proforma PDF.
+- [8th Pay Commission Salary Calculator](https://shalasahayak.in/8th-pay-commission-salary-calculator.html): Compare 7th vs 8th CPC projected basic & net pay (1.92x–3.00x).
+- [Master 67-Tool Employee Utility Index](https://shalasahayak.in/employee-utility-suite.html): Searchable master directory of all 67 salary, audit & rule tools.
+- [Rajasthan Teacher Salary, DA & HRA Estimator](https://shalasahayak.in/rajasthan-7th-pay-salary-calculator.html): Basic Pay, DA %, HRA 9%/18%, GPF/SI/RGHS & net salary.
+- [Age on Cutoff & 60-Year Retirement Date Calculator](https://shalasahayak.in/service-age-retirement-calculator.html): Exact admission/service age & 60-year month-end RSR date.
+- [DA Arrear Calculator 60 to 63%](https://shalasahayak.in/utility/da-arrear-calculator-60-to-63.html): Active FD Order 3% Dearness Allowance hike calculation, monthly cash/GPF breakup & printable bill copy.
+- [DA Arrear Calculator 58 to 60%](https://shalasahayak.in/utility/da-arrear-calculator-58-to-60.html): 2% DA arrear monthly breakup with GPF-2004 / GPF-SAB credit & cash payable calculation.
+- [DA Arrear Calculation Sheet 50 to 63%](https://shalasahayak.in/utility/da-arrear-sheet-50-to-63.html): Master retroactive DA arrear progression table across 50%, 53%, 55%, 58%, 60% & 63% slabs.
+- [Salary Arrear Calculator (Multi-Month)](https://shalasahayak.in/utility/salary-arrear-calculator-multi-month.html): Month-by-month Due vs Drawn Basic Pay, DA, HRA, deductions (GPF/SI/RGHS) & net difference statement.
+- [General DA Arrear Calculator](https://shalasahayak.in/utility/general-da-arrear-calculator.html): Custom start/end DA % and custom month count across any fiscal period with instant Excel & PDF export.
+- [Surrender Arrear Difference (15-Day PL)](https://shalasahayak.in/utility/surrender-arrear-difference-15-day-pl.html): Calculate 15-day Privilege Leave (PL) surrender encashment arrear difference due to retroactive DA hike.
+- [GA-55 Income Tax Calculation Form](https://shalasahayak.in/utility/ga-55-income-tax-calculation-form.html): 12-month GA-55 salary sheet with 80C, 80D, standard deduction & New vs Old Tax Regime comparison.
+- [Pay Fixation & Confirmation Fitting (Probation Trainee)](https://shalasahayak.in/utility/pay-fixation-confirmation-probation-trainee.html): 2-year Probation Trainee confirmation placement at Cell-1 of Level L-1 to L-24 with printable fitting order.
+- [MACP / ACP (9/18/27 Yrs) Pay Matrix Stage Calculator](https://shalasahayak.in/utility/macp-acp-9-18-27-pay-matrix-calculator.html): Step 1 cell down in current level then fix at equal/next higher cell in upgraded level (9/18/27 & 10/20/30 yrs).
+- [RGHS Subscription Slabs](https://shalasahayak.in/utility/rghs-subscription-slabs-rajasthan.html): Official monthly RGHS deduction slabs (₹220, ₹330, ₹440, ₹875) by Basic Pay with instant lookup.
+- [GPF Deduction Slabs](https://shalasahayak.in/utility/gpf-deduction-slabs-rajasthan.html): Minimum mandatory GPF / GPF-2004 monthly deduction slabs starting from ₹1,450 up to ₹4,800+.
+- [GPF Probation / Trainee Rules](https://shalasahayak.in/utility/gpf-probation-trainee-rules.html): OPS GPF-SAB deduction slabs and rules applicable during 2-year probation trainee fixed remuneration.
+- [State Insurance (SI) Premium Slabs](https://shalasahayak.in/utility/state-insurance-si-premium-slabs.html): ₹800, ₹1,200, ₹2,200, ₹3,000 & ₹5,000 standard SI slabs plus March 2-stage enhancement up to ₹7,000.
+- [GIS / GPA Accident Insurance Table](https://shalasahayak.in/utility/gis-gpa-accident-insurance-table.html): Annual April GPA deduction options (₹350 / ₹700 / ₹1,400 / ₹2,100) and ₹5L–₹30L accidental insurance cover.
+- [7th CPC Pay Matrix Table (L-1 to L-24)](https://shalasahayak.in/utility/7th-cpc-pay-matrix-table-l1-to-l24.html): Interactive searchable Rajasthan 7th CPC Pay Matrix for all 24 Pay Levels (L-1 to L-24) with 40 vertical cells.
+- [Rajasthan Govt Employee Salary Calculator](https://shalasahayak.in/utility/rajasthan-govt-employee-salary-calculator.html): Instant Gross & Net In-Hand Salary with DA 60%/63%, HRA 20%/10% (or 18%/9%), auto RGHS, GPF & SI slabs.
+- [8th Pay Commission Calculator](https://shalasahayak.in/utility/8th-pay-commission-salary-pension-calculator.html): Projected 8th CPC Basic Pay, Net Salary & 50% OPS Pension estimator across 1.92x to 2.86x fitment factors.
+- [Departments & Posts Directory](https://shalasahayak.in/utility/rajasthan-departments-posts-pay-level-directory.html): Searchable Rajasthan state departments, school/education cadres & designations mapped to Pay Levels L-1 to L-24.
+- [Fixed Remuneration (Probation Trainee)](https://shalasahayak.in/utility/fixed-remuneration-probation-trainee-l1-l24.html): Complete 2-year probation trainee fixed monthly pay, GPF/RGHS net in-hand chart across L-1 to L-24.
+- [Slabs & Deductions Summary Guide](https://shalasahayak.in/utility/slabs-deductions-summary-guide.html): Side-by-side interactive lookup of RGHS, GPF, SI, GIS/GPA & HRA rates for any selected Basic Pay.
+- [Probation Trainee GPF Contribution Guide](https://shalasahayak.in/utility/probation-trainee-gpf-contribution-guide.html): Rules for GPF-SAB deduction during probation, SIPF portal ledger check & post-confirmation regular GPF shift.
+- [GA-55 to Vetan Draw – आयकर गणना प्रपत्र](https://shalasahayak.in/utility/ga-55-to-vetan-draw-income-tax-form.html): Convert monthly school Vetan Draw / GA-55 totals into printable FY 2026-27 Income Tax statement.
+- [Rajasthan Pension Scheme (OPS vs NPS / UPS) Guide](https://shalasahayak.in/utility/rajasthan-pension-scheme-ops-vs-nps-ups-guide.html): Detailed comparison of Rajasthan Old Pension Scheme (OPS), NPS corpus rules, Unified Pension Scheme & GPF-2004.
+- [OPS GPF Deduction & Advance Withdrawal Rules](https://shalasahayak.in/utility/ops-gpf-deduction-advance-withdrawal-rules.html): GPF interest rate, temporary advance vs part-final withdrawal eligibility on SIPF New portal & DDO approval steps.
+- [63% DA Arrear Calculation & Bill Submission Guide](https://shalasahayak.in/utility/63-percent-da-arrear-calculation-bill-guide.html): Step-by-step DDO guide for 60%→63% DA arrear bill generation on IFMS 3.0, GPF-2004 credit & treasury e-Sign.
+- [2-Year Probation Confirmation & Pay Fitting Rules](https://shalasahayak.in/utility/2-year-probation-confirmation-pay-fitting-rules.html): Complete rules for leave limits (30 days EOL impact), police/character verification, Cell-1 fixation & arrears.
+- [MACP 9, 18, 27 Years Financial Upgradation Guide](https://shalasahayak.in/utility/macp-9-18-27-years-financial-upgradation-guide.html): Rajasthan FD MACP/ACP eligibility, APAR grading requirements, notional increment fixation & option date strategy.
+- [RGHS OPD & IPD Limits & Empanelled Hospitals Guide](https://shalasahayak.in/utility/rghs-opd-ipd-limits-empanelled-hospitals-guide.html): Cashless IPD coverage, annual OPD pharmacy wallet limit, TID generation & Jan Aadhaar family member mapping.
+- [Income Tax FY 2026-27: New vs Old Regime Guide](https://shalasahayak.in/utility/income-tax-fy-2026-27-new-vs-old-regime-guide.html): Updated FY 2026-27 (AY 2027-28) slabs, ₹75,000 standard deduction, Section 87A rebate & break-even deduction table.
+- [RSR Leave Account (PL / HPL / CCL) Calculator](https://shalasahayak.in/utility/rsr-leave-account-pl-ccl-calculator.html): Compute 15+15 half-yearly PL credit (max 300 cap), HPL/Commuted leave balance & 730-day Child Care Leave (CCL) tracker.
+- [Applying for CL / PL Leave & Joining on ShalaDarpan Staff Window](https://shalasahayak.in/guide/staff-window-online-cl-pl-leave.html): Clean steps for teachers to apply for Casual or Privilege Leave online and submit the joining report after returning.
+
+## Pillar 02: PEEO & School Admin
+
+- Pillar Hub: https://shalasahayak.in/pillar/peeo-principal-school-administration.html
+- Entities: PEEO (Panchayat Elementary Education Officer) Norms, Rajasthan Shivira Academic Timetable Rules, RSR 1951 Annual Increment & Sanction Rules
+
+- [PEEO / Principal Office Tools](https://shalasahayak.in/peeo-desk.html): Annual Increment Order, Time Table, Class Teacher Order & School Data Verification PDF
+- [School Time Table Maker (8 Periods)](https://shalasahayak.in/school-timetable-maker.html): Rajasthan rules 1–5, 6–8, 9–12 Arts/Science timetable PDF & DOCX.
+- [Work Incharge Maker (Shivira + JSON)](https://shalasahayak.in/work-incharge-maker.html): Map staff to Shivira duties, add charges & export JSON/PDF/DOCX.
+- [PEEO Annual Increment Order (1st July)](https://shalasahayak.in/peeo-annual-increment-maker.html): Batch 3% Pay Matrix increment order generator with PDF export.
+- [Class Teacher Allotment Order Maker](https://shalasahayak.in/class-teacher-order-maker.html): Generate official class teacher assignment office orders.
+- [School Data Verification Order](https://shalasahayak.in/school-data-verification-order.html): Staff, enrollment & PEN certification order for PEEO submission.
+- [Local Data Hub & Excel/CSV Parser](https://shalasahayak.in/local-data-hub-parser.html): Import school employee & student rosters once locally for all tools.
+- [School Salary Arrear Order (Format 1)](https://shalasahayak.in/utility/school-salary-arrear-order-format-1.html): Draft official DDO/PEEO sanction order for school salary arrears under Rajasthan Service Rules (RSR).
+- [School Salary Arrear Order (Format 2)](https://shalasahayak.in/utility/school-salary-arrear-order-format-2.html): Ready-to-print tabular school salary arrear sanction order with endorsement & treasury bill copy.
+- [Annual Increment Order Generator (1st July)](https://shalasahayak.in/utility/annual-increment-order-generator-1st-july.html): 3% vertical Pay Matrix annual increment office order for staff with ≥6 months qualifying service.
+- [HRA Sanction Office Order Generator](https://shalasahayak.in/utility/hra-sanction-office-order-generator.html): Generate official HRA sanction orders for Y-category (20%) & Z-category (10%) city classification updates.
+- [15-Day PL Surrender Sanction Office Order](https://shalasahayak.in/utility/pl-surrender-sanction-office-order.html): Annual 15-day Privilege Leave (PL) surrender encashment office order with Basic + DA calculation.
+- [Superannuation, Retirement & Relieving Order](https://shalasahayak.in/utility/superannuation-retirement-relieving-order.html): Official 60-year retirement & relieving office order with service history, charge handover & no-dues clauses.
+- [School Timetable Generator](https://shalasahayak.in/utility/school-timetable-generator-shivira.html): Clash-free teacher-wise, class-wise & school-wise timetable under Rajasthan Shivira hard-subject-first rules.
+- [School Timetable 2 (Advanced)](https://shalasahayak.in/utility/school-timetable-2-advanced-multi-faculty.html): Multi-faculty Secondary & Senior Secondary (Arts, Science, Commerce + Labs) clash-free timetable builder.
+- [IFMS 3.0 Monthly Salary Bill Check for PEEOs & DDOs](https://shalasahayak.in/guide/ifms-3-ddo-salary-bill-verification.html): Verify auto-processed employee salary bills, allowances, and deductions on IFMS 3.0 before treasury forwarding.
+- [IFMS 3.0 Employee Profile & Auto-Salary Bill Verification Window](https://shalasahayak.in/circular/circ-ifms-ddo-verify.html): DDOs and PEEOs are advised to verify employee bank details, HRA slabs, and SI/GPF deductions on IFMS 3.0 prior to the 20th of every month.
+
+## Pillar 03: Office, DDO & Audits
+
+- Pillar Hub: https://shalasahayak.in/pillar/ifms-ddo-salary-audit-accounts.html
+- Entities: IFMS 3.0 Rajasthan Treasury & DDO Portal, GA-55 Annual Salary Statement, Samagra Shiksha SNA / PFMS Composite Grant
+
+- [Office, DDO Accounts, Salary Audits & Document Packs](https://shalasahayak.in/office-desk.html): IFMS 3.0 Salary Audits (GA-55, RGHS, GPF, SI, GIS), Excel/PDF/DOCX Templates & SNA Grant Tracker
+- [DA Arrear Calculation Excel Sheet (60% to 63%) [.XLSX]](https://shalasahayak.in/utility/excel-da-arrear-60-to-63-xlsx.html): Auto-formulated working .XLSX workbook for 60%→63% DA arrear bills across multiple staff members.
+- [GA-55 & Income Tax Master Excel Workbook FY 2026-27 [.XLSX]](https://shalasahayak.in/utility/excel-ga-55-income-tax-fy-2026-27-xlsx.html): Complete 12-month GA-55 + New/Old Regime Income Tax computation workbook generated directly in browser.
+- [MACP (9/18/27 Yrs) & Pay Fixation Automated Excel Sheet [.XLSX]](https://shalasahayak.in/utility/excel-macp-9-18-27-pay-fixation-xlsx.html): Downloadable .XLSX sheet with L-1 to L-24 Pay Matrix reference, probation fitting & MACP stage tables.
+- [Multi-Month Salary & Surrender Arrear Excel Sheet [.XLSX]](https://shalasahayak.in/utility/excel-multi-month-salary-surrender-arrear-xlsx.html): Due/Drawn multi-month salary difference and 15-day PL surrender arrear Excel sheet generator.
+- [Rajasthan 7th CPC Official Pay Matrix Table (L-1 to L-24) [.PDF]](https://shalasahayak.in/utility/pdf-rajasthan-7th-cpc-pay-matrix-l1-l24.html): Printable A4 landscape Pay Matrix compendium covering all 24 Rajasthan Pay Levels with Grade Pay & probation pay.
+- [MACP / ACP Application & DDO Verification Check-List [.PDF]](https://shalasahayak.in/utility/pdf-macp-acp-application-ddo-checklist.html): Official 14-point DDO / PEEO document checklist & employee application proforma for 9/18/27 year ACP/MACP.
+- [RGHS, GPF, SI & GPA Statutory Deduction Slabs Compendium [.PDF]](https://shalasahayak.in/utility/pdf-rghs-gpf-si-gpa-deduction-slabs-compendium.html): Single-page office wall chart PDF of current Rajasthan RGHS, GPF, SI & GIS/GPA deduction slabs.
+- [Probation Confirmation & Pay Fixation Proposal Format [.DOCX]](https://shalasahayak.in/utility/docx-probation-confirmation-pay-fixation-proposal.html): Editable Word document template for 2-year probation confirmation proposal, satisfactory service certificate & Cell-1 fixation.
+- [DDO Sanction, Increment & Relieving Office Order Templates [.DOCX]](https://shalasahayak.in/utility/docx-ddo-sanction-increment-relieving-templates.html): Ready-to-edit Word bundle containing HRA sanction, 1st July increment, PL surrender & relieving office orders.
+- [Employee Leave Application, Option Form & NOC Formats [.DOCX]](https://shalasahayak.in/utility/docx-employee-leave-option-form-noc-formats.html): Editable Word templates for CL/PL/CCL leave, pay fixation option form, and passport/exam/higher study NOC.
+- [Salary Audit – GA-55](https://shalasahayak.in/utility/salary-audit-ga-55.html): Detect Basic, DA, HRA, RGHS, GPF, SI & GPA discrepancies in annual GA-55 salary records automatically.
+- [IFMS Innersheet Audit](https://shalasahayak.in/utility/ifms-innersheet-audit.html): DDO pre-submission audit for IFMS 3.0 monthly salary innersheet rows against Rajasthan statutory rules.
+- [IFMS Payslip Audit](https://shalasahayak.in/utility/ifms-payslip-audit.html): Enter your monthly IFMS 3.0 payslip figures to flag any under/over payment in DA, HRA or deductions.
+- [RGHS Subscription (Audit)](https://shalasahayak.in/utility/rghs-subscription-audit.html): Verify if actual monthly RGHS deduction matches statutory Basic Pay slab (₹220 / ₹330 / ₹440 / ₹875).
+- [GPF Deduction (Audit)](https://shalasahayak.in/utility/gpf-deduction-audit.html): Check whether monthly GPF / GPF-2004 deduction satisfies minimum slab requirement for your Basic Pay.
+- [GPF Probation Audit](https://shalasahayak.in/utility/gpf-probation-audit.html): Audit 2-year probation trainee GPF-SAB deduction against Level fixed remuneration.
+- [SI Premium (Audit)](https://shalasahayak.in/utility/si-premium-march-slab-audit.html): Audit State Insurance monthly deduction & verify mandatory March slab revision / further contract enhancement.
+- [GIS / GPA (Audit)](https://shalasahayak.in/utility/gis-gpa-april-deduction-audit.html): Verify April salary annual GPA deduction (₹350 / ₹700 / ₹1,400 / ₹2,100) and proposal compliance.
+- [SNA (Single Nodal Account) Tracker](https://shalasahayak.in/utility/sna-single-nodal-account-tracker.html): Track Samagra Shiksha composite school grants, component limits, PFMS/SNA vouchers & utilization balance.
+- [IFMS 3.0 & Shala Darpan Monthly DDO Compliance Guide](https://shalasahayak.in/utility/ifms-3-shala-darpan-monthly-ddo-compliance-guide.html): Month-end DDO calendar covering auto-salary bill check, staff attendance lock, MDM UC & UDISE+ verification.
+
+## Pillar 04: Exam & Seating
+
+- Pillar Hub: https://shalasahayak.in/pillar/rbse-board-local-exam-management.html
+- Entities: RBSE Ajmer Board Examination Guidelines, DIET 5th & 8th Board Assessment Norms, ShalaDarpan Half-Yearly & Annual Marks Module
+
+- [Exam Seating & Duty Roster Desk](https://shalasahayak.in/exam-desk.html): Board Zig-Zag Seating, Local Exam Shared-Bench Plan, Duty Roster & CCE Grades
+- [Board Exam Zig-Zag Seating Plan](https://shalasahayak.in/board-exam-seating-arrangement.html): Anti-copying RBSE board room seating chart & door slips PDF.
+- [Local Exam Shared-Bench Seating Plan](https://shalasahayak.in/local-exam-seating-arrangement.html): Two-class shared bench examination seating chart PDF.
+- [Exam Invigilator Duty Roster Maker](https://shalasahayak.in/exam-duty-roster-maker.html): Clash-free invigilator and reliever duty schedule order PDF.
+- [School Exam Percentage, Division & CCE Grade Calculator](https://shalasahayak.in/exam-percentage-cce-grade-calculator.html): Marks to percentage, RBSE division, and CCE grade bands.
+- [Seating Arrangement Generator](https://shalasahayak.in/utility/school-exam-seating-arrangement-generator.html): Exam roll number room-wise slips, zig-zag seating grid & printable room door notice charts.
+- [RAS Test Series & Syllabus Portal](https://shalasahayak.in/utility/ras-test-series-syllabus-portal.html): Interactive RPSC RAS Prelims & Mains syllabus tracker + Rajasthan GK, Economy & Polity timed practice test.
+- [Error-Free Exam Marks & Sessional Entry on ShalaDarpan](https://shalasahayak.in/guide/shaladarpan-exam-marks-and-sessional-entry.html): Verify subject mapping, enter marks cleanly, check percentages/grades, and lock result sheets safely.
+- [Half-Yearly Examination Marks Entry & ShalaDarpan Verification Schedule](https://shalasahayak.in/circular/circ-exam-halfyearly-2026.html): Subject teachers must complete marks entry in the ShalaDarpan Result tab within 7 days of exam conclusion and retain signed hard copies.
+
+## Pillar 05: Shivira Panchang 26–27
+
+- Pillar Hub: https://shalasahayak.in/pillar/shivira-panchang-academic-calendar.html
+- Entities: Directorate of Secondary Education Bikaner (Shivira), Rajasthan Saturday No-Bag-Day 5-Theme Framework, Mega PTM & Praveshotsav Schedule
+
+- [Shivira Calendar — Annual Holidays & Activities](https://shalasahayak.in/shivira-calendar.html): Auto PDF Export of Full-Year Holidays (Including ALL Sundays) & Monthly Activities
+- [5E Daily Lesson Plan Maker](https://shalasahayak.in/lesson-plan-maker.html): Create Rajasthan classroom 5E lesson plans with PDF download.
+- [Shivira Annual Holidays + Sundays PDF](https://shalasahayak.in/shivira-annual-holidays-pdf.html): Full-year Rajasthan school holidays & vacation reference PDF.
+- [Shivira Monthly Activities & No-Bag-Day](https://shalasahayak.in/shivira-monthly-activities-planner.html): Month-by-month Saturday No-Bag-Day & school event planner.
+- [Shivira Panchang (Academic Calendar Portal)](https://shalasahayak.in/utility/shivira-panchang-academic-calendar-2026-27.html): Interactive 12-month calendar (July 2026–June 2027) with Summer/Winter timings, holidays, exams, No-Bag Day & SD tasks.
+- [Using Shivira Panchang to Plan Monthly Working Days & Activities](https://shalasahayak.in/guide/shivira-panchang-monthly-school-planning.html): Align MDM working-day budgets, Saturday No-Bag-Day activities, and PTM meetings with the official Rajasthan Shivira calendar.
+- [December Shivira Calendar: Winter Break Dates, PTM & No-Bag-Day Themes](https://shalasahayak.in/circular/circ-shivira-december-2026.html): Summary of December working days, winter vacation schedule (25 Dec – 5 Jan), and Saturday No-Bag-Day activity themes for school planning.
+
+## Pillar 06: ShalaDarpan & PDF Tools
+
+- Pillar Hub: https://shalasahayak.in/pillar/shaladarpan-udise-digital-school-tools.html
+- Entities: RajShalaDarpan NIC Rajasthan Portal, Rajasthan SSO / SIPF Document Upload Specs, Hindi Krutidev 010 & Unicode Mangal Standards
+
+- [ShalaDarpan Automation & Helper Tools](https://shalasahayak.in/shaladarpan-tools.html): Smart ICT Auto, Staff Attendance Auto, Marks Auto Update & Admission Auto Filler
+- [Useful School Desk Tools](https://shalasahayak.in/useful-tools.html): School Invitation Card Maker, Leave/Joining Application Maker & Local Data Hub
+- [YouTube — Video Tutorials Section](https://shalasahayak.in/videos.html): Curated Rajasthan Education portal video guides & printable PDF step notes
+- [ShalaDarpan Smart ICT Auto Helper](https://shalasahayak.in/shaladarpan-smart-ict-auto.html): Structured ICT lab entry & smart class reporting workflow.
+- [ShalaDarpan Staff Attendance Helper](https://shalasahayak.in/shaladarpan-staff-attendance-auto.html): Fast daily staff attendance checklist & portal sync helper.
+- [ShalaDarpan Exam Marks Auto Update](https://shalasahayak.in/shaladarpan-marks-auto-update.html): Subject-wise marks verification & ShalaDarpan upload sheet.
+- [ShalaDarpan New Admission Auto Filler](https://shalasahayak.in/shaladarpan-admission-auto-filler.html): Streamlined student admission data prep & SR register checklist.
+- [School Invitation Card Maker](https://shalasahayak.in/school-invitation-card-maker.html): Design Annual Day, PTM & Republic Day school invitations.
+- [Official Application & Order Maker](https://shalasahayak.in/official-application-maker.html): Ready-to-print bilingual CL/PL/Medical/NOC applications PDF.
+- [YouTube Tutorial Videos Hub](https://shalasahayak.in/youtube-tutorial-videos.html): Step-by-step video walkthroughs for ShalaDarpan & IFMS 3.0.
+- [Krutidev Font Tool](https://shalasahayak.in/utility/krutidev-010-to-unicode-mangal-converter.html): Instant bidirectional Krutidev 010 <-> Unicode / Mangal / Noto Sans Devanagari converter for Rajasthan office orders.
+- [PDF Utility Suite](https://shalasahayak.in/utility/pdf-utility-suite-merge-split-compress-100kb.html): 100% browser-local PDF merge, page split & image/PDF compress under 100KB for Shala Darpan & SSO uploads.
+- [Shala Darpan / SSO Photo & Signature Resizer](https://shalasahayak.in/utility/shala-darpan-sso-photo-signature-resizer.html): Client-side JPG/PNG resize & compress to exact KB limits (20KB / 50KB / 100KB) for student & employee portals.
+
+## Pillar 07: MDM, Schemes & RSR
+
+- Pillar Hub: https://shalasahayak.in/pillar/student-welfare-mdm-schemes-rsr-rules.html
+- Entities: PM POSHAN (Mid-Day Meal) Rajasthan Norms, Panna Dhai Bal Gopal Yojana, UDISE+ Student Progression & APAAR ID, Rajasthan Service Rules (RSR) 1951
+
+- [Scheme Incharge Desk — Lado, FTB & UDISE](https://shalasahayak.in/incharge-desk.html): Lado / Scholarship Auto Script, FTB / Library Demand & UDISE+ / Transport Voucher Roster
+- [PM POSHAN / MDM Quick Desk](https://shalasahayak.in/mdm-desk.html): Quick ₹6.78 / ₹10.17 cooking cost calculator & monthly stock checklist
+- [Helping Blogs & Departmental Guides](https://shalasahayak.in/blogs.html): Clear, verified Rajasthan school administration walkthroughs with PDF export
+- [Lado Protsahan & Scholarship Helper](https://shalasahayak.in/lado-scholarship-auto-script.html): Girl child welfare & scholarship verification checklist.
+- [FTB Free Textbook & Library Register](https://shalasahayak.in/ftb-library-demand-register.html): Class-wise textbook demand lock & distribution register PDF.
+- [UDISE+ PEN & Transport Voucher Helper](https://shalasahayak.in/udise-pen-transport-voucher.html): Student progression, APAAR/PEN & 1/2/5 km voucher eligibility.
+- [Rajasthan Education Helping Blogs Hub](https://shalasahayak.in/helping-blogs-hub.html): Curated bilingual articles on Rajasthan school rules & schemes.
+- [PM POSHAN (MDM) Ration & Cooking Cost Calculator](https://shalasahayak.in/mdm-pm-poshan-calculator.html): Primary (₹6.78, 100g) & Upper Primary (₹10.17, 150g) totals.
+- [PM Fasal Bima Yojana (PMFBY) Portal & Guidelines](https://shalasahayak.in/utility/pm-fasal-bima-yojana-pmfby-portal-guidelines.html): Kharif/Rabi premium rates (2% / 1.5% / 5%), claim intimation within 72 hours & official Rajasthan crop insurance links.
+- [Rajasthan Service Rules (RSR) 1951 Guide & Compendium](https://shalasahayak.in/utility/rajasthan-service-rules-rsr-1951-guide.html): Key RSR rules on probation, joining time, CL/PL/HPL/CCL/Maternity leave, lien, foreign service & superannuation.
+- [Rajasthan Latest Govt Jobs & Vacancies Portal](https://shalasahayak.in/utility/rajasthan-latest-govt-jobs-vacancies-portal.html): Direct verified links & exam calendar overview for RPSC (RAS, 1st/2nd Grade), RSSB (REET, LDC, Patwari) & Education recruitments.
+- [How to Prepare Monthly PM POSHAN (MDM) Report & Stock Register](https://shalasahayak.in/guide/mdm-monthly-report-reconciliation.html): A clean month-end checklist to match daily student meals, wheat/rice stock balance, and ₹6.78 / ₹10.17 conversion bills.
+- [UDISE+ Student Progression, PEN Import & Certification Checklist](https://shalasahayak.in/guide/udise-plus-student-progression-and-pen.html): Complete annual student progression cleanly, resolve Dropbox mismatches, and certify school data without lock issues.
+- [PM POSHAN Cooking Cost Rate Reminder & Monthly ShalaDarpan Reconciliation](https://shalasahayak.in/circular/circ-mdm-rates-2025.html): Schools must apply the revised ₹6.78 (Primary) and ₹10.17 (Upper Primary) rates and reconcile closing foodgrain balance by the 3rd of each month.
+- [UDISE+ Student Progression Completion & APAAR Consent Verification](https://shalasahayak.in/circular/circ-udise-apaar-sync.html): All government and aided schools must clear pending Dropbox students, finalize Student Progression, and record guardian consent for APAAR ID generation.
+
+## Optional / Legal & Policy Pages
+
+- [Privacy Policy – ShalaSahayak](https://shalasahayak.in/privacy-policy.html): Privacy Policy for ShalaSahayak (shalasahayak.in) — transparent local-first privacy, AdSense cookie disclosure, and Rajasthan Education reference terms.
+- [Terms of Use – ShalaSahayak](https://shalasahayak.in/terms-of-use.html): Terms of Use for ShalaSahayak (shalasahayak.in) — transparent local-first privacy, AdSense cookie disclosure, and Rajasthan Education reference terms.
+- [Unofficial & Independent Platform Disclaimer – ShalaSahayak](https://shalasahayak.in/disclaimer.html): Unofficial & Independent Platform Disclaimer for ShalaSahayak (shalasahayak.in) — transparent local-first privacy, AdSense cookie disclosure, and Rajasthan Education reference terms.
+- [Contact Us & Corrections Desk – ShalaSahayak](https://shalasahayak.in/contact-us.html): Contact Us & Corrections Desk for ShalaSahayak (shalasahayak.in) — transparent local-first privacy, AdSense cookie disclosure, and Rajasthan Education reference terms.

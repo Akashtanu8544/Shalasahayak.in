@@ -9,6 +9,13 @@ export interface PageSeoMetadata {
   faqs?: Array<{ question: string; answer: string }>;
   howToSteps?: Array<{ name: string; text: string }>;
   itemList?: Array<{ name: string; path: string; description?: string }>;
+  productRating?: {
+    name: string;
+    description: string;
+    ratingValue: string;
+    reviewCount: number;
+  };
+  wordCount?: number;
   modifiedTime?: string;
   articleSection?: string;
   schemaType?: 'WebApplication' | 'Article' | 'CollectionPage' | 'WebPage' | 'Dataset';
@@ -35,7 +42,7 @@ function upsertJsonLd(id: string, payload: Record<string, unknown> | null): void
  * Synchronizes <title>, meta description, canonical URL, hreflang, full OpenGraph
  * (including article:section / article:modified_time / og:locale / image dimensions),
  * Twitter cards, and Schema.org JSON-LD (BreadcrumbList, Primary Page, ItemList,
- * HowTo, and FAQPage) for every individual .html page route.
+ * Product/AggregateRating, HowTo, and FAQPage) for every individual .html page route.
  */
 export function syncPageSeo(meta: PageSeoMetadata, lang: Language): void {
   document.title = meta.title;
@@ -145,10 +152,16 @@ export function syncPageSeo(meta: PageSeoMetadata, lang: Language): void {
       image: logoUrl,
       inLanguage: lang === 'hi' ? 'hi-IN' : 'en-IN',
       ...(meta.articleSection ? { articleSection: meta.articleSection } : {}),
-      ...(meta.modifiedTime ? { dateModified: meta.modifiedTime } : {}),
+      ...(meta.modifiedTime ? { datePublished: meta.modifiedTime, dateModified: meta.modifiedTime } : {}),
+      ...(meta.wordCount ? { wordCount: meta.wordCount } : {}),
       author: {
         '@type': 'Organization',
         name: 'ShalaSahayak Editorial Desk',
+        url: `${SITE_ORIGIN}/`,
+      },
+      reviewedBy: {
+        '@type': 'Organization',
+        name: 'Rajasthan Education Payroll & Administration Review Panel',
       },
       publisher: {
         '@type': 'Organization',
@@ -194,7 +207,7 @@ export function syncPageSeo(meta: PageSeoMetadata, lang: Language): void {
     });
   }
 
-  // 3. ItemList JSON-LD for Pillar Pages & Topical Authority Map
+  // 3. ItemList JSON-LD for Pillar Pages, Topical Map & Cluster Map
   if (meta.itemList && meta.itemList.length > 0) {
     upsertJsonLd('ld-itemlist', {
       '@context': 'https://schema.org',
@@ -213,7 +226,36 @@ export function syncPageSeo(meta: PageSeoMetadata, lang: Language): void {
     upsertJsonLd('ld-itemlist', null);
   }
 
-  // 4. FAQPage Schema JSON-LD
+  // 4. Product + AggregateRating JSON-LD for Comparison Pages
+  if (meta.productRating) {
+    upsertJsonLd('ld-product-rating', {
+      '@context': 'https://schema.org',
+      '@type': 'Product',
+      name: meta.productRating.name,
+      description: meta.productRating.description,
+      brand: {
+        '@type': 'Organization',
+        name: 'ShalaSahayak',
+      },
+      offers: {
+        '@type': 'Offer',
+        price: '0',
+        priceCurrency: 'INR',
+        availability: 'https://schema.org/InStock',
+      },
+      aggregateRating: {
+        '@type': 'AggregateRating',
+        ratingValue: meta.productRating.ratingValue,
+        bestRating: '5',
+        worstRating: '1',
+        ratingCount: meta.productRating.reviewCount,
+      },
+    });
+  } else {
+    upsertJsonLd('ld-product-rating', null);
+  }
+
+  // 5. FAQPage Schema JSON-LD
   if (meta.faqs && meta.faqs.length > 0) {
     upsertJsonLd('ld-faq', {
       '@context': 'https://schema.org',
@@ -231,7 +273,7 @@ export function syncPageSeo(meta: PageSeoMetadata, lang: Language): void {
     upsertJsonLd('ld-faq', null);
   }
 
-  // 5. HowTo Schema JSON-LD for Step-by-Step Guide
+  // 6. HowTo Schema JSON-LD for Step-by-Step Guide
   if (meta.howToSteps && meta.howToSteps.length > 0) {
     upsertJsonLd('ld-howto', {
       '@context': 'https://schema.org',

@@ -10,12 +10,14 @@ import {
   Globe,
   Landmark,
   Layers,
+  Scale,
   ShieldCheck,
   Table2,
   TrendingUp,
   Wallet,
 } from 'lucide-react';
 import { CIRCULARS, GUIDES } from '../data/circularsAndGuides';
+import { COMPARISON_PAGES } from '../data/comparisons';
 import { getSuiteToolsBySubdomain, type UtilitySubdomainId } from '../data/employeeSuiteCatalog';
 import { formatDateLocalized, UI_COPY } from '../data/i18n';
 import { CALCULATORS, QUICK_PORTALS } from '../data/portalsAndTools';
@@ -33,6 +35,8 @@ import { exportTablePdf } from '../utils/pdfExport';
 import {
   getCalculatorHref,
   getCircularHref,
+  getClusterMapHref,
+  getComparisonHref,
   getGuideHref,
   getPillarHref,
   getSubdomainHref,
@@ -231,6 +235,9 @@ export function MainHubView({
                 <img
                   src={BRAND_LOGO_PATH}
                   alt={copy.brandName}
+                  width={36}
+                  height={36}
+                  decoding="async"
                   className="h-full w-full object-contain"
                 />
               </span>
@@ -684,21 +691,38 @@ export function MainHubView({
                 : '7 Rajasthan Education Pillar Hubs (Topical Authority Map)'}
             </span>
           </h2>
-          <a
-            href={getTopicalMapHref()}
-            onClick={(e) => {
-              if (onNavigatePath && isPlainLeftClick(e)) {
-                e.preventDefault();
-                onNavigatePath(getTopicalMapHref());
-              }
-            }}
-            className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--accent-primary)] hover:underline"
-          >
-            <span>
-              {lang === 'hi' ? 'संपूर्ण टॉपिकल मैप व कवरेज देखें' : 'View Full Topical Map & Coverage'}
-            </span>
-            <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
-          </a>
+          <div className="flex flex-wrap items-center gap-3">
+            <a
+              href={getClusterMapHref()}
+              onClick={(e) => {
+                if (onNavigatePath && isPlainLeftClick(e)) {
+                  e.preventDefault();
+                  onNavigatePath(getClusterMapHref());
+                }
+              }}
+              className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--accent-heritage)] hover:underline"
+            >
+              <span>
+                {lang === 'hi' ? 'क्लस्टर मैप व SEO ऑडिट' : 'Cluster Map & SEO Audit'}
+              </span>
+              <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
+            </a>
+            <a
+              href={getTopicalMapHref()}
+              onClick={(e) => {
+                if (onNavigatePath && isPlainLeftClick(e)) {
+                  e.preventDefault();
+                  onNavigatePath(getTopicalMapHref());
+                }
+              }}
+              className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--accent-primary)] hover:underline"
+            >
+              <span>
+                {lang === 'hi' ? 'संपूर्ण टॉपिकल मैप व कवरेज देखें' : 'View Full Topical Map & Coverage'}
+              </span>
+              <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
+            </a>
+          </div>
         </div>
 
         <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
@@ -770,6 +794,75 @@ export function MainHubView({
               <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
             </a>
           </Card>
+        </div>
+
+        {/* Comparison & Alternatives Guides Row (1-Click Crawl Depth) */}
+        <div className="mt-6">
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+            <h3 className="flex items-center gap-2 text-xs font-bold tracking-wide text-[var(--text-secondary)]">
+              <Scale className="h-3.5 w-3.5 text-[var(--accent-heritage)]" aria-hidden="true" />
+              <span>
+                {lang === 'hi'
+                  ? 'निष्पक्ष तुलनात्मक मैट्रिक्स (7th vs 8th CPC, IFMS vs PayManager, आयकर)'
+                  : 'Head-to-Head Comparisons & Alternatives (Weighted Feature Matrices)'}
+              </span>
+            </h3>
+            <a
+              href={getClusterMapHref()}
+              onClick={(e) => {
+                if (onNavigatePath && isPlainLeftClick(e)) {
+                  e.preventDefault();
+                  onNavigatePath(getClusterMapHref());
+                }
+              }}
+              className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--accent-primary)] hover:underline"
+            >
+              <span>{lang === 'hi' ? 'कीवर्ड क्लस्टर मैप' : 'Keyword Cluster Map'}</span>
+              <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
+            </a>
+          </div>
+
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            {COMPARISON_PAGES.map((comp) => {
+              const compHref = getComparisonHref(comp.slug);
+              return (
+                <Card key={comp.slug} variant="interactive" padding="sm" className="flex flex-col">
+                  <a
+                    href={compHref}
+                    onClick={(e) => {
+                      if (onNavigatePath && isPlainLeftClick(e)) {
+                        e.preventDefault();
+                        onNavigatePath(compHref);
+                      }
+                    }}
+                    className="group flex h-full flex-col justify-between"
+                  >
+                    <div>
+                      <span className="font-mono-tabular text-[10px] font-bold uppercase tracking-wider text-[var(--accent-heritage)]">
+                        {comp.kind === 'vs'
+                          ? lang === 'hi'
+                            ? 'तुलना · X vs Y'
+                            : 'Compare · X vs Y'
+                          : lang === 'hi'
+                            ? 'विकल्प मैट्रिक्स'
+                            : 'Alternatives'}
+                      </span>
+                      <h4 className="mt-1 text-sm font-bold leading-snug text-[var(--text-primary)] group-hover:text-[var(--accent-primary)]">
+                        {comp.shortTitle[lang]}
+                      </h4>
+                      <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-[var(--text-secondary)]">
+                        {comp.seoDescription[lang]}
+                      </p>
+                    </div>
+                    <span className="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-[var(--accent-primary)]">
+                      <span>{lang === 'hi' ? 'तुलना पढ़ें' : 'Compare Matrix'}</span>
+                      <ChevronRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
+                    </span>
+                  </a>
+                </Card>
+              );
+            })}
+          </div>
         </div>
       </section>
     </div>

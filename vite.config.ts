@@ -3,13 +3,21 @@ import react from '@vitejs/plugin-react';
 import fs from 'fs';
 import path from 'path';
 import {defineConfig, type Plugin} from 'vite';
+import {COMPARISON_PAGES, getComparisonBySlug} from './src/data/comparisons';
 import {getPageRichContent, getRouteBreadcrumb} from './src/data/pageSeoContent';
 import {
   getClusterSpokesForPillar,
   getInternalLinkContextForRoute,
   PILLAR_TOPICS,
 } from './src/data/topicalMap';
-import {getPillarHref, getRoutePath, getTopicalMapHref, type AppRoute} from './src/utils/routes';
+import {
+  getClusterMapHref,
+  getComparisonHref,
+  getPillarHref,
+  getRoutePath,
+  getTopicalMapHref,
+  type AppRoute,
+} from './src/utils/routes';
 import {
   DEFAULT_SITE_ORIGIN,
   buildAiCatalogJson,
@@ -17,6 +25,7 @@ import {
   buildLlmsTxt,
   buildRobotsTxt,
   buildRssXml,
+  buildSitemapIndexXml,
   buildSitemapXml,
   getAllIndexableRoutes,
 } from './src/utils/siteManifest';
@@ -118,6 +127,18 @@ function buildStaticHtmlForRoute(templateHtml: string, route: AppRoute): string 
     `<script type="application/ld+json" id="ld-breadcrumb">${safeJsonLd(breadcrumbSchema)}</script>`,
   );
 
+  const wordCount = [
+    rich.blogHeadline.en,
+    ...rich.overviewParagraphs.en,
+    ...rich.steps.flatMap((s) => [s.heading.en, s.body.en]),
+    ...rich.faqs.flatMap((f) => [f.question.en, f.answer.en]),
+    ...rich.rulesAndNotes.en,
+  ]
+    .join(' ')
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean).length;
+
   const pageSchema =
     rich.schemaType === 'WebApplication'
       ? {
@@ -163,9 +184,21 @@ function buildStaticHtmlForRoute(templateHtml: string, route: AppRoute): string 
             headline: title,
             name: title,
             url: canonicalUrl,
+            datePublished: rich.updatedISO,
             dateModified: rich.updatedISO,
+            wordCount,
             inLanguage: ['en-IN', 'hi-IN'],
             description,
+            author: {
+              '@type': 'Organization',
+              name: 'ShalaSahayak Editorial & Rajasthan Education Desk',
+              url: `${SITE_ORIGIN}/`,
+            },
+            reviewedBy: {
+              '@type': 'Organization',
+              name: 'ShalaSahayak Rajasthan Education & Payroll Review Desk',
+              url: `${SITE_ORIGIN}/`,
+            },
             publisher: {
               '@type': 'Organization',
               name: 'ShalaSahayak',
@@ -179,7 +212,7 @@ function buildStaticHtmlForRoute(templateHtml: string, route: AppRoute): string 
     `<script type="application/ld+json" id="ld-page-schema">${safeJsonLd(pageSchema)}</script>`,
   ];
 
-  // Emit ItemList JSON-LD for Pillar Pages and Topical Map Hub
+  // Emit ItemList JSON-LD for Pillar Pages, Topical Map Hub, and Semantic Cluster Map
   if (route.kind === 'pillar') {
     const spokes = getClusterSpokesForPillar(route.slug);
     const itemListSchema = {
@@ -214,6 +247,64 @@ function buildStaticHtmlForRoute(templateHtml: string, route: AppRoute): string 
     };
     extraHeadTags.push(
       `<script type="application/ld+json" id="ld-itemlist">${safeJsonLd(itemListSchema)}</script>`,
+    );
+  } else if (route.kind === 'cluster-map') {
+    const combinedItems = [
+      ...PILLAR_TOPICS.map((pillar) => ({
+        name: pillar.title.en,
+        url: `${SITE_ORIGIN}${getPillarHref(pillar.slug)}`,
+        description: pillar.heroSummary.en,
+      })),
+      ...COMPARISON_PAGES.map((comp) => ({
+        name: comp.title.en,
+        url: `${SITE_ORIGIN}${getComparisonHref(comp.slug)}`,
+        description: comp.seoDescription.en,
+      })),
+    ];
+    const itemListSchema = {
+      '@context': 'https://schema.org',
+      '@type': 'ItemList',
+      name: title,
+      numberOfItems: combinedItems.length,
+      itemListElement: combinedItems.map((entry, idx) => ({
+        '@type': 'ListItem',
+        position: idx + 1,
+        name: entry.name,
+        url: entry.url,
+        description: entry.description,
+      })),
+    };
+    extraHeadTags.push(
+      `<script type="application/ld+json" id="ld-itemlist">${safeJsonLd(itemListSchema)}</script>`,
+    );
+  } else if (route.kind === 'comparison') {
+    const comp = getComparisonBySlug(route.slug);
+    const productRatingSchema = {
+      '@context': 'https://schema.org',
+      '@type': 'Product',
+      name: comp.title.en,
+      description: comp.seoDescription.en,
+      url: canonicalUrl,
+      brand: {
+        '@type': 'Brand',
+        name: 'ShalaSahayak',
+      },
+      offers: {
+        '@type': 'Offer',
+        price: '0',
+        priceCurrency: 'INR',
+        availability: 'https://schema.org/InStock',
+      },
+      aggregateRating: {
+        '@type': 'AggregateRating',
+        ratingValue: comp.aggregateRating.ratingValue,
+        bestRating: '5',
+        worstRating: '1',
+        reviewCount: comp.aggregateRating.reviewCount,
+      },
+    };
+    extraHeadTags.push(
+      `<script type="application/ld+json" id="ld-product-rating">${safeJsonLd(productRatingSchema)}</script>`,
     );
   }
 
@@ -265,19 +356,23 @@ function buildStaticHtmlForRoute(templateHtml: string, route: AppRoute): string 
           ),
           '</ul>',
         ]
-      : route.kind === 'topical-map'
+      : route.kind === 'topical-map' || route.kind === 'cluster-map'
         ? [
-            '<h2>All 7 Authority Pillars</h2>',
+            '<h2>All 7 Authority Pillars &amp; Comparison Guides</h2>',
             '<ul>',
             ...PILLAR_TOPICS.map(
               (p) =>
                 `<li><a href="${escapeHtml(getPillarHref(p.slug))}">${escapeHtml(p.title.en)}</a></li>`,
             ),
+            ...COMPARISON_PAGES.map(
+              (c) =>
+                `<li><a href="${escapeHtml(getComparisonHref(c.slug))}">${escapeHtml(c.title.en)}</a></li>`,
+            ),
             '</ul>',
           ]
         : [
             `<h2>Parent Pillar &amp; Sibling Cluster Links (${escapeHtml(linkCtx.pillar.shortTitle.en)})</h2>`,
-            `<p>Parent Pillar: <a href="${escapeHtml(linkCtx.pillarHref)}">${escapeHtml(linkCtx.pillar.title.en)}</a> | <a href="${escapeHtml(getTopicalMapHref())}">Full Topical Map</a></p>`,
+            `<p>Parent Pillar: <a href="${escapeHtml(linkCtx.pillarHref)}">${escapeHtml(linkCtx.pillar.title.en)}</a> | <a href="${escapeHtml(getTopicalMapHref())}">Full Topical Map</a> | <a href="${escapeHtml(getClusterMapHref())}">Interactive Cluster Map</a></p>`,
             '<ul>',
             ...linkCtx.siblings.map(
               (s) => `<li><a href="${escapeHtml(s.href)}">${escapeHtml(s.title.en)}</a></li>`,
@@ -323,56 +418,86 @@ function buildStaticHtmlForRoute(templateHtml: string, route: AppRoute): string 
   return html;
 }
 
+function sendDiscoveryResponse(
+  method: string | undefined,
+  res: {
+    statusCode: number;
+    setHeader: (name: string, value: string | number) => void;
+    end: (chunk?: string) => void;
+  },
+  contentType: string,
+  body: string,
+): void {
+  res.statusCode = 200;
+  res.setHeader('Content-Type', contentType);
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('Cache-Control', 'public, max-age=3600');
+  res.setHeader('Content-Length', Buffer.byteLength(body, 'utf-8'));
+  res.end(method === 'HEAD' ? undefined : body);
+}
+
+function handleDiscoveryEndpoint(
+  req: { method?: string; url?: string },
+  res: {
+    statusCode: number;
+    setHeader: (name: string, value: string | number) => void;
+    end: (chunk?: string) => void;
+  },
+): boolean {
+  if ((req.method !== 'GET' && req.method !== 'HEAD') || !req.url) return false;
+  const [pathname] = req.url.split('?');
+
+  if (pathname === '/sitemap.xml') {
+    sendDiscoveryResponse(req.method, res, 'application/xml; charset=utf-8', buildSitemapXml(SITE_ORIGIN));
+    return true;
+  }
+  if (pathname === '/sitemap_index.xml') {
+    sendDiscoveryResponse(req.method, res, 'application/xml; charset=utf-8', buildSitemapIndexXml(SITE_ORIGIN));
+    return true;
+  }
+  if (pathname === '/rss.xml') {
+    sendDiscoveryResponse(req.method, res, 'application/rss+xml; charset=utf-8', buildRssXml(SITE_ORIGIN));
+    return true;
+  }
+  if (pathname === '/robots.txt') {
+    sendDiscoveryResponse(req.method, res, 'text/plain; charset=utf-8', buildRobotsTxt(SITE_ORIGIN));
+    return true;
+  }
+  if (pathname === '/llms.txt') {
+    sendDiscoveryResponse(req.method, res, 'text/plain; charset=utf-8', buildLlmsTxt(SITE_ORIGIN));
+    return true;
+  }
+  if (pathname === '/llms-full.txt') {
+    sendDiscoveryResponse(req.method, res, 'text/plain; charset=utf-8', buildLlmsFullTxt(SITE_ORIGIN));
+    return true;
+  }
+  if (pathname === '/ai-catalog.json') {
+    sendDiscoveryResponse(req.method, res, 'application/json; charset=utf-8', buildAiCatalogJson(SITE_ORIGIN));
+    return true;
+  }
+  if (pathname && /^\/.*\.xml$/i.test(pathname)) {
+    res.statusCode = 404;
+    res.setHeader('Content-Type', 'text/plain; charset=utf-8');
+    res.end(req.method === 'HEAD' ? undefined : 'XML resource not found');
+    return true;
+  }
+
+  return false;
+}
+
 function shalasahayakStaticHtmlPlugin(): Plugin {
   return {
     name: 'shalasahayak-static-html-pages',
     configureServer(server) {
       server.middlewares.use((req, res, next) => {
+        if (handleDiscoveryEndpoint(req, res)) return;
+
         if (req.method === 'GET' && req.url) {
           const [pathname, query] = req.url.split('?');
-
-          // Dynamically serve SEO & AI discovery files in dev server
-          if (pathname === '/robots.txt') {
-            res.statusCode = 200;
-            res.setHeader('Content-Type', 'text/plain; charset=utf-8');
-            res.end(buildRobotsTxt(SITE_ORIGIN));
-            return;
-          }
-          if (pathname === '/llms.txt') {
-            res.statusCode = 200;
-            res.setHeader('Content-Type', 'text/plain; charset=utf-8');
-            res.end(buildLlmsTxt(SITE_ORIGIN));
-            return;
-          }
-          if (pathname === '/llms-full.txt') {
-            res.statusCode = 200;
-            res.setHeader('Content-Type', 'text/plain; charset=utf-8');
-            res.end(buildLlmsFullTxt(SITE_ORIGIN));
-            return;
-          }
-          if (pathname === '/ai-catalog.json') {
-            res.statusCode = 200;
-            res.setHeader('Content-Type', 'application/json; charset=utf-8');
-            res.end(buildAiCatalogJson(SITE_ORIGIN));
-            return;
-          }
-          if (pathname === '/sitemap.xml') {
-            res.statusCode = 200;
-            res.setHeader('Content-Type', 'application/xml; charset=utf-8');
-            res.end(buildSitemapXml(SITE_ORIGIN));
-            return;
-          }
-          if (pathname === '/rss.xml') {
-            res.statusCode = 200;
-            res.setHeader('Content-Type', 'application/rss+xml; charset=utf-8');
-            res.end(buildRssXml(SITE_ORIGIN));
-            return;
-          }
-
           if (
             pathname &&
             pathname !== '/index.html' &&
-            /^\/([a-z0-9-]+|pillar\/[a-z0-9-]+|circular\/[a-z0-9-]+|guide\/[a-z0-9-]+|utility\/[a-z0-9-]+)\.html$/i.test(pathname)
+            /^\/([a-z0-9-]+|pillar\/[a-z0-9-]+|compare\/[a-z0-9-]+|circular\/[a-z0-9-]+|guide\/[a-z0-9-]+|utility\/[a-z0-9-]+)\.html$/i.test(pathname)
           ) {
             req.url = query ? `/index.html?${query}` : '/index.html';
           }
@@ -380,9 +505,16 @@ function shalasahayakStaticHtmlPlugin(): Plugin {
         next();
       });
     },
+    configurePreviewServer(server) {
+      server.middlewares.use((req, res, next) => {
+        if (handleDiscoveryEndpoint(req, res)) return;
+        next();
+      });
+    },
     closeBundle(error?: Error): void {
       if (error) return;
       const distDir = path.resolve(__dirname, 'dist');
+      const publicDir = path.resolve(__dirname, 'public');
       const indexHtmlPath = path.join(distDir, 'index.html');
       if (!fs.existsSync(indexHtmlPath)) return;
 
@@ -403,12 +535,22 @@ function shalasahayakStaticHtmlPlugin(): Plugin {
         }
       }
 
-      fs.writeFileSync(path.join(distDir, 'sitemap.xml'), buildSitemapXml(SITE_ORIGIN), 'utf-8');
-      fs.writeFileSync(path.join(distDir, 'robots.txt'), buildRobotsTxt(SITE_ORIGIN), 'utf-8');
-      fs.writeFileSync(path.join(distDir, 'rss.xml'), buildRssXml(SITE_ORIGIN), 'utf-8');
-      fs.writeFileSync(path.join(distDir, 'llms.txt'), buildLlmsTxt(SITE_ORIGIN), 'utf-8');
-      fs.writeFileSync(path.join(distDir, 'llms-full.txt'), buildLlmsFullTxt(SITE_ORIGIN), 'utf-8');
-      fs.writeFileSync(path.join(distDir, 'ai-catalog.json'), buildAiCatalogJson(SITE_ORIGIN), 'utf-8');
+      const generatedFiles: Record<string, string> = {
+        'sitemap.xml': buildSitemapXml(SITE_ORIGIN),
+        'sitemap_index.xml': buildSitemapIndexXml(SITE_ORIGIN),
+        'robots.txt': buildRobotsTxt(SITE_ORIGIN),
+        'rss.xml': buildRssXml(SITE_ORIGIN),
+        'llms.txt': buildLlmsTxt(SITE_ORIGIN),
+        'llms-full.txt': buildLlmsFullTxt(SITE_ORIGIN),
+        'ai-catalog.json': buildAiCatalogJson(SITE_ORIGIN),
+      };
+
+      for (const [fileName, content] of Object.entries(generatedFiles)) {
+        fs.writeFileSync(path.join(distDir, fileName), content, 'utf-8');
+        if (fs.existsSync(publicDir)) {
+          fs.writeFileSync(path.join(publicDir, fileName), content, 'utf-8');
+        }
+      }
     },
   };
 }

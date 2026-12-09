@@ -29,6 +29,12 @@ export type PillarSlug =
   | 'shaladarpan-udise-digital-school-tools'
   | 'student-welfare-mdm-schemes-rsr-rules';
 
+export type ComparisonSlug =
+  | '7th-cpc-vs-8th-cpc-rajasthan'
+  | 'ifms-3-vs-paymanager-rajasthan'
+  | 'old-tax-regime-vs-new-tax-regime-rajasthan-teachers'
+  | 'shalasahayak-vs-manual-excel-alternatives';
+
 export type CalculatorId = 'mdm' | 'age-retirement' | 'salary' | 'exam-grade';
 
 export type WorkspaceToolId =

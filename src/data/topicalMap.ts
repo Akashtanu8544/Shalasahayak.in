@@ -1,4 +1,5 @@
 import { CIRCULARS, GUIDES } from './circularsAndGuides';
+import { COMPARISON_PAGES, getComparisonBySlug } from './comparisons';
 import {
   getSuiteToolBySlug,
   getSuiteToolSubdomain,
@@ -16,6 +17,7 @@ import type {
 import {
   getCalculatorHref,
   getCircularHref,
+  getComparisonHref,
   getGuideHref,
   getPillarHref,
   getRoutePath,
@@ -31,7 +33,8 @@ export type ClusterSpokeType =
   | 'calculator'
   | 'utility'
   | 'guide'
-  | 'circular';
+  | 'circular'
+  | 'comparison';
 
 export interface ClusterSpokeLink {
   id: string;
@@ -1014,6 +1017,22 @@ export function getAllSpokesByPillar(): Record<PillarSlug, ClusterSpokeLink[]> {
     });
   }
 
+  // 7. Comparison Pages (X vs Y & Alternatives)
+  for (const comp of COMPARISON_PAGES) {
+    const pillar = getPillarBySlug(comp.parentPillar);
+    const firstSubCluster = pillar.subClusters[0]?.id ?? 'general';
+    map[comp.parentPillar].push({
+      id: `comp-${comp.slug}`,
+      href: getComparisonHref(comp.slug),
+      type: 'comparison',
+      subClusterId: firstSubCluster,
+      title: comp.title,
+      description: comp.executiveVerdict,
+      badge: comp.kind === 'vs' ? 'VS' : 'ALT',
+      searchIntent: 'informational',
+    });
+  }
+
   cachedSpokesByPillar = map;
   return map;
 }
@@ -1030,6 +1049,8 @@ export function getPillarForRoute(route: AppRoute): PillarDefinition {
   switch (route.kind) {
     case 'pillar':
       return getPillarBySlug(route.slug);
+    case 'comparison':
+      return getPillarBySlug(getComparisonBySlug(route.slug).parentPillar);
     case 'subdomain':
       return getPillarBySlug(SUBDOMAIN_TO_PILLAR[route.id].pillar);
     case 'workspace':
@@ -1052,6 +1073,7 @@ export function getPillarForRoute(route: AppRoute): PillarDefinition {
     }
     case 'hub':
     case 'topical-map':
+    case 'cluster-map':
     case 'legal':
       return PILLAR_TOPICS[0];
   }
@@ -1123,10 +1145,11 @@ export function computeTopicalCoverage(allContentPaths: string[]): TopicalCovera
     };
   });
 
-  // Hub, Topical Map & Legal utility pages are navigational root/compliance pages, not topical orphans
+  // Hub, Topical Map, Cluster Map & Legal utility pages are navigational root/compliance pages, not topical orphans
   const nonOrphanSystemPaths = new Set<string>([
     '/',
     '/topical-map.html',
+    '/cluster-map.html',
     '/privacy-policy.html',
     '/terms-of-use.html',
     '/disclaimer.html',

@@ -2,6 +2,7 @@ import { CIRCULARS, GUIDES } from '../data/circularsAndGuides';
 import { getSuiteToolBySlug, getSuiteToolSubdomain } from '../data/employeeSuiteCatalog';
 import type {
   CalculatorId,
+  ComparisonSlug,
   LegalSectionId,
   PillarSlug,
   SubdomainId,
@@ -13,6 +14,8 @@ export type AppRoute =
   | { kind: 'subdomain'; id: Exclude<SubdomainId, 'main'> }
   | { kind: 'pillar'; slug: PillarSlug }
   | { kind: 'topical-map' }
+  | { kind: 'cluster-map' }
+  | { kind: 'comparison'; slug: ComparisonSlug }
   | { kind: 'workspace'; id: WorkspaceToolId }
   | { kind: 'suite-tool'; slug: string }
   | { kind: 'calculator'; id: CalculatorId }
@@ -21,6 +24,7 @@ export type AppRoute =
   | { kind: 'legal'; id: LegalSectionId };
 
 export const TOPICAL_MAP_PATH = '/topical-map.html';
+export const CLUSTER_MAP_PATH = '/cluster-map.html';
 
 export const PILLAR_PARENT_SUBDOMAIN: Record<PillarSlug, Exclude<SubdomainId, 'main'>> = {
   'rajasthan-7th-8th-cpc-salary-arrear': 'teacher',
@@ -33,6 +37,15 @@ export const PILLAR_PARENT_SUBDOMAIN: Record<PillarSlug, Exclude<SubdomainId, 'm
 };
 
 export const PILLAR_SLUGS = Object.keys(PILLAR_PARENT_SUBDOMAIN) as PillarSlug[];
+
+export const COMPARISON_PARENT_SUBDOMAIN: Record<ComparisonSlug, Exclude<SubdomainId, 'main'>> = {
+  '7th-cpc-vs-8th-cpc-rajasthan': 'teacher',
+  'ifms-3-vs-paymanager-rajasthan': 'office',
+  'old-tax-regime-vs-new-tax-regime-rajasthan-teachers': 'teacher',
+  'shalasahayak-vs-manual-excel-alternatives': 'peeo',
+};
+
+export const COMPARISON_SLUGS = Object.keys(COMPARISON_PARENT_SUBDOMAIN) as ComparisonSlug[];
 
 export const SUBDOMAIN_PATHS: Record<SubdomainId, string> = {
   main: '/',
@@ -162,6 +175,14 @@ export function getTopicalMapHref(): string {
   return TOPICAL_MAP_PATH;
 }
 
+export function getClusterMapHref(): string {
+  return CLUSTER_MAP_PATH;
+}
+
+export function getComparisonHref(slug: ComparisonSlug): string {
+  return `/compare/${slug}.html`;
+}
+
 export function getLegalHref(id: LegalSectionId): string {
   return LEGAL_PATHS[id];
 }
@@ -176,6 +197,10 @@ export function getRoutePath(route: AppRoute): string {
       return getPillarHref(route.slug);
     case 'topical-map':
       return TOPICAL_MAP_PATH;
+    case 'cluster-map':
+      return CLUSTER_MAP_PATH;
+    case 'comparison':
+      return getComparisonHref(route.slug);
     case 'workspace':
       return WORKSPACE_PATHS[route.id];
     case 'suite-tool':
@@ -201,6 +226,10 @@ export function getRouteKey(route: AppRoute): string {
       return `pillar:${route.slug}`;
     case 'topical-map':
       return 'topical-map';
+    case 'cluster-map':
+      return 'cluster-map';
+    case 'comparison':
+      return `comparison:${route.slug}`;
     case 'workspace':
       return `workspace:${route.id}`;
     case 'suite-tool':
@@ -220,12 +249,15 @@ export function getParentSubdomainId(route: AppRoute): SubdomainId {
   switch (route.kind) {
     case 'hub':
     case 'topical-map':
+    case 'cluster-map':
     case 'legal':
       return 'main';
     case 'subdomain':
       return route.id;
     case 'pillar':
       return PILLAR_PARENT_SUBDOMAIN[route.slug];
+    case 'comparison':
+      return COMPARISON_PARENT_SUBDOMAIN[route.slug];
     case 'workspace':
       return WORKSPACE_PARENT_SUBDOMAIN[route.id];
     case 'suite-tool': {
@@ -307,9 +339,12 @@ export function parseLocationToRoute(pathname: string, search = ''): AppRoute {
     if (found) return { kind: 'suite-tool', slug: found.slug };
   }
 
-  // 6c. Topical Authority Map (/topical-map.html)
+  // 6c. Topical Authority Map (/topical-map.html) & Interactive Cluster Map (/cluster-map.html)
   if (path === TOPICAL_MAP_PATH || path === '/topical-map') {
     return { kind: 'topical-map' };
+  }
+  if (path === CLUSTER_MAP_PATH || path === '/cluster-map') {
+    return { kind: 'cluster-map' };
   }
 
   // 6d. Pillar Pages (/pillar/:slug.html)
@@ -317,6 +352,14 @@ export function parseLocationToRoute(pathname: string, search = ''): AppRoute {
     const slug = path.replace(/^\/pillar\//, '').replace(/\.html$/, '') as PillarSlug;
     if (slug in PILLAR_PARENT_SUBDOMAIN) {
       return { kind: 'pillar', slug };
+    }
+  }
+
+  // 6e. Comparison Pages (/compare/:slug.html)
+  if (path.startsWith('/compare/')) {
+    const slug = path.replace(/^\/compare\//, '').replace(/\.html$/, '') as ComparisonSlug;
+    if (slug in COMPARISON_PARENT_SUBDOMAIN) {
+      return { kind: 'comparison', slug };
     }
   }
 

@@ -10,6 +10,7 @@ import {
   FolderKanban,
   Layers,
   Network,
+  Scale,
   Search,
   Sparkles,
   Wrench,
@@ -52,6 +53,8 @@ function renderSpokeIcon(type: ClusterSpokeLink['type']) {
       return <BookOpen className="h-4 w-4" aria-hidden="true" />;
     case 'circular':
       return <FileText className="h-4 w-4" aria-hidden="true" />;
+    case 'comparison':
+      return <Scale className="h-4 w-4" aria-hidden="true" />;
   }
 }
 

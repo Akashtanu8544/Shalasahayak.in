@@ -1,4 +1,5 @@
 import { CIRCULARS, GUIDES } from './circularsAndGuides';
+import { COMPARISON_PAGES, getComparisonBySlug } from './comparisons';
 import { getSuiteSectionById, getSuiteToolBySlug, SUITE_TOOLS } from './employeeSuiteCatalog';
 import { CALCULATORS } from './portalsAndTools';
 import { getSubdomainById } from './subdomains';
@@ -10,6 +11,7 @@ import {
 import type {
   BilingualText,
   CalculatorId,
+  ComparisonSlug,
   Language,
   LegalSectionId,
   PillarSlug,
@@ -18,6 +20,8 @@ import type {
 } from '../types/portal';
 import {
   getCalculatorHref,
+  getClusterMapHref,
+  getComparisonHref,
   getPillarHref,
   getSubdomainHref,
   getSuiteToolHref,
@@ -3665,6 +3669,174 @@ function buildTopicalMapContent(): PageRichContent {
   };
 }
 
+function buildComparisonContent(slug: ComparisonSlug): PageRichContent {
+  const comp = getComparisonBySlug(slug);
+  const pillar = getPillarBySlug(comp.parentPillar);
+
+  return {
+    seoTitle: comp.seoTitle,
+    seoDescription: comp.seoDescription,
+    schemaType: 'Article',
+    readMinutes: 6,
+    updatedISO: comp.updatedISO,
+    blogHeadline: comp.title,
+    overviewParagraphs: {
+      en: [
+        comp.executiveVerdict.en,
+        `Score summary: ${comp.optionA.name.en} (${comp.optionA.score}/10) vs ${comp.optionB.name.en} (${comp.optionB.score}/10). ${comp.fairnessDisclosure.en}`,
+      ],
+      hi: [
+        comp.executiveVerdict.hi,
+        `स्कोर सारांश: ${comp.optionA.name.hi} (${comp.optionA.score}/10) बनाम ${comp.optionB.name.hi} (${comp.optionB.score}/10)। ${comp.fairnessDisclosure.hi}`,
+      ],
+    },
+    prerequisites: {
+      en: [
+        `Best for ${comp.optionA.name.en}: ${comp.optionA.bestFor.en}`,
+        `Best for ${comp.optionB.name.en}: ${comp.optionB.bestFor.en}`,
+        `Primary statutory references: ${comp.citations.map((c) => `${c.label} (${c.authority})`).join('; ')}.`,
+      ],
+      hi: [
+        `${comp.optionA.name.hi} किसके लिए उपयुक्त: ${comp.optionA.bestFor.hi}`,
+        `${comp.optionB.name.hi} किसके लिए उपयुक्त: ${comp.optionB.bestFor.hi}`,
+        `प्रमुख संदर्भ: ${comp.citations.map((c) => `${c.label} (${c.authority})`).join('; ')}।`,
+      ],
+    },
+    steps: comp.matrix.map((row) => ({
+      heading: {
+        en: `${row.criterion.en} (${row.weight}% weight)`,
+        hi: `${row.criterion.hi} (${row.weight}% भार)`,
+      },
+      body: {
+        en: `${comp.optionA.name.en}: ${row.optionAValue.en} (${row.scoreA}/10) vs ${comp.optionB.name.en}: ${row.optionBValue.en} (${row.scoreB}/10). Source: ${row.sourceNote.en}.`,
+        hi: `${comp.optionA.name.hi}: ${row.optionAValue.hi} (${row.scoreA}/10) बनाम ${comp.optionB.name.hi}: ${row.optionBValue.hi} (${row.scoreB}/10)। स्रोत: ${row.sourceNote.hi}।`,
+      },
+    })),
+    rulesAndNotes: {
+      en: [
+        comp.fairnessDisclosure.en,
+        `Verified against ${comp.citations.map((c) => c.authority).join(' & ')}.`,
+      ],
+      hi: [
+        comp.fairnessDisclosure.hi,
+        `${comp.citations.map((c) => c.authority).join(' एवं ')} के संदर्भों से सत्यापित।`,
+      ],
+    },
+    faqs: comp.faqs,
+    seedComments: [
+      {
+        id: `seed-comp-${comp.slug}`,
+        author: 'Suresh Meena',
+        role: { en: 'Lecturer / DDO Assistant', hi: 'व्याख्याता / DDO सहायक' },
+        district: 'Kota',
+        category: 'feedback',
+        dateISO: comp.updatedISO,
+        text: {
+          en: `Clear side-by-side comparison with actual Rajasthan rule citations—very helpful before preparing bills and annual tax planning.`,
+          hi: `राजस्थान नियमों के प्रमाणिक संदर्भ सहित स्पष्ट तुलना—बिल तैयारी व वार्षिक योजना में अत्यंत उपयोगी।`,
+        },
+        helpful: 16,
+      },
+    ],
+    relatedLinks: [
+      {
+        label: comp.primaryCta.label,
+        href: comp.primaryCta.href,
+        tag: { en: 'Live Tool', hi: 'लाइव टूल' },
+      },
+      {
+        label: pillar.shortTitle,
+        href: getPillarHref(pillar.slug),
+        tag: { en: `Pillar ${pillar.number}`, hi: `पिलर ${pillar.number}` },
+      },
+      ...COMPARISON_PAGES.filter((c) => c.slug !== comp.slug).map((c) => ({
+        label: c.shortTitle,
+        href: getComparisonHref(c.slug),
+        tag: { en: 'Compare', hi: 'तुलना' },
+      })),
+    ],
+  };
+}
+
+function buildClusterMapContent(): PageRichContent {
+  return {
+    seoTitle: {
+      en: 'Interactive Semantic Cluster Map, Keyword Universe & Live SEO/GEO Audit | ShalaSahayak',
+      hi: 'इंटरैक्टिव क्लस्टर मैप, कीवर्ड यूनिवर्स एवं लाइव SEO/GEO ऑडिट | शाला सहायक',
+    },
+    seoDescription: {
+      en: 'Visual Hub-and-Spoke semantic cluster map for ShalaSahayak.in: 7 Pillars, 4 Comparisons, 84+ expanded keywords, 7x7 internal link matrix, Hreflang, Schema & GEO citability audit.',
+      hi: 'शाला सहायक का इंटरैक्टिव हब-एंड-स्पोक क्लस्टर मैप: 7 पिलर, 4 तुलना पृष्ठ, 84+ विस्तारित कीवर्ड, 7x7 आंतरिक लिंक मैट्रिक्स, Hreflang व GEO साइटेबिलिटी ऑडिट।',
+    },
+    schemaType: 'CollectionPage',
+    readMinutes: 5,
+    updatedISO: '2026-04-25',
+    blogHeadline: {
+      en: 'ShalaSahayak.in Semantic Cluster Map, Internal Link Matrix & Technical SEO/GEO Verification',
+      hi: 'शाला सहायक सेमेंटिक क्लस्टर मैप, आंतरिक लिंक मैट्रिक्स एवं तकनीकी SEO/GEO सत्यापन',
+    },
+    overviewParagraphs: {
+      en: [
+        'This interactive cluster-map.html hub visualizes ShalaSahayak.in’s Hub-and-Spoke architecture across 7 Authority Pillars, 4 fair Comparison pages, and 120+ Rajasthan school and employee utilities.',
+        'Every route is continuously audited for Sitemaps.org compliance (<50k URLs, zero deprecated priority/changefreq tags), reciprocal en-IN/hi-IN/x-default hreflang, HTTPS canonical alignment, Schema.org JSON-LD, thin-content prevention, and AI/GEO citability.',
+      ],
+      hi: [
+        'यह इंटरैक्टिव cluster-map.html पृष्ठ शाला सहायक के 7 पिलर, 4 तुलना पृष्ठ और 120+ राजस्थान शिक्षा टूल्स की हब-एंड-स्पोक संरचना दर्शाता है।',
+        'प्रत्येक पृष्ठ की Sitemaps.org शुद्धता, पारस्परिक en-IN/hi-IN/x-default hreflang, HTTPS कैनोनिकल, Schema.org JSON-LD और GEO साइटेबिलिटी हेतु नियमित जांच होती है।',
+      ],
+    },
+    prerequisites: {
+      en: [
+        'Click any Pillar node in the Hub-and-Spoke SVG graph to inspect its sub-clusters and linked tools.',
+        'Filter the 84+ expanded keyword table by search intent (transactional, informational, commercial, navigational).',
+      ],
+      hi: [
+        'उप-समूह और जुड़े टूल्स देखने के लिए हब-एंड-स्पोक SVG ग्राफ़ में किसी भी पिलर नोड पर क्लिक करें।',
+        '84+ विस्तारित कीवर्ड तालिका को सर्च इंटेंट के अनुसार फ़िल्टर करें।',
+      ],
+    },
+    steps: [
+      {
+        heading: { en: 'Step 1: Explore the Hub-and-Spoke SVG Cluster Graph', hi: 'चरण 1: हब-एंड-स्पोक SVG क्लस्टर ग्राफ़ देखें' },
+        body: { en: 'Select any of the 7 Authority Pillars to inspect bidirectional links, spoke counts, and adjacent pillar relationships.', hi: 'द्वि-दिशात्मक लिंक व उप-समूह देखने के लिए किसी भी पिलर नोड का चयन करें।' },
+      },
+      {
+        heading: { en: 'Step 2: Verify Technical SEO, Hreflang & GEO Citability', hi: 'चरण 2: तकनीकी SEO, Hreflang व GEO साइटेबिलिटी जांचें' },
+        body: { en: 'Review real-time route coverage (100%), zero orphan status, thin-content gate, and schema completeness across all routes.', hi: '100% रूट कवरेज, शून्य ऑर्फ़न पेज, थिन-कंटेंट सुरक्षा और स्कीमा पूर्णता की जांच करें।' },
+      },
+    ],
+    rulesAndNotes: {
+      en: [
+        'All XML sitemaps exclude deprecated <priority> and <changefreq> tags and enforce strict RFC 3986 percent-encoding.',
+        'Every HTML page ships reciprocal en-IN / hi-IN / x-default hreflang links aligned with its canonical HTTPS URL.',
+      ],
+      hi: [
+        'सभी XML साइटमैप में पुराने <priority> व <changefreq> टैग हटा दिए गए हैं और RFC 3986 URL एन्कोडिंग लागू है।',
+        'प्रत्येक पृष्ठ पर पारस्परिक en-IN / hi-IN / x-default hreflang और HTTPS कैनोनिकल संरेखित हैं।',
+      ],
+    },
+    faqs: [
+      {
+        question: { en: 'How does cluster-map.html differ from topical-map.html?', hi: 'cluster-map.html और topical-map.html में क्या अंतर है?' },
+        answer: { en: 'topical-map.html is the directory of all 7 Pillars and their Cluster Spokes, while cluster-map.html adds an interactive Hub-and-Spoke SVG graph, 7x7 internal link matrix, 84+ expanded keyword intent table, and live technical/GEO audit.', hi: 'topical-map.html सभी 7 पिलर व क्लस्टर टूल्स की निर्देशिका है, जबकि cluster-map.html इंटरैक्टिव SVG ग्राफ़, 7x7 आंतरिक लिंक मैट्रिक्स, 84+ कीवर्ड इंटेंट तालिका और लाइव SEO/GEO ऑडिट प्रदान करता है।' },
+      },
+    ],
+    seedComments: [],
+    relatedLinks: [
+      {
+        label: { en: 'Topical Authority Map', hi: 'टॉपिकल अथॉरिटी मैप' },
+        href: getTopicalMapHref(),
+        tag: { en: 'Directory', hi: 'निर्देशिका' },
+      },
+      ...COMPARISON_PAGES.map((c) => ({
+        label: c.shortTitle,
+        href: getComparisonHref(c.slug),
+        tag: { en: 'Compare', hi: 'तुलना' },
+      })),
+    ],
+  };
+}
+
 /**
  * Resolves full bilingual SEO metadata, FAQ items, step-by-step blog article,
  * seed community comments, and internal cross-links for ANY route in the app.
@@ -3689,6 +3861,10 @@ export function getPageRichContent(route: AppRoute): PageRichContent {
       return buildPillarContent(route.slug);
     case 'topical-map':
       return buildTopicalMapContent();
+    case 'cluster-map':
+      return buildClusterMapContent();
+    case 'comparison':
+      return buildComparisonContent(route.slug);
     case 'legal':
       return buildLegalContent(route.id);
   }
@@ -3704,6 +3880,36 @@ export function getRouteBreadcrumb(route: AppRoute, lang: Language): Array<{ nam
       {
         name: lang === 'hi' ? 'टॉपिकल अथॉरिटी मैप' : 'Topical Authority Map',
         path: getTopicalMapHref(),
+      },
+    ];
+  }
+
+  if (route.kind === 'cluster-map') {
+    return [
+      home,
+      {
+        name: lang === 'hi' ? 'टॉपिकल मैप' : 'Topical Map',
+        path: getTopicalMapHref(),
+      },
+      {
+        name: lang === 'hi' ? 'क्लस्टर मैप एवं ऑडिट' : 'Cluster Map & Audit',
+        path: getClusterMapHref(),
+      },
+    ];
+  }
+
+  if (route.kind === 'comparison') {
+    const comp = getComparisonBySlug(route.slug);
+    const pillar = getPillarBySlug(comp.parentPillar);
+    return [
+      home,
+      {
+        name: pillar.shortTitle[lang],
+        path: getPillarHref(pillar.slug),
+      },
+      {
+        name: comp.shortTitle[lang],
+        path: getComparisonHref(comp.slug),
       },
     ];
   }

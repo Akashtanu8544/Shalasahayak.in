@@ -1,0 +1,2370 @@
+{
+  "schemaVersion": "1.0",
+  "site": {
+    "name": "ShalaSahayak",
+    "alternateName": "शाला सहायक",
+    "origin": "https://shalasahayak.in",
+    "languages": [
+      "en-IN",
+      "hi-IN"
+    ],
+    "region": "Rajasthan, India",
+    "description": "Independent bilingual utility portal for Rajasthan Government teachers, school heads, PEEOs, DDOs, and state employees."
+  },
+  "discovery": {
+    "topicalMap": "https://shalasahayak.in/topical-map.html",
+    "sitemap": "https://shalasahayak.in/sitemap.xml",
+    "robots": "https://shalasahayak.in/robots.txt",
+    "llmsTxt": "https://shalasahayak.in/llms.txt",
+    "llmsFullTxt": "https://shalasahayak.in/llms-full.txt",
+    "rss": "https://shalasahayak.in/rss.xml"
+  },
+  "coverage": {
+    "totalIndexableRoutes": 133,
+    "totalPillars": 7,
+    "totalClusterSpokes": 120,
+    "coveragePercent": 100,
+    "orphanCount": 0,
+    "bidirectionalLinksCount": 988
+  },
+  "pillars": [
+    {
+      "number": "01",
+      "slug": "rajasthan-7th-8th-cpc-salary-arrear",
+      "url": "https://shalasahayak.in/pillar/rajasthan-7th-8th-cpc-salary-arrear.html",
+      "title": {
+        "en": "Rajasthan 7th & 8th CPC Salary, DA Arrear (60→63%) & Pay Matrix Pillar",
+        "hi": "राजस्थान 7वां व 8वां वेतन आयोग, DA एरियर (60→63%) एवं पे-मैट्रिक्स पिलर"
+      },
+      "shortTitle": {
+        "en": "Salary, DA & Pay Matrix",
+        "hi": "वेतन, DA व पे-मैट्रिक्स"
+      },
+      "summary": {
+        "en": "Authoritative hub uniting Rajasthan Finance Department DA arrear calculations (50% to 63%), 7th CPC Pay Matrix stages, Probation Confirmation fitting, MACP (9/18/27), GA-55 income tax, RGHS/GPF/SI/GIS slabs, and 8th Pay Commission projections.",
+        "hi": "राजस्थान वित्त विभाग के DA एरियर (50% से 63%), 7वां वेतन आयोग पे-मैट्रिक्स, परिवीक्षा स्थायीकरण, MACP (9/18/27), GA-55 आयकर, RGHS/GPF/SI/GIS स्लैब और 8वें वेतन आयोग का संपूर्ण केंद्र।"
+      },
+      "targetAudience": {
+        "en": "Rajasthan Govt Teachers, Lecturers, Senior Teachers & State Employees",
+        "hi": "राजस्थान राजकीय शिक्षक, व्याख्याता, वरिष्ठ अध्यापक व राज्य कर्मचारी"
+      },
+      "statutoryEntities": [
+        "Rajasthan Civil Services (Revised Pay) Rules, 2017",
+        "Rajasthan Finance Department DA Orders",
+        "OPS / GPF / RGHS / SI Statutory Slabs",
+        "IFMS 3.0 & PayManager Salary Matrix"
+      ],
+      "primaryKeywords": [
+        "Rajasthan DA Arrear 60 to 63%",
+        "Rajasthan 7th CPC Pay Matrix L1 to L24",
+        "8th Pay Commission Salary Calculator Rajasthan",
+        "Probation Confirmation Pay Fixation",
+        "MACP 9 18 27 Pay Scale Calculator",
+        "RGHS GPF SI GIS Slab Rajasthan"
+      ],
+      "adjacentPillars": [
+        "https://shalasahayak.in/pillar/ifms-ddo-salary-audit-accounts.html",
+        "https://shalasahayak.in/pillar/peeo-principal-school-administration.html",
+        "https://shalasahayak.in/pillar/student-welfare-mdm-schemes-rsr-rules.html"
+      ],
+      "updatedISO": "2026-12-08",
+      "subClusters": [
+        {
+          "id": "arrear-calcs",
+          "title": {
+            "en": "DA & Salary Arrear Calculators",
+            "hi": "DA एवं वेतन एरियर कैलकुलेटर"
+          },
+          "description": {
+            "en": "60→63%, 58→60%, 50→63% master DA arrear sheets, multi-month salary arrears & PL surrender differences.",
+            "hi": "60→63%, 58→60%, 50→63% मास्टर डीए एरियर शीट, बहु-मासिक वेतन अंतर व PL समर्पण एरियर।"
+          },
+          "spokes": [
+            {
+              "id": "ws-fixation",
+              "url": "https://shalasahayak.in/auto-fixation-arrear-calculator.html",
+              "type": "workspace",
+              "badge": "APP",
+              "searchIntent": "transactional",
+              "title": {
+                "en": "Auto Fixation & Arrear Calculator",
+                "hi": "ऑटो स्थिरीकरण व एरियर कैलकुलेटर"
+              },
+              "description": {
+                "en": "Due/Drawn monthly fixation arrear calculation sheet PDF.",
+                "hi": "मासिक देय-आहरित वेतन स्थिरीकरण एरियर शीट PDF।"
+              }
+            },
+            {
+              "id": "ws-employee-suite",
+              "url": "https://shalasahayak.in/employee-utility-suite.html",
+              "type": "workspace",
+              "badge": "APP",
+              "searchIntent": "transactional",
+              "title": {
+                "en": "Master 67-Tool Employee Utility Index",
+                "hi": "संपूर्ण 67 कर्मचारी यूटिलिटी इंडेक्स"
+              },
+              "description": {
+                "en": "Searchable master directory of all 67 salary, audit & rule tools.",
+                "hi": "सभी 67 वेतन, ऑडिट एवं नियम टूल्स की खोज-योग्य सूची।"
+              }
+            },
+            {
+              "id": "suite-da-60-63",
+              "url": "https://shalasahayak.in/utility/da-arrear-calculator-60-to-63.html",
+              "type": "utility",
+              "badge": "CALC",
+              "searchIntent": "transactional",
+              "title": {
+                "en": "DA Arrear Calculator 60 to 63%",
+                "hi": "डीए एरियर कैलकुलेटर 60% से 63%"
+              },
+              "description": {
+                "en": "Active FD Order 3% Dearness Allowance hike calculation, monthly cash/GPF breakup & printable bill copy.",
+                "hi": "सक्रिय वित्त विभाग आदेश 3% महंगाई भत्ता वृद्धि गणना, मासिक नकद/GPF विवरण व प्रिंट योग्य बिल प्रति।"
+              }
+            },
+            {
+              "id": "suite-da-58-60",
+              "url": "https://shalasahayak.in/utility/da-arrear-calculator-58-to-60.html",
+              "type": "utility",
+              "badge": "CALC",
+              "searchIntent": "transactional",
+              "title": {
+                "en": "DA Arrear Calculator 58 to 60%",
+                "hi": "डीए एरियर कैलकुलेटर 58% से 60%"
+              },
+              "description": {
+                "en": "2% DA arrear monthly breakup with GPF-2004 / GPF-SAB credit & cash payable calculation.",
+                "hi": "2% डीए एरियर का मासिक विवरण एवं GPF-2004 / GPF-SAB अंतरण व नकद भुगतान गणना।"
+              }
+            },
+            {
+              "id": "suite-da-50-63-master",
+              "url": "https://shalasahayak.in/utility/da-arrear-sheet-50-to-63.html",
+              "type": "utility",
+              "badge": "CALC",
+              "searchIntent": "transactional",
+              "title": {
+                "en": "DA Arrear Calculation Sheet 50 to 63%",
+                "hi": "मास्टर डीए एरियर गणना शीट (50% से 63%)"
+              },
+              "description": {
+                "en": "Master retroactive DA arrear progression table across 50%, 53%, 55%, 58%, 60% & 63% slabs.",
+                "hi": "50%, 53%, 55%, 58%, 60% व 63% सभी स्लैब्स की मास्टर पूर्वव्यापी डीए एरियर तालिका।"
+              }
+            },
+            {
+              "id": "suite-salary-arrear-multimonth",
+              "url": "https://shalasahayak.in/utility/salary-arrear-calculator-multi-month.html",
+              "type": "utility",
+              "badge": "CALC",
+              "searchIntent": "transactional",
+              "title": {
+                "en": "Salary Arrear Calculator (Multi-Month)",
+                "hi": "बहु-मासिक वेतन एरियर कैलकुलेटर"
+              },
+              "description": {
+                "en": "Month-by-month Due vs Drawn Basic Pay, DA, HRA, deductions (GPF/SI/RGHS) & net difference statement.",
+                "hi": "माह-वार देय बनाम आहरित मूल वेतन, डीए, एचआरए, कटौतियाँ व शुद्ध एरियर अंतर विवरण।"
+              }
+            },
+            {
+              "id": "suite-general-da-arrear",
+              "url": "https://shalasahayak.in/utility/general-da-arrear-calculator.html",
+              "type": "utility",
+              "badge": "CALC",
+              "searchIntent": "transactional",
+              "title": {
+                "en": "General DA Arrear Calculator",
+                "hi": "सामान्य डीए एरियर कैलकुलेटर (कस्टम दर)"
+              },
+              "description": {
+                "en": "Custom start/end DA % and custom month count across any fiscal period with instant Excel & PDF export.",
+                "hi": "किसी भी वित्तीय अवधि हेतु मनचाही प्रारंभिक व संशोधित डीए दर पर त्वरित एरियर गणना।"
+              }
+            },
+            {
+              "id": "suite-surrender-arrear-pl",
+              "url": "https://shalasahayak.in/utility/surrender-arrear-difference-15-day-pl.html",
+              "type": "utility",
+              "badge": "CALC",
+              "searchIntent": "transactional",
+              "title": {
+                "en": "Surrender Arrear Difference (15-Day PL)",
+                "hi": "15-दिवसीय पीएल समर्पण एरियर अंतर कैलकुलेटर"
+              },
+              "description": {
+                "en": "Calculate 15-day Privilege Leave (PL) surrender encashment arrear difference due to retroactive DA hike.",
+                "hi": "पूर्वव्यापी डीए वृद्धि के कारण 15 दिन के उपार्जित अवकाश (PL) समर्पण का अंतर एरियर निकालें।"
+              }
+            },
+            {
+              "id": "suite-ga55-income-tax",
+              "url": "https://shalasahayak.in/utility/ga-55-income-tax-calculation-form.html",
+              "type": "utility",
+              "badge": "CALC",
+              "searchIntent": "transactional",
+              "title": {
+                "en": "GA-55 Income Tax Calculation Form",
+                "hi": "GA-55 आयकर गणना प्रपत्र (FY 2026-27)"
+              },
+              "description": {
+                "en": "12-month GA-55 salary sheet with 80C, 80D, standard deduction & New vs Old Tax Regime comparison.",
+                "hi": "12-मासिक GA-55 वेतन विवरण, धारा 80C/80D, मानक कटौती एवं नई बनाम पुरानी कर व्यवस्था तुलना।"
+              }
+            }
+          ]
+        },
+        {
+          "id": "fixation-cpc",
+          "title": {
+            "en": "Pay Fixation, MACP & 7th/8th CPC",
+            "hi": "वेतन स्थिरीकरण, MACP एवं 7th/8th CPC"
+          },
+          "description": {
+            "en": "Probation confirmation fitting, MACP 9/18/27 progression, 7th & 8th CPC fitment calculators, and GA-55 tax forms.",
+            "hi": "परिवीक्षा स्थायीकरण, MACP 9/18/27, 7th व 8th CPC कैलकुलेटर एवं GA-55 आयकर प्रपत्र।"
+          },
+          "spokes": [
+            {
+              "id": "desk-teacher",
+              "url": "https://shalasahayak.in/teacher-desk.html",
+              "type": "desk",
+              "badge": "TEACHER",
+              "searchIntent": "navigational",
+              "title": {
+                "en": "Teacher Desk — Lesson Plan, Fixation & Pay",
+                "hi": "शिक्षक डेस्क — पाठ योजना, एरियर एवं वेतन"
+              },
+              "description": {
+                "en": "Lesson Plan Maker, Salary Arrear, Fixation Form, 7th & 8th Pay Salary Calculators",
+                "hi": "पाठ योजना, वेतन एरियर, फ़िक्सेशन फॉर्म, 7वां एवं 8वां वेतन कैलकुलेटर"
+              }
+            },
+            {
+              "id": "ws-fixation-form",
+              "url": "https://shalasahayak.in/pay-fixation-form-maker.html",
+              "type": "workspace",
+              "badge": "APP",
+              "searchIntent": "transactional",
+              "title": {
+                "en": "Pay Fixation Form Maker (Probation/ACP)",
+                "hi": "वेतन स्थिरीकरण प्रपत्र मेकर (परिवीक्षा/ACP)"
+              },
+              "description": {
+                "en": "Official Probation, MACP & DPC pay fixation proforma PDF.",
+                "hi": "आधिकारिक परिवीक्षा, MACP व DPC स्थिरीकरण प्रपत्र PDF।"
+              }
+            },
+            {
+              "id": "ws-eighth-cpc",
+              "url": "https://shalasahayak.in/8th-pay-commission-salary-calculator.html",
+              "type": "workspace",
+              "badge": "APP",
+              "searchIntent": "transactional",
+              "title": {
+                "en": "8th Pay Commission Salary Calculator",
+                "hi": "8वां वेतन आयोग वेतन कैलकुलेटर"
+              },
+              "description": {
+                "en": "Compare 7th vs 8th CPC projected basic & net pay (1.92x–3.00x).",
+                "hi": "7वें बनाम 8वें वेतन आयोग फ़िटमेंट व शुद्ध वेतन तुलना।"
+              }
+            },
+            {
+              "id": "calc-salary",
+              "url": "https://shalasahayak.in/rajasthan-7th-pay-salary-calculator.html",
+              "type": "calculator",
+              "badge": "CALC",
+              "searchIntent": "transactional",
+              "title": {
+                "en": "Rajasthan Teacher Salary, DA & HRA Estimator",
+                "hi": "राजस्थान शिक्षक वेतन, डीए एवं एचआरए अनुमान कैलकुलेटर"
+              },
+              "description": {
+                "en": "Basic Pay, DA %, HRA 9%/18%, GPF/SI/RGHS & net salary.",
+                "hi": "मूल वेतन, डीए %, एचआरए 9%/18% और शुद्ध वेतन अनुमान।"
+              }
+            },
+            {
+              "id": "calc-age-retirement",
+              "url": "https://shalasahayak.in/service-age-retirement-calculator.html",
+              "type": "calculator",
+              "badge": "CALC",
+              "searchIntent": "transactional",
+              "title": {
+                "en": "Age on Cutoff & 60-Year Retirement Date Calculator",
+                "hi": "निर्धारित तिथि पर आयु एवं सेवानिवृत्ति तिथि कैलकुलेटर"
+              },
+              "description": {
+                "en": "Exact admission/service age & 60-year month-end RSR date.",
+                "hi": "सटीक आयु व राजस्थान सेवा नियम 60 वर्ष सेवानिवृत्ति तिथि।"
+              }
+            },
+            {
+              "id": "suite-probation-confirmation-fitting",
+              "url": "https://shalasahayak.in/utility/pay-fixation-confirmation-probation-trainee.html",
+              "type": "utility",
+              "badge": "CALC",
+              "searchIntent": "transactional",
+              "title": {
+                "en": "Pay Fixation & Confirmation Fitting (Probation Trainee)",
+                "hi": "परिवीक्षा स्थायीकरण व वेतन स्थिरीकरण (Probation)"
+              },
+              "description": {
+                "en": "2-year Probation Trainee confirmation placement at Cell-1 of Level L-1 to L-24 with printable fitting order.",
+                "hi": "2 वर्ष परिवीक्षा पूर्ण होने पर पे-लेवल (L-1 से L-24) के सेल-1 पर स्थिरीकरण व स्थायीकरण आदेश।"
+              }
+            },
+            {
+              "id": "suite-macp-9-18-27",
+              "url": "https://shalasahayak.in/utility/macp-acp-9-18-27-pay-matrix-calculator.html",
+              "type": "utility",
+              "badge": "CALC",
+              "searchIntent": "transactional",
+              "title": {
+                "en": "MACP / ACP (9/18/27 Yrs) Pay Matrix Stage Calculator",
+                "hi": "MACP / ACP (9/18/27 वर्ष) पे-मैट्रिक्स कैलकुलेटर"
+              },
+              "description": {
+                "en": "Step 1 cell down in current level then fix at equal/next higher cell in upgraded level (9/18/27 & 10/20/30 yrs).",
+                "hi": "9, 18, 27 एवं 10, 20, 30 वर्ष सेवा पर एक नोशनल वृद्धि के पश्चात उच्च स्तर में सटीक वेतन निर्धारण।"
+              }
+            },
+            {
+              "id": "suite-live-salary-calc",
+              "url": "https://shalasahayak.in/utility/rajasthan-govt-employee-salary-calculator.html",
+              "type": "utility",
+              "badge": "CALC",
+              "searchIntent": "transactional",
+              "title": {
+                "en": "Rajasthan Govt Employee Salary Calculator",
+                "hi": "राजस्थान राजकीय कर्मचारी वेतन कैलकुलेटर"
+              },
+              "description": {
+                "en": "Instant Gross & Net In-Hand Salary with DA 60%/63%, HRA 20%/10% (or 18%/9%), auto RGHS, GPF & SI slabs.",
+                "hi": "DA 60%/63%, HRA 20%/10%, स्वतः RGHS, GPF व SI कटौती सहित सकल एवं शुद्ध वेतन गणना।"
+              }
+            },
+            {
+              "id": "suite-eighth-cpc-suite-calc",
+              "url": "https://shalasahayak.in/utility/8th-pay-commission-salary-pension-calculator.html",
+              "type": "utility",
+              "badge": "CALC",
+              "searchIntent": "transactional",
+              "title": {
+                "en": "8th Pay Commission Calculator",
+                "hi": "8वां वेतन आयोग वेतन व पेंशन कैलकुलेटर"
+              },
+              "description": {
+                "en": "Projected 8th CPC Basic Pay, Net Salary & 50% OPS Pension estimator across 1.92x to 2.86x fitment factors.",
+                "hi": "1.92x से 2.86x फ़िटमेंट फ़ैक्टर पर संभावित 8वां वेतन आयोग मूल वेतन व 50% पेंशन अनुमान।"
+              }
+            },
+            {
+              "id": "suite-departments-posts-dir",
+              "url": "https://shalasahayak.in/utility/rajasthan-departments-posts-pay-level-directory.html",
+              "type": "utility",
+              "badge": "PORTAL",
+              "searchIntent": "transactional",
+              "title": {
+                "en": "Departments & Posts Directory",
+                "hi": "राजस्थान विभाग एवं पद पे-लेवल निर्देशिका"
+              },
+              "description": {
+                "en": "Searchable Rajasthan state departments, school/education cadres & designations mapped to Pay Levels L-1 to L-24.",
+                "hi": "राजस्थान के प्रमुख विभागों, शिक्षा संवर्ग व पदों का पे-लेवल (L-1 से L-24) व ग्रेड-पे विवरण।"
+              }
+            },
+            {
+              "id": "suite-probation-fixed-remuneration",
+              "url": "https://shalasahayak.in/utility/fixed-remuneration-probation-trainee-l1-l24.html",
+              "type": "utility",
+              "badge": "SLAB",
+              "searchIntent": "transactional",
+              "title": {
+                "en": "Fixed Remuneration (Probation Trainee)",
+                "hi": "नियत पारिश्रमिक तालिका (परिवीक्षाधीन कार्मिक)"
+              },
+              "description": {
+                "en": "Complete 2-year probation trainee fixed monthly pay, GPF/RGHS net in-hand chart across L-1 to L-24.",
+                "hi": "L-1 से L-24 तक 2-वर्ष परिवीक्षा काल का नियत पारिश्रमिक एवं GPF/RGHS पश्चात शुद्ध वेतन चार्ट।"
+              }
+            },
+            {
+              "id": "suite-slabs-deductions-summary",
+              "url": "https://shalasahayak.in/utility/slabs-deductions-summary-guide.html",
+              "type": "utility",
+              "badge": "GUIDE",
+              "searchIntent": "informational",
+              "title": {
+                "en": "Slabs & Deductions Summary Guide",
+                "hi": "समस्त कटौती स्लैब त्वरित संदर्भ गाइड"
+              },
+              "description": {
+                "en": "Side-by-side interactive lookup of RGHS, GPF, SI, GIS/GPA & HRA rates for any selected Basic Pay.",
+                "hi": "किसी भी मूल वेतन हेतु RGHS, GPF, SI, GPA व HRA की एकीकृत त्वरित जाँच तालिका।"
+              }
+            },
+            {
+              "id": "suite-probation-gpf-guide",
+              "url": "https://shalasahayak.in/utility/probation-trainee-gpf-contribution-guide.html",
+              "type": "utility",
+              "badge": "GUIDE",
+              "searchIntent": "informational",
+              "title": {
+                "en": "Probation Trainee GPF Contribution Guide",
+                "hi": "परिवीक्षा कार्मिक GPF अंशदान एवं पासबुक गाइड"
+              },
+              "description": {
+                "en": "Rules for GPF-SAB deduction during probation, SIPF portal ledger check & post-confirmation regular GPF shift.",
+                "hi": "परिवीक्षा में GPF-SAB कटौती, SIPF पोर्टल लेज़र सत्यापन व स्थायीकरण बाद नियमित GPF नियम।"
+              }
+            },
+            {
+              "id": "suite-school-ga55-vetan",
+              "url": "https://shalasahayak.in/utility/ga-55-to-vetan-draw-income-tax-form.html",
+              "type": "utility",
+              "badge": "CALC",
+              "searchIntent": "transactional",
+              "title": {
+                "en": "GA-55 to Vetan Draw – आयकर गणना प्रपत्र",
+                "hi": "GA-55 से वेतन ड्रॉ – आयकर गणना प्रपत्र"
+              },
+              "description": {
+                "en": "Convert monthly school Vetan Draw / GA-55 totals into printable FY 2026-27 Income Tax statement.",
+                "hi": "विद्यालय वेतन ड्रॉ व GA-55 से सीधे प्रिंट योग्य FY 2026-27 आयकर गणना प्रपत्र बनाएं।"
+              }
+            }
+          ]
+        },
+        {
+          "id": "slabs-guides",
+          "title": {
+            "en": "Statutory Slabs & Pension / Rule Guides",
+            "hi": "वैधानिक कटौती स्लैब एवं नियम गाइड"
+          },
+          "description": {
+            "en": "RGHS, GPF, SI, GIS/GPA rate charts, Pay Matrix L-1–L-24 reference, and OPS/NPS/UPS guides.",
+            "hi": "RGHS, GPF, SI, GIS/GPA दरें, पे-मैट्रिक्स L-1–L-24 व OPS/NPS/UPS विस्तृत गाइड।"
+          },
+          "spokes": [
+            {
+              "id": "suite-slab-rghs",
+              "url": "https://shalasahayak.in/utility/rghs-subscription-slabs-rajasthan.html",
+              "type": "utility",
+              "badge": "SLAB",
+              "searchIntent": "transactional",
+              "title": {
+                "en": "RGHS Subscription Slabs",
+                "hi": "RGHS मासिक अंशदान स्लैब"
+              },
+              "description": {
+                "en": "Official monthly RGHS deduction slabs (₹220, ₹330, ₹440, ₹875) by Basic Pay with instant lookup.",
+                "hi": "मूल वेतन के अनुसार आधिकारिक RGHS मासिक कटौती स्लैब (₹220, ₹330, ₹440, ₹875)।"
+              }
+            },
+            {
+              "id": "suite-slab-gpf",
+              "url": "https://shalasahayak.in/utility/gpf-deduction-slabs-rajasthan.html",
+              "type": "utility",
+              "badge": "SLAB",
+              "searchIntent": "transactional",
+              "title": {
+                "en": "GPF Deduction Slabs",
+                "hi": "GPF (सामान्य प्रावधायी निधि) कटौती स्लैब"
+              },
+              "description": {
+                "en": "Minimum mandatory GPF / GPF-2004 monthly deduction slabs starting from ₹1,450 up to ₹4,800+.",
+                "hi": "₹1,450 से प्रारंभ होकर ₹4,800+ तक की न्यूनतम अनिवार्य GPF / GPF-2004 मासिक कटौती तालिका।"
+              }
+            },
+            {
+              "id": "suite-slab-gpf-probation",
+              "url": "https://shalasahayak.in/utility/gpf-probation-trainee-rules.html",
+              "type": "utility",
+              "badge": "SLAB",
+              "searchIntent": "transactional",
+              "title": {
+                "en": "GPF Probation / Trainee Rules",
+                "hi": "परिवीक्षाधीन कार्मिक GPF कटौती नियम"
+              },
+              "description": {
+                "en": "OPS GPF-SAB deduction slabs and rules applicable during 2-year probation trainee fixed remuneration.",
+                "hi": "2-वर्ष परिवीक्षा काल में नियत पारिश्रमिक पर लागू OPS GPF-SAB कटौती स्लैब व नियम।"
+              }
+            },
+            {
+              "id": "suite-slab-si",
+              "url": "https://shalasahayak.in/utility/state-insurance-si-premium-slabs.html",
+              "type": "utility",
+              "badge": "SLAB",
+              "searchIntent": "transactional",
+              "title": {
+                "en": "State Insurance (SI) Premium Slabs",
+                "hi": "राज्य बीमा (SI) मासिक प्रीमियम स्लैब"
+              },
+              "description": {
+                "en": "₹800, ₹1,200, ₹2,200, ₹3,000 & ₹5,000 standard SI slabs plus March 2-stage enhancement up to ₹7,000.",
+                "hi": "₹800 से ₹5,000 मानक राज्य बीमा स्लैब एवं मार्च माह में ₹7,000 तक की अतिरिक्त बढ़ोतरी विकल्प।"
+              }
+            },
+            {
+              "id": "suite-slab-gis-gpa",
+              "url": "https://shalasahayak.in/utility/gis-gpa-accident-insurance-table.html",
+              "type": "utility",
+              "badge": "SLAB",
+              "searchIntent": "transactional",
+              "title": {
+                "en": "GIS / GPA Accident Insurance Table",
+                "hi": "GIS / GPA सामूहिक दुर्घटना बीमा तालिका"
+              },
+              "description": {
+                "en": "Annual April GPA deduction options (₹350 / ₹700 / ₹1,400 / ₹2,100) and ₹5L–₹30L accidental insurance cover.",
+                "hi": "अप्रैल वेतन से वार्षिक GPA कटौती विकल्प (₹350 / ₹700 / ₹1400 / ₹2100) एवं ₹5–30 लाख बीमा कवर।"
+              }
+            },
+            {
+              "id": "suite-pay-matrix-l1-l24",
+              "url": "https://shalasahayak.in/utility/7th-cpc-pay-matrix-table-l1-to-l24.html",
+              "type": "utility",
+              "badge": "SLAB",
+              "searchIntent": "transactional",
+              "title": {
+                "en": "7th CPC Pay Matrix Table (L-1 to L-24)",
+                "hi": "7वां वेतन आयोग पे-मैट्रिक्स तालिका (L-1 से L-24)"
+              },
+              "description": {
+                "en": "Interactive searchable Rajasthan 7th CPC Pay Matrix for all 24 Pay Levels (L-1 to L-24) with 40 vertical cells.",
+                "hi": "राजस्थान 7वें वेतन आयोग के सभी 24 पे-लेवल (L-1 से L-24) व 40 सेल्स की इंटरैक्टिव तालिका।"
+              }
+            },
+            {
+              "id": "suite-guide-ops-nps-ups",
+              "url": "https://shalasahayak.in/utility/rajasthan-pension-scheme-ops-vs-nps-ups-guide.html",
+              "type": "utility",
+              "badge": "GUIDE",
+              "searchIntent": "informational",
+              "title": {
+                "en": "Rajasthan Pension Scheme (OPS vs NPS / UPS) Guide",
+                "hi": "राजस्थान पेंशन योजना (OPS बनाम NPS / UPS) संपूर्ण गाइड"
+              },
+              "description": {
+                "en": "Detailed comparison of Rajasthan Old Pension Scheme (OPS), NPS corpus rules, Unified Pension Scheme & GPF-2004.",
+                "hi": "राजस्थान पुरानी पेंशन योजना (OPS), NPS एवं UPS की पात्रता, 50% पेंशन गणना व GPF-2004 तुलना।"
+              }
+            },
+            {
+              "id": "suite-guide-ops-gpf-rules",
+              "url": "https://shalasahayak.in/utility/ops-gpf-deduction-advance-withdrawal-rules.html",
+              "type": "utility",
+              "badge": "GUIDE",
+              "searchIntent": "informational",
+              "title": {
+                "en": "OPS GPF Deduction & Advance Withdrawal Rules",
+                "hi": "OPS GPF कटौती एवं अस्थायी/स्थायी आहरण नियम"
+              },
+              "description": {
+                "en": "GPF interest rate, temporary advance vs part-final withdrawal eligibility on SIPF New portal & DDO approval steps.",
+                "hi": "GPF ब्याज दर, SIPF पोर्टल पर अस्थायी अग्रिम व आंशिक अंतिम आहरण पात्रता व डीडीओ स्वीकृति।"
+              }
+            },
+            {
+              "id": "suite-guide-63-da-arrear",
+              "url": "https://shalasahayak.in/utility/63-percent-da-arrear-calculation-bill-guide.html",
+              "type": "utility",
+              "badge": "GUIDE",
+              "searchIntent": "informational",
+              "title": {
+                "en": "63% DA Arrear Calculation & Bill Submission Guide",
+                "hi": "63% डीए एरियर गणना एवं IFMS 3.0 बिल प्रक्रिया गाइड"
+              },
+              "description": {
+                "en": "Step-by-step DDO guide for 60%→63% DA arrear bill generation on IFMS 3.0, GPF-2004 credit & treasury e-Sign.",
+                "hi": "IFMS 3.0 पर 60%→63% डीए एरियर बिल तैयार करने, GPF-2004 समायोजन व कोषागार ई-साइन की विधि।"
+              }
+            },
+            {
+              "id": "suite-guide-probation-rules",
+              "url": "https://shalasahayak.in/utility/2-year-probation-confirmation-pay-fitting-rules.html",
+              "type": "utility",
+              "badge": "GUIDE",
+              "searchIntent": "informational",
+              "title": {
+                "en": "2-Year Probation Confirmation & Pay Fitting Rules",
+                "hi": "2-वर्ष परिवीक्षा स्थायीकरण व वेतन फ़िटिंग नियम गाइड"
+              },
+              "description": {
+                "en": "Complete rules for leave limits (30 days EOL impact), police/character verification, Cell-1 fixation & arrears.",
+                "hi": "परिवीक्षा में अवकाश सीमा (30 दिन EOL प्रभाव), स्थायीकरण प्रस्ताव, सेल-1 स्थिरीकरण व एरियर नियम।"
+              }
+            },
+            {
+              "id": "suite-guide-macp-rules",
+              "url": "https://shalasahayak.in/utility/macp-9-18-27-years-financial-upgradation-guide.html",
+              "type": "utility",
+              "badge": "GUIDE",
+              "searchIntent": "informational",
+              "title": {
+                "en": "MACP 9, 18, 27 Years Financial Upgradation Guide",
+                "hi": "MACP 9, 18, 27 वर्षीय वित्तीय उन्नयन संपूर्ण गाइड"
+              },
+              "description": {
+                "en": "Rajasthan FD MACP/ACP eligibility, APAR grading requirements, notional increment fixation & option date strategy.",
+                "hi": "9/18/27 व 10/20/30 वर्ष MACP पात्रता, APAR ग्रेडिंग, नोशनल इंक्रीमेंट व विकल्प तिथि रणनीति।"
+              }
+            },
+            {
+              "id": "suite-guide-rghs-opd-ipd",
+              "url": "https://shalasahayak.in/utility/rghs-opd-ipd-limits-empanelled-hospitals-guide.html",
+              "type": "utility",
+              "badge": "GUIDE",
+              "searchIntent": "informational",
+              "title": {
+                "en": "RGHS OPD & IPD Limits & Empanelled Hospitals Guide",
+                "hi": "RGHS OPD/IPD सीमा एवं अनुबंधित अस्पताल गाइड"
+              },
+              "description": {
+                "en": "Cashless IPD coverage, annual OPD pharmacy wallet limit, TID generation & Jan Aadhaar family member mapping.",
+                "hi": "कैशलेस IPD सुविधा, वार्षिक OPD दवा सीमा, TID जनरेशन व जन-आधार परिवार सदस्य मैपिंग।"
+              }
+            },
+            {
+              "id": "suite-guide-income-tax-2627",
+              "url": "https://shalasahayak.in/utility/income-tax-fy-2026-27-new-vs-old-regime-guide.html",
+              "type": "utility",
+              "badge": "GUIDE",
+              "searchIntent": "informational",
+              "title": {
+                "en": "Income Tax FY 2026-27: New vs Old Regime Guide",
+                "hi": "आयकर FY 2026-27: नई बनाम पुरानी कर व्यवस्था गाइड"
+              },
+              "description": {
+                "en": "Updated FY 2026-27 (AY 2027-28) slabs, ₹75,000 standard deduction, Section 87A rebate & break-even deduction table.",
+                "hi": "FY 2026-27 स्लैब, ₹75,000 मानक कटौती, धारा 87A छूट एवं नई बनाम पुरानी कर प्रणाली ब्रेक-ईवन चार्ट।"
+              }
+            },
+            {
+              "id": "suite-util-leave-ccl-calc",
+              "url": "https://shalasahayak.in/utility/rsr-leave-account-pl-ccl-calculator.html",
+              "type": "utility",
+              "badge": "CALC",
+              "searchIntent": "transactional",
+              "title": {
+                "en": "RSR Leave Account (PL / HPL / CCL) Calculator",
+                "hi": "RSR अवकाश लेखा (PL / HPL / CCL) कैलकुलेटर"
+              },
+              "description": {
+                "en": "Compute 15+15 half-yearly PL credit (max 300 cap), HPL/Commuted leave balance & 730-day Child Care Leave (CCL) tracker.",
+                "hi": "छमाही 15+15 PL जमा (अधिकतम 300 सीमा), HPL/रूपांतरित अवकाश व 730-दिवसीय CCL शेष गणना।"
+              }
+            },
+            {
+              "id": "guide-guide-staff-window-leave",
+              "url": "https://shalasahayak.in/guide/staff-window-online-cl-pl-leave.html",
+              "type": "guide",
+              "badge": "GUIDE",
+              "searchIntent": "informational",
+              "title": {
+                "en": "Applying for CL / PL Leave & Joining on ShalaDarpan Staff Window",
+                "hi": "शाला दर्पण स्टाफ विंडो पर ऑनलाइन CL / PL अवकाश व कार्यग्रहण प्रक्रिया"
+              },
+              "description": {
+                "en": "Clean steps for teachers to apply for Casual or Privilege Leave online and submit the joining report after returning.",
+                "hi": "शिक्षकों द्वारा आकस्मिक या उपार्जित अवकाश ऑनलाइन आवेदन करने और वापसी पर कार्यग्रहण दर्ज करने के सरल चरण।"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "number": "02",
+      "slug": "peeo-principal-school-administration",
+      "url": "https://shalasahayak.in/pillar/peeo-principal-school-administration.html",
+      "title": {
+        "en": "PEEO, Principal & School Office Administration Pillar",
+        "hi": "पीईईओ, प्रधानाचार्य एवं विद्यालय कार्यालय प्रशासन पिलर"
+      },
+      "shortTitle": {
+        "en": "PEEO & School Admin",
+        "hi": "पीईईओ व प्रशासन"
+      },
+      "summary": {
+        "en": "Central governance pillar for Rajasthan PEEOs, Principals, and Headmasters—combining clash-free 8-period Timetable generation, Shivira Work Incharge allocation, 1st July Annual Increment orders, Class Teacher allotments, and official sanction orders.",
+        "hi": "राजस्थान के पीईईओ, प्रधानाचार्यों व संस्थाप्रधानों हेतु संपूर्ण प्रशासनिक पिलर—8-कालांश समय-सारणी, शिविरा कार्य प्रभारी आदेश, 1 जुलाई वेतन वृद्धि, कक्षाध्यापक नियुक्ति व राजकीय स्वीकृति आदेश।"
+      },
+      "targetAudience": {
+        "en": "PEEOs, Principals, Vice Principals & Headmasters (Rajasthan Govt Schools)",
+        "hi": "पीईईओ, प्रधानाचार्य, उप-प्रधानाचार्य एवं संस्थाप्रधान"
+      },
+      "statutoryEntities": [
+        "PEEO (Panchayat Elementary Education Officer) Norms",
+        "Rajasthan Shivira Academic Timetable Rules",
+        "RSR 1951 Annual Increment & Sanction Rules"
+      ],
+      "primaryKeywords": [
+        "Rajasthan School Timetable Maker 8 Period",
+        "Work Incharge Maker Shivira",
+        "PEEO Annual Increment Order 1 July",
+        "Class Teacher Allotment Order PDF",
+        "School Salary Arrear Sanction Order",
+        "HRA PL Surrender Relieving Order Rajasthan"
+      ],
+      "adjacentPillars": [
+        "https://shalasahayak.in/pillar/ifms-ddo-salary-audit-accounts.html",
+        "https://shalasahayak.in/pillar/shivira-panchang-academic-calendar.html",
+        "https://shalasahayak.in/pillar/rajasthan-7th-8th-cpc-salary-arrear.html"
+      ],
+      "updatedISO": "2026-12-08",
+      "subClusters": [
+        {
+          "id": "scheduling-staff",
+          "title": {
+            "en": "Timetable, Work Incharge & Staff Allocation",
+            "hi": "समय-सारणी, कार्य प्रभारी एवं स्टाफ़ आवंटन"
+          },
+          "description": {
+            "en": "Zero-clash 8-period timetables (1–5, 6–8, 9–12 Arts/Science), Shivira Work Incharge distribution with JSON backup & Class Teacher orders.",
+            "hi": "8-कालांश समय-सारणी (1–5, 6–8, 9–12), शिविरा कार्य प्रभारी विभाजन (JSON बैकअप सहित) एवं कक्षाध्यापक आदेश।"
+          },
+          "spokes": [
+            {
+              "id": "desk-peeo",
+              "url": "https://shalasahayak.in/peeo-desk.html",
+              "type": "desk",
+              "badge": "PEEO",
+              "searchIntent": "navigational",
+              "title": {
+                "en": "PEEO / Principal Office Tools",
+                "hi": "पीईईओ / प्रधानाचार्य कार्यालय टूल्स"
+              },
+              "description": {
+                "en": "Annual Increment Order, Time Table, Class Teacher Order & School Data Verification PDF",
+                "hi": "वार्षिक वेतन वृद्धि, समय-सारणी, कक्षाध्यापक आदेश एवं विद्यालय डेटा सत्यापन टूल्स"
+              }
+            },
+            {
+              "id": "ws-timetable",
+              "url": "https://shalasahayak.in/school-timetable-maker.html",
+              "type": "workspace",
+              "badge": "APP",
+              "searchIntent": "transactional",
+              "title": {
+                "en": "School Time Table Maker (8 Periods)",
+                "hi": "विद्यालय समय-सारणी मेकर (8 कालांश)"
+              },
+              "description": {
+                "en": "Rajasthan rules 1–5, 6–8, 9–12 Arts/Science timetable PDF & DOCX.",
+                "hi": "राजस्थान नियम 1–5, 6–8, 9–12 कला/विज्ञान समय-सारणी PDF व DOCX।"
+              }
+            },
+            {
+              "id": "ws-work-incharge",
+              "url": "https://shalasahayak.in/work-incharge-maker.html",
+              "type": "workspace",
+              "badge": "APP",
+              "searchIntent": "transactional",
+              "title": {
+                "en": "Work Incharge Maker (Shivira + JSON)",
+                "hi": "कार्य प्रभारी मेकर (शिविरा + JSON)"
+              },
+              "description": {
+                "en": "Map staff to Shivira duties, add charges & export JSON/PDF/DOCX.",
+                "hi": "शिविरा अनुसार स्टाफ़ कार्य विभाजन व JSON/PDF/DOCX निर्यात।"
+              }
+            },
+            {
+              "id": "ws-class-teacher-order",
+              "url": "https://shalasahayak.in/class-teacher-order-maker.html",
+              "type": "workspace",
+              "badge": "APP",
+              "searchIntent": "transactional",
+              "title": {
+                "en": "Class Teacher Allotment Order Maker",
+                "hi": "कक्षाध्यापक नियुक्ति आदेश मेकर"
+              },
+              "description": {
+                "en": "Generate official class teacher assignment office orders.",
+                "hi": "आधिकारिक कक्षाध्यापक नियुक्ति कार्यालय आदेश PDF।"
+              }
+            },
+            {
+              "id": "suite-school-timetable-1",
+              "url": "https://shalasahayak.in/utility/school-timetable-generator-shivira.html",
+              "type": "utility",
+              "badge": "TOOL",
+              "searchIntent": "transactional",
+              "title": {
+                "en": "School Timetable Generator",
+                "hi": "विद्यालय समय-सारणी जनरेटर (शिविरा नियम)"
+              },
+              "description": {
+                "en": "Clash-free teacher-wise, class-wise & school-wise timetable under Rajasthan Shivira hard-subject-first rules.",
+                "hi": "राजस्थान शिविरा नियमों (कठिन विषय पहले, कक्षाध्यापक प्रथम कालांश) पर स्वचालित समय-सारणी।"
+              }
+            },
+            {
+              "id": "suite-school-timetable-2-adv",
+              "url": "https://shalasahayak.in/utility/school-timetable-2-advanced-multi-faculty.html",
+              "type": "utility",
+              "badge": "TOOL",
+              "searchIntent": "transactional",
+              "title": {
+                "en": "School Timetable 2 (Advanced)",
+                "hi": "विद्यालय समय-सारणी 2 (उच्च माध्यमिक बहु-संकाय)"
+              },
+              "description": {
+                "en": "Multi-faculty Secondary & Senior Secondary (Arts, Science, Commerce + Labs) clash-free timetable builder.",
+                "hi": "उच्च माध्यमिक विद्यालयों (कला, विज्ञान, वाणिज्य व प्रैक्टिकल लैब) हेतु उन्नत समय-सारणी मेकर।"
+              }
+            }
+          ]
+        },
+        {
+          "id": "office-orders",
+          "title": {
+            "en": "PEEO Increment & Official Sanction Orders",
+            "hi": "वेतन वृद्धि एवं राजकीय स्वीकृति आदेश"
+          },
+          "description": {
+            "en": "1st July increment orders, arrear sanction formats 1 & 2, HRA, 15-day PL surrender, and superannuation relieving orders.",
+            "hi": "1 जुलाई वेतन वृद्धि आदेश, एरियर स्वीकृति प्रपत्र 1 व 2, HRA, 15-दिन PL समर्पण एवं सेवानिवृत्ति कार्यमुक्ति आदेश।"
+          },
+          "spokes": [
+            {
+              "id": "ws-increment",
+              "url": "https://shalasahayak.in/peeo-annual-increment-maker.html",
+              "type": "workspace",
+              "badge": "APP",
+              "searchIntent": "transactional",
+              "title": {
+                "en": "PEEO Annual Increment Order (1st July)",
+                "hi": "पीईईओ वार्षिक वेतन वृद्धि आदेश (1 जुलाई)"
+              },
+              "description": {
+                "en": "Batch 3% Pay Matrix increment order generator with PDF export.",
+                "hi": "सामूहिक 3% पे-मैट्रिक्स वेतन वृद्धि कार्यालय आदेश PDF।"
+              }
+            },
+            {
+              "id": "suite-school-arrear-order-1",
+              "url": "https://shalasahayak.in/utility/school-salary-arrear-order-format-1.html",
+              "type": "utility",
+              "badge": "ORDER",
+              "searchIntent": "transactional",
+              "title": {
+                "en": "School Salary Arrear Order (Format 1)",
+                "hi": "विद्यालय वेतन एरियर स्वीकृति आदेश (प्रारूप-1)"
+              },
+              "description": {
+                "en": "Draft official DDO/PEEO sanction order for school salary arrears under Rajasthan Service Rules (RSR).",
+                "hi": "राजस्थान सेवा नियम (RSR) के अंतर्गत विद्यालय वेतन एरियर का आधिकारिक डीडीओ/पीईईओ स्वीकृति आदेश।"
+              }
+            },
+            {
+              "id": "suite-school-arrear-order-2",
+              "url": "https://shalasahayak.in/utility/school-salary-arrear-order-format-2.html",
+              "type": "utility",
+              "badge": "ORDER",
+              "searchIntent": "transactional",
+              "title": {
+                "en": "School Salary Arrear Order (Format 2)",
+                "hi": "विद्यालय वेतन एरियर कार्यालय आदेश (प्रारूप-2)"
+              },
+              "description": {
+                "en": "Ready-to-print tabular school salary arrear sanction order with endorsement & treasury bill copy.",
+                "hi": "पृष्ठांकन व कोषागार बिल प्रति सहित प्रिंट-तैयार सारणीबद्ध विद्यालय वेतन एरियर आदेश।"
+              }
+            },
+            {
+              "id": "suite-annual-increment-1-july",
+              "url": "https://shalasahayak.in/utility/annual-increment-order-generator-1st-july.html",
+              "type": "utility",
+              "badge": "ORDER",
+              "searchIntent": "transactional",
+              "title": {
+                "en": "Annual Increment Order Generator (1st July)",
+                "hi": "वार्षिक वेतन वृद्धि आदेश जनरेटर (1 जुलाई)"
+              },
+              "description": {
+                "en": "3% vertical Pay Matrix annual increment office order for staff with ≥6 months qualifying service.",
+                "hi": "न्यूनतम 6 माह सेवा पूर्ण करने वाले कार्मिकों का 1 जुलाई 3% वार्षिक वेतन वृद्धि कार्यालय आदेश।"
+              }
+            },
+            {
+              "id": "suite-hra-sanction-order",
+              "url": "https://shalasahayak.in/utility/hra-sanction-office-order-generator.html",
+              "type": "utility",
+              "badge": "ORDER",
+              "searchIntent": "transactional",
+              "title": {
+                "en": "HRA Sanction Office Order Generator",
+                "hi": "HRA स्वीकृति कार्यालय आदेश जनरेटर"
+              },
+              "description": {
+                "en": "Generate official HRA sanction orders for Y-category (20%) & Z-category (10%) city classification updates.",
+                "hi": "Y-श्रेणी (20%) एवं Z-श्रेणी (10%) शहर वर्गीकरण के अनुसार मकान किराया भत्ता स्वीकृति आदेश।"
+              }
+            },
+            {
+              "id": "suite-pl-surrender-order",
+              "url": "https://shalasahayak.in/utility/pl-surrender-sanction-office-order.html",
+              "type": "utility",
+              "badge": "ORDER",
+              "searchIntent": "transactional",
+              "title": {
+                "en": "15-Day PL Surrender Sanction Office Order",
+                "hi": "15-दिवसीय पीएल समर्पण स्वीकृति आदेश"
+              },
+              "description": {
+                "en": "Annual 15-day Privilege Leave (PL) surrender encashment office order with Basic + DA calculation.",
+                "hi": "वार्षिक 15 दिवस उपार्जित अवकाश (PL) समर्पण एवं नकद भुगतान स्वीकृति कार्यालय आदेश।"
+              }
+            },
+            {
+              "id": "suite-superannuation-relieving-order",
+              "url": "https://shalasahayak.in/utility/superannuation-retirement-relieving-order.html",
+              "type": "utility",
+              "badge": "ORDER",
+              "searchIntent": "transactional",
+              "title": {
+                "en": "Superannuation, Retirement & Relieving Order",
+                "hi": "अधिवार्षिकी सेवानिवृत्ति एवं कार्यमुक्ति आदेश"
+              },
+              "description": {
+                "en": "Official 60-year retirement & relieving office order with service history, charge handover & no-dues clauses.",
+                "hi": "सेवा विवरण, चार्ज हस्तांतरण एवं अदेय (No-Dues) प्रमाण-पत्र सहित सेवानिवृत्ति कार्यमुक्ति आदेश।"
+              }
+            }
+          ]
+        },
+        {
+          "id": "peeo-data-guides",
+          "title": {
+            "en": "School Data Hub, Verification & Circulars",
+            "hi": "लोकल डेटा हब, सत्यापन एवं परिपत्र"
+          },
+          "description": {
+            "en": "Browser-local Excel/CSV staff & student parser, school data verification orders, and PEEO departmental circulars.",
+            "hi": "ब्राउज़र-आधारित एक्सेल/CSV स्टाफ़-विद्यार्थी पार्सर, विद्यालय डेटा सत्यापन आदेश व पीईईओ परिपत्र।"
+          },
+          "spokes": [
+            {
+              "id": "ws-school-verification",
+              "url": "https://shalasahayak.in/school-data-verification-order.html",
+              "type": "workspace",
+              "badge": "APP",
+              "searchIntent": "transactional",
+              "title": {
+                "en": "School Data Verification Order",
+                "hi": "विद्यालय डेटा सत्यापन आदेश"
+              },
+              "description": {
+                "en": "Staff, enrollment & PEN certification order for PEEO submission.",
+                "hi": "स्टाफ़, नामांकन व PEN सत्यापन आदेश पीईईओ हेतु।"
+              }
+            },
+            {
+              "id": "ws-data-hub",
+              "url": "https://shalasahayak.in/local-data-hub-parser.html",
+              "type": "workspace",
+              "badge": "APP",
+              "searchIntent": "transactional",
+              "title": {
+                "en": "Local Data Hub & Excel/CSV Parser",
+                "hi": "लोकल डेटाबेस हब एवं एक्सेल/CSV पार्सर"
+              },
+              "description": {
+                "en": "Import school employee & student rosters once locally for all tools.",
+                "hi": "सभी टूल्स हेतु कार्मिक व विद्यार्थी डेटा एक बार लोकल इम्पोर्ट करें।"
+              }
+            },
+            {
+              "id": "guide-guide-ifms-salary-bill",
+              "url": "https://shalasahayak.in/guide/ifms-3-ddo-salary-bill-verification.html",
+              "type": "guide",
+              "badge": "GUIDE",
+              "searchIntent": "informational",
+              "title": {
+                "en": "IFMS 3.0 Monthly Salary Bill Check for PEEOs & DDOs",
+                "hi": "पीईईओ एवं डीडीओ के लिए IFMS 3.0 मासिक वेतन बिल जाँच मार्गदर्शिका"
+              },
+              "description": {
+                "en": "Verify auto-processed employee salary bills, allowances, and deductions on IFMS 3.0 before treasury forwarding.",
+                "hi": "कोषागार में भेजने से पहले IFMS 3.0 पर ऑटो-प्रोसेस वेतन बिल, भत्ते और कटौतियों की जाँच प्रक्रिया।"
+              }
+            },
+            {
+              "id": "circ-circ-ifms-ddo-verify",
+              "url": "https://shalasahayak.in/circular/circ-ifms-ddo-verify.html",
+              "type": "circular",
+              "badge": "ORDER",
+              "searchIntent": "informational",
+              "title": {
+                "en": "IFMS 3.0 Employee Profile & Auto-Salary Bill Verification Window",
+                "hi": "IFMS 3.0 कार्मिक प्रोफ़ाइल एवं ऑटो-वेतन बिल सत्यापन समय-सीमा निर्देश"
+              },
+              "description": {
+                "en": "DDOs and PEEOs are advised to verify employee bank details, HRA slabs, and SI/GPF deductions on IFMS 3.0 prior to the 20th of every month.",
+                "hi": "डीडीओ व पीईईओ को प्रत्येक माह की 20 तारीख से पूर्व IFMS 3.0 पर बैंक विवरण, एचआरए स्लैब और एसआई/जीपीएफ कटौती सत्यापित करने के निर्देश।"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "number": "03",
+      "slug": "ifms-ddo-salary-audit-accounts",
+      "url": "https://shalasahayak.in/pillar/ifms-ddo-salary-audit-accounts.html",
+      "title": {
+        "en": "IFMS 3.0, DDO Accounts, Salary Audits & SNA Grant Pillar",
+        "hi": "IFMS 3.0, डीडीओ लेखा, वेतन ऑडिट एवं SNA ग्रांट पिलर"
+      },
+      "shortTitle": {
+        "en": "Office, DDO & Audits",
+        "hi": "कार्यालय, डीडीओ व ऑडिट"
+      },
+      "summary": {
+        "en": "Dedicated audit and accounts hub for Rajasthan DDOs, UDCs, LDCs, and establishment clerks—covering all 8 IFMS 3.0 statutory audits, 10 client-side Excel/PDF/Word DDO template packs, and Samagra Shiksha SNA grant compliance.",
+        "hi": "राजस्थान के डीडीओ, वरिष्ठ/कनिष्ठ सहायकों एवं लेखा प्रभारियों हेतु समर्पित केंद्र—सभी 8 IFMS 3.0 वेतन ऑडिट, 10 एक्सेल/PDF/वर्ड पैक व समग्र शिक्षा SNA ग्रांट ट्रैकर।"
+      },
+      "targetAudience": {
+        "en": "DDOs, Senior/Junior Assistants (UDC/LDC), Accounts & Establishment Clerks",
+        "hi": "डीडीओ, वरिष्ठ/कनिष्ठ सहायक एवं संस्थापन लेखा प्रभारी"
+      },
+      "statutoryEntities": [
+        "IFMS 3.0 Rajasthan Treasury & DDO Portal",
+        "GA-55 Annual Salary Statement",
+        "Samagra Shiksha SNA / PFMS Composite Grant"
+      ],
+      "primaryKeywords": [
+        "IFMS 3.0 Salary Audit Rajasthan",
+        "GA-55 Verification Audit Sheet",
+        "RGHS GPF SI GIS Deduction Audit",
+        "DDO Excel PDF DOCX Templates Rajasthan",
+        "Samagra Shiksha SNA Grant Tracker"
+      ],
+      "adjacentPillars": [
+        "https://shalasahayak.in/pillar/rajasthan-7th-8th-cpc-salary-arrear.html",
+        "https://shalasahayak.in/pillar/peeo-principal-school-administration.html",
+        "https://shalasahayak.in/pillar/shaladarpan-udise-digital-school-tools.html"
+      ],
+      "updatedISO": "2026-12-08",
+      "subClusters": [
+        {
+          "id": "salary-audits",
+          "title": {
+            "en": "8 IFMS 3.0 Statutory Salary Audit Tools",
+            "hi": "8 IFMS 3.0 वैधानिक वेतन ऑडिट टूल्स"
+          },
+          "description": {
+            "en": "GA-55 audit, IFMS inner sheet & payslip check, RGHS, GPF, Probation GPF, March SI & April GIS/GPA verification.",
+            "hi": "GA-55, IFMS इनरशीट व पे-स्लिप जांच, RGHS, GPF, परिवीक्षा GPF, मार्च SI एवं अप्रैल GIS/GPA ऑडिट।"
+          },
+          "spokes": [
+            {
+              "id": "desk-office",
+              "url": "https://shalasahayak.in/office-desk.html",
+              "type": "desk",
+              "badge": "OFFICE",
+              "searchIntent": "navigational",
+              "title": {
+                "en": "Office, DDO Accounts, Salary Audits & Document Packs",
+                "hi": "कार्यालय, डीडीओ लेखा, वेतन ऑडिट एवं दस्तावेज़ पैक"
+              },
+              "description": {
+                "en": "IFMS 3.0 Salary Audits (GA-55, RGHS, GPF, SI, GIS), Excel/PDF/DOCX Templates & SNA Grant Tracker",
+                "hi": "IFMS 3.0 वेतन ऑडिट (GA-55, RGHS, GPF, SI, GIS), एक्सेल/PDF/DOCX टेम्पलेट व SNA ग्रांट ट्रैकर"
+              }
+            },
+            {
+              "id": "suite-audit-ga55",
+              "url": "https://shalasahayak.in/utility/salary-audit-ga-55.html",
+              "type": "utility",
+              "badge": "AUDIT",
+              "searchIntent": "transactional",
+              "title": {
+                "en": "Salary Audit – GA-55",
+                "hi": "वेतन ऑडिट – GA-55 वार्षिक जाँच"
+              },
+              "description": {
+                "en": "Detect Basic, DA, HRA, RGHS, GPF, SI & GPA discrepancies in annual GA-55 salary records automatically.",
+                "hi": "वार्षिक GA-55 वेतन विवरण में मूल वेतन, DA, HRA, RGHS, GPF, SI व GPA त्रुटियों की स्वतः जाँच।"
+              }
+            },
+            {
+              "id": "suite-audit-ifms-innersheet",
+              "url": "https://shalasahayak.in/utility/ifms-innersheet-audit.html",
+              "type": "utility",
+              "badge": "AUDIT",
+              "searchIntent": "transactional",
+              "title": {
+                "en": "IFMS Innersheet Audit",
+                "hi": "IFMS 3.0 इनरशीट वेतन बिल ऑडिट"
+              },
+              "description": {
+                "en": "DDO pre-submission audit for IFMS 3.0 monthly salary innersheet rows against Rajasthan statutory rules.",
+                "hi": "बिल लॉक करने से पूर्व IFMS 3.0 मासिक वेतन इनरशीट का वैधानिक नियमों से मिलान।"
+              }
+            },
+            {
+              "id": "suite-audit-ifms-payslip",
+              "url": "https://shalasahayak.in/utility/ifms-payslip-audit.html",
+              "type": "utility",
+              "badge": "AUDIT",
+              "searchIntent": "transactional",
+              "title": {
+                "en": "IFMS Payslip Audit",
+                "hi": "IFMS 3.0 व्यक्तिगत पे-स्लिप ऑडिट"
+              },
+              "description": {
+                "en": "Enter your monthly IFMS 3.0 payslip figures to flag any under/over payment in DA, HRA or deductions.",
+                "hi": "अपनी मासिक IFMS 3.0 पे-स्लिप प्रविष्ट कर DA, HRA व कटौतियों की विसंगति तुरंत पकड़ें।"
+              }
+            },
+            {
+              "id": "suite-audit-rghs",
+              "url": "https://shalasahayak.in/utility/rghs-subscription-audit.html",
+              "type": "utility",
+              "badge": "AUDIT",
+              "searchIntent": "transactional",
+              "title": {
+                "en": "RGHS Subscription (Audit)",
+                "hi": "RGHS अंशदान ऑडिट जाँच"
+              },
+              "description": {
+                "en": "Verify if actual monthly RGHS deduction matches statutory Basic Pay slab (₹220 / ₹330 / ₹440 / ₹875).",
+                "hi": "जांचें कि वास्तविक RGHS कटौती मूल वेतन स्लैब (₹220/₹330/₹440/₹875) के अनुरूप है या नहीं।"
+              }
+            },
+            {
+              "id": "suite-audit-gpf",
+              "url": "https://shalasahayak.in/utility/gpf-deduction-audit.html",
+              "type": "utility",
+              "badge": "AUDIT",
+              "searchIntent": "transactional",
+              "title": {
+                "en": "GPF Deduction (Audit)",
+                "hi": "GPF न्यूनतम कटौती ऑडिट जाँच"
+              },
+              "description": {
+                "en": "Check whether monthly GPF / GPF-2004 deduction satisfies minimum slab requirement for your Basic Pay.",
+                "hi": "मूल वेतन के अनुसार न्यूनतम अनिवार्य GPF / GPF-2004 कटौती का सत्यापन करें।"
+              }
+            },
+            {
+              "id": "suite-audit-gpf-probation",
+              "url": "https://shalasahayak.in/utility/gpf-probation-audit.html",
+              "type": "utility",
+              "badge": "AUDIT",
+              "searchIntent": "transactional",
+              "title": {
+                "en": "GPF Probation Audit",
+                "hi": "परिवीक्षा GPF-SAB ऑडिट जाँच"
+              },
+              "description": {
+                "en": "Audit 2-year probation trainee GPF-SAB deduction against Level fixed remuneration.",
+                "hi": "2-वर्ष परिवीक्षा काल में नियत पारिश्रमिक के विरुद्ध GPF-SAB कटौती का ऑडिट।"
+              }
+            },
+            {
+              "id": "suite-audit-si-march",
+              "url": "https://shalasahayak.in/utility/si-premium-march-slab-audit.html",
+              "type": "utility",
+              "badge": "AUDIT",
+              "searchIntent": "transactional",
+              "title": {
+                "en": "SI Premium (Audit)",
+                "hi": "राज्य बीमा (SI) मार्च स्लैब ऑडिट"
+              },
+              "description": {
+                "en": "Audit State Insurance monthly deduction & verify mandatory March slab revision / further contract enhancement.",
+                "hi": "मार्च माह में अनिवार्य राज्य बीमा (SI) स्लैब संशोधन व अधिकतम बढ़ोतरी की जाँच करें।"
+              }
+            },
+            {
+              "id": "suite-audit-gis-gpa-april",
+              "url": "https://shalasahayak.in/utility/gis-gpa-april-deduction-audit.html",
+              "type": "utility",
+              "badge": "AUDIT",
+              "searchIntent": "transactional",
+              "title": {
+                "en": "GIS / GPA (Audit)",
+                "hi": "GIS / GPA अप्रैल वार्षिक कटौती ऑडिट"
+              },
+              "description": {
+                "en": "Verify April salary annual GPA deduction (₹350 / ₹700 / ₹1,400 / ₹2,100) and proposal compliance.",
+                "hi": "अप्रैल वेतन बिल में वार्षिक GPA कटौती (₹350/₹700/₹1400/₹2100) व प्रपोज़ल मिलान जाँच।"
+              }
+            }
+          ]
+        },
+        {
+          "id": "ddo-templates",
+          "title": {
+            "en": "10 Excel (.XLSX), PDF & Word (.DOCX) Packs",
+            "hi": "10 एक्सेल (.XLSX), PDF एवं वर्ड (.DOCX) पैक"
+          },
+          "description": {
+            "en": "Instant browser-generated DA arrear workbooks, GA-55 tax sheets, MACP checklists, Pay Matrix PDFs & editable DDO Word orders.",
+            "hi": "ब्राउज़र में तैयार DA एरियर एक्सेल, GA-55 टैक्स शीट, MACP चेकलिस्ट, पे-मैट्रिक्स PDF व एडिटेबल वर्ड आदेश पैक।"
+          },
+          "spokes": [
+            {
+              "id": "suite-xlsx-da-60-63",
+              "url": "https://shalasahayak.in/utility/excel-da-arrear-60-to-63-xlsx.html",
+              "type": "utility",
+              "badge": "XLSX",
+              "searchIntent": "transactional",
+              "title": {
+                "en": "DA Arrear Calculation Excel Sheet (60% to 63%) [.XLSX]",
+                "hi": "डीए एरियर गणना एक्सेल शीट (60% से 63%) [.XLSX]"
+              },
+              "description": {
+                "en": "Auto-formulated working .XLSX workbook for 60%→63% DA arrear bills across multiple staff members.",
+                "hi": "स्टाफ़ के 60% से 63% डीए एरियर बिल हेतु फ़ॉर्मूला-युक्त .XLSX एक्सेल वर्कबुक डाउनलोड करें।"
+              }
+            },
+            {
+              "id": "suite-xlsx-ga55-tax",
+              "url": "https://shalasahayak.in/utility/excel-ga-55-income-tax-fy-2026-27-xlsx.html",
+              "type": "utility",
+              "badge": "XLSX",
+              "searchIntent": "transactional",
+              "title": {
+                "en": "GA-55 & Income Tax Master Excel Workbook FY 2026-27 [.XLSX]",
+                "hi": "GA-55 व आयकर मास्टर एक्सेल वर्कबुक FY 2026-27 [.XLSX]"
+              },
+              "description": {
+                "en": "Complete 12-month GA-55 + New/Old Regime Income Tax computation workbook generated directly in browser.",
+                "hi": "12-मासिक GA-55 व नई/पुरानी आयकर गणना मास्टर .XLSX वर्कबुक तुरंत डाउनलोड करें।"
+              }
+            },
+            {
+              "id": "suite-xlsx-macp-fixation",
+              "url": "https://shalasahayak.in/utility/excel-macp-9-18-27-pay-fixation-xlsx.html",
+              "type": "utility",
+              "badge": "XLSX",
+              "searchIntent": "transactional",
+              "title": {
+                "en": "MACP (9/18/27 Yrs) & Pay Fixation Automated Excel Sheet [.XLSX]",
+                "hi": "MACP (9/18/27 वर्ष) व वेतन स्थिरीकरण एक्सेल शीट [.XLSX]"
+              },
+              "description": {
+                "en": "Downloadable .XLSX sheet with L-1 to L-24 Pay Matrix reference, probation fitting & MACP stage tables.",
+                "hi": "L-1 से L-24 पे-मैट्रिक्स, परिवीक्षा फ़िटिंग व MACP गणना सहित स्वचालित .XLSX शीट।"
+              }
+            },
+            {
+              "id": "suite-xlsx-multimonth-surrender",
+              "url": "https://shalasahayak.in/utility/excel-multi-month-salary-surrender-arrear-xlsx.html",
+              "type": "utility",
+              "badge": "XLSX",
+              "searchIntent": "transactional",
+              "title": {
+                "en": "Multi-Month Salary & Surrender Arrear Excel Sheet [.XLSX]",
+                "hi": "बहु-मासिक वेतन व समर्पण एरियर एक्सेल शीट [.XLSX]"
+              },
+              "description": {
+                "en": "Due/Drawn multi-month salary difference and 15-day PL surrender arrear Excel sheet generator.",
+                "hi": "देय-आहरित बहु-मासिक वेतन अंतर एवं 15-दिवसीय पीएल समर्पण एरियर .XLSX शीट।"
+              }
+            },
+            {
+              "id": "suite-pdf-pay-matrix-l1-l24",
+              "url": "https://shalasahayak.in/utility/pdf-rajasthan-7th-cpc-pay-matrix-l1-l24.html",
+              "type": "utility",
+              "badge": "PDF",
+              "searchIntent": "transactional",
+              "title": {
+                "en": "Rajasthan 7th CPC Official Pay Matrix Table (L-1 to L-24) [.PDF]",
+                "hi": "राजस्थान 7वां वेतन आयोग आधिकारिक पे-मैट्रिक्स (L-1 से L-24) [.PDF]"
+              },
+              "description": {
+                "en": "Printable A4 landscape Pay Matrix compendium covering all 24 Rajasthan Pay Levels with Grade Pay & probation pay.",
+                "hi": "सभी 24 पे-लेवल, ग्रेड-पे एवं परिवीक्षा वेतन सहित प्रिंट योग्य A4 पे-मैट्रिक्स PDF।"
+              }
+            },
+            {
+              "id": "suite-pdf-macp-checklist",
+              "url": "https://shalasahayak.in/utility/pdf-macp-acp-application-ddo-checklist.html",
+              "type": "utility",
+              "badge": "PDF",
+              "searchIntent": "transactional",
+              "title": {
+                "en": "MACP / ACP Application & DDO Verification Check-List [.PDF]",
+                "hi": "MACP / ACP आवेदन एवं डीडीओ सत्यापन चेक-लिस्ट [.PDF]"
+              },
+              "description": {
+                "en": "Official 14-point DDO / PEEO document checklist & employee application proforma for 9/18/27 year ACP/MACP.",
+                "hi": "9/18/27 वर्षीय ACP/MACP हेतु 14-बिंदु डीडीओ/पीईईओ सत्यापन चेक-लिस्ट व आवेदन प्रपत्र PDF।"
+              }
+            },
+            {
+              "id": "suite-pdf-statutory-slabs",
+              "url": "https://shalasahayak.in/utility/pdf-rghs-gpf-si-gpa-deduction-slabs-compendium.html",
+              "type": "utility",
+              "badge": "PDF",
+              "searchIntent": "transactional",
+              "title": {
+                "en": "RGHS, GPF, SI & GPA Statutory Deduction Slabs Compendium [.PDF]",
+                "hi": "RGHS, GPF, SI व GPA वैधानिक कटौती स्लैब संग्रह [.PDF]"
+              },
+              "description": {
+                "en": "Single-page office wall chart PDF of current Rajasthan RGHS, GPF, SI & GIS/GPA deduction slabs.",
+                "hi": "राजस्थान कर्मचारियों की RGHS, GPF, SI व GIS/GPA वर्तमान कटौती दरों का कार्यालय चार्ट PDF।"
+              }
+            },
+            {
+              "id": "suite-docx-probation-confirmation",
+              "url": "https://shalasahayak.in/utility/docx-probation-confirmation-pay-fixation-proposal.html",
+              "type": "utility",
+              "badge": "DOCX",
+              "searchIntent": "transactional",
+              "title": {
+                "en": "Probation Confirmation & Pay Fixation Proposal Format [.DOCX]",
+                "hi": "परिवीक्षा स्थायीकरण व वेतन स्थिरीकरण प्रस्ताव प्रारूप [.DOCX]"
+              },
+              "description": {
+                "en": "Editable Word document template for 2-year probation confirmation proposal, satisfactory service certificate & Cell-1 fixation.",
+                "hi": "2-वर्ष परिवीक्षा संतोषजनक सेवा प्रमाण-पत्र एवं सेल-1 स्थिरीकरण प्रस्ताव का संपादन योग्य Word प्रारूप।"
+              }
+            },
+            {
+              "id": "suite-docx-ddo-orders-pack",
+              "url": "https://shalasahayak.in/utility/docx-ddo-sanction-increment-relieving-templates.html",
+              "type": "utility",
+              "badge": "DOCX",
+              "searchIntent": "transactional",
+              "title": {
+                "en": "DDO Sanction, Increment & Relieving Office Order Templates [.DOCX]",
+                "hi": "डीडीओ स्वीकृति, वेतन वृद्धि व कार्यमुक्ति आदेश टेम्पलेट [.DOCX]"
+              },
+              "description": {
+                "en": "Ready-to-edit Word bundle containing HRA sanction, 1st July increment, PL surrender & relieving office orders.",
+                "hi": "HRA, 1 जुलाई वेतन वृद्धि, पीएल समर्पण व कार्यमुक्ति आदेशों का संपादन योग्य Word पैक।"
+              }
+            },
+            {
+              "id": "suite-docx-leave-option-noc",
+              "url": "https://shalasahayak.in/utility/docx-employee-leave-option-form-noc-formats.html",
+              "type": "utility",
+              "badge": "DOCX",
+              "searchIntent": "transactional",
+              "title": {
+                "en": "Employee Leave Application, Option Form & NOC Formats [.DOCX]",
+                "hi": "कार्मिक अवकाश प्रार्थना-पत्र, विकल्प प्रपत्र व NOC प्रारूप [.DOCX]"
+              },
+              "description": {
+                "en": "Editable Word templates for CL/PL/CCL leave, pay fixation option form, and passport/exam/higher study NOC.",
+                "hi": "CL/PL/CCL अवकाश, वेतन स्थिरीकरण विकल्प प्रपत्र एवं परीक्षा/उच्च अध्ययन NOC के Word प्रारूप।"
+              }
+            }
+          ]
+        },
+        {
+          "id": "sna-compliance",
+          "title": {
+            "en": "SNA Grant Tracker & IFMS Compliance Guides",
+            "hi": "SNA ग्रांट ट्रैकर एवं IFMS अनुपालन गाइड"
+          },
+          "description": {
+            "en": "Samagra Shiksha SNA expenditure tracking, utilization certificates, and monthly DDO bill verification checklists.",
+            "hi": "समग्र शिक्षा SNA व्यय ट्रैकिंग, उपयोगिता प्रमाण-पत्र एवं मासिक डीडीओ बिल सत्यापन चेकलिस्ट।"
+          },
+          "spokes": [
+            {
+              "id": "suite-school-sna-tracker",
+              "url": "https://shalasahayak.in/utility/sna-single-nodal-account-tracker.html",
+              "type": "utility",
+              "badge": "TOOL",
+              "searchIntent": "transactional",
+              "title": {
+                "en": "SNA (Single Nodal Account) Tracker",
+                "hi": "SNA (सिंगल नोडल अकाउंट) समग्र शिक्षा ट्रैकर"
+              },
+              "description": {
+                "en": "Track Samagra Shiksha composite school grants, component limits, PFMS/SNA vouchers & utilization balance.",
+                "hi": "समग्र शिक्षा कंपोजिट ग्रांट, घटकवार सीमा, वाउचर व्यय एवं उपयोगिता प्रमाण-पत्र (UC) ट्रैकर।"
+              }
+            },
+            {
+              "id": "suite-guide-ifms-sd-compliance",
+              "url": "https://shalasahayak.in/utility/ifms-3-shala-darpan-monthly-ddo-compliance-guide.html",
+              "type": "utility",
+              "badge": "GUIDE",
+              "searchIntent": "informational",
+              "title": {
+                "en": "IFMS 3.0 & Shala Darpan Monthly DDO Compliance Guide",
+                "hi": "IFMS 3.0 व शाला दर्पण मासिक डीडीओ अनुपालन गाइड"
+              },
+              "description": {
+                "en": "Month-end DDO calendar covering auto-salary bill check, staff attendance lock, MDM UC & UDISE+ verification.",
+                "hi": "मासिक ऑटो-सैलरी बिल जाँच, कार्मिक उपस्थिति लॉक, MDM उपयोगिता व UDISE+ सत्यापन कैलेंडर।"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "number": "04",
+      "slug": "rbse-board-local-exam-management",
+      "url": "https://shalasahayak.in/pillar/rbse-board-local-exam-management.html",
+      "title": {
+        "en": "RBSE Board, Local Exam Seating, Invigilation & Grading Pillar",
+        "hi": "आरबीएसई बोर्ड, स्थानीय परीक्षा बैठक, वीक्षक ड्यूटी एवं ग्रेडिंग पिलर"
+      },
+      "shortTitle": {
+        "en": "Exam & Seating",
+        "hi": "परीक्षा व बैठक प्लान"
+      },
+      "summary": {
+        "en": "End-to-end examination management hub for Rajasthan schools—automating RBSE 10th/12th and 5th/8th board seating plans, local exam shared-bench charts, zero-clash invigilator rosters, and CCE percentage/grade sheets.",
+        "hi": "राजस्थान विद्यालयों हेतु संपूर्ण परीक्षा प्रबंधन केंद्र—आरबीएसई 10वीं/12वीं व 5वीं/8वीं बोर्ड बैठक प्लान, स्थानीय परीक्षा सीटिंग चार्ट, वीक्षक रोस्टर व सीसीई ग्रेडिंग।"
+      },
+      "targetAudience": {
+        "en": "Exam In-charges, Center Superintendents & Class Teachers",
+        "hi": "परीक्षा प्रभारी, केंद्राधीक्षक एवं कक्षाध्यापक"
+      },
+      "statutoryEntities": [
+        "RBSE Ajmer Board Examination Guidelines",
+        "DIET 5th & 8th Board Assessment Norms",
+        "ShalaDarpan Half-Yearly & Annual Marks Module"
+      ],
+      "primaryKeywords": [
+        "RBSE Board Exam Seating Plan Generator",
+        "Local Exam Shared Bench Seating Chart PDF",
+        "Invigilator Duty Roster Maker Rajasthan",
+        "CCE Percentage Grade Calculator",
+        "ShalaDarpan Exam Marks Entry Guide"
+      ],
+      "adjacentPillars": [
+        "https://shalasahayak.in/pillar/shivira-panchang-academic-calendar.html",
+        "https://shalasahayak.in/pillar/peeo-principal-school-administration.html",
+        "https://shalasahayak.in/pillar/shaladarpan-udise-digital-school-tools.html"
+      ],
+      "updatedISO": "2026-12-08",
+      "subClusters": [
+        {
+          "id": "seating-rosters",
+          "title": {
+            "en": "Seating Plans & Invigilation Rosters",
+            "hi": "बैठक व्यवस्था एवं वीक्षक ड्यूटी रोस्टर"
+          },
+          "description": {
+            "en": "Board zig-zag seating, local two-class seating charts, room summaries, and clash-free invigilator/reliever rosters.",
+            "hi": "बोर्ड ज़िग-ज़ैग सीटिंग, स्थानीय दो-कक्षा बैठक चार्ट, कक्ष सारांश एवं वीक्षक/रिलीवर ड्यूटी रोस्टर।"
+          },
+          "spokes": [
+            {
+              "id": "desk-exam",
+              "url": "https://shalasahayak.in/exam-desk.html",
+              "type": "desk",
+              "badge": "EXAM",
+              "searchIntent": "navigational",
+              "title": {
+                "en": "Exam Seating & Duty Roster Desk",
+                "hi": "परीक्षा बैठक व्यवस्था एवं ड्यूटी रोस्टर डेस्क"
+              },
+              "description": {
+                "en": "Board Zig-Zag Seating, Local Exam Shared-Bench Plan, Duty Roster & CCE Grades",
+                "hi": "बोर्ड बैठक व्यवस्था, स्थानीय परीक्षा बैठक, वीक्षक ड्यूटी रोस्टर एवं ग्रेड कैलकुलेटर"
+              }
+            },
+            {
+              "id": "ws-exam-board-seating",
+              "url": "https://shalasahayak.in/board-exam-seating-arrangement.html",
+              "type": "workspace",
+              "badge": "APP",
+              "searchIntent": "transactional",
+              "title": {
+                "en": "Board Exam Zig-Zag Seating Plan",
+                "hi": "बोर्ड परीक्षा ज़िग-ज़ैग बैठक व्यवस्था"
+              },
+              "description": {
+                "en": "Anti-copying RBSE board room seating chart & door slips PDF.",
+                "hi": "आरबीएसई बोर्ड कक्ष बैठक प्लान व डोर-स्लिप PDF।"
+              }
+            },
+            {
+              "id": "ws-exam-local-seating",
+              "url": "https://shalasahayak.in/local-exam-seating-arrangement.html",
+              "type": "workspace",
+              "badge": "APP",
+              "searchIntent": "transactional",
+              "title": {
+                "en": "Local Exam Shared-Bench Seating Plan",
+                "hi": "स्थानीय परीक्षा संयुक्त बेंच बैठक प्लान"
+              },
+              "description": {
+                "en": "Two-class shared bench examination seating chart PDF.",
+                "hi": "दो कक्षा संयुक्त बेंच परीक्षा बैठक चार्ट PDF।"
+              }
+            },
+            {
+              "id": "ws-exam-duty-roster",
+              "url": "https://shalasahayak.in/exam-duty-roster-maker.html",
+              "type": "workspace",
+              "badge": "APP",
+              "searchIntent": "transactional",
+              "title": {
+                "en": "Exam Invigilator Duty Roster Maker",
+                "hi": "परीक्षा वीक्षक ड्यूटी रोस्टर मेकर"
+              },
+              "description": {
+                "en": "Clash-free invigilator and reliever duty schedule order PDF.",
+                "hi": "स्वचालित वीक्षक व रिलीवर ड्यूटी रोस्टर आदेश PDF।"
+              }
+            },
+            {
+              "id": "suite-school-seating-gen",
+              "url": "https://shalasahayak.in/utility/school-exam-seating-arrangement-generator.html",
+              "type": "utility",
+              "badge": "TOOL",
+              "searchIntent": "transactional",
+              "title": {
+                "en": "Seating Arrangement Generator",
+                "hi": "परीक्षा बैठक व्यवस्था जनरेटर"
+              },
+              "description": {
+                "en": "Exam roll number room-wise slips, zig-zag seating grid & printable room door notice charts.",
+                "hi": "रोल नंबर कक्ष-वार पर्चियां, ज़िग-ज़ैग बैठक चार्ट एवं परीक्षा कक्ष द्वार नोटिस PDF।"
+              }
+            }
+          ]
+        },
+        {
+          "id": "grading-prep",
+          "title": {
+            "en": "CCE Grading, Marks Entry & RAS Practice",
+            "hi": "सीसीई ग्रेडिंग, अंक प्रविष्टि एवं RAS अभ्यास"
+          },
+          "description": {
+            "en": "Percentage/CCE grade calculator, ShalaDarpan sessional marks guides, and Rajasthan RAS syllabus/quiz practice.",
+            "hi": "प्रतिशत/सीसीई ग्रेड कैलकुलेटर, शाला दर्पण सत्रांक गाइड एवं RAS पाठ्यक्रम अभ्यास।"
+          },
+          "spokes": [
+            {
+              "id": "calc-exam-grade",
+              "url": "https://shalasahayak.in/exam-percentage-cce-grade-calculator.html",
+              "type": "calculator",
+              "badge": "CALC",
+              "searchIntent": "transactional",
+              "title": {
+                "en": "School Exam Percentage, Division & CCE Grade Calculator",
+                "hi": "विद्यालय परीक्षा प्रतिशत, श्रेणी एवं सीसीई ग्रेड कैलकुलेटर"
+              },
+              "description": {
+                "en": "Marks to percentage, RBSE division, and CCE grade bands.",
+                "hi": "प्राप्तांक से प्रतिशत, बोर्ड श्रेणी और सीसीई ग्रेड गणना।"
+              }
+            },
+            {
+              "id": "suite-util-ras-portal",
+              "url": "https://shalasahayak.in/utility/ras-test-series-syllabus-portal.html",
+              "type": "utility",
+              "badge": "PORTAL",
+              "searchIntent": "transactional",
+              "title": {
+                "en": "RAS Test Series & Syllabus Portal",
+                "hi": "RAS प्री/मेन्स टेस्ट सीरीज़ एवं पाठ्यक्रम पोर्टल"
+              },
+              "description": {
+                "en": "Interactive RPSC RAS Prelims & Mains syllabus tracker + Rajasthan GK, Economy & Polity timed practice test.",
+                "hi": "RPSC RAS प्री व मेन्स पाठ्यक्रम ट्रैकर तथा राजस्थान GK, राजव्यवस्था व अर्थव्यवस्था अभ्यास टेस्ट।"
+              }
+            },
+            {
+              "id": "guide-guide-exam-marks-entry",
+              "url": "https://shalasahayak.in/guide/shaladarpan-exam-marks-and-sessional-entry.html",
+              "type": "guide",
+              "badge": "GUIDE",
+              "searchIntent": "informational",
+              "title": {
+                "en": "Error-Free Exam Marks & Sessional Entry on ShalaDarpan",
+                "hi": "शाला दर्पण पर त्रुटि-रहित परीक्षा अंक एवं सत्रांक प्रविष्टि गाइड"
+              },
+              "description": {
+                "en": "Verify subject mapping, enter marks cleanly, check percentages/grades, and lock result sheets safely.",
+                "hi": "विषय मैपिंग जाँच, अंक प्रविष्टि, प्रतिशत-ग्रेड सत्यापन और सुरक्षित परिणाम लॉक करने की चरणबद्ध प्रक्रिया।"
+              }
+            },
+            {
+              "id": "circ-circ-exam-halfyearly-2026",
+              "url": "https://shalasahayak.in/circular/circ-exam-halfyearly-2026.html",
+              "type": "circular",
+              "badge": "ORDER",
+              "searchIntent": "informational",
+              "title": {
+                "en": "Half-Yearly Examination Marks Entry & ShalaDarpan Verification Schedule",
+                "hi": "अर्द्धवार्षिक परीक्षा अंक प्रविष्टि एवं शाला दर्पण सत्यापन कार्यक्रम"
+              },
+              "description": {
+                "en": "Subject teachers must complete marks entry in the ShalaDarpan Result tab within 7 days of exam conclusion and retain signed hard copies.",
+                "hi": "विषय अध्यापकों को परीक्षा समाप्ति के 7 दिवस के भीतर शाला दर्पण परिणाम टैब में अंक प्रविष्टि पूर्ण कर हस्ताक्षरित प्रति सुरक्षित रखनी होगी।"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "number": "05",
+      "slug": "shivira-panchang-academic-calendar",
+      "url": "https://shalasahayak.in/pillar/shivira-panchang-academic-calendar.html",
+      "title": {
+        "en": "Shivira Panchang 2026–27, Holidays, No-Bag-Day & Events Pillar",
+        "hi": "शिविरा पंचांग 2026–27, अवकाश, नो-बैग-डे एवं गतिविधियाँ पिलर"
+      },
+      "shortTitle": {
+        "en": "Shivira Panchang 26–27",
+        "hi": "शिविरा पंचांग 26–27"
+      },
+      "summary": {
+        "en": "Complete Rajasthan Education Directorate Shivira Panchang 2026–27 knowledge hub—covering month-by-month working days, gazetted holidays, Diwali & winter vacations, Saturday No-Bag-Day themes, PTM dates, and lesson planning.",
+        "hi": "माध्यमिक शिक्षा निदेशालय बीकानेर के शिविरा पंचांग 2026–27 का संपूर्ण केंद्र—माहवार कार्यदिवस, अवकाश, दीपावली/शीतकालीन अवकाश, शनिवार नो-बैग-डे थीम व पाठ योजना।"
+      },
+      "targetAudience": {
+        "en": "School Heads, Activity In-charges, Teachers & Parents in Rajasthan",
+        "hi": "संस्थाप्रधान, सह-शैक्षणिक प्रभारी, शिक्षक एवं अभिभावक"
+      },
+      "statutoryEntities": [
+        "Directorate of Secondary Education Bikaner (Shivira)",
+        "Rajasthan Saturday No-Bag-Day 5-Theme Framework",
+        "Mega PTM & Praveshotsav Schedule"
+      ],
+      "primaryKeywords": [
+        "Shivira Panchang 2026 27 Rajasthan PDF",
+        "Rajasthan School Annual Holidays List Sundays",
+        "Saturday No Bag Day Themes Rajasthan",
+        "Summer Winter School Timing Rajasthan"
+      ],
+      "adjacentPillars": [
+        "https://shalasahayak.in/pillar/peeo-principal-school-administration.html",
+        "https://shalasahayak.in/pillar/rbse-board-local-exam-management.html",
+        "https://shalasahayak.in/pillar/student-welfare-mdm-schemes-rsr-rules.html"
+      ],
+      "updatedISO": "2026-12-08",
+      "subClusters": [
+        {
+          "id": "shivira-calendar",
+          "title": {
+            "en": "Shivira 2026–27 Calendar & Holiday PDFs",
+            "hi": "शिविरा 2026–27 कैलेंडर व अवकाश PDF"
+          },
+          "description": {
+            "en": "Interactive 12-month Shivira Panchang 2026–27, full-year holidays + Sundays PDF, and monthly school activity calendars.",
+            "hi": "12-माह इंटरैक्टिव शिविरा पंचांग 2026–27, वार्षिक अवकाश + रविवार PDF व मासिक गतिविधि प्लानर।"
+          },
+          "spokes": [
+            {
+              "id": "desk-shivira",
+              "url": "https://shalasahayak.in/shivira-calendar.html",
+              "type": "desk",
+              "badge": "SHIVIRA",
+              "searchIntent": "navigational",
+              "title": {
+                "en": "Shivira Calendar — Annual Holidays & Activities",
+                "hi": "शिविरा पंचांग — वार्षिक अवकाश एवं गतिविधियां"
+              },
+              "description": {
+                "en": "Auto PDF Export of Full-Year Holidays (Including ALL Sundays) & Monthly Activities",
+                "hi": "पूरे वर्ष के सभी रविवार सहित अवकाश सूची PDF एवं मासिक गतिविधियां"
+              }
+            },
+            {
+              "id": "ws-lesson-plan",
+              "url": "https://shalasahayak.in/lesson-plan-maker.html",
+              "type": "workspace",
+              "badge": "APP",
+              "searchIntent": "transactional",
+              "title": {
+                "en": "5E Daily Lesson Plan Maker",
+                "hi": "5E दैनिक पाठ योजना मेकर"
+              },
+              "description": {
+                "en": "Create Rajasthan classroom 5E lesson plans with PDF download.",
+                "hi": "कक्षावार 5E दैनिक पाठ योजना निर्माण व PDF डाउनलोड।"
+              }
+            },
+            {
+              "id": "ws-shivira-holidays",
+              "url": "https://shalasahayak.in/shivira-annual-holidays-pdf.html",
+              "type": "workspace",
+              "badge": "APP",
+              "searchIntent": "transactional",
+              "title": {
+                "en": "Shivira Annual Holidays + Sundays PDF",
+                "hi": "शिविरा वार्षिक अवकाश + रविवार PDF"
+              },
+              "description": {
+                "en": "Full-year Rajasthan school holidays & vacation reference PDF.",
+                "hi": "संपूर्ण सत्र राजस्थान विद्यालय अवकाश सूची PDF।"
+              }
+            },
+            {
+              "id": "ws-shivira-activities",
+              "url": "https://shalasahayak.in/shivira-monthly-activities-planner.html",
+              "type": "workspace",
+              "badge": "APP",
+              "searchIntent": "transactional",
+              "title": {
+                "en": "Shivira Monthly Activities & No-Bag-Day",
+                "hi": "शिविरा मासिक गतिविधियाँ व नो-बैग-डे"
+              },
+              "description": {
+                "en": "Month-by-month Saturday No-Bag-Day & school event planner.",
+                "hi": "माहवार शनिवार नो-बैग-डे व विद्यालय कार्यक्रम प्लानर।"
+              }
+            },
+            {
+              "id": "suite-shivira-panchang-2627",
+              "url": "https://shalasahayak.in/utility/shivira-panchang-academic-calendar-2026-27.html",
+              "type": "utility",
+              "badge": "PORTAL",
+              "searchIntent": "transactional",
+              "title": {
+                "en": "Shivira Panchang (Academic Calendar Portal)",
+                "hi": "शिविरा पंचांग 2026–27 (माहवार शैक्षणिक पोर्टल)"
+              },
+              "description": {
+                "en": "Interactive 12-month calendar (July 2026–June 2027) with Summer/Winter timings, holidays, exams, No-Bag Day & SD tasks.",
+                "hi": "जुलाई 2026 से जून 2027 तक सभी 12 माह का कार्यदिवस, ग्रीष्म/शीतकालीन समय, अवकाश व नो-बैग डे पोर्टल।"
+              }
+            }
+          ]
+        },
+        {
+          "id": "shivira-guides",
+          "title": {
+            "en": "School Timing Circulars & Academic Guides",
+            "hi": "विद्यालय समय परिपत्र एवं शैक्षणिक गाइड"
+          },
+          "description": {
+            "en": "Summer/winter shift timing orders, No-Bag-Day documentation guides, and annual academic schedules.",
+            "hi": "ग्रीष्म/शीतकालीन विद्यालय समय आदेश, नो-बैग-डे अभिलेख गाइड व वार्षिक शैक्षणिक कैलेंडर।"
+          },
+          "spokes": [
+            {
+              "id": "guide-guide-shivira-monthly-plan",
+              "url": "https://shalasahayak.in/guide/shivira-panchang-monthly-school-planning.html",
+              "type": "guide",
+              "badge": "GUIDE",
+              "searchIntent": "informational",
+              "title": {
+                "en": "Using Shivira Panchang to Plan Monthly Working Days & Activities",
+                "hi": "शिविरा पंचांग के अनुसार मासिक कार्यदिवस व गतिविधियों की योजना कैसे बनाएँ"
+              },
+              "description": {
+                "en": "Align MDM working-day budgets, Saturday No-Bag-Day activities, and PTM meetings with the official Rajasthan Shivira calendar.",
+                "hi": "राजस्थान शिविरा पंचांग के साथ एमडीएम कार्यदिवस, शनिवार नो-बैग-डे और अभिभावक बैठक का संतुलित समन्वय।"
+              }
+            },
+            {
+              "id": "circ-circ-shivira-december-2026",
+              "url": "https://shalasahayak.in/circular/circ-shivira-december-2026.html",
+              "type": "circular",
+              "badge": "ORDER",
+              "searchIntent": "informational",
+              "title": {
+                "en": "December Shivira Calendar: Winter Break Dates, PTM & No-Bag-Day Themes",
+                "hi": "दिसंबर शिविरा पंचांग: शीतकालीन अवकाश, अभिभावक बैठक एवं नो-बैग-डे गतिविधियाँ"
+              },
+              "description": {
+                "en": "Summary of December working days, winter vacation schedule (25 Dec – 5 Jan), and Saturday No-Bag-Day activity themes for school planning.",
+                "hi": "दिसंबर माह के कुल कार्यदिवस, शीतकालीन अवकाश (25 दिसंबर से 5 जनवरी) और शनिवार नो-बैग-डे थीम का संक्षिप्त विवरण।"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "number": "06",
+      "slug": "shaladarpan-udise-digital-school-tools",
+      "url": "https://shalasahayak.in/pillar/shaladarpan-udise-digital-school-tools.html",
+      "title": {
+        "en": "ShalaDarpan, UDISE+, Krutidev & School PDF Automation Pillar",
+        "hi": "शाला दर्पण, UDISE+, कृतिदेव एवं विद्यालय PDF ऑटोमेशन पिलर"
+      },
+      "shortTitle": {
+        "en": "ShalaDarpan & PDF Tools",
+        "hi": "शाला दर्पण व PDF टूल्स"
+      },
+      "summary": {
+        "en": "Privacy-first digital productivity suite for Rajasthan school computer operators and portal in-charges—featuring ShalaDarpan module assistants, Krutidev 010 <-> Unicode Mangal conversion, offline PDF merge/split/compress (<100KB), SSO photo/signature resizing, and office letter/invitation makers.",
+        "hi": "शाला दर्पण पोर्टल व कंप्यूटर प्रभारियों हेतु गोपनीयता-आधारित डिजिटल सूट—शाला दर्पण मॉड्यूल सहायक, कृतिदेव-यूनिकोड कन्वर्टर, ऑफ़लाइन PDF मर्ज/कंप्रेस (<100KB), SSO फ़ोटो रीसाइज़र व पत्र/आमंत्रण मेकर।"
+      },
+      "targetAudience": {
+        "en": "ShalaDarpan In-charges, Computer Instructors, ICT Lab & Office Operators",
+        "hi": "शाला दर्पण प्रभारी, कंप्यूटर अनुदेशक, ICT लैब व कार्यालय ऑपरेटर"
+      },
+      "statutoryEntities": [
+        "RajShalaDarpan NIC Rajasthan Portal",
+        "Rajasthan SSO / SIPF Document Upload Specs",
+        "Hindi Krutidev 010 & Unicode Mangal Standards"
+      ],
+      "primaryKeywords": [
+        "ShalaDarpan Automation Tools Rajasthan",
+        "Krutidev 010 to Unicode Mangal Converter",
+        "PDF Compress under 100KB ShalaDarpan",
+        "SSO Photo Signature Resizer 50KB",
+        "School Application & Invitation Maker Hindi"
+      ],
+      "adjacentPillars": [
+        "https://shalasahayak.in/pillar/ifms-ddo-salary-audit-accounts.html",
+        "https://shalasahayak.in/pillar/peeo-principal-school-administration.html",
+        "https://shalasahayak.in/pillar/student-welfare-mdm-schemes-rsr-rules.html"
+      ],
+      "updatedISO": "2026-12-08",
+      "subClusters": [
+        {
+          "id": "sd-modules",
+          "title": {
+            "en": "ShalaDarpan Module Assistants",
+            "hi": "शाला दर्पण मॉड्यूल सहायक"
+          },
+          "description": {
+            "en": "Smart ICT lab logs, daily staff attendance helpers, marks update workflows, and new admission auto-fillers.",
+            "hi": "स्मार्ट ICT लैब, दैनिक स्टाफ़ उपस्थिति, परीक्षा अंक अपडेट एवं नया प्रवेश ऑटो-फ़िलर।"
+          },
+          "spokes": [
+            {
+              "id": "desk-tools",
+              "url": "https://shalasahayak.in/shaladarpan-tools.html",
+              "type": "desk",
+              "badge": "TOOLS",
+              "searchIntent": "navigational",
+              "title": {
+                "en": "ShalaDarpan Automation & Helper Tools",
+                "hi": "शालादर्पण ऑटोमेशन एवं हेल्पर टूल्स"
+              },
+              "description": {
+                "en": "Smart ICT Auto, Staff Attendance Auto, Marks Auto Update & Admission Auto Filler",
+                "hi": "स्मार्ट ICT, कार्मिक उपस्थिति, अंक ऑटो अपडेट एवं प्रवेश ऑटो फ़िलर"
+              }
+            },
+            {
+              "id": "ws-sd-ict",
+              "url": "https://shalasahayak.in/shaladarpan-smart-ict-auto.html",
+              "type": "workspace",
+              "badge": "APP",
+              "searchIntent": "transactional",
+              "title": {
+                "en": "ShalaDarpan Smart ICT Auto Helper",
+                "hi": "शाला दर्पण स्मार्ट ICT सहायक"
+              },
+              "description": {
+                "en": "Structured ICT lab entry & smart class reporting workflow.",
+                "hi": "स्मार्ट ICT लैब व ई-कंटेंट रिपोर्टिंग सहायक।"
+              }
+            },
+            {
+              "id": "ws-sd-attendance",
+              "url": "https://shalasahayak.in/shaladarpan-staff-attendance-auto.html",
+              "type": "workspace",
+              "badge": "APP",
+              "searchIntent": "transactional",
+              "title": {
+                "en": "ShalaDarpan Staff Attendance Helper",
+                "hi": "शाला दर्पण स्टाफ़ उपस्थिति सहायक"
+              },
+              "description": {
+                "en": "Fast daily staff attendance checklist & portal sync helper.",
+                "hi": "दैनिक स्टाफ़ उपस्थिति चेकलिस्ट व पोर्टल सहायक।"
+              }
+            },
+            {
+              "id": "ws-sd-marks",
+              "url": "https://shalasahayak.in/shaladarpan-marks-auto-update.html",
+              "type": "workspace",
+              "badge": "APP",
+              "searchIntent": "transactional",
+              "title": {
+                "en": "ShalaDarpan Exam Marks Auto Update",
+                "hi": "शाला दर्पण परीक्षा अंक अपडेट सहायक"
+              },
+              "description": {
+                "en": "Subject-wise marks verification & ShalaDarpan upload sheet.",
+                "hi": "विषयवार अंक सत्यापन व शाला दर्पण प्रविष्टि शीट।"
+              }
+            },
+            {
+              "id": "ws-sd-admission",
+              "url": "https://shalasahayak.in/shaladarpan-admission-auto-filler.html",
+              "type": "workspace",
+              "badge": "APP",
+              "searchIntent": "transactional",
+              "title": {
+                "en": "ShalaDarpan New Admission Auto Filler",
+                "hi": "शाला दर्पण नया प्रवेश ऑटो-फ़िलर"
+              },
+              "description": {
+                "en": "Streamlined student admission data prep & SR register checklist.",
+                "hi": "नया प्रवेश डेटा तैयारी व एस.आर. रजिस्टर चेकलिस्ट।"
+              }
+            }
+          ]
+        },
+        {
+          "id": "font-pdf-image",
+          "title": {
+            "en": "Krutidev, PDF Suite & Photo/Sign Utilities",
+            "hi": "कृतिदेव, PDF सूट एवं फ़ोटो/हस्ताक्षर टूल्स"
+          },
+          "description": {
+            "en": "100% browser-local Krutidev <-> Unicode converter, PDF merge/split/compress (<100KB), and 20KB/50KB photo-signature resizer.",
+            "hi": "100% ब्राउज़र-लोकल कृतिदेव-यूनिकोड कन्वर्टर, PDF मर्ज/स्प्लिट/कंप्रेस (<100KB) एवं 20KB/50KB फ़ोटो रीसाइज़र।"
+          },
+          "spokes": [
+            {
+              "id": "suite-util-krutidev",
+              "url": "https://shalasahayak.in/utility/krutidev-010-to-unicode-mangal-converter.html",
+              "type": "utility",
+              "badge": "TOOL",
+              "searchIntent": "transactional",
+              "title": {
+                "en": "Krutidev Font Tool",
+                "hi": "कृतिदेव 010 <-> यूनिकोड (मंगल) फ़ॉन्ट कन्वर्टर"
+              },
+              "description": {
+                "en": "Instant bidirectional Krutidev 010 <-> Unicode / Mangal / Noto Sans Devanagari converter for Rajasthan office orders.",
+                "hi": "राजस्थान कार्यालय आदेशों हेतु त्वरित द्वि-दिशात्मक कृतिदेव 010 <-> यूनिकोड / मंगल कन्वर्टर।"
+              }
+            },
+            {
+              "id": "suite-util-pdf-suite",
+              "url": "https://shalasahayak.in/utility/pdf-utility-suite-merge-split-compress-100kb.html",
+              "type": "utility",
+              "badge": "TOOL",
+              "searchIntent": "transactional",
+              "title": {
+                "en": "PDF Utility Suite",
+                "hi": "PDF यूटिलिटी सूट (मर्ज, स्प्लिट व <100KB कम्प्रेशन)"
+              },
+              "description": {
+                "en": "100% browser-local PDF merge, page split & image/PDF compress under 100KB for Shala Darpan & SSO uploads.",
+                "hi": "शाला दर्पण व SSO अपलोड हेतु ब्राउज़र में सुरक्षित PDF मर्ज, स्प्लिट एवं <100KB कम्प्रेशन टूल।"
+              }
+            },
+            {
+              "id": "suite-util-photo-sign-resizer",
+              "url": "https://shalasahayak.in/utility/shala-darpan-sso-photo-signature-resizer.html",
+              "type": "utility",
+              "badge": "TOOL",
+              "searchIntent": "transactional",
+              "title": {
+                "en": "Shala Darpan / SSO Photo & Signature Resizer",
+                "hi": "शाला दर्पण / SSO फ़ोटो व हस्ताक्षर रीसाइज़र (<50KB)"
+              },
+              "description": {
+                "en": "Client-side JPG/PNG resize & compress to exact KB limits (20KB / 50KB / 100KB) for student & employee portals.",
+                "hi": "विद्यार्थी व कार्मिक पोर्टल अपलोड हेतु फ़ोटो व हस्ताक्षर को सटीक 20KB/50KB/100KB में बदलें।"
+              }
+            }
+          ]
+        },
+        {
+          "id": "letters-videos",
+          "title": {
+            "en": "Office Letters, Invitations & Video Tutorials",
+            "hi": "कार्यालय पत्र, आमंत्रण कार्ड एवं वीडियो ट्यूटोरियल"
+          },
+          "description": {
+            "en": "Bilingual official application maker, school event invitation cards, useful desk tools, and step-by-step video walkthroughs.",
+            "hi": "द्विभाषी आधिकारिक प्रार्थना-पत्र मेकर, विद्यालय आमंत्रण कार्ड, उपयोगी टूल्स व वीडियो ट्यूटोरियल।"
+          },
+          "spokes": [
+            {
+              "id": "desk-useful",
+              "url": "https://shalasahayak.in/useful-tools.html",
+              "type": "desk",
+              "badge": "USEFUL",
+              "searchIntent": "navigational",
+              "title": {
+                "en": "Useful School Desk Tools",
+                "hi": "उपयोगी विद्यालय टूल्स"
+              },
+              "description": {
+                "en": "School Invitation Card Maker, Leave/Joining Application Maker & Local Data Hub",
+                "hi": "निमंत्रण पत्र मेकर, विभागीय प्रार्थना-पत्र मेकर एवं लोकल डेटाबेस हब"
+              }
+            },
+            {
+              "id": "desk-videos",
+              "url": "https://shalasahayak.in/videos.html",
+              "type": "desk",
+              "badge": "VIDEOS",
+              "searchIntent": "navigational",
+              "title": {
+                "en": "YouTube — Video Tutorials Section",
+                "hi": "यूट्यूब — वीडियो ट्यूटोरियल अनुभाग"
+              },
+              "description": {
+                "en": "Curated Rajasthan Education portal video guides & printable PDF step notes",
+                "hi": "शालादर्पण, IFMS 3.0, UDISE+ एवं वेतन एरियर वीडियो ट्यूटोरियल"
+              }
+            },
+            {
+              "id": "ws-invitation-maker",
+              "url": "https://shalasahayak.in/school-invitation-card-maker.html",
+              "type": "workspace",
+              "badge": "APP",
+              "searchIntent": "transactional",
+              "title": {
+                "en": "School Invitation Card Maker",
+                "hi": "विद्यालय आमंत्रण पत्र मेकर"
+              },
+              "description": {
+                "en": "Design Annual Day, PTM & Republic Day school invitations.",
+                "hi": "वार्षिकोत्सव, PTM व राष्ट्रीय पर्व आमंत्रण कार्ड मेकर।"
+              }
+            },
+            {
+              "id": "ws-application-maker",
+              "url": "https://shalasahayak.in/official-application-maker.html",
+              "type": "workspace",
+              "badge": "APP",
+              "searchIntent": "transactional",
+              "title": {
+                "en": "Official Application & Order Maker",
+                "hi": "आधिकारिक प्रार्थना-पत्र एवं आदेश मेकर"
+              },
+              "description": {
+                "en": "Ready-to-print bilingual CL/PL/Medical/NOC applications PDF.",
+                "hi": "सीएल/पीएल/मेडिकल/NOC हिंदी-अंग्रेज़ी प्रार्थना-पत्र PDF।"
+              }
+            },
+            {
+              "id": "ws-videos-hub",
+              "url": "https://shalasahayak.in/youtube-tutorial-videos.html",
+              "type": "workspace",
+              "badge": "APP",
+              "searchIntent": "transactional",
+              "title": {
+                "en": "YouTube Tutorial Videos Hub",
+                "hi": "यूट्यूब ट्यूटोरियल वीडियो केंद्र"
+              },
+              "description": {
+                "en": "Step-by-step video walkthroughs for ShalaDarpan & IFMS 3.0.",
+                "hi": "शाला दर्पण व IFMS 3.0 के चरणबद्ध वीडियो ट्यूटोरियल।"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "number": "07",
+      "slug": "student-welfare-mdm-schemes-rsr-rules",
+      "url": "https://shalasahayak.in/pillar/student-welfare-mdm-schemes-rsr-rules.html",
+      "title": {
+        "en": "PM POSHAN MDM, Student Welfare Schemes & RSR 1951 Rules Pillar",
+        "hi": "पीएम पोषण MDM, छात्र कल्याण योजनाएं एवं RSR 1951 नियम पिलर"
+      },
+      "shortTitle": {
+        "en": "MDM, Schemes & RSR",
+        "hi": "MDM, योजनाएं व RSR"
+      },
+      "summary": {
+        "en": "Unified hub for Rajasthan school scheme in-charges and employees—covering PM POSHAN Mid-Day Meal conversion cost & grain calculations, Bal Gopal milk powder norms, Lado Protsahan, Free Textbooks, UDISE+ APAAR/PEN, Transport Vouchers, and Rajasthan Service Rules (RSR 1951).",
+        "hi": "राजस्थान विद्यालय योजना प्रभारियों व कर्मचारियों का एकीकृत केंद्र—पीएम पोषण MDM कन्वर्जन व खाद्यान्न गणना, बाल गोपाल दूध, लाडो प्रोत्साहन, FTB, UDISE+ APAAR/PEN, ट्रांसपोर्ट वाउचर व RSR 1951 नियम।"
+      },
+      "targetAudience": {
+        "en": "MDM In-charges, Scholarship/FTB/UDISE In-charges & State Employees",
+        "hi": "MDM प्रभारी, छात्रवृत्ति/FTB/UDISE प्रभारी एवं राज्य कर्मचारी"
+      },
+      "statutoryEntities": [
+        "PM POSHAN (Mid-Day Meal) Rajasthan Norms",
+        "Panna Dhai Bal Gopal Yojana",
+        "UDISE+ Student Progression & APAAR ID",
+        "Rajasthan Service Rules (RSR) 1951"
+      ],
+      "primaryKeywords": [
+        "PM POSHAN MDM Calculator Rajasthan",
+        "Bal Gopal Milk Powder Calculator",
+        "Lado Protsahan Yojana School Portal",
+        "Free Textbook FTB Register Rajasthan",
+        "UDISE Plus PEN Transport Voucher",
+        "Rajasthan Service Rules RSR 1951 Guide"
+      ],
+      "adjacentPillars": [
+        "https://shalasahayak.in/pillar/rajasthan-7th-8th-cpc-salary-arrear.html",
+        "https://shalasahayak.in/pillar/peeo-principal-school-administration.html",
+        "https://shalasahayak.in/pillar/shivira-panchang-academic-calendar.html"
+      ],
+      "updatedISO": "2026-12-08",
+      "subClusters": [
+        {
+          "id": "mdm-poshan",
+          "title": {
+            "en": "PM POSHAN MDM & Bal Gopal Milk",
+            "hi": "पीएम पोषण MDM एवं बाल गोपाल दूध"
+          },
+          "description": {
+            "en": "Primary (1–5) & Upper Primary (6–8) cooking cost, wheat/rice grain weight, milk powder & monthly register PDF.",
+            "hi": "प्राथमिक (1–5) व उच्च प्राथमिक (6–8) कन्वर्जन राशि, खाद्यान्न, दूध पाउडर व मासिक रजिस्टर PDF।"
+          },
+          "spokes": [
+            {
+              "id": "desk-mdm",
+              "url": "https://shalasahayak.in/mdm-desk.html",
+              "type": "desk",
+              "badge": "MDM",
+              "searchIntent": "navigational",
+              "title": {
+                "en": "PM POSHAN / MDM Quick Desk",
+                "hi": "पीएम पोषण / एमडीएम त्वरित डेस्क"
+              },
+              "description": {
+                "en": "Quick ₹6.78 / ₹10.17 cooking cost calculator & monthly stock checklist",
+                "hi": "त्वरित ₹6.78 / ₹10.17 कन्वर्जन राशि कैलकुलेटर व मासिक स्टॉक गाइड"
+              }
+            },
+            {
+              "id": "calc-mdm",
+              "url": "https://shalasahayak.in/mdm-pm-poshan-calculator.html",
+              "type": "calculator",
+              "badge": "CALC",
+              "searchIntent": "transactional",
+              "title": {
+                "en": "PM POSHAN (MDM) Ration & Cooking Cost Calculator",
+                "hi": "पीएम पोषण (एमडीएम) खाद्यान्न एवं कन्वर्जन राशि कैलकुलेटर"
+              },
+              "description": {
+                "en": "Primary (₹6.78, 100g) & Upper Primary (₹10.17, 150g) totals.",
+                "hi": "प्राथमिक (₹6.78) व उच्च प्राथमिक (₹10.17) राशि व खाद्यान्न।"
+              }
+            }
+          ]
+        },
+        {
+          "id": "student-schemes",
+          "title": {
+            "en": "Lado Protsahan, FTB, UDISE+ & Transport Voucher",
+            "hi": "लाडो प्रोत्साहन, FTB, UDISE+ एवं ट्रांसपोर्ट वाउचर"
+          },
+          "description": {
+            "en": "Scholarship & Lado Protsahan verification, Free Textbook demand/distribution register, and UDISE+ PEN/distance eligibility.",
+            "hi": "छात्रवृत्ति व लाडो प्रोत्साहन सत्यापन, निःशुल्क पाठ्यपुस्तक (FTB) रजिस्टर व UDISE+ PEN/दूरी पात्रता।"
+          },
+          "spokes": [
+            {
+              "id": "desk-incharge",
+              "url": "https://shalasahayak.in/incharge-desk.html",
+              "type": "desk",
+              "badge": "INCHARGE",
+              "searchIntent": "navigational",
+              "title": {
+                "en": "Scheme Incharge Desk — Lado, FTB & UDISE",
+                "hi": "कार्य प्रभारी डेस्क — लाडो, FTB व UDISE+"
+              },
+              "description": {
+                "en": "Lado / Scholarship Auto Script, FTB / Library Demand & UDISE+ / Transport Voucher Roster",
+                "hi": "लाडो / छात्रवृत्ति ऑटो स्क्रिप्ट, निःशुल्क पाठ्यपुस्तक (FTB) एवं UDISE+ / ट्रांसपोर्ट"
+              }
+            },
+            {
+              "id": "ws-incharge-lado",
+              "url": "https://shalasahayak.in/lado-scholarship-auto-script.html",
+              "type": "workspace",
+              "badge": "APP",
+              "searchIntent": "transactional",
+              "title": {
+                "en": "Lado Protsahan & Scholarship Helper",
+                "hi": "लाडो प्रोत्साहन एवं छात्रवृत्ति सहायक"
+              },
+              "description": {
+                "en": "Girl child welfare & scholarship verification checklist.",
+                "hi": "बालिका प्रोत्साहन एवं छात्रवृत्ति सत्यापन सहायक।"
+              }
+            },
+            {
+              "id": "ws-incharge-ftb",
+              "url": "https://shalasahayak.in/ftb-library-demand-register.html",
+              "type": "workspace",
+              "badge": "APP",
+              "searchIntent": "transactional",
+              "title": {
+                "en": "FTB Free Textbook & Library Register",
+                "hi": "निःशुल्क पाठ्यपुस्तक (FTB) एवं पुस्तकालय रजिस्टर"
+              },
+              "description": {
+                "en": "Class-wise textbook demand lock & distribution register PDF.",
+                "hi": "कक्षावार पाठ्यपुस्तक मांग लॉक व वितरण पंजिका PDF।"
+              }
+            },
+            {
+              "id": "ws-incharge-udise",
+              "url": "https://shalasahayak.in/udise-pen-transport-voucher.html",
+              "type": "workspace",
+              "badge": "APP",
+              "searchIntent": "transactional",
+              "title": {
+                "en": "UDISE+ PEN & Transport Voucher Helper",
+                "hi": "UDISE+ PEN एवं ट्रांसपोर्ट वाउचर सहायक"
+              },
+              "description": {
+                "en": "Student progression, APAAR/PEN & 1/2/5 km voucher eligibility.",
+                "hi": "विद्यार्थी प्रोग्रेशन, APAAR/PEN व दूरी पात्रता टूल।"
+              }
+            }
+          ]
+        },
+        {
+          "id": "rsr-scheme-guides",
+          "title": {
+            "en": "RSR 1951, PMFBY & Rajasthan Scheme Guides",
+            "hi": "RSR 1951, PMFBY एवं राजस्थान योजना गाइड"
+          },
+          "description": {
+            "en": "Authoritative bilingual guides on Rajasthan Service Rules 1951, PMFBY crop insurance, state jobs & departmental blogs.",
+            "hi": "राजस्थान सेवा नियम 1951, PMFBY फसल बीमा, राज्य भर्ती व विभागीय ब्लॉग गाइड।"
+          },
+          "spokes": [
+            {
+              "id": "desk-blogs",
+              "url": "https://shalasahayak.in/blogs.html",
+              "type": "desk",
+              "badge": "BLOGS",
+              "searchIntent": "navigational",
+              "title": {
+                "en": "Helping Blogs & Departmental Guides",
+                "hi": "सहायक ब्लॉग एवं विभागीय गाइड"
+              },
+              "description": {
+                "en": "Clear, verified Rajasthan school administration walkthroughs with PDF export",
+                "hi": "शालादर्पण, IFMS 3.0, UDISE+ व सेवा नियमों की सरल चरणबद्ध गाइड"
+              }
+            },
+            {
+              "id": "ws-blogs-hub",
+              "url": "https://shalasahayak.in/helping-blogs-hub.html",
+              "type": "workspace",
+              "badge": "APP",
+              "searchIntent": "transactional",
+              "title": {
+                "en": "Rajasthan Education Helping Blogs Hub",
+                "hi": "राजस्थान शिक्षा सहायक ब्लॉग केंद्र"
+              },
+              "description": {
+                "en": "Curated bilingual articles on Rajasthan school rules & schemes.",
+                "hi": "राजस्थान विद्यालय नियमों व योजनाओं पर विस्तृत लेख।"
+              }
+            },
+            {
+              "id": "suite-guide-pmfby",
+              "url": "https://shalasahayak.in/utility/pm-fasal-bima-yojana-pmfby-portal-guidelines.html",
+              "type": "utility",
+              "badge": "GUIDE",
+              "searchIntent": "informational",
+              "title": {
+                "en": "PM Fasal Bima Yojana (PMFBY) Portal & Guidelines",
+                "hi": "प्रधानमंत्री फसल बीमा योजना (PMFBY) पोर्टल व दिशा-निर्देश"
+              },
+              "description": {
+                "en": "Kharif/Rabi premium rates (2% / 1.5% / 5%), claim intimation within 72 hours & official Rajasthan crop insurance links.",
+                "hi": "खरीफ/रबी प्रीमियम दरें (2%/1.5%/5%), 72 घंटे में फसल खराबा सूचना व आधिकारिक क्लेम प्रक्रिया।"
+              }
+            },
+            {
+              "id": "suite-guide-rsr-1951",
+              "url": "https://shalasahayak.in/utility/rajasthan-service-rules-rsr-1951-guide.html",
+              "type": "utility",
+              "badge": "GUIDE",
+              "searchIntent": "informational",
+              "title": {
+                "en": "Rajasthan Service Rules (RSR) 1951 Guide & Compendium",
+                "hi": "राजस्थान सेवा नियम (RSR) 1951 संपूर्ण संदर्भ गाइड"
+              },
+              "description": {
+                "en": "Key RSR rules on probation, joining time, CL/PL/HPL/CCL/Maternity leave, lien, foreign service & superannuation.",
+                "hi": "परिवीक्षा, कार्यग्रहण काल, CL/PL/HPL/CCL/मातृत्व अवकाश, लियन व सेवानिवृत्ति संबंधी प्रमुख RSR नियम।"
+              }
+            },
+            {
+              "id": "suite-guide-raj-jobs",
+              "url": "https://shalasahayak.in/utility/rajasthan-latest-govt-jobs-vacancies-portal.html",
+              "type": "utility",
+              "badge": "GUIDE",
+              "searchIntent": "informational",
+              "title": {
+                "en": "Rajasthan Latest Govt Jobs & Vacancies Portal",
+                "hi": "राजस्थान नवीनतम सरकारी भर्तियाँ एवं परीक्षा पोर्टल"
+              },
+              "description": {
+                "en": "Direct verified links & exam calendar overview for RPSC (RAS, 1st/2nd Grade), RSSB (REET, LDC, Patwari) & Education recruitments.",
+                "hi": "RPSC (RAS, ग्रेड-1/2), RSSB (REET, LDC, पटवारी) व शिक्षा विभाग भर्तियों के आधिकारिक लिंक व कैलेंडर।"
+              }
+            },
+            {
+              "id": "guide-guide-mdm-monthly-return",
+              "url": "https://shalasahayak.in/guide/mdm-monthly-report-reconciliation.html",
+              "type": "guide",
+              "badge": "GUIDE",
+              "searchIntent": "informational",
+              "title": {
+                "en": "How to Prepare Monthly PM POSHAN (MDM) Report & Stock Register",
+                "hi": "मासिक पीएम पोषण (एमडीएम) रिपोर्ट और स्टॉक रजिस्टर कैसे तैयार करें"
+              },
+              "description": {
+                "en": "A clean month-end checklist to match daily student meals, wheat/rice stock balance, and ₹6.78 / ₹10.17 conversion bills.",
+                "hi": "दैनिक लाभार्थी संख्या, गेहूँ-चावल स्टॉक शेष और ₹6.78 / ₹10.17 कन्वर्जन बिल मिलान की सरल चरणबद्ध विधि।"
+              }
+            },
+            {
+              "id": "guide-guide-udise-progression",
+              "url": "https://shalasahayak.in/guide/udise-plus-student-progression-and-pen.html",
+              "type": "guide",
+              "badge": "GUIDE",
+              "searchIntent": "informational",
+              "title": {
+                "en": "UDISE+ Student Progression, PEN Import & Certification Checklist",
+                "hi": "यू-डाइस+ स्टूडेंट प्रोग्रेशन, PEN इम्पोर्ट एवं सर्टिफिकेशन गाइड"
+              },
+              "description": {
+                "en": "Complete annual student progression cleanly, resolve Dropbox mismatches, and certify school data without lock issues.",
+                "hi": "वार्षिक स्टूडेंट प्रोग्रेशन, ड्रॉपबॉक्स इम्पोर्ट और अंतिम डेटा सर्टिफिकेशन को बिना त्रुटि पूर्ण करने की विधि।"
+              }
+            },
+            {
+              "id": "circ-circ-mdm-rates-2025",
+              "url": "https://shalasahayak.in/circular/circ-mdm-rates-2025.html",
+              "type": "circular",
+              "badge": "ORDER",
+              "searchIntent": "informational",
+              "title": {
+                "en": "PM POSHAN Cooking Cost Rate Reminder & Monthly ShalaDarpan Reconciliation",
+                "hi": "पीएम पोषण कन्वर्जन राशि दरें (₹6.78 / ₹10.17) एवं मासिक शाला दर्पण मिलान निर्देश"
+              },
+              "description": {
+                "en": "Schools must apply the revised ₹6.78 (Primary) and ₹10.17 (Upper Primary) rates and reconcile closing foodgrain balance by the 3rd of each month.",
+                "hi": "विद्यालयों को संशोधित ₹6.78 (प्राथमिक) व ₹10.17 (उच्च प्राथमिक) दर से बिल तैयार कर प्रत्येक माह की 3 तारीख तक खाद्यान्न शेष मिलान करना होगा।"
+              }
+            },
+            {
+              "id": "circ-circ-udise-apaar-sync",
+              "url": "https://shalasahayak.in/circular/circ-udise-apaar-sync.html",
+              "type": "circular",
+              "badge": "ORDER",
+              "searchIntent": "informational",
+              "title": {
+                "en": "UDISE+ Student Progression Completion & APAAR Consent Verification",
+                "hi": "यू-डाइस+ स्टूडेंट प्रोग्रेशन पूर्णता एवं अपार आईडी सहमति सत्यापन निर्देश"
+              },
+              "description": {
+                "en": "All government and aided schools must clear pending Dropbox students, finalize Student Progression, and record guardian consent for APAAR ID generation.",
+                "hi": "सभी राजकीय व अनुदानित विद्यालय ड्रॉपबॉक्स प्रकरण निस्तारित कर स्टूडेंट प्रोग्रेशन पूर्ण करें और अपार आईडी हेतु अभिभावक सहमति दर्ज करें।"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

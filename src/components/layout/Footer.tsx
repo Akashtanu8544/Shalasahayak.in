@@ -1,10 +1,11 @@
-import { ArrowUpRight, Bot, FileDown, Globe, Mail, Network, Rss, Scale, ShieldAlert, ShieldCheck } from 'lucide-react';
+import { ArrowUpRight, Bot, FileDown, Globe, Layers, Mail, Network, Rss, Scale, ShieldAlert, ShieldCheck } from 'lucide-react';
 import { UI_COPY } from '../../data/i18n';
 import { QUICK_PORTALS } from '../../data/portalsAndTools';
 import { SUBDOMAINS } from '../../data/subdomains';
 import type { Language, LegalSectionId, SubdomainId, WorkspaceToolId } from '../../types/portal';
 import { exportTablePdf } from '../../utils/pdfExport';
 import {
+  getClusterMapHref,
   getLegalHref,
   getSubdomainHref,
   getTopicalMapHref,
@@ -93,6 +94,9 @@ export function Footer({
                 <img
                   src={BRAND_LOGO_PATH}
                   alt={copy.brandName}
+                  width={40}
+                  height={40}
+                  decoding="async"
                   className="h-full w-full object-contain"
                 />
               </span>
@@ -249,6 +253,19 @@ export function Footer({
             >
               <Network className="h-3.5 w-3.5" aria-hidden="true" />
               <span>{lang === 'hi' ? 'टॉपिकल मैप' : 'Topical Map'}</span>
+            </a>
+            <a
+              href={getClusterMapHref()}
+              onClick={(e) => {
+                if (onNavigatePath && isPlainLeftClick(e)) {
+                  e.preventDefault();
+                  onNavigatePath(getClusterMapHref());
+                }
+              }}
+              className="inline-flex items-center gap-1 hover:text-emerald-300"
+            >
+              <Layers className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>{lang === 'hi' ? 'क्लस्टर मैप' : 'Cluster Map'}</span>
             </a>
             <a
               href="/sitemap.xml"

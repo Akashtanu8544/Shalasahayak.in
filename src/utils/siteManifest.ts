@@ -10,10 +10,12 @@ import {
 import type { CalculatorId, LegalSectionId, SubdomainId, WorkspaceToolId } from '../types/portal';
 import {
   CALCULATOR_PATHS,
+  COMPARISON_SLUGS,
   LEGAL_PATHS,
   PILLAR_SLUGS,
   SUBDOMAIN_PATHS,
   WORKSPACE_PATHS,
+  getClusterMapHref,
   getPillarHref,
   getRoutePath,
   getTopicalMapHref,
@@ -25,6 +27,8 @@ export const BRAND_LOGO_PATH = '/assets/aistudio/images_ed79f2c5.jpeg';
 
 export function escapeXml(value: string): string {
   return value
+    // Strip illegal XML 1.0 control characters before entity-escaping
+    .replace(/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/g, '')
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')
@@ -33,17 +37,51 @@ export function escapeXml(value: string): string {
 }
 
 /**
+ * Normalizes an origin + route path into a strict RFC 3986 percent-encoded URL
+ * suitable for XML <loc>, <xhtml:link href>, and <image:loc> elements.
+ */
+export function encodeSitemapUrl(origin: string, routePath: string): string {
+  const base = origin.trim().replace(/\/+$/, '');
+  const trimmedPath = routePath.trim();
+  if (!trimmedPath || trimmedPath === '/') {
+    return `${base}/`;
+  }
+  const normalizedSegments = trimmedPath
+    .replace(/^\/+/, '')
+    .split('/')
+    .filter((segment) => segment.length > 0)
+    .map((segment) => {
+      try {
+        return encodeURIComponent(decodeURIComponent(segment));
+      } catch {
+        return encodeURIComponent(segment);
+      }
+    });
+  return `${base}/${normalizedSegments.join('/')}`;
+}
+
+const W3C_DATE_RE = /^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2}))?$/;
+
+function normalizeW3cDate(value: string | undefined, fallbackISO: string): string {
+  const trimmed = (value ?? '').trim();
+  return W3C_DATE_RE.test(trimmed) ? trimmed : fallbackISO;
+}
+
+/**
  * Single Source of Truth route discovery.
  * Every hub, topical map, pillar page, subdomain desk, workspace, calculator,
  * 67-suite tool, circular, guide, and legal page is discovered automatically for
- * static .html pre-rendering, sitemap.xml, robots.txt, rss.xml, llms.txt,
- * llms-full.txt, and ai-catalog.json.
+ * static .html pre-rendering, sitemap.xml, sitemap_index.xml, robots.txt,
+ * rss.xml, llms.txt, llms-full.txt, and ai-catalog.json.
  */
 export function getAllIndexableRoutes(): AppRoute[] {
-  const routes: AppRoute[] = [{ kind: 'hub' }, { kind: 'topical-map' }];
+  const routes: AppRoute[] = [{ kind: 'hub' }, { kind: 'topical-map' }, { kind: 'cluster-map' }];
 
   for (const slug of PILLAR_SLUGS) {
     routes.push({ kind: 'pillar', slug });
+  }
+  for (const slug of COMPARISON_SLUGS) {
+    routes.push({ kind: 'comparison', slug });
   }
   for (const id of Object.keys(SUBDOMAIN_PATHS) as SubdomainId[]) {
     if (id !== 'main') {
@@ -72,61 +110,93 @@ export function getAllIndexableRoutes(): AppRoute[] {
   return routes;
 }
 
+const MAX_URLS_PER_SITEMAP = 50_000;
+
 export function buildSitemapXml(origin = DEFAULT_SITE_ORIGIN): string {
-  const base = origin.replace(/\/+$/, '');
   const routes = getAllIndexableRoutes();
   const todayISO = new Date().toISOString().slice(0, 10);
-  const logoUrl = `${base}${BRAND_LOGO_PATH}`;
+  const logoUrl = encodeSitemapUrl(origin, BRAND_LOGO_PATH);
+  const seenLocs = new Set<string>();
 
-  const urls = routes.map((route) => {
+  const urls: string[] = [];
+  for (const route of routes) {
+    if (urls.length >= MAX_URLS_PER_SITEMAP) break;
     const routePath = getRoutePath(route);
-    const loc = `${base}${routePath}`;
-    const rich = getPageRichContent(route);
-    const priority =
-      route.kind === 'hub'
-        ? '1.0'
-        : route.kind === 'pillar'
-          ? '0.95'
-          : route.kind === 'topical-map' || route.kind === 'subdomain'
-            ? '0.9'
-            : route.kind === 'workspace' || route.kind === 'calculator' || route.kind === 'suite-tool'
-              ? '0.85'
-              : route.kind === 'guide' || route.kind === 'circular'
-                ? '0.8'
-                : '0.5';
-    const changefreq =
-      route.kind === 'hub' ||
-      route.kind === 'pillar' ||
-      route.kind === 'topical-map' ||
-      route.kind === 'subdomain' ||
-      route.kind === 'circular'
-        ? 'weekly'
-        : 'monthly';
+    const loc = encodeSitemapUrl(origin, routePath);
+    if (seenLocs.has(loc)) continue;
+    seenLocs.add(loc);
 
-    return [
-      '  <url>',
-      `    <loc>${escapeXml(loc)}</loc>`,
-      `    <xhtml:link rel="alternate" hreflang="en-IN" href="${escapeXml(loc)}" />`,
-      `    <xhtml:link rel="alternate" hreflang="hi-IN" href="${escapeXml(loc)}" />`,
-      `    <xhtml:link rel="alternate" hreflang="x-default" href="${escapeXml(loc)}" />`,
-      `    <lastmod>${escapeXml(rich.updatedISO || todayISO)}</lastmod>`,
-      `    <changefreq>${changefreq}</changefreq>`,
-      `    <priority>${priority}</priority>`,
-      '    <image:image>',
-      `      <image:loc>${escapeXml(logoUrl)}</image:loc>`,
-      `      <image:title>${escapeXml(rich.seoTitle.en)}</image:title>`,
-      '    </image:image>',
-      '  </url>',
-    ].join('\n');
-  });
+    const rich = getPageRichContent(route);
+    const lastmod = normalizeW3cDate(rich.updatedISO, todayISO);
+
+    const escapedLoc = escapeXml(loc);
+    // Clean modern Sitemaps.org XML: omits deprecated <priority> & <changefreq> tags
+    urls.push(
+      [
+        '  <url>',
+        `    <loc>${escapedLoc}</loc>`,
+        `    <xhtml:link rel="alternate" hreflang="en-IN" href="${escapedLoc}" />`,
+        `    <xhtml:link rel="alternate" hreflang="hi-IN" href="${escapedLoc}" />`,
+        `    <xhtml:link rel="alternate" hreflang="x-default" href="${escapedLoc}" />`,
+        `    <lastmod>${escapeXml(lastmod)}</lastmod>`,
+        '    <image:image>',
+        `      <image:loc>${escapeXml(logoUrl)}</image:loc>`,
+        '    </image:image>',
+        '  </url>',
+      ].join('\n')
+    );
+  }
 
   return [
     '<?xml version="1.0" encoding="UTF-8"?>',
     '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"',
+    '        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"',
     '        xmlns:xhtml="http://www.w3.org/1999/xhtml"',
-    '        xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">',
+    '        xmlns:image="http://www.google.com/schemas/sitemap-image/1.1"',
+    '        xsi:schemaLocation="http://www.sitemaps.org/schemas/sitemap/0.9 http://www.sitemaps.org/schemas/sitemap/0.9/sitemap.xsd">',
     ...urls,
     '</urlset>',
+    '',
+  ].join('\n');
+}
+
+export function buildIndexNowPayload(origin = DEFAULT_SITE_ORIGIN, key: string) {
+  const parsed = new URL(origin);
+  const urlList = getAllIndexableRoutes()
+    .slice(0, 10_000)
+    .map((r) => encodeSitemapUrl(origin, getRoutePath(r)));
+  return {
+    host: parsed.host,
+    key,
+    keyLocation: encodeSitemapUrl(origin, `/${key}.txt`),
+    urlList,
+  };
+}
+
+export function buildSitemapIndexXml(origin = DEFAULT_SITE_ORIGIN): string {
+  const todayISO = new Date().toISOString().slice(0, 10);
+  const sitemapLoc = encodeSitemapUrl(origin, '/sitemap.xml');
+
+  // Derive authentic latest lastmod from the actual route catalog
+  let latestISO = '';
+  for (const route of getAllIndexableRoutes()) {
+    const candidate = normalizeW3cDate(getPageRichContent(route).updatedISO, '');
+    if (candidate && candidate > latestISO) {
+      latestISO = candidate;
+    }
+  }
+  const lastmod = latestISO || todayISO;
+
+  return [
+    '<?xml version="1.0" encoding="UTF-8"?>',
+    '<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"',
+    '              xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"',
+    '              xsi:schemaLocation="http://www.sitemaps.org/schemas/sitemap/0.9 http://www.sitemaps.org/schemas/sitemap/0.9/siteindex.xsd">',
+    '  <sitemap>',
+    `    <loc>${escapeXml(sitemapLoc)}</loc>`,
+    `    <lastmod>${escapeXml(lastmod)}</lastmod>`,
+    '  </sitemap>',
+    '</sitemapindex>',
     '',
   ].join('\n');
 }
@@ -250,6 +320,7 @@ export function buildLlmsTxt(origin = DEFAULT_SITE_ORIGIN): string {
     '## Discovery & Machine-Readable Endpoints',
     '',
     `- [Topical Authority Map & Coverage Hub](${base}${getTopicalMapHref()}): Complete 7-Pillar visual map, cluster breakdown, and route coverage audit.`,
+    `- [Interactive Cluster Map & Live SEO/GEO Audit](${base}${getClusterMapHref()}): Visual Hub-and-Spoke SVG graph, 84+ expanded keyword clusters, and 7x7 internal link matrix.`,
     `- [Full AI Knowledge Digest (llms-full.txt)](${base}/llms-full.txt): Complete answer-first pillar summaries, Rajasthan rule references, and FAQs.`,
     `- [Structured JSON Catalog (ai-catalog.json)](${base}/ai-catalog.json): Machine-readable Pillar-Cluster graph with search intents and URLs.`,
     `- [XML Sitemap](${base}/sitemap.xml): All ${allRoutes.length} indexable URLs with bilingual en-IN / hi-IN hreflang.`,

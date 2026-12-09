@@ -1,0 +1,45 @@
+# ShalaSahayak.in — Search Engine & AI Discovery Robots Directives
+# Explicitly permits classic search crawlers and AI answer/retrieval engines.
+Content-Signal: ai-train=yes, search=yes, ai-input=yes
+
+User-agent: *
+Allow: /
+Disallow: /api/
+
+# Traditional Search Engines
+User-agent: Googlebot
+Allow: /
+
+User-agent: Bingbot
+Allow: /
+
+User-agent: DuckDuckBot
+Allow: /
+
+User-agent: Applebot
+Allow: /
+
+# AI Search & Generative Engine Crawlers (GEO / Answer Surface Visibility)
+User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: GPTBot
+Allow: /
+
+User-agent: ChatGPT-User
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: Google-Extended
+Allow: /
+
+# Sitemaps & AI Discovery Manifests
+Sitemap: https://shalasahayak.in/sitemap.xml
+# LLMs-Txt: https://shalasahayak.in/llms.txt
+# LLMs-Full: https://shalasahayak.in/llms-full.txt
+# AI-Catalog: https://shalasahayak.in/ai-catalog.json

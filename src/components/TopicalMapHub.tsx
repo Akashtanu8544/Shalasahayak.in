@@ -9,9 +9,11 @@ import {
   Layers,
   Network,
   Rss,
+  Scale,
   Search,
   ShieldCheck,
 } from 'lucide-react';
+import { COMPARISON_PAGES } from '../data/comparisons';
 import {
   computeTopicalCoverage,
   getAllSpokesByPillar,
@@ -19,7 +21,13 @@ import {
   PILLAR_TOPICS,
 } from '../data/topicalMap';
 import type { Language, PillarSlug } from '../types/portal';
-import { getPillarHref, getRoutePath, isPlainLeftClick } from '../utils/routes';
+import {
+  getClusterMapHref,
+  getComparisonHref,
+  getPillarHref,
+  getRoutePath,
+  isPlainLeftClick,
+} from '../utils/routes';
 import { getAllIndexableRoutes } from '../utils/siteManifest';
 import { Card } from './ui/Card';
 
@@ -163,6 +171,21 @@ export function TopicalMapHub({ lang, onNavigatePath }: TopicalMapHubProps) {
                 ? 'राजस्थान के शिक्षकों, पीईईओ, प्रधानाचार्यों व राज्य कर्मचारियों के सभी टूल्स, कैलकुलेटर, परिपत्र और गाइड का पिलर-क्लस्टर मानचित्र—शून्य ऑर्फ़न पेज व पूर्ण आंतरिक लिंकिंग के साथ।'
                 : 'Complete Pillar-to-Cluster content architecture mapping every Rajasthan school administration workspace, 7th/8th CPC calculator, IFMS audit tool, circular, and guide with zero orphan pages and shallow crawl depth.'}
             </p>
+            <div className="mt-4 flex flex-wrap items-center gap-2.5">
+              <a
+                href={getClusterMapHref()}
+                onClick={(e) => handleLinkClick(e, getClusterMapHref())}
+                className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-amber-400 px-3.5 text-xs font-bold text-slate-950 transition-opacity hover:opacity-90"
+              >
+                <Network className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>
+                  {lang === 'hi'
+                    ? 'इंटरैक्टिव क्लस्टर मैप एवं लाइव SEO ऑडिट खोलें'
+                    : 'Open Interactive Cluster Map & Live SEO Audit'}
+                </span>
+                <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+              </a>
+            </div>
           </div>
 
           <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4 lg:min-w-[420px]">
@@ -361,6 +384,71 @@ export function TopicalMapHub({ lang, onNavigatePath }: TopicalMapHubProps) {
           );
         })}
       </div>
+
+      {/* 4b. Fair Comparison & Alternatives Guides */}
+      <Card as="section" padding="lg" className="mt-7">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-subtle)] pb-3.5">
+          <div>
+            <h2 className="flex items-center gap-2 text-base font-bold text-[var(--text-primary)] sm:text-lg">
+              <Scale className="h-4 w-4 text-[var(--accent-primary)]" aria-hidden="true" />
+              <span>
+                {lang === 'hi'
+                  ? 'निष्पक्ष तुलनात्मक गाइड (X vs Y एवं विकल्प विश्लेषण)'
+                  : 'Fair Comparison & Alternatives Guides (X vs Y Matrix)'}
+              </span>
+            </h2>
+            <p className="mt-0.5 text-xs text-[var(--text-secondary)]">
+              {lang === 'hi'
+                ? 'राजस्थान वेतन आयोग, IFMS 3.0 बनाम पे-मैनेजर, आयकर व्यवस्था एवं विद्यालय ऑटोमेशन का भारित तुलना मैट्रिक्स।'
+                : 'Source-cited weighted feature matrices for Rajasthan Pay Commission, IFMS 3.0 vs PayManager, Tax Regimes, and School Automation.'}
+            </p>
+          </div>
+          <a
+            href={getClusterMapHref()}
+            onClick={(e) => handleLinkClick(e, getClusterMapHref())}
+            className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--accent-primary)] hover:underline"
+          >
+            <span>{lang === 'hi' ? 'क्लस्टर ग्राफ़ देखें' : 'View Cluster Graph'}</span>
+            <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+          </a>
+        </div>
+
+        <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          {COMPARISON_PAGES.map((comp) => {
+            const compHref = getComparisonHref(comp.slug);
+            return (
+              <a
+                key={comp.slug}
+                href={compHref}
+                onClick={(e) => handleLinkClick(e, compHref)}
+                className="group flex flex-col justify-between rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-3.5 transition-all hover:border-[var(--accent-primary)]"
+              >
+                <div>
+                  <span className="font-mono-tabular text-[10px] font-bold uppercase tracking-wider text-[var(--accent-heritage)]">
+                    {comp.kind === 'vs'
+                      ? lang === 'hi'
+                        ? 'X बनाम Y तुलना'
+                        : 'X vs Y Comparison'
+                      : lang === 'hi'
+                        ? 'विकल्प तुलना'
+                        : 'Alternatives Matrix'}
+                  </span>
+                  <h3 className="mt-1 text-sm font-bold leading-snug text-[var(--text-primary)] group-hover:text-[var(--accent-primary)]">
+                    {comp.shortTitle[lang]}
+                  </h3>
+                  <p className="mt-1 line-clamp-2 text-[11px] leading-relaxed text-[var(--text-secondary)]">
+                    {comp.seoDescription[lang]}
+                  </p>
+                </div>
+                <span className="mt-2.5 inline-flex items-center gap-1 text-xs font-semibold text-[var(--accent-primary)]">
+                  <span>{lang === 'hi' ? 'मैट्रिक्स देखें' : 'Read Matrix'}</span>
+                  <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                </span>
+              </a>
+            );
+          })}
+        </div>
+      </Card>
 
       {/* 5. Search Engine & AI Discovery Infrastructure */}
       <Card as="section" padding="lg" className="mt-7">

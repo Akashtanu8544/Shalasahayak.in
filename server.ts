@@ -6,9 +6,13 @@ import { GoogleGenAI } from '@google/genai';
 import { createServer as createViteServer } from 'vite';
 import {
   DEFAULT_SITE_ORIGIN,
+  buildAiCatalogJson,
+  buildIndexNowPayload,
+  buildLlmsFullTxt,
   buildLlmsTxt,
   buildRobotsTxt,
   buildRssXml,
+  buildSitemapIndexXml,
   buildSitemapXml,
 } from './src/utils/siteManifest';
 
@@ -117,37 +121,118 @@ function createGeminiClient(): GoogleGenAI | null {
 async function startServer() {
   const app = express();
   app.disable('x-powered-by');
+  app.use((_req, res, next) => {
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+    res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
+    next();
+  });
   app.use(express.json({ limit: '32kb' }));
 
   // =========================================================================
-  // 0. Automatic Search Engine Discovery (Google, Bing, RSS, LLMs, IndexNow)
+  // 0. Automatic Search Engine & AI Discovery (Google, Bing, RSS, LLMs, IndexNow)
+  // Always emits canonical https://shalasahayak.in URLs unless SITE_ORIGIN is explicitly set
   // =========================================================================
   const resolveSiteOrigin = () =>
-    process.env.APP_URL && /^https?:\/\//i.test(process.env.APP_URL.trim())
-      ? process.env.APP_URL.trim().replace(/\/+$/, '')
+    process.env.SITE_ORIGIN && /^https?:\/\//i.test(process.env.SITE_ORIGIN.trim())
+      ? process.env.SITE_ORIGIN.trim().replace(/\/+$/, '')
       : DEFAULT_SITE_ORIGIN;
 
   app.get('/sitemap.xml', (_req, res) => {
-    res.type('application/xml; charset=utf-8').send(buildSitemapXml(resolveSiteOrigin()));
+    res
+      .status(200)
+      .setHeader('Content-Type', 'application/xml; charset=utf-8')
+      .setHeader('X-Content-Type-Options', 'nosniff')
+      .setHeader('Cache-Control', 'public, max-age=3600')
+      .send(buildSitemapXml(resolveSiteOrigin()));
+  });
+
+  app.get('/sitemap_index.xml', (_req, res) => {
+    res
+      .status(200)
+      .setHeader('Content-Type', 'application/xml; charset=utf-8')
+      .setHeader('X-Content-Type-Options', 'nosniff')
+      .setHeader('Cache-Control', 'public, max-age=3600')
+      .send(buildSitemapIndexXml(resolveSiteOrigin()));
   });
 
   app.get('/robots.txt', (_req, res) => {
-    res.type('text/plain; charset=utf-8').send(buildRobotsTxt(resolveSiteOrigin()));
+    res
+      .status(200)
+      .setHeader('Content-Type', 'text/plain; charset=utf-8')
+      .setHeader('X-Content-Type-Options', 'nosniff')
+      .setHeader('Cache-Control', 'public, max-age=3600')
+      .send(buildRobotsTxt(resolveSiteOrigin()));
   });
 
   app.get('/rss.xml', (_req, res) => {
-    res.type('application/rss+xml; charset=utf-8').send(buildRssXml(resolveSiteOrigin()));
+    res
+      .status(200)
+      .setHeader('Content-Type', 'application/rss+xml; charset=utf-8')
+      .setHeader('X-Content-Type-Options', 'nosniff')
+      .setHeader('Cache-Control', 'public, max-age=3600')
+      .send(buildRssXml(resolveSiteOrigin()));
   });
 
   app.get('/llms.txt', (_req, res) => {
-    res.type('text/plain; charset=utf-8').send(buildLlmsTxt(resolveSiteOrigin()));
+    res
+      .status(200)
+      .setHeader('Content-Type', 'text/plain; charset=utf-8')
+      .setHeader('X-Content-Type-Options', 'nosniff')
+      .setHeader('Cache-Control', 'public, max-age=3600')
+      .send(buildLlmsTxt(resolveSiteOrigin()));
   });
 
-  // Bing / IndexNow key verification route when INDEXNOW_KEY env var is configured
+  app.get('/llms-full.txt', (_req, res) => {
+    res
+      .status(200)
+      .setHeader('Content-Type', 'text/plain; charset=utf-8')
+      .setHeader('X-Content-Type-Options', 'nosniff')
+      .setHeader('Cache-Control', 'public, max-age=3600')
+      .send(buildLlmsFullTxt(resolveSiteOrigin()));
+  });
+
+  app.get('/ai-catalog.json', (_req, res) => {
+    res
+      .status(200)
+      .setHeader('Content-Type', 'application/json; charset=utf-8')
+      .setHeader('X-Content-Type-Options', 'nosniff')
+      .setHeader('Cache-Control', 'public, max-age=3600')
+      .send(buildAiCatalogJson(resolveSiteOrigin()));
+  });
+
+  // Never fall through to SPA HTML for any unmatched .xml request
+  app.get(/^\/.*\.xml$/i, (_req, res) => {
+    res.status(404).setHeader('Content-Type', 'text/plain; charset=utf-8').send('XML resource not found');
+  });
+
+  // Bing / IndexNow key verification & batch submission route when INDEXNOW_KEY env var is configured
   const indexNowKey = process.env.INDEXNOW_KEY?.trim();
   if (indexNowKey && /^[a-zA-Z0-9-]{8,128}$/.test(indexNowKey)) {
     app.get(`/${indexNowKey}.txt`, (_req, res) => {
       res.type('text/plain; charset=utf-8').send(indexNowKey);
+    });
+
+    app.post('/api/indexnow/ping', async (req, res) => {
+      const clientIp = req.ip || 'unknown';
+      if (!checkRateLimit(`indexnow:${clientIp}`, 5, 300_000)) {
+        res.status(429).json({ error: 'Rate limit exceeded for IndexNow submissions.' });
+        return;
+      }
+      const payload = buildIndexNowPayload(resolveSiteOrigin(), indexNowKey);
+      try {
+        const upstream = await fetch('https://api.indexnow.org/indexnow', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json; charset=utf-8' },
+          body: JSON.stringify(payload),
+        });
+        res.status(upstream.ok ? 200 : 502).json({
+          submittedCount: payload.urlList.length,
+          status: upstream.status,
+        });
+      } catch {
+        res.status(502).json({ error: 'Unable to reach IndexNow API.' });
+      }
     });
   }
 
@@ -383,7 +468,12 @@ async function startServer() {
   } else {
     const distDir = path.resolve(ROOT_DIR, 'dist');
     app.use(express.static(distDir, { extensions: ['html'] }));
-    app.get('*', (_req, res) => {
+    app.get('*', (req, res) => {
+      // Never return HTML for non-HTML file requests (prevents "Sitemap is HTML" errors)
+      if (/\.(xml|txt|json|xsl|js|css|map|png|jpe?g|webp|gif|svg|ico|woff2?|pdf)$/i.test(req.path)) {
+        res.status(404).type('text/plain; charset=utf-8').send('Not Found');
+        return;
+      }
       res.sendFile(path.join(distDir, 'index.html'));
     });
   }

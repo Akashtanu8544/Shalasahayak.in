@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useState } from 'react';
 import { AutomationScriptsWorkspace } from './components/AutomationScriptsWorkspace';
 import { CalculatorPage } from './components/CalculatorPage';
+import { ClusterMapPage } from './components/ClusterMapPage';
+import { ComparisonPage } from './components/ComparisonPage';
 import { DataHubWorkspace } from './components/DataHubWorkspace';
 import { DocumentReaderPage } from './components/DocumentReaderPage';
 import { EighthCpcCalculator } from './components/EighthCpcCalculator';
@@ -28,6 +30,7 @@ import { UsefulToolsWorkspace } from './components/UsefulToolsWorkspace';
 import { WorkInchargeMaker } from './components/WorkInchargeMaker';
 import { SchoolDataProvider } from './context/SchoolDataContext';
 import { CIRCULARS, GUIDES } from './data/circularsAndGuides';
+import { COMPARISON_PAGES, getComparisonBySlug } from './data/comparisons';
 import { getPageRichContent, getRouteBreadcrumb } from './data/pageSeoContent';
 import { getSubdomainById } from './data/subdomains';
 import {
@@ -46,6 +49,7 @@ import type {
   WorkspaceToolId,
 } from './types/portal';
 import {
+  getComparisonHref,
   getParentSubdomainId,
   getPillarHref,
   getRouteKey,
@@ -156,7 +160,43 @@ function AppShell() {
               path: getPillarHref(p.slug),
               description: p.heroSummary[lang],
             }))
-          : undefined;
+          : route.kind === 'cluster-map'
+            ? [
+                ...PILLAR_TOPICS.map((p) => ({
+                  name: p.title[lang],
+                  path: getPillarHref(p.slug),
+                  description: p.heroSummary[lang],
+                })),
+                ...COMPARISON_PAGES.map((c) => ({
+                  name: c.title[lang],
+                  path: getComparisonHref(c.slug),
+                  description: c.seoDescription[lang],
+                })),
+              ]
+            : undefined;
+
+    const comparisonData =
+      route.kind === 'comparison' ? getComparisonBySlug(route.slug) : undefined;
+    const productRating = comparisonData
+      ? {
+          name: comparisonData.title[lang],
+          description: comparisonData.seoDescription[lang],
+          ratingValue: comparisonData.aggregateRating.ratingValue,
+          reviewCount: comparisonData.aggregateRating.reviewCount,
+        }
+      : undefined;
+
+    const wordCount = [
+      rich.blogHeadline[lang],
+      ...rich.overviewParagraphs[lang],
+      ...rich.steps.flatMap((s) => [s.heading[lang], s.body[lang]]),
+      ...rich.faqs.flatMap((f) => [f.question[lang], f.answer[lang]]),
+      ...rich.rulesAndNotes[lang],
+    ]
+      .join(' ')
+      .trim()
+      .split(/\s+/)
+      .filter(Boolean).length;
 
     syncPageSeo(
       {
@@ -169,6 +209,8 @@ function AppShell() {
         modifiedTime: rich.updatedISO,
         articleSection: parentPillar.shortTitle[lang],
         itemList,
+        productRating,
+        wordCount,
         faqs: rich.faqs.map((f) => ({
           question: f.question[lang],
           answer: f.answer[lang],
@@ -461,6 +503,21 @@ function AppShell() {
       case 'topical-map':
         return (
           <TopicalMapHub
+            lang={lang}
+            onNavigatePath={navigateToPath}
+          />
+        );
+      case 'cluster-map':
+        return (
+          <ClusterMapPage
+            lang={lang}
+            onNavigatePath={navigateToPath}
+          />
+        );
+      case 'comparison':
+        return (
+          <ComparisonPage
+            slug={route.slug}
             lang={lang}
             onNavigatePath={navigateToPath}
           />
