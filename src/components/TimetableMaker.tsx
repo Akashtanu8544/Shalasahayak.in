@@ -1,7 +1,6 @@
 import { useMemo, useState, type FormEvent } from 'react';
 import {
   ArrowLeft,
-  ArrowRight,
   BookOpen,
   Building2,
   Check,
@@ -32,7 +31,7 @@ import {
   exportTablePdf,
   printNativeBilingualPdf,
 } from '../utils/pdfExport';
-import { isPlainLeftClick } from '../utils/routes';
+import { QuickExamSeatingBuilder } from './QuickExamSeatingBuilder';
 import { exportTimetableDocx } from '../utils/timetableDocxExport';
 import {
   ALL_CLASS_META,
@@ -101,13 +100,6 @@ const QUICK_SUBJECT_PRESETS: Record<SchoolWing, string[]> = {
 export function TimetableMaker({ lang, onBack, onNavigatePath }: TimetableMakerProps) {
   const isHi = lang === 'hi';
   const { employees: dbEmployees, schoolProfile } = useSchoolData();
-
-  const handleLinkNav = (e: React.MouseEvent<HTMLAnchorElement>, href: string) => {
-    if (onNavigatePath && isPlainLeftClick(e)) {
-      e.preventDefault();
-      onNavigatePath(href);
-    }
-  };
 
   // School & PEEO Header Info (Displayed prominently above every table, Print, PDF & DOCX)
   const [schoolName, setSchoolName] = useState(
@@ -2703,61 +2695,13 @@ export function TimetableMaker({ lang, onBack, onNavigatePath }: TimetableMakerP
         </div>
       )}
 
-      {/* Bilingual Exam Seating Plan vs Sitting Plan Meaning (Hindi & English) + Cluster 4/5 Internal Links */}
-      <section
-        aria-label={isHi ? 'परीक्षा बैठक व्यवस्था व संबंधित टूल्स' : 'Exam Seating Plan vs Sitting Plan Reference'}
-        className="mt-6 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5"
-      >
-        <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[var(--border-subtle)] pb-3">
-          <div>
-            <h2 className="text-sm font-bold text-[var(--text-primary)] sm:text-base">
-              {isHi
-                ? 'Sitting Plan या Seating Plan का हिंदी में सही अर्थ (परीक्षा बैठक व्यवस्था)'
-                : 'Seating Plan vs Sitting Plan Meaning in Hindi (परीक्षा बैठक व्यवस्था)'}
-            </h2>
-            <p className="mt-1 text-xs leading-relaxed text-[var(--text-secondary)]">
-              {isHi
-                ? 'अंग्रेजी में विद्यालय व बोर्ड परीक्षा की कक्ष-वार रोल नंबर व्यवस्था के लिए सही शब्द "Seating Plan" (सीटिंग प्लान = बैठक व्यवस्था / आसन योजना) है। बोलचाल में अक्सर "Sitting Plan" खोजा जाता है, किंतु आधिकारिक RBSE व शाला दर्पण अभिलेखों में "Exam Seating Arrangement / परीक्षा बैठक व्यवस्था" लिखा जाता है।'
-                : 'In official RBSE and Rajasthan school records, "Seating Plan" (बैठक व्यवस्था / आसन योजना) is the grammatically correct term for assigning student roll numbers to exam rooms and benches. "Sitting Plan" is a common everyday search spelling for the same room-wise examination seating chart.'}
-            </p>
-          </div>
-        </div>
-
-        <div className="mt-3.5 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs">
-          <a
-            href="/board-exam-seating-arrangement.html"
-            onClick={(e) => handleLinkNav(e, '/board-exam-seating-arrangement.html')}
-            className="inline-flex items-center gap-1 font-semibold text-[var(--accent-primary)] hover:underline"
-          >
-            <span>
-              {isHi ? 'RBSE बोर्ड परीक्षा बैठक व्यवस्था (Seating Plan PDF)' : 'RBSE Board Exam Seating Plan Maker'}
-            </span>
-            <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-          </a>
-          <span className="text-[var(--border-strong)]" aria-hidden="true">·</span>
-          <a
-            href="/local-exam-seating-arrangement.html"
-            onClick={(e) => handleLinkNav(e, '/local-exam-seating-arrangement.html')}
-            className="inline-flex items-center gap-1 font-semibold text-[var(--accent-primary)] hover:underline"
-          >
-            <span>
-              {isHi ? 'स्थानीय परीक्षा सीटिंग प्लान (कक्षा 1–9 व 11)' : 'Local Exam Seating Chart (Classes 1–9 & 11)'}
-            </span>
-            <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-          </a>
-          <span className="text-[var(--border-strong)]" aria-hidden="true">·</span>
-          <a
-            href="/mdm-cook-salary-shaladarpan-staff-hub.html"
-            onClick={(e) => handleLinkNav(e, '/mdm-cook-salary-shaladarpan-staff-hub.html')}
-            className="inline-flex items-center gap-1 font-semibold text-[var(--accent-primary)] hover:underline"
-          >
-            <span>
-              {isHi ? 'MDM कुक मानदेय 2026 व शाला दर्पण स्टाफ लॉगिन हब' : 'MDM Cook Honorarium 2026 & Shala Darpan Staff Hub'}
-            </span>
-            <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-          </a>
-        </div>
-      </section>
+      {/* Blueprint B: Interactive Exam Seating Plan Grid Builder + MDM / MACP / 9-18-27 Download Hub */}
+      <QuickExamSeatingBuilder
+        lang={lang}
+        schoolName={schoolName}
+        session={session}
+        onNavigatePath={onNavigatePath}
+      />
     </div>
   );
 }

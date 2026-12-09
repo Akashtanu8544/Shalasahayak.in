@@ -862,38 +862,89 @@ export function EighthCpcCalculator({
             </div>
 
             <div className="mt-3 overflow-x-auto">
-              <table className="w-full border-collapse text-left text-xs">
+              <table className="w-full min-w-[540px] border-collapse text-left text-xs">
                 <thead>
                   <tr className="border-b border-slate-200 text-slate-500 dark:border-slate-800">
-                    <th className="py-2 font-semibold">{lang === 'en' ? 'DA Revision' : 'DA संशोधन'}</th>
-                    <th className="py-2 text-right font-semibold">{lang === 'en' ? 'Hike %' : 'वृद्धि %'}</th>
-                    <th className="py-2 text-right font-semibold">{lang === 'en' ? 'Monthly Extra' : 'मासिक वृद्धि'}</th>
-                    <th className="py-2 text-right font-semibold">{lang === 'en' ? '3-Month Arrear' : '3 माह एरियर'}</th>
-                    <th className="py-2 text-right font-semibold">{lang === 'en' ? '6-Month Arrear' : '6 माह एरियर'}</th>
+                    <th className="py-2 pr-2 font-semibold">{lang === 'en' ? 'DA Revision' : 'DA संशोधन'}</th>
+                    <th className="py-2 pr-2 font-semibold">{lang === 'en' ? 'Effective' : 'प्रभावी'}</th>
+                    <th className="py-2 pr-2 text-right font-semibold">{lang === 'en' ? 'Monthly Extra' : 'मासिक वृद्धि'}</th>
+                    <th className="py-2 pr-2 text-right font-semibold">{lang === 'en' ? '3-Mo Arrear' : '3 माह एरियर'}</th>
+                    <th className="py-2 font-semibold">{lang === 'en' ? 'Cash vs GPF Rule' : 'नकद / GPF नियम'}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100 font-mono-tabular dark:divide-slate-800">
                   {[
-                    { label: '58% → 60%', pct: 2 },
-                    { label: '60% → 63%', pct: 3 },
+                    {
+                      label: '58% → 60% (+2%)',
+                      eff: '01-07-2025',
+                      pct: 2,
+                      ruleEn: 'Cash from order month · Arrear in GPF / GPF-2004',
+                      ruleHi: 'आदेश माह से नकद · एरियर GPF / GPF-2004 में जमा',
+                    },
+                    {
+                      label: '60% → 63% (+3%)',
+                      eff: '01-01-2026',
+                      pct: 3,
+                      ruleEn: 'Cash in regular bill · Arrear to GPF / GPF-SAB per FD order',
+                      ruleHi: 'नियमित बिल में नकद · एरियर नियमानुसार GPF / GPF-SAB में',
+                    },
                   ].map((row) => {
                     const monthly = Math.round((calc.basic7 * row.pct) / 100);
                     return (
                       <tr key={row.label}>
-                        <td className="py-2 font-sans font-semibold text-slate-800 dark:text-slate-200">
+                        <td className="py-2 pr-2 font-sans font-semibold text-slate-800 dark:text-slate-200">
                           {row.label}
                         </td>
-                        <td className="py-2 text-right text-amber-600">+{row.pct}%</td>
-                        <td className="py-2 text-right font-semibold text-emerald-700 dark:text-emerald-400">
+                        <td className="py-2 pr-2 text-[11px] text-slate-600 dark:text-slate-400">
+                          {row.eff}
+                        </td>
+                        <td className="py-2 pr-2 text-right font-semibold text-emerald-700 dark:text-emerald-400">
                           +{formatInr(monthly)}
                         </td>
-                        <td className="py-2 text-right">{formatInr(monthly * 3)}</td>
-                        <td className="py-2 text-right font-bold">{formatInr(monthly * 6)}</td>
+                        <td className="py-2 pr-2 text-right font-bold">{formatInr(monthly * 3)}</td>
+                        <td className="py-2 font-sans text-[11px] text-slate-600 dark:text-slate-300">
+                          {lang === 'en' ? row.ruleEn : row.ruleHi}
+                        </td>
                       </tr>
                     );
                   })}
                 </tbody>
               </table>
+            </div>
+
+            {/* Direct IFMS 3.0 / PayManager Salary Slip Quick Download Steps */}
+            <div className="mt-3.5 rounded-xl border border-slate-200 bg-slate-50/70 p-3 dark:border-slate-800 dark:bg-slate-950/50">
+              <div className="text-[11px] font-bold text-slate-800 dark:text-slate-100">
+                {lang === 'en'
+                  ? 'Quick IFMS 3.0 & PayManager Salary Slip Download Steps:'
+                  : 'IFMS 3.0 एवं PayManager से वेतन पर्ची डाउनलोड के 4 चरण:'}
+              </div>
+              <ol className="mt-1.5 grid gap-1.5 text-[11px] text-slate-600 sm:grid-cols-2 dark:text-slate-300">
+                <li>
+                  <strong className="font-mono-tabular text-emerald-700 dark:text-emerald-400">1.</strong>{' '}
+                  {lang === 'en'
+                    ? 'Login at sso.rajasthan.gov.in → open IFMS 3.0.'
+                    : 'sso.rajasthan.gov.in पर लॉगिन कर IFMS 3.0 खोलें।'}
+                </li>
+                <li>
+                  <strong className="font-mono-tabular text-emerald-700 dark:text-emerald-400">2.</strong>{' '}
+                  {lang === 'en'
+                    ? 'Open Access Workspace → Employee Self Service (ESS).'
+                    : 'Access Workspace → Employee Self Service (ESS) चुनें।'}
+                </li>
+                <li>
+                  <strong className="font-mono-tabular text-emerald-700 dark:text-emerald-400">3.</strong>{' '}
+                  {lang === 'en'
+                    ? 'Go to Reports → Pay Slip / GA-55 → select FY & Month.'
+                    : 'Reports → Pay Slip / GA-55 में वर्ष व माह चुनें।'}
+                </li>
+                <li>
+                  <strong className="font-mono-tabular text-emerald-700 dark:text-emerald-400">4.</strong>{' '}
+                  {lang === 'en'
+                    ? 'Click Download PDF (pre-2024 slips via paymanager.rajasthan.gov.in).'
+                    : 'Download PDF पर क्लिक करें (पुराने बिल PayManager से लें)।'}
+                </li>
+              </ol>
             </div>
 
             <div className="mt-3.5 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-slate-200 pt-3 text-xs dark:border-slate-800">

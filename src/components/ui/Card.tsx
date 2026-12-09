@@ -22,7 +22,7 @@ const VARIANT_CLASSES: Record<CardVariant, string> = {
   muted:
     'border border-[var(--border-subtle)] bg-[var(--bg-subtle)]',
   interactive:
-    'border border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-xs transition-all hover:border-[var(--accent-primary)] hover:shadow-md',
+    'interactive-card-lift border border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-xs hover:border-[var(--accent-primary)]/70',
 };
 
 const PADDING_CLASSES: Record<CardPadding, string> = {
@@ -162,7 +162,7 @@ export function ToolCard({
       <div className="flex items-start justify-between gap-2">
         <div className="flex min-w-0 items-center gap-2">
           {icon && (
-            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[var(--accent-soft)] text-[var(--accent-primary)]">
+            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[var(--accent-primary-soft)] text-[var(--accent-primary)] transition-transform duration-300 ease-out group-hover:-translate-y-0.5 group-hover:scale-105">
               {icon}
             </span>
           )}
@@ -206,7 +206,7 @@ export function ToolCard({
     </>
   );
 
-  const sharedClasses = `group flex h-full flex-col rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 text-left shadow-xs transition-all hover:border-[var(--accent-primary)] hover:shadow-md ${className}`.trim();
+  const sharedClasses = `interactive-card-lift group flex h-full flex-col rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 text-left shadow-xs hover:border-[var(--accent-primary)]/70 ${className}`.trim();
 
   if (href) {
     return (

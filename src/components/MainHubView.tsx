@@ -269,7 +269,7 @@ export function MainHubView({
             {heroQuickItems.map((item) => {
               const Icon = item.icon;
               const tileClass =
-                'group relative flex flex-col items-center justify-center rounded-xl border border-white/15 bg-white/10 px-2.5 py-3.5 text-center text-white transition-all duration-150 hover:-translate-y-0.5 hover:border-[var(--banner-title)]/60 hover:bg-white/18';
+                'group relative overflow-hidden flex flex-col items-center justify-center rounded-xl border border-white/15 bg-gradient-to-br from-white/12 via-white/8 to-white/4 px-2.5 py-3.5 text-center text-white transition-all duration-300 ease-out hover:-translate-y-1 hover:border-[var(--banner-title)]/65 hover:from-white/22 hover:via-emerald-300/15 hover:to-amber-300/12 hover:shadow-[0_12px_24px_-8px_rgba(2,6,23,0.45)]';
 
               return (
                 <a
@@ -290,13 +290,13 @@ export function MainHubView({
                   {item.external && (
                     <ArrowUpRight
                       aria-hidden="true"
-                      className="absolute right-2 top-2 h-3 w-3 text-white/50 group-hover:text-[var(--banner-title)]"
+                      className="absolute right-2 top-2 h-3 w-3 text-white/50 transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-[var(--banner-title)]"
                     />
                   )}
-                  <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-slate-950/35 ring-1 ring-white/15">
+                  <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-slate-950/35 ring-1 ring-white/15 transition-transform duration-300 ease-out group-hover:-translate-y-0.5 group-hover:scale-105">
                     <Icon className={`h-5 w-5 ${item.iconColor}`} aria-hidden="true" />
                   </span>
-                  <span className="mt-2 truncate max-w-full text-xs font-semibold text-white">
+                  <span className="mt-2 max-w-full truncate text-xs font-semibold text-white">
                     {item.label}
                   </span>
                 </a>

@@ -33,42 +33,63 @@ import type { TileIconKey, TileTone } from '../types/portal';
 
 const TONE_STYLES: Record<
   TileTone,
-  { halo: string; iconBox: string; iconColor: string }
+  { halo: string; iconBox: string; iconColor: string; hoverGradient: string; hoverBorder: string }
 > = {
   emerald: {
-    halo: 'bg-emerald-50/90 dark:bg-emerald-950/60',
+    halo: 'bg-emerald-50/90 dark:bg-emerald-950/60 group-hover:bg-emerald-100/90 dark:group-hover:bg-emerald-900/70',
     iconBox: 'bg-white shadow-xs ring-1 ring-emerald-100 dark:bg-emerald-900/50 dark:ring-emerald-800/70',
     iconColor: 'text-emerald-600 dark:text-emerald-300',
+    hoverGradient:
+      'from-emerald-50/90 via-transparent to-teal-50/60 dark:from-emerald-900/35 dark:via-transparent dark:to-teal-900/20',
+    hoverBorder: 'hover:border-emerald-300/90 dark:hover:border-emerald-600/60',
   },
   sky: {
-    halo: 'bg-sky-50/90 dark:bg-sky-950/60',
+    halo: 'bg-sky-50/90 dark:bg-sky-950/60 group-hover:bg-sky-100/90 dark:group-hover:bg-sky-900/70',
     iconBox: 'bg-white shadow-xs ring-1 ring-sky-100 dark:bg-sky-900/50 dark:ring-sky-800/70',
     iconColor: 'text-sky-600 dark:text-sky-300',
+    hoverGradient:
+      'from-sky-50/90 via-transparent to-cyan-50/60 dark:from-sky-900/35 dark:via-transparent dark:to-cyan-900/20',
+    hoverBorder: 'hover:border-sky-300/90 dark:hover:border-sky-600/60',
   },
   amber: {
-    halo: 'bg-amber-50/90 dark:bg-amber-950/60',
+    halo: 'bg-amber-50/90 dark:bg-amber-950/60 group-hover:bg-amber-100/90 dark:group-hover:bg-amber-900/70',
     iconBox: 'bg-white shadow-xs ring-1 ring-amber-100 dark:bg-amber-900/50 dark:ring-amber-800/70',
     iconColor: 'text-amber-600 dark:text-amber-300',
+    hoverGradient:
+      'from-amber-50/90 via-transparent to-orange-50/60 dark:from-amber-900/30 dark:via-transparent dark:to-orange-900/20',
+    hoverBorder: 'hover:border-amber-300/90 dark:hover:border-amber-600/60',
   },
   indigo: {
-    halo: 'bg-indigo-50/90 dark:bg-indigo-950/60',
+    halo: 'bg-indigo-50/90 dark:bg-indigo-950/60 group-hover:bg-indigo-100/90 dark:group-hover:bg-indigo-900/70',
     iconBox: 'bg-white shadow-xs ring-1 ring-indigo-100 dark:bg-indigo-900/50 dark:ring-indigo-800/70',
     iconColor: 'text-indigo-600 dark:text-indigo-300',
+    hoverGradient:
+      'from-indigo-50/90 via-transparent to-sky-50/60 dark:from-indigo-900/35 dark:via-transparent dark:to-sky-900/20',
+    hoverBorder: 'hover:border-indigo-300/90 dark:hover:border-indigo-600/60',
   },
   rose: {
-    halo: 'bg-rose-50/90 dark:bg-rose-950/60',
+    halo: 'bg-rose-50/90 dark:bg-rose-950/60 group-hover:bg-rose-100/90 dark:group-hover:bg-rose-900/70',
     iconBox: 'bg-white shadow-xs ring-1 ring-rose-100 dark:bg-rose-900/50 dark:ring-rose-800/70',
     iconColor: 'text-rose-600 dark:text-rose-300',
+    hoverGradient:
+      'from-rose-50/90 via-transparent to-amber-50/50 dark:from-rose-900/30 dark:via-transparent dark:to-amber-900/20',
+    hoverBorder: 'hover:border-rose-300/90 dark:hover:border-rose-600/60',
   },
   teal: {
-    halo: 'bg-teal-50/90 dark:bg-teal-950/60',
+    halo: 'bg-teal-50/90 dark:bg-teal-950/60 group-hover:bg-teal-100/90 dark:group-hover:bg-teal-900/70',
     iconBox: 'bg-white shadow-xs ring-1 ring-teal-100 dark:bg-teal-900/50 dark:ring-teal-800/70',
     iconColor: 'text-teal-600 dark:text-teal-300',
+    hoverGradient:
+      'from-teal-50/90 via-transparent to-emerald-50/60 dark:from-teal-900/35 dark:via-transparent dark:to-emerald-900/20',
+    hoverBorder: 'hover:border-teal-300/90 dark:hover:border-teal-600/60',
   },
   orange: {
-    halo: 'bg-orange-50/90 dark:bg-orange-950/60',
+    halo: 'bg-orange-50/90 dark:bg-orange-950/60 group-hover:bg-orange-100/90 dark:group-hover:bg-orange-900/70',
     iconBox: 'bg-white shadow-xs ring-1 ring-orange-100 dark:bg-orange-900/50 dark:ring-orange-800/70',
     iconColor: 'text-orange-600 dark:text-orange-300',
+    hoverGradient:
+      'from-orange-50/90 via-transparent to-amber-50/60 dark:from-orange-900/30 dark:via-transparent dark:to-amber-900/20',
+    hoverBorder: 'hover:border-orange-300/90 dark:hover:border-orange-600/60',
   },
 };
 
@@ -164,10 +185,16 @@ export function IconTile({
 
   const innerContent = (
     <>
+      {/* Subtle Tone-Matched Hover Gradient Transition Layer */}
+      <span
+        aria-hidden="true"
+        className={`pointer-events-none absolute inset-0 -z-10 bg-gradient-to-br opacity-0 transition-opacity duration-300 ease-out group-hover:opacity-100 group-focus-visible:opacity-100 ${styles.hoverGradient}`}
+      />
+
       {/* Subtle Top-Right Micro Indicator */}
       <span
         aria-hidden="true"
-        className="pointer-events-none absolute right-3 top-3 text-[var(--text-muted)]/45 transition-opacity duration-150 group-hover:text-[var(--accent-primary)] group-hover:opacity-100"
+        className="pointer-events-none absolute right-3 top-3 text-[var(--text-muted)]/45 transition-all duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-[var(--accent-primary)] group-hover:opacity-100"
       >
         {external ? (
           <ArrowUpRight className="h-3.5 w-3.5" />
@@ -186,10 +213,10 @@ export function IconTile({
       {/* Centered Soft-Halo Squircle Icon */}
       <span
         aria-hidden="true"
-        className={`flex items-center justify-center rounded-2xl p-2 transition-transform duration-150 group-hover:scale-105 ${styles.halo}`}
+        className={`flex items-center justify-center rounded-2xl p-2 transition-all duration-300 ease-out group-hover:-translate-y-0.5 group-hover:scale-105 ${styles.halo}`}
       >
         <span
-          className={`flex items-center justify-center rounded-xl ${
+          className={`flex items-center justify-center rounded-xl transition-shadow duration-300 group-hover:shadow-md ${
             compact ? 'h-9 w-9' : 'h-11 w-11'
           } ${styles.iconBox}`}
         >
@@ -199,7 +226,7 @@ export function IconTile({
 
       {/* Concise Centered Label */}
       <span
-        className={`mt-3 block max-w-full px-1 text-center font-semibold leading-snug text-[var(--text-primary)] group-hover:text-[var(--accent-primary)] ${
+        className={`mt-3 block max-w-full px-1 text-center font-semibold leading-snug text-[var(--text-primary)] transition-colors duration-200 group-hover:text-[var(--accent-primary)] ${
           compact ? 'text-[13px]' : 'text-[13.5px] sm:text-sm'
         }`}
       >
@@ -215,8 +242,8 @@ export function IconTile({
   );
 
   const sharedClasses = `icon-tile group relative flex w-full flex-col items-center justify-center px-4 text-center ${
-    compact ? 'min-h-[124px] py-4 sm:min-h-[134px]' : 'min-h-[148px] py-6 sm:min-h-[172px]'
-  }`;
+    styles.hoverBorder
+  } ${compact ? 'min-h-[124px] py-4 sm:min-h-[134px]' : 'min-h-[148px] py-6 sm:min-h-[172px]'}`;
 
   if (href) {
     return (
