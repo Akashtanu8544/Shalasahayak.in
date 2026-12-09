@@ -7,14 +7,15 @@ import { EighthCpcCalculator } from './components/EighthCpcCalculator';
 import { EmployeeUtilitySuite } from './components/EmployeeUtilitySuite';
 import { ExamWorkspace } from './components/ExamWorkspace';
 import { FixationArrearCalculator } from './components/FixationArrearCalculator';
-import { Footer } from './components/Footer';
 import { InchargeWorkspace } from './components/InchargeWorkspace';
 import { IncrementMaker } from './components/IncrementMaker';
+import { Footer, Header } from './components/layout';
 import { LegalPage } from './components/LegalPage';
 import { MainHubView } from './components/MainHubView';
 import { PageSeoContentSection } from './components/PageSeoContentSection';
 import { PdfPreviewModal } from './components/PdfPreviewModal';
 import { PeeoOrderMaker } from './components/PeeoOrderMaker';
+import { PillarPage } from './components/PillarPage';
 import { ResourcesWorkspace } from './components/ResourcesWorkspace';
 import { ScrollProgressBar } from './components/ScrollProgressBar';
 import { ShiviraWorkspace } from './components/ShiviraWorkspace';
@@ -22,13 +23,18 @@ import { SubdomainNav } from './components/SubdomainNav';
 import { SubdomainView } from './components/SubdomainView';
 import { TeacherToolsWorkspace } from './components/TeacherToolsWorkspace';
 import { TimetableMaker } from './components/TimetableMaker';
-import { TopBar } from './components/TopBar';
+import { TopicalMapHub } from './components/TopicalMapHub';
 import { UsefulToolsWorkspace } from './components/UsefulToolsWorkspace';
 import { WorkInchargeMaker } from './components/WorkInchargeMaker';
 import { SchoolDataProvider } from './context/SchoolDataContext';
 import { CIRCULARS, GUIDES } from './data/circularsAndGuides';
 import { getPageRichContent, getRouteBreadcrumb } from './data/pageSeoContent';
 import { getSubdomainById } from './data/subdomains';
+import {
+  getClusterSpokesForPillar,
+  getPillarForRoute,
+  PILLAR_TOPICS,
+} from './data/topicalMap';
 import type {
   CalculatorId,
   CircularItem,
@@ -41,6 +47,7 @@ import type {
 } from './types/portal';
 import {
   getParentSubdomainId,
+  getPillarHref,
   getRouteKey,
   getRoutePath,
   parseLocationToRoute,
@@ -134,6 +141,22 @@ function AppShell() {
     const rich = getPageRichContent(route);
     const path = getRoutePath(route);
     const breadcrumb = getRouteBreadcrumb(route, lang);
+    const parentPillar = getPillarForRoute(route);
+
+    const itemList =
+      route.kind === 'pillar'
+        ? getClusterSpokesForPillar(route.slug).map((spoke) => ({
+            name: spoke.title[lang],
+            path: spoke.href,
+            description: spoke.description[lang],
+          }))
+        : route.kind === 'topical-map'
+          ? PILLAR_TOPICS.map((p) => ({
+              name: p.title[lang],
+              path: getPillarHref(p.slug),
+              description: p.heroSummary[lang],
+            }))
+          : undefined;
 
     syncPageSeo(
       {
@@ -143,6 +166,9 @@ function AppShell() {
         canonicalUrl: `https://shalasahayak.in${path === '/' ? '/' : path}`,
         breadcrumb,
         schemaType: rich.schemaType,
+        modifiedTime: rich.updatedISO,
+        articleSection: parentPillar.shortTitle[lang],
+        itemList,
         faqs: rich.faqs.map((f) => ({
           question: f.question[lang],
           answer: f.answer[lang],
@@ -364,6 +390,7 @@ function AppShell() {
             onOpenSuiteTool={handleOpenSuiteTool}
             onOpenCircular={handleOpenCircular}
             onOpenGuide={handleOpenGuide}
+            onNavigatePath={navigateToPath}
           />
         );
       case 'subdomain':
@@ -374,6 +401,7 @@ function AppShell() {
             onSelectSubdomain={handleSelectSubdomain}
             onOpenCalculator={handleOpenCalculator}
             onOpenWorkspace={handleOpenWorkspace}
+            onOpenSuiteTool={handleOpenSuiteTool}
             onOpenCircular={handleOpenCircular}
             onOpenGuide={handleOpenGuide}
           />
@@ -387,7 +415,7 @@ function AppShell() {
             activeToolSlug={route.slug}
             onBackToHub={() => navigateToRoute({ kind: 'hub' })}
             onOpenSuiteTool={handleOpenSuiteTool}
-            onCloseSuiteTool={() => handleOpenWorkspace('employee-suite')}
+            onCloseSuiteTool={() => handleSelectSubdomain(activeSubdomainId)}
             onOpenExistingWorkspace={handleOpenWorkspace}
           />
         );
@@ -422,6 +450,21 @@ function AppShell() {
           />
         );
       }
+      case 'pillar':
+        return (
+          <PillarPage
+            slug={route.slug}
+            lang={lang}
+            onNavigatePath={navigateToPath}
+          />
+        );
+      case 'topical-map':
+        return (
+          <TopicalMapHub
+            lang={lang}
+            onNavigatePath={navigateToPath}
+          />
+        );
       case 'legal':
         return (
           <LegalPage
@@ -437,7 +480,7 @@ function AppShell() {
   return (
     <div className="honeycomb-canvas flex min-h-screen flex-col text-[var(--text-primary)]">
       <ScrollProgressBar routeKey={getRouteKey(route)} lang={lang} />
-      <TopBar
+      <Header
         lang={lang}
         theme={theme}
         onToggleLang={() => setLang((prev) => (prev === 'en' ? 'hi' : 'en'))}
@@ -448,6 +491,9 @@ function AppShell() {
         onOpenSuiteTool={handleOpenSuiteTool}
         onOpenCircular={handleOpenCircular}
         onOpenGuide={handleOpenGuide}
+        activeSubdomainHost={
+          activeSubdomainId !== 'main' ? getSubdomainById(activeSubdomainId).host : undefined
+        }
       />
 
       <SubdomainNav
@@ -472,6 +518,7 @@ function AppShell() {
         onSelectSubdomain={handleSelectSubdomain}
         onOpenWorkspace={handleOpenWorkspace}
         onOpenLegal={handleOpenLegal}
+        onNavigatePath={navigateToPath}
       />
 
       <PdfPreviewModal siteLang={lang} />

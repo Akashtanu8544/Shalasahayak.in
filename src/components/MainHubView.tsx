@@ -9,15 +9,18 @@ import {
   FileSpreadsheet,
   Globe,
   Landmark,
+  Layers,
   ShieldCheck,
   Table2,
   TrendingUp,
   Wallet,
 } from 'lucide-react';
 import { CIRCULARS, GUIDES } from '../data/circularsAndGuides';
+import { getSuiteToolsBySubdomain, type UtilitySubdomainId } from '../data/employeeSuiteCatalog';
 import { formatDateLocalized, UI_COPY } from '../data/i18n';
 import { CALCULATORS, QUICK_PORTALS } from '../data/portalsAndTools';
 import { getSubdomainById, SUBDOMAINS } from '../data/subdomains';
+import { getClusterSpokesForPillar, PILLAR_TOPICS } from '../data/topicalMap';
 import type {
   CalculatorId,
   CircularItem,
@@ -31,14 +34,17 @@ import {
   getCalculatorHref,
   getCircularHref,
   getGuideHref,
+  getPillarHref,
   getSubdomainHref,
   getSuiteToolHref,
+  getTopicalMapHref,
   getWorkspaceHref,
   isPlainLeftClick,
 } from '../utils/routes';
 import { BRAND_LOGO_PATH } from '../utils/siteManifest';
 import { AdSlot } from './AdSlot';
 import { IconTile } from './IconTile';
+import { Card } from './ui/Card';
 
 interface MainHubViewProps {
   lang: Language;
@@ -48,9 +54,11 @@ interface MainHubViewProps {
   onOpenSuiteTool: (slug: string) => void;
   onOpenCircular: (item: CircularItem) => void;
   onOpenGuide: (item: GuideItem) => void;
+  onNavigatePath?: (href: string) => void;
 }
 
-const FILTER_DESKS: Array<'all' | SubdomainId> = ['all', 'peeo', 'teacher', 'exam', 'shivira', 'incharge', 'mdm'];
+const FILTER_DESKS: Array<'all' | SubdomainId> = ['all', 'peeo', 'office', 'teacher', 'exam', 'shivira', 'incharge', 'mdm'];
+const SUITE_CATEGORY_DESKS: UtilitySubdomainId[] = ['peeo', 'office', 'teacher', 'exam', 'shivira', 'tools', 'blogs'];
 
 export function MainHubView({
   lang,
@@ -60,6 +68,7 @@ export function MainHubView({
   onOpenSuiteTool,
   onOpenCircular,
   onOpenGuide,
+  onNavigatePath,
 }: MainHubViewProps) {
   const copy = UI_COPY[lang];
   const [contentFilter, setContentFilter] = useState<'all' | SubdomainId>('all');
@@ -412,6 +421,111 @@ export function MainHubView({
         </div>
       </section>
 
+      {/* 2b. Extracted 67 Utility Tools Organized by Subdomain Category Desk */}
+      <section aria-labelledby="categorized-suite-heading" className="mt-7">
+        <div className="mb-3.5 flex flex-wrap items-center justify-between gap-2">
+          <h2
+            id="categorized-suite-heading"
+            className="flex items-center gap-2 text-xs font-bold tracking-wide text-[var(--text-secondary)]"
+          >
+            <Layers className="h-3.5 w-3.5 text-[var(--accent-primary)]" aria-hidden="true" />
+            <span>
+              {lang === 'hi'
+                ? '67 यूटिलिटी टूल्स — उपयोगिता अनुसार श्रेणीबद्ध डेस्क'
+                : '67 Utility Tools — Organized by Role & Subdomain Desk'}
+            </span>
+          </h2>
+          <a
+            href={getWorkspaceHref('employee-suite')}
+            onClick={(e) => {
+              if (isPlainLeftClick(e)) {
+                e.preventDefault();
+                onOpenWorkspace('employee-suite');
+              }
+            }}
+            className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--accent-primary)] hover:underline"
+          >
+            <span>{lang === 'hi' ? 'संपूर्ण 67-टूल इंडेक्स देखें' : 'View Master 67-Tool Index'}</span>
+            <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
+          </a>
+        </div>
+
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+          {SUITE_CATEGORY_DESKS.map((deskId) => {
+            const desk = getSubdomainById(deskId);
+            const tools = getSuiteToolsBySubdomain(deskId);
+            return (
+              <Card key={deskId} variant="default" padding="md" className="flex flex-col">
+                <div className="flex items-start justify-between gap-2 border-b border-[var(--border-subtle)] pb-3">
+                  <div className="min-w-0">
+                    <a
+                      href={getSubdomainHref(deskId)}
+                      onClick={(e) => {
+                        if (isPlainLeftClick(e)) {
+                          e.preventDefault();
+                          onSelectSubdomain(deskId);
+                        }
+                      }}
+                      className="block truncate text-sm font-bold text-[var(--text-primary)] hover:text-[var(--accent-primary)]"
+                    >
+                      {desk.navLabel[lang]}
+                    </a>
+                    <p className="truncate font-mono-tabular text-[11px] text-[var(--text-muted)]">
+                      {desk.host}
+                    </p>
+                  </div>
+                  <span className="shrink-0 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2 py-0.5 font-mono-tabular text-[11px] font-bold text-[var(--accent-primary)]">
+                    {tools.length} {lang === 'hi' ? 'टूल्स' : tools.length === 1 ? 'tool' : 'tools'}
+                  </span>
+                </div>
+
+                <ul className="mt-2.5 flex-1 space-y-1.5">
+                  {tools.slice(0, 4).map((tool) => (
+                    <li key={tool.id}>
+                      <a
+                        href={getSuiteToolHref(tool.slug)}
+                        onClick={(e) => {
+                          if (isPlainLeftClick(e)) {
+                            e.preventDefault();
+                            onOpenSuiteTool(tool.slug);
+                          }
+                        }}
+                        className="group flex items-center justify-between gap-2 rounded-lg px-2 py-1 text-xs text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-subtle)] hover:text-[var(--accent-primary)]"
+                      >
+                        <span className="truncate font-medium">{tool.title[lang]}</span>
+                        <span className="shrink-0 font-mono-tabular text-[10px] text-[var(--text-muted)]">
+                          {tool.format}
+                        </span>
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+
+                <div className="mt-3 border-t border-[var(--border-subtle)] pt-2.5">
+                  <a
+                    href={getSubdomainHref(deskId)}
+                    onClick={(e) => {
+                      if (isPlainLeftClick(e)) {
+                        e.preventDefault();
+                        onSelectSubdomain(deskId);
+                      }
+                    }}
+                    className="inline-flex w-full items-center justify-between text-xs font-semibold text-[var(--accent-primary)] hover:underline"
+                  >
+                    <span>
+                      {lang === 'hi'
+                        ? `सभी ${tools.length} ${desk.navLabel.hi} टूल्स खोलें`
+                        : `Open all ${tools.length} ${desk.navLabel.en} tools`}
+                    </span>
+                    <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
+                  </a>
+                </div>
+              </Card>
+            );
+          })}
+        </div>
+      </section>
+
       {/* CLS-Safe AdSense Slot #1 */}
       <AdSlot slotId="shalasahayak-hub-mid-01" lang={lang} />
 
@@ -553,6 +667,109 @@ export function MainHubView({
               </div>
             </div>
           </div>
+        </div>
+      </section>
+
+      {/* 4. Topical Authority Pillars & Coverage Map (1-Click Depth to All 7 Pillars) */}
+      <section id="topical-pillars" aria-labelledby="topical-pillars-heading" className="mt-8">
+        <div className="mb-3.5 flex flex-wrap items-center justify-between gap-2">
+          <h2
+            id="topical-pillars-heading"
+            className="flex items-center gap-2 text-xs font-bold tracking-wide text-[var(--text-secondary)]"
+          >
+            <Layers className="h-3.5 w-3.5 text-[var(--accent-primary)]" aria-hidden="true" />
+            <span>
+              {lang === 'hi'
+                ? '7 प्रमुख विषय पिलर हब (Topical Authority Pillars)'
+                : '7 Rajasthan Education Pillar Hubs (Topical Authority Map)'}
+            </span>
+          </h2>
+          <a
+            href={getTopicalMapHref()}
+            onClick={(e) => {
+              if (onNavigatePath && isPlainLeftClick(e)) {
+                e.preventDefault();
+                onNavigatePath(getTopicalMapHref());
+              }
+            }}
+            className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--accent-primary)] hover:underline"
+          >
+            <span>
+              {lang === 'hi' ? 'संपूर्ण टॉपिकल मैप व कवरेज देखें' : 'View Full Topical Map & Coverage'}
+            </span>
+            <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
+          </a>
+        </div>
+
+        <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
+          {PILLAR_TOPICS.map((pillar) => {
+            const href = getPillarHref(pillar.slug);
+            const spokeCount = getClusterSpokesForPillar(pillar.slug).length;
+            return (
+              <Card key={pillar.slug} variant="interactive" padding="sm" className="flex flex-col">
+                <a
+                  href={href}
+                  onClick={(e) => {
+                    if (onNavigatePath && isPlainLeftClick(e)) {
+                      e.preventDefault();
+                      onNavigatePath(href);
+                    }
+                  }}
+                  className="group flex h-full flex-col justify-between"
+                >
+                  <div>
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-mono-tabular text-[10px] font-bold uppercase tracking-wider text-[var(--accent-heritage)]">
+                        {lang === 'hi' ? `पिलर ${pillar.number}` : `Pillar ${pillar.number}`}
+                      </span>
+                      <span className="font-mono-tabular text-[11px] font-semibold text-[var(--text-muted)]">
+                        {spokeCount} {lang === 'hi' ? 'क्लस्टर' : 'clusters'}
+                      </span>
+                    </div>
+                    <h3 className="mt-1.5 text-sm font-bold leading-snug text-[var(--text-primary)] group-hover:text-[var(--accent-primary)]">
+                      {pillar.shortTitle[lang]}
+                    </h3>
+                    <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-[var(--text-secondary)]">
+                      {pillar.heroSummary[lang]}
+                    </p>
+                  </div>
+                  <span className="mt-2.5 inline-flex items-center gap-1 text-xs font-semibold text-[var(--accent-primary)]">
+                    <span>{lang === 'hi' ? 'पिलर हब खोलें' : 'Explore Pillar'}</span>
+                    <ChevronRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
+                  </span>
+                </a>
+              </Card>
+            );
+          })}
+
+          <Card variant="muted" padding="sm" className="flex flex-col justify-between">
+            <div>
+              <span className="font-mono-tabular text-[10px] font-bold uppercase tracking-wider text-[var(--accent-primary)]">
+                {lang === 'hi' ? '100% कवरेज · 0 ऑर्फ़न' : '100% Coverage · 0 Orphans'}
+              </span>
+              <h3 className="mt-1.5 text-sm font-bold text-[var(--text-primary)]">
+                {lang === 'hi' ? 'संपूर्ण टॉपिकल मैप एवं AI इंडेक्स' : 'Full Topical Map & AI Index'}
+              </h3>
+              <p className="mt-1 text-xs leading-relaxed text-[var(--text-secondary)]">
+                {lang === 'hi'
+                  ? 'सभी पिलर, उप-समूह, आंतरिक लिंक कवरेज तथा Sitemap, Robots.txt व LLMs.txt एक स्थान पर।'
+                  : 'Inspect all 7 pillars, cluster coverage, internal link graph, Sitemap, Robots.txt, and LLMs.txt.'}
+              </p>
+            </div>
+            <a
+              href={getTopicalMapHref()}
+              onClick={(e) => {
+                if (onNavigatePath && isPlainLeftClick(e)) {
+                  e.preventDefault();
+                  onNavigatePath(getTopicalMapHref());
+                }
+              }}
+              className="mt-2.5 inline-flex items-center gap-1 text-xs font-bold text-[var(--accent-primary)] hover:underline"
+            >
+              <span>{lang === 'hi' ? 'टॉपिकल मैप खोलें' : 'Open Topical Map'}</span>
+              <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
+            </a>
+          </Card>
         </div>
       </section>
     </div>

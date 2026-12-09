@@ -2,11 +2,26 @@ import { CIRCULARS, GUIDES } from './circularsAndGuides';
 import { getSuiteSectionById, getSuiteToolBySlug, SUITE_TOOLS } from './employeeSuiteCatalog';
 import { CALCULATORS } from './portalsAndTools';
 import { getSubdomainById } from './subdomains';
-import type { BilingualText, CalculatorId, Language, LegalSectionId, SubdomainId, WorkspaceToolId } from '../types/portal';
+import {
+  getClusterSpokesForPillar,
+  getPillarBySlug,
+  PILLAR_TOPICS,
+} from './topicalMap';
+import type {
+  BilingualText,
+  CalculatorId,
+  Language,
+  LegalSectionId,
+  PillarSlug,
+  SubdomainId,
+  WorkspaceToolId,
+} from '../types/portal';
 import {
   getCalculatorHref,
+  getPillarHref,
   getSubdomainHref,
   getSuiteToolHref,
+  getTopicalMapHref,
   getWorkspaceHref,
   type AppRoute,
 } from '../utils/routes';
@@ -3438,6 +3453,218 @@ function buildSuiteToolContent(slug: string): PageRichContent {
   });
 }
 
+function buildPillarContent(slug: PillarSlug): PageRichContent {
+  const pillar = getPillarBySlug(slug);
+  const spokes = getClusterSpokesForPillar(slug);
+  const desk = getSubdomainById(pillar.primarySubdomain);
+  const adjacent = pillar.adjacentPillars.map(getPillarBySlug);
+
+  return {
+    seoTitle: pillar.seoTitle,
+    seoDescription: pillar.seoDescription,
+    schemaType: 'CollectionPage',
+    readMinutes: 6,
+    updatedISO: pillar.updatedISO,
+    blogHeadline: {
+      en: `${pillar.title.en} — Complete Topic Architecture & Official Workflow Guide`,
+      hi: `${pillar.title.hi} — संपूर्ण विषय संरचना एवं आधिकारिक प्रक्रिया गाइड`,
+    },
+    overviewParagraphs: {
+      en: [
+        pillar.heroSummary.en,
+        `This Pillar Hub organizes ${spokes.length} verified Rajasthan Education Department utilities, interactive workspaces, calculators, departmental circulars, and bilingual guides across ${pillar.subClusters.length} structured sub-clusters for ${pillar.targetAudience.en}.`,
+        `Key statutory authorities & frameworks covered: ${pillar.statutoryEntities.join(', ')}. Every cluster page links back to this pillar and laterally to sibling utilities for zero-friction departmental compliance.`,
+      ],
+      hi: [
+        pillar.heroSummary.hi,
+        `यह पिलर हब ${pillar.targetAudience.hi} के लिए ${pillar.subClusters.length} सुव्यवस्थित उप-समूहों में ${spokes.length} सत्यापित राजस्थान शिक्षा विभाग टूल्स, इंटरैक्टिव वर्कस्पेस, कैलकुलेटर, परिपत्र और हिंदी-अंग्रेज़ी गाइड एक स्थान पर जोड़ता है।`,
+        `शामिल प्रमुख वैधानिक नियम व पोर्टल: ${pillar.statutoryEntities.join(', ')}। प्रत्येक क्लस्टर पृष्ठ इस पिलर और संबंधित टूल्स से सीधे जुड़ा है।`,
+      ],
+    },
+    prerequisites: {
+      en: [
+        `Target users: ${pillar.targetAudience.en}.`,
+        `Primary workspace desk: ${desk.title.en} (${desk.host}).`,
+        'Keep employee Basic Pay / Level, School UDISE code, or ShalaDarpan CSV ready for instant local browser computation.',
+      ],
+      hi: [
+        `उपयोगकर्ता वर्ग: ${pillar.targetAudience.hi}।`,
+        `प्रमुख सबडोमेन डेस्क: ${desk.title.hi} (${desk.host})।`,
+        'त्वरित ब्राउज़र-आधारित गणना हेतु कार्मिक का मूल वेतन/लेवल, विद्यालय UDISE कोड या शाला दर्पण CSV तैयार रखें।',
+      ],
+    },
+    steps: pillar.subClusters.map((sub, idx) => {
+      const subSpokes = spokes.filter((s) => s.subClusterId === sub.id);
+      return {
+        heading: {
+          en: `Sub-Cluster ${idx + 1}: ${sub.title.en} (${subSpokes.length} resources)`,
+          hi: `उप-समूह ${idx + 1}: ${sub.title.hi} (${subSpokes.length} संसाधन)`,
+        },
+        body: {
+          en: `${sub.description.en} Includes direct access to ${subSpokes
+            .slice(0, 4)
+            .map((s) => s.title.en)
+            .join(', ')}${subSpokes.length > 4 ? ` and ${subSpokes.length - 4} more tools.` : '.'}`,
+          hi: `${sub.description.hi} इसमें ${subSpokes
+            .slice(0, 4)
+            .map((s) => s.title.hi)
+            .join(', ')}${subSpokes.length > 4 ? ` सहित ${subSpokes.length - 4} अन्य टूल्स शामिल हैं।` : ' शामिल हैं।'}`,
+        },
+      };
+    }),
+    rulesAndNotes: {
+      en: [
+        `All ${spokes.length} cluster pages under Pillar ${pillar.number} execute 100% locally inside your browser with zero server upload of school or employee data.`,
+        'Always verify final submissions against the latest Rajasthan Finance Department, Bikaner Directorate, or ShalaDarpan official circulars.',
+      ],
+      hi: [
+        `पिलर ${pillar.number} के अंतर्गत सभी ${spokes.length} क्लस्टर पृष्ठ 100% आपके ब्राउज़र में लोकल चलते हैं—कोई भी डेटा सर्वर पर अपलोड नहीं होता।`,
+        'अंतिम विभागीय प्रविष्टि से पूर्व नवीनतम राजस्थान वित्त विभाग, निदेशालय बीकानेर अथवा शाला दर्पण आदेशों से मिलान अवश्य करें।',
+      ],
+    },
+    faqs: pillar.faqs,
+    seedComments: [
+      {
+        id: `seed-pillar-${pillar.slug}`,
+        author: 'Rajendra Sharma',
+        role: { en: 'Principal / PEEO', hi: 'प्रधानाचार्य / पीईईओ' },
+        district: 'Jaipur',
+        category: 'feedback',
+        dateISO: pillar.updatedISO,
+        text: {
+          en: `Having all ${spokes.length} ${pillar.shortTitle.en} tools organized in one Pillar Hub saves substantial time during monthly inspections and bill verification.`,
+          hi: `${pillar.shortTitle.hi} के सभी ${spokes.length} टूल्स एक पिलर हब में मिलने से मासिक बिल सत्यापन व पीईईओ कार्यों में काफी समय बचता है।`,
+        },
+        helpful: 14,
+      },
+    ],
+    relatedLinks: [
+      {
+        label: { en: 'Full Topical Map & Coverage', hi: 'संपूर्ण टॉपिकल मैप व कवरेज' },
+        href: getTopicalMapHref(),
+        tag: { en: 'Topical Map', hi: 'टॉपिकल मैप' },
+      },
+      {
+        label: desk.title,
+        href: getSubdomainHref(desk.id),
+        tag: { en: desk.host.replace('.shalasahayak.in', '').toUpperCase(), hi: desk.navLabel.hi },
+      },
+      ...adjacent.map((adj) => ({
+        label: adj.shortTitle,
+        href: getPillarHref(adj.slug),
+        tag: { en: `Pillar ${adj.number}`, hi: `पिलर ${adj.number}` },
+      })),
+    ],
+  };
+}
+
+function buildTopicalMapContent(): PageRichContent {
+  const totalSpokes = PILLAR_TOPICS.reduce(
+    (sum, p) => sum + getClusterSpokesForPillar(p.slug).length,
+    0
+  );
+
+  return {
+    seoTitle: {
+      en: 'Topical Authority Map, 7 Pillars & Complete Route Coverage | ShalaSahayak.in',
+      hi: 'टॉपिकल अथॉरिटी मैप, 7 पिलर एवं संपूर्ण पोर्टल कवरेज | शाला सहायक',
+    },
+    seoDescription: {
+      en: `Explore ShalaSahayak.in's complete Pillar-Cluster topical map covering all 7 Rajasthan Education pillars, ${totalSpokes} cluster tools/guides, 0 orphan pages, and AI/crawler discovery files.`,
+      hi: `शाला सहायक का संपूर्ण पिलर-क्लस्टर टॉपिकल मैप देखें—7 प्रमुख राजस्थान शिक्षा पिलर, ${totalSpokes} क्लस्टर टूल्स व गाइड, 0 ऑर्फ़न पेज तथा Sitemap/LLMs.txt।`,
+    },
+    schemaType: 'CollectionPage',
+    readMinutes: 5,
+    updatedISO: '2026-04-25',
+    blogHeadline: {
+      en: 'ShalaSahayak.in Topical Authority Architecture: 7 Pillars, Cluster Spokes & Internal Link Graph',
+      hi: 'शाला सहायक टॉपिकल अथॉरिटी संरचना: 7 पिलर, क्लस्टर टूल्स व आंतरिक लिंक नेटवर्क',
+    },
+    overviewParagraphs: {
+      en: [
+        `ShalaSahayak.in organizes every Rajasthan government school administration tool, 7th & 8th CPC payroll calculator, IFMS 3.0 audit sheet, RBSE exam utility, Shivira Panchang calendar, and departmental guide into 7 authoritative Pillar Pages and ${totalSpokes} Cluster Spokes.`,
+        'Every cluster page maintains bidirectional internal links: upward to its parent Pillar Hub, laterally to 6 related sibling resources, and across adjacent Pillars—guaranteeing 100% topical coverage, zero orphan pages, and shallow crawl depth (≤ 2 clicks from the home hub).',
+      ],
+      hi: [
+        `शाला सहायक राजस्थान राजकीय विद्यालय प्रशासन, 7वां-8वां वेतन आयोग कैलकुलेटर, IFMS 3.0 ऑडिट, RBSE परीक्षा व्यवस्था, शिविरा पंचांग व विभागीय गाइड को 7 मुख्य पिलर पृष्ठों और ${totalSpokes} क्लस्टर संसाधनों में संगठित करता है।`,
+        'प्रत्येक पृष्ठ अपने पैरेंट पिलर और 6 संबंधित टूल्स से द्वि-दिशात्मक रूप से जुड़ा है—जिससे 100% टॉपिकल कवरेज और शून्य ऑर्फ़न पेज सुनिश्चित होते हैं।',
+      ],
+    },
+    prerequisites: {
+      en: [
+        'Use the Pillar cards above to jump directly to any Rajasthan Education topic cluster.',
+        'Search engines and AI assistants can inspect /sitemap.xml, /robots.txt, /llms.txt, /llms-full.txt, and /ai-catalog.json.',
+      ],
+      hi: [
+        'किसी भी राजस्थान शिक्षा विषय पर सीधे जाने के लिए ऊपर दिए गए पिलर कार्ड का उपयोग करें।',
+        'सर्च इंजन व AI डिस्कवरी हेतु /sitemap.xml, /robots.txt, /llms.txt, /llms-full.txt व /ai-catalog.json उपलब्ध हैं।',
+      ],
+    },
+    steps: PILLAR_TOPICS.map((pillar) => ({
+      heading: {
+        en: `Pillar ${pillar.number}: ${pillar.shortTitle.en}`,
+        hi: `पिलर ${pillar.number}: ${pillar.shortTitle.hi}`,
+      },
+      body: {
+        en: `${pillar.heroSummary.en} (${getClusterSpokesForPillar(pillar.slug).length} linked cluster pages).`,
+        hi: `${pillar.heroSummary.hi} (${getClusterSpokesForPillar(pillar.slug).length} जुड़े क्लस्टर पृष्ठ)।`,
+      },
+    })),
+    rulesAndNotes: {
+      en: [
+        'Every URL listed in the Topical Map is pre-rendered with unique canonical tags, bilingual hreflang, Open Graph metadata, and Schema.org JSON-LD.',
+        'Machine-readable AI discovery endpoints (/llms.txt, /llms-full.txt, /ai-catalog.json) stay automatically synchronized with the live portal catalog.',
+      ],
+      hi: [
+        'टॉपिकल मैप में सूचीबद्ध प्रत्येक URL में विशिष्ट कैनोनिकल टैग, द्विभाषी hreflang, Open Graph और Schema.org JSON-LD शामिल हैं।',
+        'AI डिस्कवरी फ़ाइलें (/llms.txt, /llms-full.txt, /ai-catalog.json) लाइव पोर्टल कैटलॉग के साथ स्वतः सिंक रहती हैं।',
+      ],
+    },
+    faqs: [
+      {
+        question: {
+          en: 'How are ShalaSahayak.in tools organized into Pillars and Clusters?',
+          hi: 'शाला सहायक के टूल्स पिलर और क्लस्टर में कैसे विभाजित हैं?',
+        },
+        answer: {
+          en: `All ${totalSpokes} desks, interactive workspaces, 67+ employee utilities, calculators, circulars, and guides are grouped into 7 core Rajasthan Education Pillars—Salary & Pay Matrix, PEEO Administration, IFMS/DDO Audit, RBSE Exams, Shivira Panchang, ShalaDarpan/UDISE Digital Tools, and Student Welfare/MDM/RSR Rules.`,
+          hi: `सभी ${totalSpokes} डेस्क, वर्कस्पेस, 67+ कर्मचारी टूल्स, कैलकुलेटर, परिपत्र व गाइड 7 मुख्य राजस्थान शिक्षा पिलर में विभाजित हैं—वेतन व पे-मैट्रिक्स, पीईईओ प्रशासन, IFMS/DDO ऑडिट, RBSE परीक्षा, शिविरा पंचांग, शाला दर्पण डिजिटल टूल्स और विद्यार्थी कल्याण/MDM/RSR नियम।`,
+        },
+      },
+      {
+        question: {
+          en: 'Does ShalaSahayak.in publish llms.txt and structured sitemaps for search engines and AI systems?',
+          hi: 'क्या शाला सहायक सर्च इंजन व AI के लिए llms.txt और संरचित साइटमैप उपलब्ध कराता है?',
+        },
+        answer: {
+          en: 'Yes. ShalaSahayak.in serves /sitemap.xml, /robots.txt, /rss.xml, /llms.txt, /llms-full.txt, and /ai-catalog.json directly at the site root.',
+          hi: 'हाँ। शाला सहायक रूट पर /sitemap.xml, /robots.txt, /rss.xml, /llms.txt, /llms-full.txt और /ai-catalog.json उपलब्ध कराता है।',
+        },
+      },
+    ],
+    seedComments: [
+      {
+        id: 'seed-topical-map',
+        author: 'Mahesh Choudhary',
+        role: { en: 'Senior Teacher & ICT Incharge', hi: 'वरिष्ठ अध्यापक एवं ICT प्रभारी' },
+        district: 'Sikar',
+        category: 'feedback',
+        dateISO: '2026-04-25',
+        text: {
+          en: 'The Topical Map makes it effortless to locate any Rajasthan school rule, DA arrear sheet, or ShalaDarpan tool within two clicks.',
+          hi: 'टॉपिकल मैप की मदद से कोई भी राजस्थान विद्यालय नियम, DA एरियर शीट या शाला दर्पण टूल दो क्लिक में मिल जाता है।',
+        },
+        helpful: 11,
+      },
+    ],
+    relatedLinks: PILLAR_TOPICS.map((p) => ({
+      label: p.shortTitle,
+      href: getPillarHref(p.slug),
+      tag: { en: `Pillar ${p.number}`, hi: `पिलर ${p.number}` },
+    })),
+  };
+}
+
 /**
  * Resolves full bilingual SEO metadata, FAQ items, step-by-step blog article,
  * seed community comments, and internal cross-links for ANY route in the app.
@@ -3458,6 +3685,10 @@ export function getPageRichContent(route: AppRoute): PageRichContent {
       return buildCircularContent(route.id);
     case 'guide':
       return buildGuideContent(route.slug);
+    case 'pillar':
+      return buildPillarContent(route.slug);
+    case 'topical-map':
+      return buildTopicalMapContent();
     case 'legal':
       return buildLegalContent(route.id);
   }
@@ -3466,6 +3697,31 @@ export function getPageRichContent(route: AppRoute): PageRichContent {
 export function getRouteBreadcrumb(route: AppRoute, lang: Language): Array<{ name: string; path: string }> {
   const home = { name: lang === 'hi' ? 'मुख्य केंद्र' : 'Main Hub', path: '/' };
   if (route.kind === 'hub') return [home];
+
+  if (route.kind === 'topical-map') {
+    return [
+      home,
+      {
+        name: lang === 'hi' ? 'टॉपिकल अथॉरिटी मैप' : 'Topical Authority Map',
+        path: getTopicalMapHref(),
+      },
+    ];
+  }
+
+  if (route.kind === 'pillar') {
+    const pillar = getPillarBySlug(route.slug);
+    return [
+      home,
+      {
+        name: lang === 'hi' ? 'टॉपिकल मैप' : 'Topical Map',
+        path: getTopicalMapHref(),
+      },
+      {
+        name: pillar.shortTitle[lang],
+        path: getPillarHref(pillar.slug),
+      },
+    ];
+  }
 
   if (route.kind === 'subdomain') {
     const desk = getSubdomainById(route.id);

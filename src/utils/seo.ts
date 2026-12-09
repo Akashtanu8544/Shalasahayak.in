@@ -8,6 +8,9 @@ export interface PageSeoMetadata {
   breadcrumb: Array<{ name: string; path: string }>;
   faqs?: Array<{ question: string; answer: string }>;
   howToSteps?: Array<{ name: string; text: string }>;
+  itemList?: Array<{ name: string; path: string; description?: string }>;
+  modifiedTime?: string;
+  articleSection?: string;
   schemaType?: 'WebApplication' | 'Article' | 'CollectionPage' | 'WebPage' | 'Dataset';
 }
 
@@ -29,9 +32,10 @@ function upsertJsonLd(id: string, payload: Record<string, unknown> | null): void
 }
 
 /**
- * Synchronizes <title>, meta description, canonical URL, OpenGraph, Twitter cards,
- * and Schema.org JSON-LD (BreadcrumbList, WebApplication/Article, HowTo, FAQPage)
- * for every individual .html page route.
+ * Synchronizes <title>, meta description, canonical URL, hreflang, full OpenGraph
+ * (including article:section / article:modified_time / og:locale / image dimensions),
+ * Twitter cards, and Schema.org JSON-LD (BreadcrumbList, Primary Page, ItemList,
+ * HowTo, and FAQPage) for every individual .html page route.
  */
 export function syncPageSeo(meta: PageSeoMetadata, lang: Language): void {
   document.title = meta.title;
@@ -55,16 +59,32 @@ export function syncPageSeo(meta: PageSeoMetadata, lang: Language): void {
       ? `${SITE_ORIGIN}${meta.path === '/' ? '/' : meta.path}`
       : meta.canonicalUrl;
   const logoUrl = `${SITE_ORIGIN}/assets/aistudio/images_ed79f2c5.jpeg`;
+  const ogType = meta.schemaType === 'Article' ? 'article' : 'website';
 
   setMeta('meta[name="description"]', meta.description);
   setMeta('meta[property="og:title"]', meta.title);
   setMeta('meta[property="og:description"]', meta.description);
   setMeta('meta[property="og:url"]', liveUrl);
-  setMeta('meta[property="og:type"]', meta.schemaType === 'Article' ? 'article' : 'website');
+  setMeta('meta[property="og:type"]', ogType);
+  setMeta('meta[property="og:locale"]', lang === 'hi' ? 'hi_IN' : 'en_IN');
+  setMeta('meta[property="og:locale:alternate"]', lang === 'hi' ? 'en_IN' : 'hi_IN');
   setMeta('meta[property="og:image"]', logoUrl);
+  setMeta('meta[property="og:image:type"]', 'image/jpeg');
+  setMeta('meta[property="og:image:width"]', '1200');
+  setMeta('meta[property="og:image:height"]', '630');
+  setMeta('meta[property="og:image:alt"]', meta.title);
+  if (meta.articleSection) {
+    setMeta('meta[property="article:section"]', meta.articleSection);
+  }
+  if (meta.modifiedTime) {
+    setMeta('meta[property="article:modified_time"]', `${meta.modifiedTime}T00:00:00+05:30`);
+  }
+
+  setMeta('meta[name="twitter:card"]', 'summary_large_image');
   setMeta('meta[name="twitter:title"]', meta.title);
   setMeta('meta[name="twitter:description"]', meta.description);
   setMeta('meta[name="twitter:image"]', logoUrl);
+  setMeta('meta[name="twitter:image:alt"]', meta.title);
 
   const canonicalEl = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
   if (canonicalEl) {
@@ -92,7 +112,7 @@ export function syncPageSeo(meta: PageSeoMetadata, lang: Language): void {
     })),
   });
 
-  // 2. Primary Page Schema (WebApplication / Article / CollectionPage)
+  // 2. Primary Page Schema (WebApplication / Article / CollectionPage / Dataset)
   if (meta.schemaType === 'WebApplication') {
     upsertJsonLd('ld-page-schema', {
       '@context': 'https://schema.org',
@@ -103,6 +123,7 @@ export function syncPageSeo(meta: PageSeoMetadata, lang: Language): void {
       operatingSystem: 'All',
       inLanguage: lang === 'hi' ? 'hi-IN' : 'en-IN',
       description: meta.description,
+      ...(meta.modifiedTime ? { dateModified: meta.modifiedTime } : {}),
       offers: {
         '@type': 'Offer',
         price: '0',
@@ -121,7 +142,10 @@ export function syncPageSeo(meta: PageSeoMetadata, lang: Language): void {
       headline: meta.title,
       description: meta.description,
       url: liveUrl,
+      image: logoUrl,
       inLanguage: lang === 'hi' ? 'hi-IN' : 'en-IN',
+      ...(meta.articleSection ? { articleSection: meta.articleSection } : {}),
+      ...(meta.modifiedTime ? { dateModified: meta.modifiedTime } : {}),
       author: {
         '@type': 'Organization',
         name: 'ShalaSahayak Editorial Desk',
@@ -130,6 +154,10 @@ export function syncPageSeo(meta: PageSeoMetadata, lang: Language): void {
         '@type': 'Organization',
         name: 'ShalaSahayak',
         url: SITE_ORIGIN,
+        logo: {
+          '@type': 'ImageObject',
+          url: logoUrl,
+        },
       },
     });
   } else if (meta.schemaType === 'Dataset') {
@@ -140,6 +168,7 @@ export function syncPageSeo(meta: PageSeoMetadata, lang: Language): void {
       description: meta.description,
       url: liveUrl,
       inLanguage: lang === 'hi' ? 'hi-IN' : 'en-IN',
+      ...(meta.modifiedTime ? { dateModified: meta.modifiedTime } : {}),
       license: 'https://creativecommons.org/licenses/by-nc/4.0/',
       creator: {
         '@type': 'Organization',
@@ -156,10 +185,35 @@ export function syncPageSeo(meta: PageSeoMetadata, lang: Language): void {
       description: meta.description,
       url: liveUrl,
       inLanguage: lang === 'hi' ? 'hi-IN' : 'en-IN',
+      ...(meta.modifiedTime ? { dateModified: meta.modifiedTime } : {}),
+      isPartOf: {
+        '@type': 'WebSite',
+        name: 'ShalaSahayak',
+        url: `${SITE_ORIGIN}/`,
+      },
     });
   }
 
-  // 3. FAQPage Schema JSON-LD
+  // 3. ItemList JSON-LD for Pillar Pages & Topical Authority Map
+  if (meta.itemList && meta.itemList.length > 0) {
+    upsertJsonLd('ld-itemlist', {
+      '@context': 'https://schema.org',
+      '@type': 'ItemList',
+      name: meta.title,
+      numberOfItems: meta.itemList.length,
+      itemListElement: meta.itemList.map((item, idx) => ({
+        '@type': 'ListItem',
+        position: idx + 1,
+        name: item.name,
+        url: `${SITE_ORIGIN}${item.path === '/' ? '/' : item.path}`,
+        ...(item.description ? { description: item.description } : {}),
+      })),
+    });
+  } else {
+    upsertJsonLd('ld-itemlist', null);
+  }
+
+  // 4. FAQPage Schema JSON-LD
   if (meta.faqs && meta.faqs.length > 0) {
     upsertJsonLd('ld-faq', {
       '@context': 'https://schema.org',
@@ -177,7 +231,7 @@ export function syncPageSeo(meta: PageSeoMetadata, lang: Language): void {
     upsertJsonLd('ld-faq', null);
   }
 
-  // 4. HowTo Schema JSON-LD for Step-by-Step Guide
+  // 5. HowTo Schema JSON-LD for Step-by-Step Guide
   if (meta.howToSteps && meta.howToSteps.length > 0) {
     upsertJsonLd('ld-howto', {
       '@context': 'https://schema.org',

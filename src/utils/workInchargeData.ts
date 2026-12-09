@@ -419,6 +419,7 @@ export const DEFAULT_SHIVIRA_CHARGES: WorkChargeItem[] = [
 ];
 
 export const WORK_INCHARGE_STORAGE_KEY = 'shalasahayak_work_incharge_v1';
+export const WORK_INCHARGE_SESSIONS_KEY = 'shalasahayak_work_incharge_sessions_v1';
 
 export interface PersistedWorkInchargeState {
   orderNo: string;
@@ -431,6 +432,193 @@ export interface PersistedWorkInchargeState {
   charges: WorkChargeItem[];
   manualStaff: StaffDirectoryItem[];
   allocations: WorkAllocationRow[];
+}
+
+export interface SavedWorkSession {
+  id: string;
+  label: string;
+  session: string;
+  schoolName: string;
+  savedAt: string;
+  chargeCount: number;
+  assignedCount: number;
+  data: PersistedWorkInchargeState;
+}
+
+export interface WorkInchargeJsonBackup {
+  app: 'ShalaSahayak.in';
+  module: 'work-incharge-maker';
+  version: 1;
+  exportedAt: string;
+  data: PersistedWorkInchargeState;
+}
+
+const VALID_CHARGE_CATEGORIES = new Set<ChargeCategoryId>([
+  'academic',
+  'portal',
+  'welfare',
+  'shivira',
+  'governance',
+  'custom',
+]);
+
+function normalizeCategory(val: unknown): ChargeCategoryId {
+  if (typeof val === 'string' && VALID_CHARGE_CATEGORIES.has(val as ChargeCategoryId)) {
+    return val as ChargeCategoryId;
+  }
+  return 'custom';
+}
+
+function normalizeMonths(val: unknown): number[] {
+  if (!Array.isArray(val)) return [];
+  return val
+    .map((m) => Number(m))
+    .filter((m) => Number.isInteger(m) && m >= 1 && m <= 12);
+}
+
+/**
+ * Validates and sanitizes an imported JSON backup (wrapped or direct PersistedWorkInchargeState).
+ */
+export function validateAndParseWorkInchargeJson(
+  rawText: string
+): { ok: true; state: PersistedWorkInchargeState } | { ok: false; error: string } {
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(rawText);
+  } catch {
+    return { ok: false, error: 'Invalid JSON syntax. Please choose a valid .json backup file.' };
+  }
+
+  if (!parsed || typeof parsed !== 'object') {
+    return { ok: false, error: 'JSON root must be an object.' };
+  }
+
+  const root = parsed as Record<string, unknown>;
+  const candidate =
+    root.data && typeof root.data === 'object'
+      ? (root.data as Record<string, unknown>)
+      : root;
+
+  if (!Array.isArray(candidate.allocations) && !Array.isArray(candidate.charges)) {
+    return {
+      ok: false,
+      error: 'File does not contain valid Work Incharge charges or allocations.',
+    };
+  }
+
+  const rawCharges = Array.isArray(candidate.charges) ? candidate.charges : DEFAULT_SHIVIRA_CHARGES;
+  const charges: WorkChargeItem[] = rawCharges
+    .filter((c): c is Record<string, unknown> => Boolean(c && typeof c === 'object'))
+    .map((c, idx) => ({
+      id: typeof c.id === 'string' && c.id.trim() ? c.id.trim() : `chg-imp-${idx + 1}`,
+      titleEn: String(c.titleEn ?? c.titleHi ?? `Charge ${idx + 1}`).trim(),
+      titleHi: String(c.titleHi ?? c.titleEn ?? `प्रभार ${idx + 1}`).trim(),
+      category: normalizeCategory(c.category),
+      shiviraScheduleEn: String(c.shiviraScheduleEn ?? '').trim(),
+      shiviraScheduleHi: String(c.shiviraScheduleHi ?? c.shiviraScheduleEn ?? '').trim(),
+      shiviraMonths: normalizeMonths(c.shiviraMonths),
+      dutiesEn: String(c.dutiesEn ?? '').trim(),
+      dutiesHi: String(c.dutiesHi ?? c.dutiesEn ?? '').trim(),
+      preferredPostHint: typeof c.preferredPostHint === 'string' ? c.preferredPostHint : undefined,
+      isCustom: Boolean(c.isCustom),
+    }));
+
+  const rawManualStaff = Array.isArray(candidate.manualStaff) ? candidate.manualStaff : [];
+  const manualStaff: StaffDirectoryItem[] = rawManualStaff
+    .filter((s): s is Record<string, unknown> => Boolean(s && typeof s === 'object' && String(s.name ?? '').trim()))
+    .map((s, idx) => ({
+      id: typeof s.id === 'string' && s.id.trim() ? s.id.trim() : `manual-imp-${idx + 1}`,
+      name: String(s.name).trim(),
+      post: String(s.post ?? 'Staff').trim(),
+      subject: String(s.subject ?? '').trim(),
+      empId: String(s.empId ?? '').trim(),
+      mobile: String(s.mobile ?? '').trim(),
+      source: 'manual',
+    }));
+
+  const rawAllocations = Array.isArray(candidate.allocations) ? candidate.allocations : [];
+  const allocations: WorkAllocationRow[] = rawAllocations
+    .filter((a): a is Record<string, unknown> => Boolean(a && typeof a === 'object'))
+    .map((a, idx) => ({
+      id: typeof a.id === 'string' && a.id.trim() ? a.id.trim() : `alloc-imp-${idx + 1}`,
+      chargeId: String(a.chargeId ?? `chg-imp-${idx + 1}`).trim(),
+      chargeTitleEn: String(a.chargeTitleEn ?? a.chargeTitleHi ?? `Charge ${idx + 1}`).trim(),
+      chargeTitleHi: String(a.chargeTitleHi ?? a.chargeTitleEn ?? `प्रभार ${idx + 1}`).trim(),
+      category: normalizeCategory(a.category),
+      shiviraScheduleEn: String(a.shiviraScheduleEn ?? '').trim(),
+      shiviraScheduleHi: String(a.shiviraScheduleHi ?? a.shiviraScheduleEn ?? '').trim(),
+      shiviraMonths: normalizeMonths(a.shiviraMonths),
+      dutiesEn: String(a.dutiesEn ?? '').trim(),
+      dutiesHi: String(a.dutiesHi ?? a.dutiesEn ?? '').trim(),
+      inchargeId: String(a.inchargeId ?? '').trim(),
+      inchargeName: String(a.inchargeName ?? '').trim(),
+      inchargePost: String(a.inchargePost ?? '').trim(),
+      coInchargeId: String(a.coInchargeId ?? '').trim(),
+      coInchargeName: String(a.coInchargeName ?? '').trim(),
+      coInchargePost: String(a.coInchargePost ?? '').trim(),
+      remarks: String(a.remarks ?? '').trim(),
+    }));
+
+  return {
+    ok: true,
+    state: {
+      orderNo: String(candidate.orderNo ?? 'GSSS/Work-Alloc/2026-27/01').trim(),
+      orderDate: String(candidate.orderDate ?? new Date().toISOString().slice(0, 10)).trim(),
+      schoolName: String(candidate.schoolName ?? '').trim(),
+      peeoName: String(candidate.peeoName ?? '').trim(),
+      udiseCode: String(candidate.udiseCode ?? '').trim(),
+      blockDistrict: String(candidate.blockDistrict ?? '').trim(),
+      session: String(candidate.session ?? '2026-27').trim(),
+      charges: charges.length > 0 ? charges : DEFAULT_SHIVIRA_CHARGES,
+      manualStaff,
+      allocations,
+    },
+  };
+}
+
+export function exportWorkInchargeJsonFile(state: PersistedWorkInchargeState): string {
+  const backup: WorkInchargeJsonBackup = {
+    app: 'ShalaSahayak.in',
+    module: 'work-incharge-maker',
+    version: 1,
+    exportedAt: new Date().toISOString(),
+    data: state,
+  };
+  const safeSession = (state.session || 'session').replace(/[^a-zA-Z0-9_-]+/g, '-');
+  const dateStamp = new Date().toISOString().slice(0, 10);
+  const fileName = `work-incharge-${safeSession}-${dateStamp}.json`;
+
+  const blob = new Blob([JSON.stringify(backup, null, 2)], {
+    type: 'application/json;charset=utf-8',
+  });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = fileName;
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  return fileName;
+}
+
+export function loadSavedWorkSessions(): SavedWorkSession[] {
+  try {
+    const raw = localStorage.getItem(WORK_INCHARGE_SESSIONS_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? (parsed as SavedWorkSession[]) : [];
+  } catch {
+    return [];
+  }
+}
+
+export function persistSavedWorkSessions(sessions: SavedWorkSession[]): void {
+  try {
+    localStorage.setItem(WORK_INCHARGE_SESSIONS_KEY, JSON.stringify(sessions));
+  } catch {
+    // ignore quota errors
+  }
 }
 
 export function buildMergedStaffList(

@@ -1,4 +1,4 @@
-import type { BilingualText, WorkspaceToolId } from '../types/portal';
+import type { BilingualText, SubdomainId, WorkspaceToolId } from '../types/portal';
 
 export type SuiteSectionId =
   | 'arrear'
@@ -1196,6 +1196,132 @@ export const SUITE_TOOLS: SuiteToolItem[] = [
     keywords: ['photo resizer', 'signature', '50kb', '20kb', 'sso', 'shala darpan', 'फ़ोटो रीसाइज़'],
   },
 ];
+
+export type UtilitySubdomainId = Exclude<SubdomainId, 'main'>;
+
+/**
+ * Explicit utility-based distribution of all 67 Employee & School Suite tools
+ * across ShalaSahayak's subdomain desks:
+ * - peeo (8): PEEO / Principal orders, increments & timetables
+ * - office (19): Office / DDO Excel/PDF/DOCX packs, Salary Audits & SNA
+ * - teacher (23): Teacher DA/Salary Arrears, Fixation, MACP, Slabs & Leave
+ * - exam (2): Exam Seating Arrangement & RAS Test Portal
+ * - shivira (1): Shivira Panchang 2026–27 Calendar
+ * - tools (3): Krutidev Converter, PDF Suite & Photo/Sign Resizer
+ * - blogs (11): Scheme & Rule Guides (OPS/NPS/UPS, RSR, PMFBY, Tax, etc.)
+ */
+export const SUITE_TOOL_SUBDOMAIN_MAP: Record<string, UtilitySubdomainId> = {
+  // PEEO / Principal (8)
+  'school-arrear-order-1': 'peeo',
+  'school-arrear-order-2': 'peeo',
+  'annual-increment-1-july': 'peeo',
+  'hra-sanction-order': 'peeo',
+  'pl-surrender-order': 'peeo',
+  'superannuation-relieving-order': 'peeo',
+  'school-timetable-1': 'peeo',
+  'school-timetable-2-adv': 'peeo',
+
+  // Office / DDO / Accounts & Audits (19)
+  'xlsx-da-60-63': 'office',
+  'xlsx-ga55-tax': 'office',
+  'xlsx-macp-fixation': 'office',
+  'xlsx-multimonth-surrender': 'office',
+  'pdf-pay-matrix-l1-l24': 'office',
+  'pdf-macp-checklist': 'office',
+  'pdf-statutory-slabs': 'office',
+  'docx-probation-confirmation': 'office',
+  'docx-ddo-orders-pack': 'office',
+  'docx-leave-option-noc': 'office',
+  'audit-ga55': 'office',
+  'audit-ifms-innersheet': 'office',
+  'audit-ifms-payslip': 'office',
+  'audit-rghs': 'office',
+  'audit-gpf': 'office',
+  'audit-gpf-probation': 'office',
+  'audit-si-march': 'office',
+  'audit-gis-gpa-april': 'office',
+  'school-sna-tracker': 'office',
+
+  // Teacher / Salary / Fixation / MACP / Slabs (23)
+  'da-60-63': 'teacher',
+  'da-58-60': 'teacher',
+  'da-50-63-master': 'teacher',
+  'salary-arrear-multimonth': 'teacher',
+  'general-da-arrear': 'teacher',
+  'surrender-arrear-pl': 'teacher',
+  'ga55-income-tax': 'teacher',
+  'probation-confirmation-fitting': 'teacher',
+  'macp-9-18-27': 'teacher',
+  'slab-rghs': 'teacher',
+  'slab-gpf': 'teacher',
+  'slab-gpf-probation': 'teacher',
+  'slab-si': 'teacher',
+  'slab-gis-gpa': 'teacher',
+  'pay-matrix-l1-l24': 'teacher',
+  'live-salary-calc': 'teacher',
+  'eighth-cpc-suite-calc': 'teacher',
+  'departments-posts-dir': 'teacher',
+  'probation-fixed-remuneration': 'teacher',
+  'slabs-deductions-summary': 'teacher',
+  'probation-gpf-guide': 'teacher',
+  'school-ga55-vetan': 'teacher',
+  'util-leave-ccl-calc': 'teacher',
+
+  // Exam (2)
+  'school-seating-gen': 'exam',
+  'util-ras-portal': 'exam',
+
+  // Shivira (1)
+  'shivira-panchang-2627': 'shivira',
+
+  // Digital Utility Tools (3)
+  'util-krutidev': 'tools',
+  'util-pdf-suite': 'tools',
+  'util-photo-sign-resizer': 'tools',
+
+  // Blogs & Scheme Guides (11)
+  'guide-ops-nps-ups': 'blogs',
+  'guide-pmfby': 'blogs',
+  'guide-rsr-1951': 'blogs',
+  'guide-raj-jobs': 'blogs',
+  'guide-ops-gpf-rules': 'blogs',
+  'guide-63-da-arrear': 'blogs',
+  'guide-probation-rules': 'blogs',
+  'guide-macp-rules': 'blogs',
+  'guide-rghs-opd-ipd': 'blogs',
+  'guide-income-tax-2627': 'blogs',
+  'guide-ifms-sd-compliance': 'blogs',
+};
+
+export function getSuiteToolSubdomain(tool: SuiteToolItem): UtilitySubdomainId {
+  return SUITE_TOOL_SUBDOMAIN_MAP[tool.id] ?? 'teacher';
+}
+
+export function getSuiteToolsBySubdomain(subdomainId: SubdomainId): SuiteToolItem[] {
+  if (subdomainId === 'main') return SUITE_TOOLS;
+  return SUITE_TOOLS.filter((t) => getSuiteToolSubdomain(t) === subdomainId);
+}
+
+export function getSuiteToolCountsBySubdomain(): Record<UtilitySubdomainId, number> {
+  const counts: Record<UtilitySubdomainId, number> = {
+    peeo: 0,
+    office: 0,
+    teacher: 0,
+    exam: 0,
+    shivira: 0,
+    tools: 0,
+    useful: 0,
+    incharge: 0,
+    mdm: 0,
+    blogs: 0,
+    videos: 0,
+  };
+  for (const tool of SUITE_TOOLS) {
+    const dest = getSuiteToolSubdomain(tool);
+    counts[dest] = (counts[dest] ?? 0) + 1;
+  }
+  return counts;
+}
 
 export function getSuiteToolBySlug(slug: string): SuiteToolItem | undefined {
   return SUITE_TOOLS.find((t) => t.slug === slug || t.id === slug);

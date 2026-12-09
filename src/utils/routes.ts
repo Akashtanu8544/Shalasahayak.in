@@ -1,8 +1,9 @@
 import { CIRCULARS, GUIDES } from '../data/circularsAndGuides';
-import { getSuiteToolBySlug } from '../data/employeeSuiteCatalog';
+import { getSuiteToolBySlug, getSuiteToolSubdomain } from '../data/employeeSuiteCatalog';
 import type {
   CalculatorId,
   LegalSectionId,
+  PillarSlug,
   SubdomainId,
   WorkspaceToolId,
 } from '../types/portal';
@@ -10,6 +11,8 @@ import type {
 export type AppRoute =
   | { kind: 'hub' }
   | { kind: 'subdomain'; id: Exclude<SubdomainId, 'main'> }
+  | { kind: 'pillar'; slug: PillarSlug }
+  | { kind: 'topical-map' }
   | { kind: 'workspace'; id: WorkspaceToolId }
   | { kind: 'suite-tool'; slug: string }
   | { kind: 'calculator'; id: CalculatorId }
@@ -17,9 +20,24 @@ export type AppRoute =
   | { kind: 'guide'; slug: string }
   | { kind: 'legal'; id: LegalSectionId };
 
+export const TOPICAL_MAP_PATH = '/topical-map.html';
+
+export const PILLAR_PARENT_SUBDOMAIN: Record<PillarSlug, Exclude<SubdomainId, 'main'>> = {
+  'rajasthan-7th-8th-cpc-salary-arrear': 'teacher',
+  'peeo-principal-school-administration': 'peeo',
+  'ifms-ddo-salary-audit-accounts': 'office',
+  'rbse-board-local-exam-management': 'exam',
+  'shivira-panchang-academic-calendar': 'shivira',
+  'shaladarpan-udise-digital-school-tools': 'tools',
+  'student-welfare-mdm-schemes-rsr-rules': 'mdm',
+};
+
+export const PILLAR_SLUGS = Object.keys(PILLAR_PARENT_SUBDOMAIN) as PillarSlug[];
+
 export const SUBDOMAIN_PATHS: Record<SubdomainId, string> = {
   main: '/',
   peeo: '/peeo-desk.html',
+  office: '/office-desk.html',
   teacher: '/teacher-desk.html',
   exam: '/exam-desk.html',
   shivira: '/shivira-calendar.html',
@@ -136,6 +154,14 @@ export function getGuideHref(slug: string): string {
   return `/guide/${slug}.html`;
 }
 
+export function getPillarHref(slug: PillarSlug): string {
+  return `/pillar/${slug}.html`;
+}
+
+export function getTopicalMapHref(): string {
+  return TOPICAL_MAP_PATH;
+}
+
 export function getLegalHref(id: LegalSectionId): string {
   return LEGAL_PATHS[id];
 }
@@ -146,6 +172,10 @@ export function getRoutePath(route: AppRoute): string {
       return '/';
     case 'subdomain':
       return SUBDOMAIN_PATHS[route.id];
+    case 'pillar':
+      return getPillarHref(route.slug);
+    case 'topical-map':
+      return TOPICAL_MAP_PATH;
     case 'workspace':
       return WORKSPACE_PATHS[route.id];
     case 'suite-tool':
@@ -167,6 +197,10 @@ export function getRouteKey(route: AppRoute): string {
       return 'hub';
     case 'subdomain':
       return `subdomain:${route.id}`;
+    case 'pillar':
+      return `pillar:${route.slug}`;
+    case 'topical-map':
+      return 'topical-map';
     case 'workspace':
       return `workspace:${route.id}`;
     case 'suite-tool':
@@ -185,21 +219,19 @@ export function getRouteKey(route: AppRoute): string {
 export function getParentSubdomainId(route: AppRoute): SubdomainId {
   switch (route.kind) {
     case 'hub':
+    case 'topical-map':
     case 'legal':
       return 'main';
     case 'subdomain':
       return route.id;
+    case 'pillar':
+      return PILLAR_PARENT_SUBDOMAIN[route.slug];
     case 'workspace':
       return WORKSPACE_PARENT_SUBDOMAIN[route.id];
     case 'suite-tool': {
       const tool = getSuiteToolBySlug(route.slug);
       if (!tool) return 'teacher';
-      if (tool.sectionId === 'shivira') return 'shivira';
-      if (tool.sectionId === 'blogs') return 'blogs';
-      if (tool.sectionId === 'orders' || tool.sectionId === 'increment') return 'peeo';
-      if (tool.sectionId === 'school') return 'peeo';
-      if (tool.sectionId === 'other') return 'useful';
-      return 'teacher';
+      return getSuiteToolSubdomain(tool);
     }
     case 'calculator':
       return CALCULATOR_PARENT_SUBDOMAIN[route.id];
@@ -273,6 +305,19 @@ export function parseLocationToRoute(pathname: string, search = ''): AppRoute {
     const slug = path.replace(/^\/utility\//, '').replace(/\.html$/, '');
     const found = getSuiteToolBySlug(slug);
     if (found) return { kind: 'suite-tool', slug: found.slug };
+  }
+
+  // 6c. Topical Authority Map (/topical-map.html)
+  if (path === TOPICAL_MAP_PATH || path === '/topical-map') {
+    return { kind: 'topical-map' };
+  }
+
+  // 6d. Pillar Pages (/pillar/:slug.html)
+  if (path.startsWith('/pillar/')) {
+    const slug = path.replace(/^\/pillar\//, '').replace(/\.html$/, '') as PillarSlug;
+    if (slug in PILLAR_PARENT_SUBDOMAIN) {
+      return { kind: 'pillar', slug };
+    }
   }
 
   // 7. Legacy ?desk= fallback

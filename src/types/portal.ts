@@ -9,6 +9,7 @@ export interface BilingualText {
 export type SubdomainId =
   | 'main'
   | 'peeo'
+  | 'office'
   | 'teacher'
   | 'exam'
   | 'shivira'
@@ -18,6 +19,15 @@ export type SubdomainId =
   | 'mdm'
   | 'blogs'
   | 'videos';
+
+export type PillarSlug =
+  | 'rajasthan-7th-8th-cpc-salary-arrear'
+  | 'peeo-principal-school-administration'
+  | 'ifms-ddo-salary-audit-accounts'
+  | 'rbse-board-local-exam-management'
+  | 'shivira-panchang-academic-calendar'
+  | 'shaladarpan-udise-digital-school-tools'
+  | 'student-welfare-mdm-schemes-rsr-rules';
 
 export type CalculatorId = 'mdm' | 'age-retirement' | 'salary' | 'exam-grade';
 

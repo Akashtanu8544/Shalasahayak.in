@@ -53,6 +53,16 @@ const SUGGESTED_QUERIES: Record<SubdomainId, BilingualText[]> = {
       hi: 'राजस्थान पीईईओ शाला दर्पण नवीनतम परिपत्र व निर्देश',
     },
   ],
+  office: [
+    {
+      en: 'Rajasthan IFMS 3.0 GA-55, RGHS, GPF & SI slab deduction latest Finance Dept order',
+      hi: 'राजस्थान IFMS 3.0 GA-55, RGHS, GPF व SI कटौती स्लैब वित्त विभाग नवीनतम आदेश',
+    },
+    {
+      en: 'Samagra Shiksha Rajasthan SNA composite school grant PFMS audit guidelines',
+      hi: 'समग्र शिक्षा राजस्थान SNA कम्पोज़िट स्कूल ग्रांट व ऑडिट दिशा-निर्देश',
+    },
+  ],
   teacher: [
     {
       en: 'Latest Rajasthan Government employee DA percentage & 8th Pay Commission update',

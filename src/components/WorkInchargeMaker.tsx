@@ -1,19 +1,23 @@
-import { useEffect, useMemo, useState, type FormEvent } from 'react';
+import { useEffect, useMemo, useRef, useState, type ChangeEvent, type FormEvent } from 'react';
 import {
   ArrowLeft,
   Briefcase,
   CalendarDays,
   Check,
   Database,
+  Download,
   FileDown,
   FileText,
+  FolderOpen,
   Pencil,
   Plus,
   Printer,
   RotateCcw,
+  Save,
   Search,
   Sparkles,
   Trash2,
+  Upload,
   UserPlus,
   Users,
   Wand2,
@@ -32,11 +36,16 @@ import {
   CHARGE_CATEGORIES,
   createAllocationFromCharge,
   DEFAULT_SHIVIRA_CHARGES,
+  exportWorkInchargeJsonFile,
   getCategoryLabel,
+  loadSavedWorkSessions,
+  persistSavedWorkSessions,
   SHIVIRA_MONTHS,
+  validateAndParseWorkInchargeJson,
   WORK_INCHARGE_STORAGE_KEY,
   type ChargeCategoryId,
   type PersistedWorkInchargeState,
+  type SavedWorkSession,
   type StaffDirectoryItem,
   type WorkAllocationRow,
   type WorkChargeItem,
@@ -191,11 +200,132 @@ export function WorkInchargeMaker({
   const [feedback, setFeedback] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
   const [exportingDocx, setExportingDocx] = useState(false);
 
+  // Local Saved Sessions & JSON Import/Export
+  const jsonInputRef = useRef<HTMLInputElement>(null);
+  const [savedSessions, setSavedSessions] = useState<SavedWorkSession[]>(() =>
+    loadSavedWorkSessions()
+  );
+  const [showSessionsPanel, setShowSessionsPanel] = useState(false);
+  const [snapshotLabel, setSnapshotLabel] = useState('');
+
   const showToast = (text: string, type: 'ok' | 'err' = 'ok') => {
     setFeedback({ type, text });
     setTimeout(() => {
       setFeedback((cur) => (cur?.text === text ? null : cur));
-    }, 3200);
+    }, 3600);
+  };
+
+  const getCurrentPersistedState = (): PersistedWorkInchargeState => ({
+    orderNo,
+    orderDate,
+    schoolName,
+    peeoName,
+    udiseCode,
+    blockDistrict,
+    session,
+    charges,
+    manualStaff,
+    allocations,
+  });
+
+  const applyPersistedState = (data: PersistedWorkInchargeState) => {
+    setOrderNo(data.orderNo);
+    setOrderDate(data.orderDate);
+    setSchoolName(data.schoolName);
+    setPeeoName(data.peeoName);
+    setUdiseCode(data.udiseCode);
+    setBlockDistrict(data.blockDistrict);
+    setSession(data.session);
+    setCharges(data.charges);
+    setManualStaff(data.manualStaff);
+    setAllocations(data.allocations);
+  };
+
+  const handleExportJson = () => {
+    const fileName = exportWorkInchargeJsonFile(getCurrentPersistedState());
+    showToast(
+      isHi
+        ? `JSON बैकअप सफलतापूर्वक डाउनलोड हुआ: ${fileName}`
+        : `Exported configuration JSON: ${fileName}`
+    );
+  };
+
+  const handleImportJsonChange = (e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      const text = typeof reader.result === 'string' ? reader.result : '';
+      const result = validateAndParseWorkInchargeJson(text);
+      if (!result.ok) {
+        showToast(
+          isHi
+            ? `JSON इम्पोर्ट त्रुटि: ${result.error}`
+            : `JSON import failed: ${result.error}`,
+          'err'
+        );
+        return;
+      }
+      applyPersistedState(result.state);
+      showToast(
+        isHi
+          ? `सत्र ${result.state.session} का कार्य विभाजन (${result.state.allocations.length} प्रभार) सफलतापूर्वक लोड हुआ।`
+          : `Imported session ${result.state.session} (${result.state.allocations.length} allocations) and saved locally.`
+      );
+    };
+    reader.onerror = () => {
+      showToast(
+        isHi ? 'फ़ाइल पढ़ने में त्रुटि हुई।' : 'Could not read the selected JSON file.',
+        'err'
+      );
+    };
+    reader.readAsText(file);
+  };
+
+  const handleSaveSessionSnapshot = (e: FormEvent) => {
+    e.preventDefault();
+    const state = getCurrentPersistedState();
+    const cleanLabel =
+      snapshotLabel.trim() ||
+      `${isHi ? 'सत्र' : 'Session'} ${state.session || '2026-27'}${state.schoolName ? ` — ${state.schoolName.slice(0, 28)}` : ''}`;
+    const assignedCount = state.allocations.filter((a) => a.inchargeName.trim().length > 0).length;
+    const newSnapshot: SavedWorkSession = {
+      id: `sess-${Date.now()}`,
+      label: cleanLabel,
+      session: state.session || '2026-27',
+      schoolName: state.schoolName,
+      savedAt: new Date().toISOString(),
+      chargeCount: state.allocations.length,
+      assignedCount,
+      data: state,
+    };
+    const next = [newSnapshot, ...savedSessions].slice(0, 20);
+    setSavedSessions(next);
+    persistSavedWorkSessions(next);
+    setSnapshotLabel('');
+    showToast(
+      isHi
+        ? `"${cleanLabel}" लोकल स्टोरेज में सुरक्षित किया गया।`
+        : `Saved "${cleanLabel}" locally for future sessions.`
+    );
+  };
+
+  const handleLoadSessionSnapshot = (snap: SavedWorkSession) => {
+    applyPersistedState(snap.data);
+    setShowSessionsPanel(false);
+    showToast(
+      isHi
+        ? `"${snap.label}" लोड किया गया (${snap.chargeCount} प्रभार)।`
+        : `Loaded "${snap.label}" (${snap.chargeCount} allocations).`
+    );
+  };
+
+  const handleDeleteSessionSnapshot = (snapId: string) => {
+    const next = savedSessions.filter((s) => s.id !== snapId);
+    setSavedSessions(next);
+    persistSavedWorkSessions(next);
+    showToast(isHi ? 'सुरक्षित सत्र हटाया गया।' : 'Removed saved local session.');
   };
 
   // --- QUICK ASSIGN FROM ALREADY ADDED CHARGES ---
@@ -938,6 +1068,14 @@ export function WorkInchargeMaker({
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
+            <input
+              ref={jsonInputRef}
+              type="file"
+              accept=".json,application/json"
+              onChange={handleImportJsonChange}
+              className="hidden"
+              aria-hidden="true"
+            />
             <button
               type="button"
               onClick={onOpenDataHub}
@@ -946,6 +1084,38 @@ export function WorkInchargeMaker({
               <Database className="h-4 w-4 text-[#f6c445]" />
               <span className="font-mono-tabular">
                 {isHi ? `स्टाफ़ डेटा (${dbEmployees.length})` : `Data Hub (${dbEmployees.length})`}
+              </span>
+            </button>
+            <button
+              type="button"
+              onClick={handleExportJson}
+              title={isHi ? 'वर्तमान सत्र को JSON फ़ाइल में सुरक्षित करें' : 'Export current staff work distribution to JSON'}
+              className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-xl bg-white/12 px-3 py-2 text-xs font-semibold text-white transition hover:bg-white/20"
+            >
+              <Download className="h-4 w-4 text-emerald-300" />
+              <span>{isHi ? 'JSON एक्सपोर्ट' : 'Export JSON'}</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => jsonInputRef.current?.click()}
+              title={isHi ? 'JSON बैकअप से कार्य विभाजन लोड करें' : 'Import work distribution from JSON file'}
+              className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-xl bg-white/12 px-3 py-2 text-xs font-semibold text-white transition hover:bg-white/20"
+            >
+              <Upload className="h-4 w-4 text-amber-300" />
+              <span>{isHi ? 'JSON इम्पोर्ट' : 'Import JSON'}</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setShowSessionsPanel((v) => !v)}
+              className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-xl px-3 py-2 text-xs font-semibold transition ${
+                showSessionsPanel
+                  ? 'bg-white text-slate-950'
+                  : 'bg-white/12 text-white hover:bg-white/20'
+              }`}
+            >
+              <FolderOpen className="h-4 w-4 text-sky-300" />
+              <span className="font-mono-tabular">
+                {isHi ? `सत्र (${savedSessions.length})` : `Sessions (${savedSessions.length})`}
               </span>
             </button>
             <button
@@ -1055,6 +1225,129 @@ export function WorkInchargeMaker({
           >
             <X className="h-3.5 w-3.5" />
           </button>
+        </div>
+      )}
+
+      {/* LOCAL SESSION SNAPSHOTS & JSON BACKUP DRAWER */}
+      {showSessionsPanel && (
+        <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5 dark:border-slate-800 dark:bg-slate-900">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3 dark:border-slate-800">
+            <div>
+              <h2 className="text-sm font-bold text-slate-900 dark:text-white">
+                {isHi
+                  ? 'लोकल सत्र प्रबंधक एवं JSON बैकअप (ब्राउज़र में सुरक्षित)'
+                  : 'Local Session Configurations & JSON Backup'}
+              </h2>
+              <p className="text-xs text-slate-500 dark:text-slate-400">
+                {isHi
+                  ? 'वर्तमान कार्य विभाजन को अलग-अलग सत्रों (जैसे 2025-26, 2026-27) के लिए स्थानीय रूप से सहेजें या JSON फ़ाइल में एक्सपोर्ट/इम्पोर्ट करें।'
+                  : 'Save named snapshots locally in your browser for different sessions (e.g. 2025-26, 2026-27) or export/import portable JSON files.'}
+              </p>
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={handleExportJson}
+                className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-900 transition hover:bg-emerald-100 dark:border-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-200"
+              >
+                <Download className="h-3.5 w-3.5" />
+                <span>{isHi ? 'JSON डाउनलोड' : 'Export JSON'}</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => jsonInputRef.current?.click()}
+                className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-800 transition hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+              >
+                <Upload className="h-3.5 w-3.5" />
+                <span>{isHi ? 'JSON अपलोड' : 'Import JSON'}</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setShowSessionsPanel(false)}
+                className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-slate-800"
+                aria-label="Close"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+          </div>
+
+          {/* Save Current Session Snapshot Form */}
+          <form onSubmit={handleSaveSessionSnapshot} className="mt-3 flex flex-wrap items-center gap-2">
+            <input
+              type="text"
+              value={snapshotLabel}
+              onChange={(e) => setSnapshotLabel(e.target.value)}
+              placeholder={
+                isHi
+                  ? `सत्र नाम लिखें (जैसे: सत्र ${session} — अंतिम आदेश)`
+                  : `Snapshot label (e.g. Session ${session} — Final Order)`
+              }
+              className="min-w-[220px] flex-1 rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900 focus:border-emerald-600 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+            />
+            <button
+              type="submit"
+              className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg bg-[#065F46] px-4 py-2 text-xs font-bold text-white transition hover:bg-[#064E3B]"
+            >
+              <Save className="h-3.5 w-3.5" />
+              <span>{isHi ? 'वर्तमान सत्र लोकल सेव करें' : 'Save Current Session Locally'}</span>
+            </button>
+          </form>
+
+          {/* Saved Local Sessions List */}
+          <div className="mt-4">
+            {savedSessions.length === 0 ? (
+              <p className="rounded-xl border border-dashed border-slate-200 px-4 py-4 text-center text-xs text-slate-500 dark:border-slate-800 dark:text-slate-400">
+                {isHi
+                  ? 'अभी कोई अतिरिक्त सत्र स्नैपशॉट सुरक्षित नहीं है। आपका सक्रिय कार्य अपने-आप लोकल स्टोरेज में सुरक्षित रहता है।'
+                  : 'No named session snapshots saved yet. Your active order is automatically persisted locally in this browser.'}
+              </p>
+            ) : (
+              <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
+                {savedSessions.map((snap) => (
+                  <div
+                    key={snap.id}
+                    className="flex items-start justify-between gap-2 rounded-xl border border-slate-200 bg-slate-50/70 p-3 dark:border-slate-800 dark:bg-slate-800/50"
+                  >
+                    <div className="min-w-0">
+                      <p className="truncate text-xs font-bold text-slate-900 dark:text-white">
+                        {snap.label}
+                      </p>
+                      <p className="mt-0.5 font-mono-tabular text-[11px] text-slate-500 dark:text-slate-400">
+                        {snap.session} · {snap.assignedCount}/{snap.chargeCount}{' '}
+                        {isHi ? 'आवंटित' : 'mapped'} · {snap.savedAt.slice(0, 10)}
+                      </p>
+                    </div>
+                    <div className="flex shrink-0 items-center gap-1">
+                      <button
+                        type="button"
+                        onClick={() => handleLoadSessionSnapshot(snap)}
+                        className="rounded-lg bg-emerald-700 px-2.5 py-1 text-[11px] font-bold text-white transition hover:bg-emerald-800"
+                      >
+                        {isHi ? 'लोड' : 'Load'}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => exportWorkInchargeJsonFile(snap.data)}
+                        title={isHi ? 'JSON एक्सपोर्ट' : 'Export JSON'}
+                        className="rounded-lg border border-slate-200 bg-white p-1 text-slate-600 hover:text-emerald-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300"
+                      >
+                        <Download className="h-3.5 w-3.5" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleDeleteSessionSnapshot(snap.id)}
+                        title={isHi ? 'हटाएं' : 'Delete'}
+                        className="rounded-lg border border-slate-200 bg-white p-1 text-slate-500 hover:text-rose-600 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-400"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
         </div>
       )}
 

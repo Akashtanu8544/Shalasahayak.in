@@ -6,6 +6,7 @@ import {
   Cpu,
   GraduationCap,
   Home,
+  Landmark,
   School,
   Utensils,
   Wrench,
@@ -28,6 +29,8 @@ function renderNavIcon(id: SubdomainId) {
       return <Home className={cls} aria-hidden="true" />;
     case 'peeo':
       return <School className={cls} aria-hidden="true" />;
+    case 'office':
+      return <Landmark className={cls} aria-hidden="true" />;
     case 'teacher':
       return <GraduationCap className={cls} aria-hidden="true" />;
     case 'exam':

@@ -8,20 +8,25 @@ import {
   FileDown,
   FileText,
   HelpCircle,
+  Layers,
   MessageSquarePlus,
+  Network,
   ShieldCheck,
   Sparkles,
 } from 'lucide-react';
 import { CIRCULARS, GUIDES } from '../data/circularsAndGuides';
 import { getPageRichContent } from '../data/pageSeoContent';
+import { getInternalLinkContextForRoute } from '../data/topicalMap';
 import type { BilingualText, Language, SubdomainId } from '../types/portal';
 import { exportTablePdf } from '../utils/pdfExport';
 import {
   getCircularHref,
   getGuideHref,
   getParentSubdomainId,
+  getPillarHref,
   getRouteKey,
   getRoutePath,
+  getTopicalMapHref,
   isPlainLeftClick,
   type AppRoute,
 } from '../utils/routes';
@@ -74,17 +79,18 @@ interface SuggestedReadingItem {
 }
 
 const RELATED_CATEGORIES: Record<SubdomainId, SubdomainId[]> = {
-  main: ['peeo', 'teacher', 'mdm', 'exam', 'incharge', 'shivira'],
-  peeo: ['teacher', 'mdm', 'incharge', 'shivira', 'exam'],
-  teacher: ['peeo', 'shivira', 'exam', 'mdm', 'incharge'],
+  main: ['peeo', 'office', 'teacher', 'mdm', 'exam', 'incharge', 'shivira'],
+  peeo: ['office', 'teacher', 'mdm', 'incharge', 'shivira', 'exam'],
+  office: ['peeo', 'teacher', 'tools', 'incharge', 'mdm', 'blogs'],
+  teacher: ['office', 'peeo', 'shivira', 'exam', 'mdm', 'incharge'],
   exam: ['shivira', 'teacher', 'peeo', 'incharge', 'mdm'],
   shivira: ['exam', 'peeo', 'teacher', 'incharge', 'mdm'],
-  tools: ['peeo', 'exam', 'incharge', 'teacher', 'mdm'],
-  useful: ['peeo', 'teacher', 'shivira', 'exam', 'mdm'],
-  incharge: ['peeo', 'mdm', 'exam', 'teacher', 'shivira'],
-  mdm: ['peeo', 'incharge', 'shivira', 'teacher', 'exam'],
-  blogs: ['peeo', 'teacher', 'exam', 'mdm', 'incharge', 'shivira'],
-  videos: ['peeo', 'teacher', 'exam', 'incharge', 'mdm', 'shivira'],
+  tools: ['office', 'peeo', 'exam', 'incharge', 'teacher', 'mdm'],
+  useful: ['peeo', 'office', 'teacher', 'shivira', 'exam', 'mdm'],
+  incharge: ['peeo', 'office', 'mdm', 'exam', 'teacher', 'shivira'],
+  mdm: ['peeo', 'office', 'incharge', 'shivira', 'teacher', 'exam'],
+  blogs: ['teacher', 'office', 'peeo', 'exam', 'mdm', 'incharge', 'shivira'],
+  videos: ['peeo', 'office', 'teacher', 'exam', 'incharge', 'mdm', 'shivira'],
 };
 
 function getSuggestedReadings(route: AppRoute): SuggestedReadingItem[] {
@@ -156,6 +162,7 @@ export function PageSeoContentSection({
   const pagePath = getRoutePath(route);
   const content = getPageRichContent(route);
   const suggestedReadings = useMemo(() => getSuggestedReadings(route), [route]);
+  const linkContext = useMemo(() => getInternalLinkContextForRoute(route, 6), [route]);
 
   // Lazy-load comments only when the section approaches the viewport
   const commentsAnchorRef = useRef<HTMLElement | null>(null);
@@ -273,6 +280,130 @@ export function PageSeoContentSection({
             </a>
           ))}
         </nav>
+      )}
+
+      {/* Bidirectional Pillar & Sibling Cluster Internal Links (Zero Orphan Architecture) */}
+      {route.kind !== 'hub' && route.kind !== 'topical-map' && (
+        <section
+          id="topic-cluster-links"
+          aria-labelledby="topic-cluster-heading"
+          className="mt-5 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 shadow-[var(--tile-shadow)] sm:p-6"
+        >
+          <div className="flex flex-col gap-3 border-b border-[var(--border-subtle)] pb-3.5 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex items-start gap-2.5">
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-700 dark:bg-emerald-950/70 dark:text-emerald-300">
+                <Network className="h-4 w-4" aria-hidden="true" />
+              </span>
+              <div>
+                <h2
+                  id="topic-cluster-heading"
+                  className="text-sm font-bold tracking-tight text-[var(--text-primary)] sm:text-base"
+                >
+                  {lang === 'hi'
+                    ? `विषय पिलर एवं संबंधित क्लस्टर लिंक — ${linkContext.pillar.shortTitle.hi}`
+                    : `Topic Pillar & Sibling Cluster Links — ${linkContext.pillar.shortTitle.en}`}
+                </h2>
+                <p className="text-xs text-[var(--text-muted)]">
+                  {lang === 'hi'
+                    ? 'पैरेंट पिलर हब, इसी विषय के 6 संबंधित टूल्स व संपूर्ण टॉपिकल मैप से सीधा जुड़ाव।'
+                    : 'Direct bidirectional links to the parent Pillar Hub, sibling cluster resources, and adjacent Rajasthan Education pillars.'}
+                </p>
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2">
+              {route.kind !== 'pillar' && (
+                <a
+                  href={linkContext.pillarHref}
+                  onClick={(e) => {
+                    if (isPlainLeftClick(e)) {
+                      e.preventDefault();
+                      onNavigatePath(linkContext.pillarHref);
+                    }
+                  }}
+                  className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-[var(--accent-primary)] px-3 text-xs font-semibold text-white transition-opacity hover:opacity-90 dark:text-slate-950"
+                >
+                  <Layers className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>
+                    {lang === 'hi'
+                      ? `पिलर ${linkContext.pillar.number} हब`
+                      : `Pillar ${linkContext.pillar.number} Hub`}
+                  </span>
+                </a>
+              )}
+              <a
+                href={getTopicalMapHref()}
+                onClick={(e) => {
+                  if (isPlainLeftClick(e)) {
+                    e.preventDefault();
+                    onNavigatePath(getTopicalMapHref());
+                  }
+                }}
+                className="inline-flex h-8 items-center gap-1 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 text-xs font-semibold text-[var(--text-primary)] transition-colors hover:border-[var(--accent-primary)] hover:text-[var(--accent-primary)]"
+              >
+                <span>{lang === 'hi' ? 'टॉपिकल मैप' : 'Topical Map'}</span>
+                <ArrowRight className="h-3 w-3" aria-hidden="true" />
+              </a>
+            </div>
+          </div>
+
+          {/* Sibling Cluster Spokes Grid */}
+          <div className="mt-4 grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
+            {linkContext.siblings.map((sib) => (
+              <a
+                key={sib.href}
+                href={sib.href}
+                onClick={(e) => {
+                  if (isPlainLeftClick(e)) {
+                    e.preventDefault();
+                    onNavigatePath(sib.href);
+                  }
+                }}
+                className="group flex items-center justify-between gap-2.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3.5 py-2.5 transition-colors hover:border-[var(--accent-primary)]"
+              >
+                <div className="min-w-0">
+                  <span className="block truncate text-xs font-semibold text-[var(--text-primary)] group-hover:text-[var(--accent-primary)]">
+                    {sib.title[lang]}
+                  </span>
+                  <span className="mt-0.5 block truncate text-[11px] text-[var(--text-muted)]">
+                    {sib.description[lang]}
+                  </span>
+                </div>
+                <span className="shrink-0 rounded border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-1.5 py-0.5 font-mono-tabular text-[10px] font-bold text-[var(--accent-heritage)]">
+                  {sib.badge}
+                </span>
+              </a>
+            ))}
+          </div>
+
+          {/* Adjacent Cross-Pillar Links */}
+          <div className="mt-3.5 flex flex-wrap items-center gap-2 border-t border-[var(--border-subtle)] pt-3 text-xs">
+            <span className="text-[11px] font-semibold text-[var(--text-muted)]">
+              {lang === 'hi' ? 'अन्य संबंधित पिलर:' : 'Adjacent Pillars:'}
+            </span>
+            {linkContext.adjacentPillars.map((adj) => {
+              const adjHref = getPillarHref(adj.slug);
+              return (
+                <a
+                  key={adj.slug}
+                  href={adjHref}
+                  onClick={(e) => {
+                    if (isPlainLeftClick(e)) {
+                      e.preventDefault();
+                      onNavigatePath(adjHref);
+                    }
+                  }}
+                  className="inline-flex items-center gap-1 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2.5 py-1 text-[11px] font-medium text-[var(--text-primary)] transition-colors hover:border-[var(--accent-primary)] hover:text-[var(--accent-primary)]"
+                >
+                  <span className="font-mono-tabular text-[10px] font-bold text-[var(--accent-primary)]">
+                    {adj.number}
+                  </span>
+                  <span>{adj.shortTitle[lang]}</span>
+                </a>
+              );
+            })}
+          </div>
+        </section>
       )}
 
       {/* 2. Dynamic Suggested Reading (3 Category-Matched Guides & Circulars) */}
