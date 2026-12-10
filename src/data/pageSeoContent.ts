@@ -3559,66 +3559,116 @@ function buildGuideContent(slug: string): PageRichContent {
 
 function buildLegalContent(id: LegalSectionId): PageRichContent {
   const titles: Record<LegalSectionId, BilingualText> = {
-    privacy: { en: 'Privacy Policy', hi: 'गोपनीयता नीति' },
-    terms: { en: 'Terms of Use', hi: 'उपयोग की शर्तें' },
+    about: { en: 'About ShalaSahayak & Editorial Policy', hi: 'शाला सहायक के बारे में एवं संपादकीय नीति' },
+    privacy: { en: 'Privacy Policy & AdSense Cookie Disclosure', hi: 'गोपनीयता नीति एवं कुकी प्रकटीकरण' },
+    terms: { en: 'Terms of Use & Reference Policy', hi: 'उपयोग की शर्तें एवं संदर्भ नीति' },
     disclaimer: { en: 'Unofficial & Independent Platform Disclaimer', hi: 'अनाधिकारिक एवं स्वतंत्र मंच अस्वीकरण' },
-    contact: { en: 'Contact Us & Corrections Desk', hi: 'संपर्क एवं सुधार सुझाव डेस्क' },
+    contact: { en: 'Contact Us & Editorial Corrections Desk', hi: 'संपर्क एवं संपादकीय सुधार डेस्क' },
+  };
+  const descriptions: Record<LegalSectionId, BilingualText> = {
+    about: {
+      en: 'Learn about ShalaSahayak.in, our Rajasthan Education editorial desk, verification standards against Finance Dept & Shivira orders, and zero-upload privacy.',
+      hi: 'ShalaSahayak.in, हमारे राजस्थान शिक्षा संपादकीय डेस्क, विभागीय सत्यापन प्रक्रिया और 100% ब्राउज़र-लोकल गोपनीयता मॉडल के बारे में जानें।',
+    },
+    privacy: {
+      en: 'ShalaSahayak.in Privacy Policy: 100% client-side browser processing, zero employee/student PII uploads, Google Analytics & Google AdSense cookie opt-out details.',
+      hi: 'ShalaSahayak.in गोपनीयता नीति: 100% ब्राउज़र-लोकल प्रोसेसिंग, Google Analytics व Google AdSense कुकीज़ और ऑप्ट-आउट विकल्पों की संपूर्ण जानकारी।',
+    },
+    terms: {
+      en: 'Terms of Use for ShalaSahayak.in covering Rajasthan teacher calculators, DA arrear sheets, PEEO PDF makers, educational fair use, and official portal verification.',
+      hi: 'ShalaSahayak.in उपयोग की शर्तें — राजस्थान शिक्षक कैलकुलेटर, DA एरियर शीट, पीईईओ PDF मेकर और विभागीय सत्यापन संबंधी नियम।',
+    },
+    disclaimer: {
+      en: 'Independent platform disclaimer: ShalaSahayak.in is not affiliated with the Government of Rajasthan, NIC, ShalaDarpan, or IFMS 3.0. Verify figures on official orders.',
+      hi: 'स्वतंत्र मंच अस्वीकरण: ShalaSahayak.in राजस्थान सरकार, NIC, शाला दर्पण या IFMS 3.0 से संबद्ध नहीं है। अंतिम प्रविष्टि आधिकारिक आदेशों से सत्यापित करें।',
+    },
+    contact: {
+      en: 'Contact ShalaSahayak.in editorial desk at support@shalasahayak.in to report Rajasthan DA/MDM rate updates, circular corrections, or request school utility tools.',
+      hi: 'राजस्थान DA/MDM दर अपडेट, परिपत्र सुधार या नए विद्यालय टूल अनुरोध हेतु support@shalasahayak.in पर शाला सहायक संपादकीय डेस्क से संपर्क करें।',
+    },
   };
   return buildContentFromSpec({
     title: titles[id],
-    seoDesc: {
-      en: `${titles[id].en} for ShalaSahayak (shalasahayak.in) — transparent local-first privacy, AdSense cookie disclosure, and Rajasthan Education reference terms.`,
-      hi: `शाला सहायक (shalasahayak.in) हेतु ${titles[id].hi} — पारदर्शी लोकल-फ़र्स्ट गोपनीयता, कुकी नीति और शैक्षणिक संदर्भ शर्तें।`,
-    },
+    seoDesc: descriptions[id],
     schemaType: 'WebPage',
-    departmentRef: { en: 'ShalaSahayak Trust & Compliance Policy', hi: 'शाला सहायक विश्वास एवं अनुपालन नीति' },
+    departmentRef: { en: 'ShalaSahayak Trust, Editorial & AdSense Compliance', hi: 'शाला सहायक विश्वास, संपादकीय एवं अनुपालन नीति' },
     overviewEn: [
-      'ShalaSahayak operates with full transparency for Rajasthan teachers, school heads, search engines, and advertising partners. All interactive calculators and local database parsing execute entirely inside the user’s browser with zero server-side collection of confidential staff or student spreadsheets.',
+      id === 'about'
+        ? 'ShalaSahayak (shalasahayak.in) is an independent bilingual (English and Hindi) educational technology and administrative utility platform built specifically for Rajasthan Government school teachers, Principals, PEEOs, DDOs, and state employees. Every calculator, pay fixation sheet, exam seating planner, and step-by-step guide is verified against published Rajasthan Finance Department rules, Directorate of Secondary Education (Bikaner) Shivira circulars, RBSE examination norms, and PM POSHAN guidelines.'
+        : 'ShalaSahayak operates with complete transparency for Rajasthan educators, search engines, and advertising partners including Google AdSense (ca-pub-9282190735069880). All interactive calculators, PDF/DOCX order generators, and local spreadsheet parsers execute 100% inside your browser with zero server-side collection of confidential staff or student records.',
     ],
     overviewHi: [
-      'शाला सहायक राजस्थान के शिक्षकों, संस्थाप्रधानों व उपयोगकर्ताओं के लिए पूर्ण पारदर्शिता के साथ संचालित होता है। सभी कैलकुलेटर व लोकल डेटा पार्सर पूर्णतः आपके ब्राउज़र में चलते हैं।',
+      id === 'about'
+        ? 'शाला सहायक (shalasahayak.in) राजस्थान के राजकीय विद्यालयों के शिक्षकों, प्रधानाचार्यों, पीईईओ, डीडीओ एवं राज्य कर्मचारियों के लिए निर्मित एक स्वतंत्र द्विभाषी (हिंदी व अंग्रेज़ी) शैक्षणिक उपयोगिता मंच है। सभी कैलकुलेटर व गाइड राजस्थान वित्त विभाग, शिक्षा निदेशालय (बीकानेर), आरबीएसई व पीएम पोषण निर्देशों के अनुसार सत्यापित किए जाते हैं।'
+        : 'शाला सहायक राजस्थान के शिक्षकों, संस्थाप्रधानों व उपयोगकर्ताओं के लिए पूर्ण पारदर्शिता के साथ संचालित होता है। सभी कैलकुलेटर, PDF मेकर व लोकल डेटा पार्सर पूर्णतः आपके ब्राउज़र में स्थानीय रूप से चलते हैं।',
     ],
-    prereqEn: ['No account or password is ever required to browse or use any page on shalasahayak.in.'],
-    prereqHi: ['shalasahayak.in के किसी भी पृष्ठ के उपयोग हेतु किसी खाते या पासवर्ड की आवश्यकता नहीं है।'],
+    prereqEn: [
+      'No registration, SSO ID, or ShalaDarpan password is ever requested on shalasahayak.in.',
+      'Users can manage or opt out of personalized Google AdSense cookies anytime via Google Ads Settings.',
+    ],
+    prereqHi: [
+      'shalasahayak.in पर कभी भी कोई खाता, SSO ID या शाला दर्पण पासवर्ड नहीं माँगा जाता।',
+      'उपयोगकर्ता Google विज्ञापन सेटिंग्स के माध्यम से कभी भी वैयक्तिकृत विज्ञापन कुकीज़ नियंत्रित कर सकते हैं।',
+    ],
     steps: [
       {
-        heading: { en: 'Local-Only Processing Guarantee', hi: 'लोकल-ओनली प्रोसेसिंग गारंटी' },
+        heading: { en: '100% Browser-Local Privacy Architecture', hi: '100% ब्राउज़र-लोकल गोपनीयता संरचना' },
         body: {
-          en: 'Uploaded Excel/CSV files stay strictly in your own browser localStorage and can be erased in one click anytime.',
-          hi: 'अपलोड की गई एक्सेल/CSV फाइलें केवल आपके ब्राउज़र के localStorage में रहती हैं और कभी भी एक क्लिक में हटाई जा सकती हैं।',
+          en: 'All salary calculations, Excel/CSV imports, and PDF/DOCX exports run locally on your device. Uploaded school spreadsheets stay in your browser localStorage and can be cleared in one click.',
+          hi: 'सभी वेतन गणनाएँ, एक्सेल/CSV आयात और PDF/DOCX निर्यात सीधे आपके उपकरण पर होते हैं और एक क्लिक में साफ़ किए जा सकते हैं।',
         },
       },
       {
-        heading: { en: 'Official Government Portal Links', hi: 'आधिकारिक सरकारी पोर्टल लिंक' },
+        heading: { en: 'Google AdSense & Analytics Cookie Transparency', hi: 'Google AdSense एवं Analytics कुकी पारदर्शिता' },
         body: {
-          en: 'External portal buttons direct you exclusively to official *.rajasthan.gov.in and *.gov.in domains.',
-          hi: 'बाहरी पोर्टल बटन आपको सीधे आधिकारिक *.rajasthan.gov.in एवं *.gov.in वेबसाइटों पर ले जाते हैं।',
+          en: 'Third-party vendors including Google use cookies to serve relevant ads and measure anonymized traffic. Visitors can opt out of personalized advertising at https://adssettings.google.com/ or https://www.aboutads.info/choices/.',
+          hi: 'Google सहित तृतीय-पक्ष भागीदार मानक विज्ञापन व विश्लेषण कुकीज़ का उपयोग कर सकते हैं। उपयोगकर्ता https://adssettings.google.com/ पर वैयक्तिकृत विज्ञापन बंद कर सकते हैं।',
+        },
+      },
+      {
+        heading: { en: 'Direct Links to Official Rajasthan Portals', hi: 'आधिकारिक राजस्थान पोर्टलों के सीधे लिंक' },
+        body: {
+          en: 'Official portal shortcuts route exclusively to authentic *.rajasthan.gov.in and *.gov.in government websites. Always confirm statutory submissions against original department orders.',
+          hi: 'पोर्टल शॉर्टकट सीधे वास्तविक *.rajasthan.gov.in व *.gov.in वेबसाइटों पर ले जाते हैं। अंतिम प्रविष्टि सदैव मूल विभागीय आदेश से मिलान करें।',
         },
       },
     ],
-    rulesEn: ['For editorial corrections or rate updates, email support@shalasahayak.in or leave a comment below.'],
-    rulesHi: ['संपादकीय सुधार या नई दरों के सुझाव हेतु support@shalasahayak.in पर लिखें या नीचे टिप्पणी करें।'],
+    rulesEn: [
+      'Editorial & Corrections Desk: support@shalasahayak.in (typical response within 24–48 working hours).',
+      'Verified ads.txt publisher entry is published at https://shalasahayak.in/ads.txt.',
+    ],
+    rulesHi: [
+      'संपादकीय एवं सुधार डेस्क: support@shalasahayak.in (सामान्यतः 24–48 कार्य घंटों में उत्तर)।',
+      'सत्यापित ads.txt प्रविष्टि https://shalasahayak.in/ads.txt पर प्रकाशित है।',
+    ],
     faqs: [
       {
         question: { en: 'Is shalasahayak.in an official Government of Rajasthan website?', hi: 'क्या shalasahayak.in राजस्थान सरकार की आधिकारिक वेबसाइट है?' },
         answer: {
-          en: 'No. ShalaSahayak is an independent educational utility and reference platform built to help teachers and school offices save time.',
-          hi: 'नहीं। शाला सहायक शिक्षकों व विद्यालय कार्यालयों की सहायता हेतु निर्मित एक स्वतंत्र शैक्षणिक उपयोगिता मंच है।',
+          en: 'No. ShalaSahayak is an independent educational utility and reference portal built to help Rajasthan teachers, Principals, PEEOs, and DDOs save administrative time.',
+          hi: 'नहीं। शाला सहायक राजस्थान के शिक्षकों, संस्थाप्रधानों व पीईईओ कार्यालयों की सहायता हेतु निर्मित एक स्वतंत्र शैक्षणिक उपयोगिता मंच है।',
         },
       },
       {
-        question: { en: 'How are cookies used on ShalaSahayak?', hi: 'शाला सहायक पर कुकीज़ का उपयोग कैसे होता है?' },
+        question: { en: 'How does Google AdSense use cookies on ShalaSahayak?', hi: 'शाला सहायक पर Google AdSense कुकीज़ का उपयोग कैसे करता है?' },
         answer: {
-          en: 'Your language (EN/HI), theme (Light/Dark), and optional Local Data Hub records are stored locally in your browser. Third-party ad networks like Google AdSense may use standard advertising cookies in compliance with Google policies.',
-          hi: 'आपकी भाषा, थीम व लोकल डेटाबेस आपके ब्राउज़र में सहेजा जाता है। Google AdSense जैसे विज्ञापन भागीदार अपनी नीति के अनुसार मानक कुकीज़ उपयोग कर सकते हैं।',
+          en: 'Google, as a third-party vendor, uses advertising cookies to serve ads based on prior visits to shalasahayak.in or other websites. You can opt out of personalized advertising anytime through Google Ads Settings (adssettings.google.com).',
+          hi: 'तृतीय-पक्ष विक्रेता के रूप में Google विज्ञापन कुकीज़ का उपयोग कर सकता है। आप कभी भी Google विज्ञापन सेटिंग्स (adssettings.google.com) में जाकर वैयक्तिकृत विज्ञापन बंद कर सकते हैं।',
+        },
+      },
+      {
+        question: { en: 'Does ShalaSahayak store my school Excel files or employee data on any server?', hi: 'क्या शाला सहायक मेरी विद्यालय एक्सेल फ़ाइल या कर्मचारी डेटा किसी सर्वर पर सहेजता है?' },
+        answer: {
+          en: 'Never. All calculators, Local Data Hub CSV/Excel imports, and PDF/DOCX exports run 100% locally inside your browser with zero external PII upload.',
+          hi: 'कभी नहीं। सभी कैलकुलेटर, लोकल डेटाबेस आयात और PDF/DOCX निर्माण पूर्णतः आपके ब्राउज़र में स्थानीय रूप से चलते हैं।',
         },
       },
     ],
     related: [
+      { label: { en: 'About ShalaSahayak', hi: 'हमारे बारे में' }, href: getLegalHref('about'), tag: { en: 'Trust', hi: 'परिचय' } },
+      { label: { en: 'Privacy Policy', hi: 'गोपनीयता नीति' }, href: getLegalHref('privacy'), tag: { en: 'Policy', hi: 'नीति' } },
+      { label: { en: 'Contact Editorial Desk', hi: 'संपर्क डेस्क' }, href: getLegalHref('contact'), tag: { en: 'Support', hi: 'संपर्क' } },
       { label: { en: 'Main Hub Home', hi: 'मुख्य केंद्र' }, href: '/', tag: { en: 'Hub', hi: 'मुख्य' } },
-      { label: { en: 'Local Data Hub & Parser', hi: 'लोकल डेटाबेस हब' }, href: getWorkspaceHref('data-hub'), tag: { en: 'Data', hi: 'डेटा' } },
-      { label: { en: '8th Pay Calculator', hi: '8वां वेतन कैलकुलेटर' }, href: getWorkspaceHref('eighth-cpc'), tag: { en: 'Teacher', hi: 'शिक्षक' } },
-      { label: { en: 'Helping Blogs', hi: 'सहायक ब्लॉग' }, href: getWorkspaceHref('blogs-hub'), tag: { en: 'Blogs', hi: 'ब्लॉग' } },
     ],
   });
 }

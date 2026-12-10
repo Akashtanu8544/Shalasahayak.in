@@ -64,8 +64,8 @@ function buildHomeGraphSchema(): Record<string, unknown> {
         description:
           'Independent bilingual Rajasthan Education Department utility portal providing 100% browser-side 7th/8th CPC salary, DA arrear (60%–63%), IFMS 3.0, ShalaDarpan, RBSE exam, Shivira, and MDM calculators and official formats.',
         url: `${SITE_ORIGIN}/`,
-        publishingPrinciples: `${SITE_ORIGIN}/legal/disclaimer`,
-        correctionsPolicy: `${SITE_ORIGIN}/legal/contact`,
+        publishingPrinciples: `${SITE_ORIGIN}/disclaimer`,
+        correctionsPolicy: `${SITE_ORIGIN}/contact-us`,
         knowsLanguage: ['en-IN', 'hi-IN'],
         logo: {
           '@type': 'ImageObject',
@@ -84,7 +84,7 @@ function buildHomeGraphSchema(): Record<string, unknown> {
         contactPoint: {
           '@type': 'ContactPoint',
           contactType: 'editorial support',
-          email: 'help@shalasahayak.in',
+          email: 'support@shalasahayak.in',
           availableLanguage: ['English', 'Hindi'],
         },
         knowsAbout: [

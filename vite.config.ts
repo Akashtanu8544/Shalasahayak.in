@@ -26,6 +26,7 @@ import {
   DEFAULT_SITE_ORIGIN,
   INDEXNOW_HOSTED_KEYS,
   OG_IMAGE_PATH,
+  buildAdsTxt,
   buildAiCatalogJson,
   buildLlmsFullTxt,
   buildLlmsTxt,
@@ -233,6 +234,7 @@ function buildPrerenderedRootHtml(
     '</main>',
     '<footer style="margin-top:2rem;border-top:1px solid #d1d5db;padding-top:1rem;font-size:0.85rem;">',
     `<p>ShalaSahayak.in — Independent bilingual utility portal for Rajasthan Government school teachers, Principals, PEEOs, and DDOs. ` +
+      `<a href="${escapeHtml(getLegalHref('about'))}">About Us</a> · ` +
       `<a href="${escapeHtml(getLegalHref('privacy'))}">Privacy Policy</a> · ` +
       `<a href="${escapeHtml(getLegalHref('terms'))}">Terms of Use</a> · ` +
       `<a href="${escapeHtml(getLegalHref('disclaimer'))}">Disclaimer</a> · ` +
@@ -569,6 +571,10 @@ function buildStatic404Html(templateHtml: string): string {
     '<meta name="bingbot" content="noindex, nofollow" />',
   );
   html = html.replace(
+    /\s*<script[^>]*pagead2\.googlesyndication\.com\/pagead\/js\/adsbygoogle\.js[\s\S]*?<\/script>/i,
+    '',
+  );
+  html = html.replace(
     /\s*<script type="application\/ld\+json" id="ld-graph">[\s\S]*?<\/script>/i,
     '',
   );
@@ -676,6 +682,15 @@ function handleDiscoveryEndpoint(
       res,
       'text/plain; charset=utf-8',
       buildLlmsFullTxt(SITE_ORIGIN),
+    );
+    return true;
+  }
+  if (pathname === '/ads.txt') {
+    sendDiscoveryResponse(
+      req.method,
+      res,
+      'text/plain; charset=utf-8',
+      buildAdsTxt(),
     );
     return true;
   }
@@ -796,6 +811,7 @@ function shalasahayakStaticHtmlPlugin(): Plugin {
         'sitemap.xml': buildSitemapXml(SITE_ORIGIN),
         'sitemap_index.xml': buildSitemapIndexXml(SITE_ORIGIN),
         'robots.txt': buildRobotsTxt(SITE_ORIGIN),
+        'ads.txt': buildAdsTxt(),
         'rss.xml': buildRssXml(SITE_ORIGIN),
         'llms.txt': buildLlmsTxt(SITE_ORIGIN),
         'llms-full.txt': buildLlmsFullTxt(SITE_ORIGIN),

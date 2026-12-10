@@ -1,4 +1,5 @@
 import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
+import { CookieConsentBanner } from './components/CookieConsentBanner';
 import { Footer, Header } from './components/layout';
 import { MainHubView } from './components/MainHubView';
 import { PageSeoContentSection } from './components/PageSeoContentSection';
@@ -783,6 +784,7 @@ function AppShell() {
       />
 
       <PdfPreviewModal siteLang={lang} />
+      <CookieConsentBanner lang={lang} onOpenLegal={handleOpenLegal} />
     </div>
   );
 }

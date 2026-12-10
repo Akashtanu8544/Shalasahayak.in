@@ -10,6 +10,12 @@
     </script>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="google-adsense-account" content="ca-pub-9282190735069880" />
+    <script
+      async
+      src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9282190735069880"
+      crossorigin="anonymous"
+    ></script>
     <title>ShalaSahayak — Rajasthan Teacher, IFMS &amp; ShalaDarpan Tools</title>
     <meta
       name="description"
@@ -78,8 +84,8 @@
             "alternateName": "शाला सहायक",
             "description": "Independent bilingual Rajasthan Education Department utility portal providing 100% browser-side 7th/8th CPC salary, DA arrear (60%–63%), IFMS 3.0, ShalaDarpan, RBSE exam, Shivira, and MDM calculators and official formats.",
             "url": "https://shalasahayak.in/",
-            "publishingPrinciples": "https://shalasahayak.in/legal/disclaimer",
-            "correctionsPolicy": "https://shalasahayak.in/legal/contact",
+            "publishingPrinciples": "https://shalasahayak.in/disclaimer",
+            "correctionsPolicy": "https://shalasahayak.in/contact-us",
             "knowsLanguage": ["en-IN", "hi-IN"],
             "logo": {
               "@type": "ImageObject",
@@ -98,7 +104,7 @@
             "contactPoint": {
               "@type": "ContactPoint",
               "contactType": "editorial support",
-              "email": "help@shalasahayak.in",
+              "email": "support@shalasahayak.in",
               "availableLanguage": ["English", "Hindi"]
             },
             "knowsAbout": [
@@ -147,10 +153,26 @@
       }
     </script>
 
-    <!-- Prevent light/dark flash on initial load -->
+    <!-- Prevent light/dark flash on initial load & isolate third-party browser-extension script errors -->
     <script>
       (function () {
         try {
+          window.addEventListener(
+            'error',
+            function (e) {
+              var src = (e && e.filename) || '';
+              var stack = (e && e.error && e.error.stack) || '';
+              if (
+                src.indexOf('chrome-extension://') === 0 ||
+                src.indexOf('moz-extension://') === 0 ||
+                (stack.indexOf('chrome-extension://') !== -1 && src === '')
+              ) {
+                e.preventDefault();
+                e.stopImmediatePropagation();
+              }
+            },
+            true
+          );
           var saved = localStorage.getItem('shalasahayak_theme');
           var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
           if (saved === 'dark' || (!saved && prefersDark)) {

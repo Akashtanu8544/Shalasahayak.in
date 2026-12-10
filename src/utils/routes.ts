@@ -144,6 +144,7 @@ export const CALCULATOR_PARENT_SUBDOMAIN: Record<CalculatorId, SubdomainId> = {
 };
 
 export const LEGAL_PATHS: Record<LegalSectionId, string> = {
+  about: '/about-us',
   privacy: '/privacy-policy',
   terms: '/terms-of-use',
   disclaimer: '/disclaimer',

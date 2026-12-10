@@ -1166,6 +1166,7 @@ export function computeTopicalCoverage(allContentPaths: string[]): TopicalCovera
     '/',
     '/topical-map',
     '/cluster-map',
+    '/about-us',
     '/privacy-policy',
     '/terms-of-use',
     '/disclaimer',

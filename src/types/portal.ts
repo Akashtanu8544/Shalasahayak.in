@@ -69,7 +69,7 @@ export type WorkspaceToolId =
   | 'service-forms-kit'
   | 'mdm-shaladarpan-hub';
 
-export type LegalSectionId = 'privacy' | 'terms' | 'contact' | 'disclaimer';
+export type LegalSectionId = 'about' | 'privacy' | 'terms' | 'contact' | 'disclaimer';
 
 export type TileTone = 'emerald' | 'sky' | 'amber' | 'indigo' | 'rose' | 'teal' | 'orange';
 

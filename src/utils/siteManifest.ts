@@ -16,16 +16,28 @@ import {
   PILLAR_SLUGS,
   SUBDOMAIN_PATHS,
   WORKSPACE_PATHS,
+  getCalculatorHref,
   getClusterMapHref,
+  getLegalHref,
   getPillarHref,
   getRoutePath,
   getTopicalMapHref,
+  getWorkspaceHref,
   type AppRoute,
 } from './routes';
 
 export const DEFAULT_SITE_ORIGIN = 'https://shalasahayak.in';
 export const BRAND_LOGO_PATH = '/assets/aistudio/images_ed79f2c5.jpeg';
 export const OG_IMAGE_PATH = '/assets/og-shalasahayak-1200x630.jpg';
+export const ADSENSE_CLIENT_ID = 'ca-pub-9282190735069880';
+export const ADSENSE_PUBLISHER_ID = 'pub-9282190735069880';
+
+/**
+ * Generates standard IAB Tech Lab ads.txt for Google AdSense publisher verification.
+ */
+export function buildAdsTxt(): string {
+  return `google.com, ${ADSENSE_PUBLISHER_ID}, DIRECT, f08c47fec0942fa0\n`;
+}
 
 export function escapeXml(value: string): string {
   return value
@@ -231,8 +243,14 @@ export function buildRobotsTxt(origin = DEFAULT_SITE_ORIGIN): string {
     'Allow: /',
     'Disallow: /api/',
     '',
-    '# Traditional Search Engines',
+    '# Traditional Search & AdSense Verification Crawlers',
     'User-agent: Googlebot',
+    'Allow: /',
+    '',
+    'User-agent: Mediapartners-Google',
+    'Allow: /',
+    '',
+    'User-agent: AdsBot-Google',
     'Allow: /',
     '',
     'User-agent: Bingbot',
@@ -429,7 +447,7 @@ const VERIFIED_RAJASTHAN_FACTS: VerifiedQuickAnswer[] = [
     answer:
       'Select your 7th CPC Pay Level (L-10 for 3rd Grade Teacher, L-11 for 2nd Grade Senior Teacher, L-12 for School Lecturer) and current Basic Pay, then apply projected fitment factors (1.92x to 2.86x) with applicable HRA (9% or 18%) and DA reset modeling.',
     authority: 'Rajasthan Civil Services (Revised Pay) Framework',
-    routePath: '/8th-pay-commission-calculator',
+    routePath: getWorkspaceHref('eighth-cpc'),
   },
   {
     id: 'hra-rajasthan',
@@ -438,7 +456,7 @@ const VERIFIED_RAJASTHAN_FACTS: VerifiedQuickAnswer[] = [
     answer:
       'Rajasthan Government employees receive 18% HRA in Y-class cities (Jaipur, Jodhpur, Kota, Bikaner, Ajmer) and 9% HRA in all other Z-class towns and rural postings, calculated on Basic Pay in the applicable Pay Matrix cell.',
     authority: 'Finance Department Rajasthan HRA Rules',
-    routePath: '/calculator/salary-7th-cpc',
+    routePath: getCalculatorHref('salary'),
   },
   {
     id: 'ifms-salary-slip',
@@ -447,7 +465,7 @@ const VERIFIED_RAJASTHAN_FACTS: VerifiedQuickAnswer[] = [
     answer:
       'Sign in via Rajasthan SSO (sso.rajasthan.gov.in), open IFMS 3.0 ESS (Employee Self Service), navigate to Employee Corner > Salary Slip or GA-55 Annual Statement, select the financial year/month, and verify Basic Pay, DA, HRA, RGHS, SI, and GPF deductions against Finance Department slabs.',
     authority: 'Treasury & Accounts Department, IFMS 3.0 Rajasthan',
-    routePath: '/da-orders-ifms-guide',
+    routePath: getWorkspaceHref('da-orders-ifms'),
   },
   {
     id: 'macp-9-18-27',
@@ -456,7 +474,7 @@ const VERIFIED_RAJASTHAN_FACTS: VerifiedQuickAnswer[] = [
     answer:
       'Rajasthan state employees completing 9, 18, and 27 years of regular service receive financial upgradation under ACP/MACP rules. Submitting the signed MACP / 9-18-27 Option Form with service-book verification ensures timely pay fixation without DDO audit objections.',
     authority: 'Rajasthan Civil Services (Revised Pay) Rules & DSE Bikaner',
-    routePath: '/service-forms-macp-9-18-27',
+    routePath: getWorkspaceHref('service-forms-kit'),
   },
   {
     id: 'rsr-1951-leaves',
@@ -465,7 +483,7 @@ const VERIFIED_RAJASTHAN_FACTS: VerifiedQuickAnswer[] = [
     answer:
       'Under Rajasthan Service Rules (RSR) 1951, regular teachers receive 15 Casual Leaves (CL) per academic session, Privilege Leave (PL) earned per departmental vacation/non-vacation norms, and female employees are eligible for up to 730 days of Child Care Leave (CCL) across service subject to sanctioning rules.',
     authority: 'Rajasthan Service Rules (RSR) 1951',
-    routePath: '/pillar/student-welfare-mdm-schemes-rsr-rules',
+    routePath: getPillarHref('student-welfare-mdm-schemes-rsr-rules'),
   },
   {
     id: 'shivira-2026-27',
@@ -474,7 +492,7 @@ const VERIFIED_RAJASTHAN_FACTS: VerifiedQuickAnswer[] = [
     answer:
       'Shivira Panchang issued by the Directorate of Secondary Education (Bikaner) governs Rajasthan school working days, mid-term/winter/summer vacations, Saturday No-Bag-Day activities, PTM schedules, test dates, and annual celebration schedules.',
     authority: 'Directorate of Secondary Education, Bikaner (Rajasthan)',
-    routePath: '/shivira-holidays',
+    routePath: getWorkspaceHref('shivira-holidays'),
   },
   {
     id: 'rbse-seating',
@@ -483,7 +501,7 @@ const VERIFIED_RAJASTHAN_FACTS: VerifiedQuickAnswer[] = [
     answer:
       'RBSE Board examinations use Zig-Zag single-student or alternating subject roll-number seating across rooms with printable room door slips, while local school exams pair two different classes per bench to prevent adjacent copying.',
     authority: 'Board of Secondary Education, Rajasthan (RBSE Ajmer)',
-    routePath: '/exam-board-seating',
+    routePath: getWorkspaceHref('exam-board-seating'),
   },
   {
     id: 'mdm-pm-poshan',
@@ -492,7 +510,7 @@ const VERIFIED_RAJASTHAN_FACTS: VerifiedQuickAnswer[] = [
     answer:
       'Under PM POSHAN norms, primary classes (1–5) receive 100 grams of foodgrain per student per day and upper-primary classes (6–8) receive 150 grams per student per day, alongside notified per-child conversion cost and Bal Gopal milk allocations.',
     authority: 'Mid-Day Meal Commissionerate, Rajasthan (PM POSHAN)',
-    routePath: '/mdm-shaladarpan-hub',
+    routePath: getWorkspaceHref('mdm-shaladarpan-hub'),
   },
   {
     id: 'privacy-model',
@@ -501,7 +519,7 @@ const VERIFIED_RAJASTHAN_FACTS: VerifiedQuickAnswer[] = [
     answer:
       'No. All calculators, PDF/DOCX order generators, CSV/Excel parsers, and ShalaDarpan staging tools on ShalaSahayak.in execute 100% locally inside the user browser with zero server-side storage of employee or student PII.',
     authority: 'ShalaSahayak Privacy Architecture',
-    routePath: '/legal/privacy',
+    routePath: getLegalHref('privacy'),
   },
 ];
 
@@ -618,8 +636,9 @@ export function buildAiCatalogJson(origin = DEFAULT_SITE_ORIGIN): string {
     entityGraph: {
       organizationId: `${base}/#organization`,
       websiteId: `${base}/#website`,
-      publishingPrinciples: `${base}/legal/disclaimer`,
-      correctionsPolicy: `${base}/legal/contact`,
+      aboutPage: `${base}${getLegalHref('about')}`,
+      publishingPrinciples: `${base}${getLegalHref('disclaimer')}`,
+      correctionsPolicy: `${base}${getLegalHref('contact')}`,
       statutoryAuthorities: [
         'Finance Department (Rules Division), Government of Rajasthan',
         'Directorate of Secondary Education, Bikaner (Rajasthan)',

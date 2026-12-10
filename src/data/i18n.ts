@@ -69,6 +69,7 @@ export interface UiDictionary {
   disclaimerBody: string;
   footerSubdomainsHeading: string;
   footerLegalHeading: string;
+  aboutLink: string;
   privacyLink: string;
   termsLink: string;
   contactLink: string;
@@ -145,6 +146,7 @@ export const UI_COPY: Record<Language, UiDictionary> = {
       'ShalaSahayak (shalasahayak.in) is an independent educational utility platform and not an official Rajasthan Government website. Always verify final orders on official portals.',
     footerSubdomainsHeading: 'Subdomain Desks',
     footerLegalHeading: 'Trust & Legal',
+    aboutLink: 'About Us',
     privacyLink: 'Privacy Policy',
     termsLink: 'Terms',
     contactLink: 'Contact',
@@ -218,6 +220,7 @@ export const UI_COPY: Record<Language, UiDictionary> = {
       'शाला सहायक (shalasahayak.in) एक स्वतंत्र शैक्षणिक उपयोगिता मंच है, यह राजस्थान सरकार की आधिकारिक वेबसाइट नहीं है। अंतिम प्रविष्टि हेतु आधिकारिक पोर्टल देखें।',
     footerSubdomainsHeading: 'सबडोमेन डेस्क',
     footerLegalHeading: 'नीतियाँ',
+    aboutLink: 'हमारे बारे में',
     privacyLink: 'गोपनीयता नीति',
     termsLink: 'शर्तें',
     contactLink: 'संपर्क',

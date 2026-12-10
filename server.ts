@@ -8,6 +8,7 @@ import {
   DEFAULT_INDEXNOW_KEY,
   DEFAULT_SITE_ORIGIN,
   INDEXNOW_HOSTED_KEYS,
+  buildAdsTxt,
   buildAiCatalogJson,
   buildIndexNowPayload,
   buildLlmsFullTxt,
@@ -166,6 +167,15 @@ async function startServer() {
       .setHeader('X-Content-Type-Options', 'nosniff')
       .setHeader('Cache-Control', 'public, max-age=3600')
       .send(buildRobotsTxt(resolveSiteOrigin()));
+  });
+
+  app.get('/ads.txt', (_req, res) => {
+    res
+      .status(200)
+      .setHeader('Content-Type', 'text/plain; charset=utf-8')
+      .setHeader('X-Content-Type-Options', 'nosniff')
+      .setHeader('Cache-Control', 'public, max-age=3600')
+      .send(buildAdsTxt());
   });
 
   app.get('/rss.xml', (_req, res) => {

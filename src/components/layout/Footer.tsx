@@ -1,4 +1,4 @@
-import { ArrowUpRight, Bot, FileDown, Globe, Layers, Mail, Network, Rss, Scale, ShieldAlert, ShieldCheck } from 'lucide-react';
+import { ArrowUpRight, Bot, FileDown, Globe, Info, Layers, Mail, Network, Rss, Scale, ShieldAlert, ShieldCheck } from 'lucide-react';
 import { UI_COPY } from '../../data/i18n';
 import { QUICK_PORTALS } from '../../data/portalsAndTools';
 import { SUBDOMAINS } from '../../data/subdomains';
@@ -189,6 +189,19 @@ export function Footer({
         <div className="mt-8 flex flex-col items-start justify-between gap-3 border-t border-slate-800/90 pt-5 text-xs text-slate-400 sm:flex-row sm:items-center">
           <p>{copy.copyrightLine}</p>
           <div className="flex flex-wrap items-center gap-4">
+            <a
+              href={getLegalHref('about')}
+              onClick={(e) => {
+                if (isPlainLeftClick(e)) {
+                  e.preventDefault();
+                  onOpenLegal('about');
+                }
+              }}
+              className="inline-flex items-center gap-1 hover:text-white"
+            >
+              <Info className="h-3.5 w-3.5" aria-hidden="true" />
+              {copy.aboutLink}
+            </a>
             <a
               href={getLegalHref('privacy')}
               onClick={(e) => {
