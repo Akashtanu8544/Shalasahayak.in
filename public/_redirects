@@ -1,21 +1,11 @@
-# Enforce HTTPS apex host (301 permanent redirects for http:// and www.)
-http://shalasahayak.in/*        https://shalasahayak.in/:splat  301!
-http://www.shalasahayak.in/*    https://shalasahayak.in/:splat  301!
-https://www.shalasahayak.in/*   https://shalasahayak.in/:splat  301!
+# Cloudflare Workers Static Assets _redirects
+# Note: Configure HTTPS enforcement (SSL/TLS -> Always Use HTTPS) and
+# www -> apex (Rules -> Redirect Rules) in the Cloudflare Dashboard.
+# Static files (ads.txt, robots.txt, sitemap.xml, llms.txt, IndexNow keys)
+# and extensionless HTML routes are served automatically by Cloudflare Static Assets.
 
-# Permanent 301 redirect from legacy .html routes to canonical extensionless URLs
-/index.html                     /                               301
-/*.html                         /:splat                         301
-
-# Serve SEO, AI discovery & IndexNow verification files directly
-/sitemap.xml                            /sitemap.xml                            200
-/sitemap_index.xml                      /sitemap_index.xml                      200
-/robots.txt                             /robots.txt                             200
-/ads.txt                                /ads.txt                                200
-/rss.xml                                /rss.xml                                200
-/llms.txt                               /llms.txt                               200
-/llms-full.txt                          /llms-full.txt                          200
-/ai-catalog.json                        /ai-catalog.json                        200
-/9c40a8e7418f47c88668a5e2845a569a.txt   /9c40a8e7418f47c88668a5e2845a569a.txt   200
-/1981280bd828442486feb0ae14a491b8.txt   /1981280bd828442486feb0ae14a491b8.txt   200
-/8a28f48581e642f2ae9392240e64320e.txt   /8a28f48581e642f2ae9392240e64320e.txt   200
+/legal/privacy                  /privacy-policy                 301
+/legal/terms                    /terms-of-use                   301
+/legal/disclaimer               /disclaimer                     301
+/legal/contact                  /contact-us                     301
+/legal/about                    /about-us                       301
