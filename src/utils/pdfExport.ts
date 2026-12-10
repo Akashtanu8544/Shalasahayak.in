@@ -1,6 +1,3 @@
-import html2canvas from 'html2canvas';
-import jsPDF from 'jspdf';
-import autoTable from 'jspdf-autotable';
 import type { Language } from '../types/portal';
 import { BRAND_LOGO_PATH } from './siteManifest';
 
@@ -273,6 +270,10 @@ export async function downloadVectorEnglishPdf({
   orientation = 'portrait',
   fileName,
 }: PdfTableOptions): Promise<void> {
+  const [{ default: jsPDF }, { default: autoTable }] = await Promise.all([
+    import('jspdf'),
+    import('jspdf-autotable'),
+  ]);
   const doc = new jsPDF({
     orientation,
     unit: 'mm',
@@ -442,6 +443,11 @@ export async function downloadHindiCanvasPdf(
   if (document.fonts && document.fonts.ready) {
     await document.fonts.ready;
   }
+
+  const [{ default: html2canvas }, { default: jsPDF }] = await Promise.all([
+    import('html2canvas'),
+    import('jspdf'),
+  ]);
 
   const canvas = await html2canvas(sheetElement, {
     scale: 2,

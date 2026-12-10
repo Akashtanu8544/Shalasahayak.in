@@ -56,12 +56,12 @@ const LEGAL_CONTENT: Record<
       en: [
         'Content, circular summaries, step-by-step operational guides, order makers, and calculators on shalasahayak.in are provided in good faith for educational and administrative convenience.',
         'Government rules, DA percentages, HRA slabs, PM POSHAN cooking cost rates, and portal workflows are updated periodically by competent authorities. Users are responsible for confirming official circulars prior to financial or administrative submission.',
-        'You may share direct .html links to ShalaSahayak guides, tools, and subdomain desks freely with colleagues and school groups.',
+        'You may share direct links to ShalaSahayak guides, tools, and subdomain desks freely with colleagues and school groups.',
       ],
       hi: [
         'shalasahayak.in पर उपलब्ध परिपत्र सारांश, चरणबद्ध मार्गदर्शिकाएँ, आदेश मेकर और कैलकुलेटर केवल शैक्षणिक एवं प्रशासनिक सुविधा के लिए सद्भावनापूर्वक प्रदान किए गए हैं।',
         'सरकारी नियम, महंगाई भत्ता दर, एचआरए स्लैब, पीएम पोषण कन्वर्जन लागत और पोर्टल प्रक्रियाएँ समय-समय पर संशोधित होती हैं। वित्तीय या आधिकारिक प्रविष्टि से पूर्व मूल आदेश की पुष्टि करना उपयोगकर्ता का दायित्व है।',
-        'आप शाला सहायक के टूल व मार्गदर्शिका के सीधे .html लिंक सहकर्मियों और विद्यालय समूहों के साथ निःशुल्क साझा कर सकते हैं।',
+        'आप शाला सहायक के टूल व मार्गदर्शिका के सीधे लिंक सहकर्मियों और विद्यालय समूहों के साथ निःशुल्क साझा कर सकते हैं।',
       ],
     },
   },

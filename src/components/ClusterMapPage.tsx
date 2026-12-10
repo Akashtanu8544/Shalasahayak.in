@@ -180,7 +180,7 @@ export function ClusterMapPage({ lang, onNavigatePath }: ClusterMapPageProps) {
           <div className="max-w-3xl">
             <span className="inline-flex items-center gap-1.5 rounded-md border border-emerald-400/30 bg-emerald-950/60 px-2.5 py-0.5 font-mono-tabular text-[11px] font-bold uppercase tracking-wider text-amber-300">
               <Network className="h-3.5 w-3.5" aria-hidden="true" />
-              cluster-map.html · Hub &amp; Spoke SEO/GEO Architecture
+              /cluster-map · Hub &amp; Spoke SEO/GEO Architecture
             </span>
             <h1 className="mt-3 text-xl font-bold tracking-tight text-white sm:text-3xl">
               {lang === 'hi'

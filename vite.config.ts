@@ -4,7 +4,7 @@ import fs from 'fs';
 import path from 'path';
 import {defineConfig, type Plugin} from 'vite';
 import {COMPARISON_PAGES, getComparisonBySlug} from './src/data/comparisons';
-import {getPageRichContent, getRouteBreadcrumb} from './src/data/pageSeoContent';
+import {buildDirectAnswerText, getPageRichContent, getRouteBreadcrumb} from './src/data/pageSeoContent';
 import {
   getClusterSpokesForPillar,
   getInternalLinkContextForRoute,
@@ -13,14 +13,19 @@ import {
 import {
   getClusterMapHref,
   getComparisonHref,
+  getLegacyHtmlRedirectTarget,
+  getLegalHref,
   getPillarHref,
   getRoutePath,
   getTopicalMapHref,
+  getWorkspaceHref,
+  isKnownIndexablePath,
   type AppRoute,
 } from './src/utils/routes';
 import {
   DEFAULT_SITE_ORIGIN,
   INDEXNOW_HOSTED_KEYS,
+  OG_IMAGE_PATH,
   buildAiCatalogJson,
   buildLlmsFullTxt,
   buildLlmsTxt,
@@ -32,6 +37,9 @@ import {
 } from './src/utils/siteManifest';
 
 const SITE_ORIGIN = DEFAULT_SITE_ORIGIN;
+const ORG_ID = `${SITE_ORIGIN}/#organization`;
+const WEBSITE_ID = `${SITE_ORIGIN}/#website`;
+const OG_IMAGE_URL = `${SITE_ORIGIN}${OG_IMAGE_PATH}`;
 
 function escapeHtml(value: string): string {
   return value
@@ -43,6 +51,195 @@ function escapeHtml(value: string): string {
 
 function safeJsonLd(payload: unknown): string {
   return JSON.stringify(payload).replace(/<\/script>/gi, '<\\/script>');
+}
+
+/**
+ * Builds rich, crawler-ready semantic HTML injected directly inside <div id="root">...</div>
+ * at build time so Googlebot and non-JS AI crawlers (OAI-SearchBot, ClaudeBot, PerplexityBot)
+ * see full H1, overview copy, structured lists/tables, visible Q&A matching FAQPage JSON-LD,
+ * and clean extensionless internal links immediately on HTTP 200. React cleanly mounts over it.
+ */
+function buildPrerenderedRootHtml(
+  route: AppRoute,
+  crumbs: Array<{name: string; path: string}>,
+): string {
+  const rich = getPageRichContent(route);
+  const linkCtx = getInternalLinkContextForRoute(route, 6);
+
+  const comparisonTableHtml =
+    route.kind === 'comparison'
+      ? (() => {
+          const comp = getComparisonBySlug(route.slug);
+          return [
+            '<section aria-label="Comparison Matrix">',
+            `<h2>${escapeHtml(comp.optionA.name.en)} vs ${escapeHtml(comp.optionB.name.en)}</h2>`,
+            `<p>${escapeHtml(comp.executiveVerdict.en)}</p>`,
+            '<table>',
+            `<thead><tr><th>Criterion</th><th>${escapeHtml(comp.optionA.name.en)}</th><th>${escapeHtml(comp.optionB.name.en)}</th></tr></thead>`,
+            '<tbody>',
+            ...comp.matrix.map(
+              (row) =>
+                `<tr><td>${escapeHtml(row.criterion.en)} (${row.weight}%)</td><td>${escapeHtml(row.optionAValue.en)} (${row.scoreA}/10)</td><td>${escapeHtml(row.optionBValue.en)} (${row.scoreB}/10)</td></tr>`,
+            ),
+            '</tbody></table>',
+            `<p><a href="${escapeHtml(comp.primaryCta.href)}">${escapeHtml(comp.primaryCta.label.en)}</a> | <a href="${escapeHtml(comp.secondaryCta.href)}">${escapeHtml(comp.secondaryCta.label.en)}</a></p>`,
+            '</section>',
+          ];
+        })()
+      : [];
+
+  const pillarClusterLinksHtml =
+    route.kind === 'pillar'
+      ? [
+          '<section aria-label="Pillar Cluster Resources">',
+          '<h2>All Cluster Pages in This Pillar</h2>',
+          '<ul>',
+          ...getClusterSpokesForPillar(route.slug).map(
+            (s) =>
+              `<li><a href="${escapeHtml(s.href)}">${escapeHtml(s.title.en)}</a> — ${escapeHtml(s.description.en)}</li>`,
+          ),
+          '</ul>',
+          '</section>',
+        ]
+      : route.kind === 'topical-map' || route.kind === 'cluster-map' || route.kind === 'hub'
+        ? [
+            '<section aria-label="Authority Pillars and Comparison Guides">',
+            '<h2>7 Rajasthan Education Authority Pillars &amp; Comparison Guides</h2>',
+            '<ul>',
+            ...PILLAR_TOPICS.map(
+              (p) =>
+                `<li><a href="${escapeHtml(getPillarHref(p.slug))}">${escapeHtml(p.title.en)}</a> — ${escapeHtml(p.heroSummary.en)}</li>`,
+            ),
+            ...COMPARISON_PAGES.map(
+              (c) =>
+                `<li><a href="${escapeHtml(getComparisonHref(c.slug))}">${escapeHtml(c.title.en)}</a> — ${escapeHtml(c.seoDescription.en)}</li>`,
+            ),
+            '</ul>',
+            '</section>',
+          ]
+        : [
+            '<section aria-label="Parent Pillar and Sibling Cluster Links">',
+            `<h2>Parent Pillar &amp; Sibling Cluster Links (${escapeHtml(linkCtx.pillar.shortTitle.en)})</h2>`,
+            `<p>Parent Pillar: <a href="${escapeHtml(linkCtx.pillarHref)}">${escapeHtml(linkCtx.pillar.title.en)}</a> | <a href="${escapeHtml(getTopicalMapHref())}">Full Topical Map</a> | <a href="${escapeHtml(getClusterMapHref())}">Interactive Cluster Map</a></p>`,
+            '<ul>',
+            ...linkCtx.siblings.map(
+              (s) => `<li><a href="${escapeHtml(s.href)}">${escapeHtml(s.title.en)}</a></li>`,
+            ),
+            '</ul>',
+            '</section>',
+          ];
+
+  const stepsHtml =
+    rich.steps.length > 0
+      ? [
+          '<section aria-label="Step-by-Step Guide">',
+          '<h2>Step-by-Step Guide</h2>',
+          '<ol>',
+          ...rich.steps.map(
+            (s) => `<li><strong>${escapeHtml(s.heading.en)}</strong>: ${escapeHtml(s.body.en)}</li>`,
+          ),
+          '</ol>',
+          '</section>',
+        ]
+      : [];
+
+  const faqsHtml =
+    rich.faqs.length > 0
+      ? [
+          '<section aria-label="Frequently Asked Questions">',
+          '<h2>Frequently Asked Questions</h2>',
+          ...rich.faqs.map(
+            (f) =>
+              `<div class="ss-faq-item"><h3>${escapeHtml(f.question.en)}</h3><p class="aeo-faq-answer">${escapeHtml(f.answer.en)}</p></div>`,
+          ),
+          '</section>',
+        ]
+      : [];
+
+  const rulesHtml =
+    rich.rulesAndNotes.en.length > 0
+      ? [
+          '<section aria-label="Departmental Rules and Verification Notes">',
+          '<h2>Rajasthan Department Rules &amp; Verification Notes</h2>',
+          '<ul>',
+          ...rich.rulesAndNotes.en.map((note) => `<li>${escapeHtml(note)}</li>`),
+          '</ul>',
+          '</section>',
+        ]
+      : [];
+
+  const relatedHtml =
+    rich.relatedLinks.length > 0
+      ? [
+          '<section aria-label="Related ShalaSahayak Tools">',
+          '<h2>Related ShalaSahayak Tools &amp; Pages</h2>',
+          '<ul>',
+          ...rich.relatedLinks.map(
+            (link) => `<li><a href="${escapeHtml(link.href)}">${escapeHtml(link.label.en)}</a></li>`,
+          ),
+          '</ul>',
+          '</section>',
+        ]
+      : [];
+
+  const h1Text =
+    route.kind === 'hub'
+      ? 'ShalaSahayak — Rajasthan Teacher, IFMS 3.0 & ShalaDarpan Tools'
+      : rich.blogHeadline.en;
+  const directAnswerEn = buildDirectAnswerText(rich, 'en');
+  const directAnswerHi = buildDirectAnswerText(rich, 'hi');
+
+  return [
+    '<div class="ss-prerender" style="max-width:960px;margin:0 auto;padding:1.5rem 1rem;font-family:\'Plus Jakarta Sans\',system-ui,sans-serif;line-height:1.65;">',
+    '<header style="border-bottom:1px solid #d1d5db;padding-bottom:0.75rem;margin-bottom:1.25rem;display:flex;flex-wrap:wrap;gap:0.75rem;align-items:center;justify-content:space-between;">',
+    '<a href="/" style="font-weight:700;font-size:1.1rem;color:#0b453c;text-decoration:none;">ShalaSahayak.in (शाला सहायक)</a>',
+    `<nav aria-label="Primary Navigation" style="display:flex;flex-wrap:wrap;gap:0.75rem;font-size:0.875rem;">` +
+      `<a href="${escapeHtml(getWorkspaceHref('eighth-cpc'))}">8th CPC Calculator</a>` +
+      `<a href="${escapeHtml(getWorkspaceHref('da-orders-ifms'))}">DA 60-63% &amp; IFMS 3.0</a>` +
+      `<a href="${escapeHtml(getWorkspaceHref('service-forms-kit'))}">MACP &amp; 9-18-27 Forms</a>` +
+      `<a href="${escapeHtml(getWorkspaceHref('timetable'))}">Timetable Maker</a>` +
+      `<a href="${escapeHtml(getWorkspaceHref('employee-suite'))}">67+ Employee Suite</a>` +
+      `<a href="${escapeHtml(getTopicalMapHref())}">Topical Map</a>` +
+      '</nav>',
+    '</header>',
+    `<nav aria-label="Breadcrumb" style="font-size:0.85rem;margin-bottom:1rem;">${crumbs
+      .map((c) => `<a href="${escapeHtml(c.path || '/')}">${escapeHtml(c.name)}</a>`)
+      .join(' / ')}</nav>`,
+    '<main>',
+    '<article>',
+    `<h1 style="font-size:1.6rem;font-weight:700;margin-bottom:0.75rem;">${escapeHtml(h1Text)}</h1>`,
+    '<section class="aeo-direct-answer" data-aeo="direct-answer" aria-label="Direct Answer Summary" style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:10px;padding:0.9rem 1rem;margin-bottom:1rem;">',
+    `<p style="margin:0 0 0.4rem;"><strong>Quick Answer:</strong> ${escapeHtml(directAnswerEn)}</p>`,
+    `<p lang="hi" style="margin:0;font-size:0.92rem;"><strong>त्वरित उत्तर:</strong> ${escapeHtml(directAnswerHi)}</p>`,
+    '</section>',
+    '<section data-geo="facts" aria-label="Key Facts and Statutory Reference" style="margin-bottom:1rem;">',
+    '<dl style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:0.5rem;font-size:0.88rem;">',
+    `<div><dt style="font-weight:700;">Jurisdiction &amp; Authority</dt><dd style="margin:0;">${escapeHtml(linkCtx.pillar.statutoryEntities.slice(0, 3).join(' · '))}</dd></div>`,
+    `<div><dt style="font-weight:700;">Target Audience</dt><dd style="margin:0;">${escapeHtml(linkCtx.pillar.targetAudience.en)}</dd></div>`,
+    `<div><dt style="font-weight:700;">Data Privacy</dt><dd style="margin:0;">100% Client-Side Browser Computation (Zero Server PII Storage)</dd></div>`,
+    `<div><dt style="font-weight:700;">Last Verified</dt><dd style="margin:0;"><time datetime="${escapeHtml(rich.updatedISO)}">${escapeHtml(rich.updatedISO)}</time> (Bilingual EN/HI)</dd></div>`,
+    '</dl>',
+    '</section>',
+    `<p>${escapeHtml(rich.seoDescription.en)}</p>`,
+    ...rich.overviewParagraphs.en.map((p) => `<p>${escapeHtml(p)}</p>`),
+    ...rich.overviewParagraphs.hi.map((p) => `<p lang="hi">${escapeHtml(p)}</p>`),
+    ...comparisonTableHtml,
+    ...stepsHtml,
+    ...faqsHtml,
+    ...rulesHtml,
+    ...pillarClusterLinksHtml,
+    ...relatedHtml,
+    '</article>',
+    '</main>',
+    '<footer style="margin-top:2rem;border-top:1px solid #d1d5db;padding-top:1rem;font-size:0.85rem;">',
+    `<p>ShalaSahayak.in — Independent bilingual utility portal for Rajasthan Government school teachers, Principals, PEEOs, and DDOs. ` +
+      `<a href="${escapeHtml(getLegalHref('privacy'))}">Privacy Policy</a> · ` +
+      `<a href="${escapeHtml(getLegalHref('terms'))}">Terms of Use</a> · ` +
+      `<a href="${escapeHtml(getLegalHref('disclaimer'))}">Disclaimer</a> · ` +
+      `<a href="${escapeHtml(getLegalHref('contact'))}">Contact Us</a></p>`,
+    '</footer>',
+    '</div>',
+  ].join('\n');
 }
 
 function buildStaticHtmlForRoute(templateHtml: string, route: AppRoute): string {
@@ -57,6 +254,14 @@ function buildStaticHtmlForRoute(templateHtml: string, route: AppRoute): string 
   const ogType = rich.schemaType === 'Article' ? 'article' : 'website';
 
   let html = templateHtml;
+
+  // Keep Organization + WebSite @graph on homepage ONLY; inner pages link via @id
+  if (route.kind !== 'hub') {
+    html = html.replace(
+      /\s*<script type="application\/ld\+json" id="ld-graph">[\s\S]*?<\/script>/i,
+      '',
+    );
+  }
 
   html = html.replace(/<title>[\s\S]*?<\/title>/i, `<title>${escapeHtml(title)}</title>`);
   html = html.replace(
@@ -140,72 +345,101 @@ function buildStaticHtmlForRoute(templateHtml: string, route: AppRoute): string 
     .split(/\s+/)
     .filter(Boolean).length;
 
+  const aboutEntities = linkCtx.pillar.statutoryEntities.slice(0, 6).map((entity) => ({
+    '@type': 'Thing',
+    name: entity,
+  }));
+  const keywordsStr = linkCtx.pillar.primaryKeywords.slice(0, 8).join(', ');
+  const speakableSpec = {
+    '@type': 'SpeakableSpecification',
+    cssSelector: ['h1', '.aeo-direct-answer', '.aeo-faq-answer'],
+  };
+  const educationalAudience = {
+    '@type': 'EducationalAudience',
+    educationalRole: 'teacher, school principal, PEEO, DDO, Rajasthan government employee',
+  };
+
   const pageSchema =
     rich.schemaType === 'WebApplication'
       ? {
           '@context': 'https://schema.org',
           '@type': 'WebApplication',
+          '@id': `${canonicalUrl}#webapp`,
           name: title,
           url: canonicalUrl,
           dateModified: rich.updatedISO,
           applicationCategory: 'EducationalApplication',
           operatingSystem: 'All',
+          isAccessibleForFree: true,
           inLanguage: ['en-IN', 'hi-IN'],
           description,
+          audience: educationalAudience,
+          about: aboutEntities,
+          keywords: keywordsStr,
           offers: {
             '@type': 'Offer',
             price: '0',
             priceCurrency: 'INR',
           },
-          publisher: {
-            '@type': 'Organization',
-            name: 'ShalaSahayak',
-            url: `${SITE_ORIGIN}/`,
-          },
+          isPartOf: {'@id': WEBSITE_ID},
+          publisher: {'@id': ORG_ID},
         }
       : rich.schemaType === 'Dataset'
         ? {
             '@context': 'https://schema.org',
             '@type': 'Dataset',
+            '@id': `${canonicalUrl}#dataset`,
             name: title,
             url: canonicalUrl,
             dateModified: rich.updatedISO,
             inLanguage: ['en-IN', 'hi-IN'],
             description,
             isAccessibleForFree: true,
-            creator: {
-              '@type': 'Organization',
-              name: 'ShalaSahayak',
-              url: `${SITE_ORIGIN}/`,
-            },
+            about: aboutEntities,
+            keywords: keywordsStr,
+            spatialCoverage: 'Rajasthan, India',
+            creator: {'@id': ORG_ID},
+            isPartOf: {'@id': WEBSITE_ID},
           }
-        : {
-            '@context': 'https://schema.org',
-            '@type': rich.schemaType,
-            headline: title,
-            name: title,
-            url: canonicalUrl,
-            datePublished: rich.updatedISO,
-            dateModified: rich.updatedISO,
-            wordCount,
-            inLanguage: ['en-IN', 'hi-IN'],
-            description,
-            author: {
-              '@type': 'Organization',
-              name: 'ShalaSahayak Editorial & Rajasthan Education Desk',
-              url: `${SITE_ORIGIN}/`,
-            },
-            reviewedBy: {
-              '@type': 'Organization',
-              name: 'ShalaSahayak Rajasthan Education & Payroll Review Desk',
-              url: `${SITE_ORIGIN}/`,
-            },
-            publisher: {
-              '@type': 'Organization',
-              name: 'ShalaSahayak',
-              url: `${SITE_ORIGIN}/`,
-            },
-          };
+        : rich.schemaType === 'Article'
+          ? {
+              '@context': 'https://schema.org',
+              '@type': 'Article',
+              '@id': `${canonicalUrl}#article`,
+              headline: title,
+              url: canonicalUrl,
+              image: OG_IMAGE_URL,
+              isAccessibleForFree: true,
+              datePublished: rich.updatedISO,
+              dateModified: rich.updatedISO,
+              wordCount,
+              inLanguage: ['en-IN', 'hi-IN'],
+              description,
+              speakable: speakableSpec,
+              audience: educationalAudience,
+              about: aboutEntities,
+              keywords: keywordsStr,
+              author: {'@id': ORG_ID},
+              publisher: {'@id': ORG_ID},
+              isPartOf: {'@id': WEBSITE_ID},
+            }
+          : {
+              '@context': 'https://schema.org',
+              '@type': rich.schemaType,
+              '@id': `${canonicalUrl}#webpage`,
+              name: title,
+              url: canonicalUrl,
+              dateModified: rich.updatedISO,
+              isAccessibleForFree: true,
+              inLanguage: ['en-IN', 'hi-IN'],
+              description,
+              speakable: speakableSpec,
+              audience: educationalAudience,
+              about: aboutEntities,
+              keywords: keywordsStr,
+              isPartOf: {'@id': WEBSITE_ID},
+              publisher: {'@id': ORG_ID},
+            };
 
   const extraHeadTags: string[] = [
     `<meta property="article:section" content="${escapeHtml(linkCtx.pillar.shortTitle.en)}" />`,
@@ -214,6 +448,7 @@ function buildStaticHtmlForRoute(templateHtml: string, route: AppRoute): string 
   ];
 
   // Emit ItemList JSON-LD for Pillar Pages, Topical Map Hub, and Semantic Cluster Map
+  // (No Product/aggregateRating on /compare/* and no deprecated HowTo anywhere)
   if (route.kind === 'pillar') {
     const spokes = getClusterSpokesForPillar(route.slug);
     const itemListSchema = {
@@ -278,37 +513,9 @@ function buildStaticHtmlForRoute(templateHtml: string, route: AppRoute): string 
     extraHeadTags.push(
       `<script type="application/ld+json" id="ld-itemlist">${safeJsonLd(itemListSchema)}</script>`,
     );
-  } else if (route.kind === 'comparison') {
-    const comp = getComparisonBySlug(route.slug);
-    const productRatingSchema = {
-      '@context': 'https://schema.org',
-      '@type': 'Product',
-      name: comp.title.en,
-      description: comp.seoDescription.en,
-      url: canonicalUrl,
-      brand: {
-        '@type': 'Brand',
-        name: 'ShalaSahayak',
-      },
-      offers: {
-        '@type': 'Offer',
-        price: '0',
-        priceCurrency: 'INR',
-        availability: 'https://schema.org/InStock',
-      },
-      aggregateRating: {
-        '@type': 'AggregateRating',
-        ratingValue: comp.aggregateRating.ratingValue,
-        bestRating: '5',
-        worstRating: '1',
-        reviewCount: comp.aggregateRating.reviewCount,
-      },
-    };
-    extraHeadTags.push(
-      `<script type="application/ld+json" id="ld-product-rating">${safeJsonLd(productRatingSchema)}</script>`,
-    );
   }
 
+  // Emit FAQPage JSON-LD strictly matched with visible Q&A rendered inside <div id="root">
   if (rich.faqs.length > 0) {
     const faqSchema = {
       '@context': 'https://schema.org',
@@ -327,95 +534,65 @@ function buildStaticHtmlForRoute(templateHtml: string, route: AppRoute): string 
     );
   }
 
-  if (rich.steps.length > 0) {
-    const howToSchema = {
-      '@context': 'https://schema.org',
-      '@type': 'HowTo',
-      name: rich.blogHeadline.en,
-      description,
-      step: rich.steps.map((step, idx) => ({
-        '@type': 'HowToStep',
-        position: idx + 1,
-        name: step.heading.en,
-        text: step.body.en,
-      })),
-    };
-    extraHeadTags.push(
-      `<script type="application/ld+json" id="ld-howto">${safeJsonLd(howToSchema)}</script>`,
-    );
-  }
-
   html = html.replace('</head>', `    ${extraHeadTags.join('\n    ')}\n  </head>`);
 
-  const pillarClusterLinksHtml =
-    route.kind === 'pillar'
-      ? [
-          '<h2>All Cluster Pages in This Pillar</h2>',
-          '<ul>',
-          ...getClusterSpokesForPillar(route.slug).map(
-            (s) => `<li><a href="${escapeHtml(s.href)}">${escapeHtml(s.title.en)}</a> — ${escapeHtml(s.description.en)}</li>`,
-          ),
-          '</ul>',
-        ]
-      : route.kind === 'topical-map' || route.kind === 'cluster-map'
-        ? [
-            '<h2>All 7 Authority Pillars &amp; Comparison Guides</h2>',
-            '<ul>',
-            ...PILLAR_TOPICS.map(
-              (p) =>
-                `<li><a href="${escapeHtml(getPillarHref(p.slug))}">${escapeHtml(p.title.en)}</a></li>`,
-            ),
-            ...COMPARISON_PAGES.map(
-              (c) =>
-                `<li><a href="${escapeHtml(getComparisonHref(c.slug))}">${escapeHtml(c.title.en)}</a></li>`,
-            ),
-            '</ul>',
-          ]
-        : [
-            `<h2>Parent Pillar &amp; Sibling Cluster Links (${escapeHtml(linkCtx.pillar.shortTitle.en)})</h2>`,
-            `<p>Parent Pillar: <a href="${escapeHtml(linkCtx.pillarHref)}">${escapeHtml(linkCtx.pillar.title.en)}</a> | <a href="${escapeHtml(getTopicalMapHref())}">Full Topical Map</a> | <a href="${escapeHtml(getClusterMapHref())}">Interactive Cluster Map</a></p>`,
-            '<ul>',
-            ...linkCtx.siblings.map(
-              (s) => `<li><a href="${escapeHtml(s.href)}">${escapeHtml(s.title.en)}</a></li>`,
-            ),
-            '</ul>',
-          ];
+  const prerenderedRoot = buildPrerenderedRootHtml(route, crumbs);
+  html = html.replace('<div id="root"></div>', `<div id="root">\n${prerenderedRoot}\n    </div>`);
+  return html;
+}
 
-  const noscriptBody = [
-    '<noscript>',
-    '<main style="max-width:860px;margin:2rem auto;padding:1.5rem;font-family:sans-serif;line-height:1.6;">',
-    `<nav aria-label="Breadcrumb">${crumbs
-      .map((c) => `<a href="${escapeHtml(c.path || '/')}">${escapeHtml(c.name)}</a>`)
-      .join(' / ')}</nav>`,
-    `<h1>${escapeHtml(rich.blogHeadline.en)} — ${escapeHtml(rich.blogHeadline.hi)}</h1>`,
-    `<p>${escapeHtml(description)}</p>`,
-    ...rich.overviewParagraphs.en.map((p) => `<p>${escapeHtml(p)}</p>`),
-    ...rich.overviewParagraphs.hi.map((p) => `<p lang="hi">${escapeHtml(p)}</p>`),
-    '<h2>Step-by-Step Guide</h2>',
-    '<ol>',
-    ...rich.steps.map(
-      (s) =>
-        `<li><strong>${escapeHtml(s.heading.en)}</strong>: ${escapeHtml(s.body.en)}</li>`,
-    ),
-    '</ol>',
-    '<h2>Frequently Asked Questions</h2>',
-    '<dl>',
-    ...rich.faqs.map(
-      (f) => `<dt><strong>${escapeHtml(f.question.en)}</strong></dt><dd>${escapeHtml(f.answer.en)}</dd>`,
-    ),
-    '</dl>',
-    ...pillarClusterLinksHtml,
-    '<h2>Related ShalaSahayak Tools &amp; Pages</h2>',
-    '<ul>',
-    ...rich.relatedLinks.map(
-      (link) => `<li><a href="${escapeHtml(link.href)}">${escapeHtml(link.label.en)}</a></li>`,
-    ),
+/**
+ * Generates a dedicated static 404.html (used natively by Cloudflare Pages and Express
+ * to return real HTTP 404 Not Found with noindex instead of soft-404ing to 200 index.html).
+ */
+function buildStatic404Html(templateHtml: string): string {
+  let html = templateHtml;
+  const title = '404 — Page Not Found | ShalaSahayak';
+  const description =
+    'The requested ShalaSahayak page could not be found. Browse Rajasthan teacher calculators, DA arrear sheets, IFMS 3.0 tools, and Shivira guides.';
+
+  html = html.replace(/<title>[\s\S]*?<\/title>/i, `<title>${escapeHtml(title)}</title>`);
+  html = html.replace(
+    /<meta\s+name="description"[\s\S]*?\/>/i,
+    `<meta name="description" content="${escapeHtml(description)}" />`,
+  );
+  html = html.replace(
+    /<meta\s+name="robots"[\s\S]*?\/>/i,
+    '<meta name="robots" content="noindex, nofollow" />',
+  );
+  html = html.replace(
+    /<meta\s+name="googlebot"[\s\S]*?\/>/i,
+    '<meta name="googlebot" content="noindex, nofollow" />',
+  );
+  html = html.replace(
+    /<meta\s+name="bingbot"[\s\S]*?\/>/i,
+    '<meta name="bingbot" content="noindex, nofollow" />',
+  );
+  html = html.replace(
+    /\s*<script type="application\/ld\+json" id="ld-graph">[\s\S]*?<\/script>/i,
+    '',
+  );
+  html = html.replace(
+    /\s*<script type="application\/ld\+json" id="ld-breadcrumb">[\s\S]*?<\/script>/i,
+    '',
+  );
+
+  const notFoundBody = [
+    '<main style="max-width:720px;margin:4rem auto;padding:2rem;font-family:\'Plus Jakarta Sans\',system-ui,sans-serif;line-height:1.6;">',
+    '<p style="font-weight:700;color:#0b453c;letter-spacing:0.06em;text-transform:uppercase;font-size:0.8rem;">HTTP 404 · ShalaSahayak.in</p>',
+    '<h1 style="font-size:1.85rem;font-weight:700;margin:0.5rem 0 1rem;">Page Not Found (पृष्ठ उपलब्ध नहीं है)</h1>',
+    '<p>The page you requested does not exist or has moved to a clean extensionless URL. Use the links below to continue to ShalaSahayak Rajasthan Education tools.</p>',
+    '<ul style="margin-top:1.25rem;line-height:2;">',
+    '<li><a href="/">ShalaSahayak Main Hub (मुख्य केंद्र)</a></li>',
+    `<li><a href="${escapeHtml(getWorkspaceHref('eighth-cpc'))}">8th Pay Commission Salary Calculator</a></li>`,
+    `<li><a href="${escapeHtml(getWorkspaceHref('da-orders-ifms'))}">DA Order (60%→63%) &amp; IFMS 3.0 Salary Slip Guide</a></li>`,
+    `<li><a href="${escapeHtml(getWorkspaceHref('employee-suite'))}">67+ Rajasthan Employee &amp; School Utility Suite</a></li>`,
+    `<li><a href="${escapeHtml(getTopicalMapHref())}">Topical Authority Map (All 7 Pillars)</a></li>`,
     '</ul>',
     '</main>',
-    '</noscript>',
   ].join('\n');
 
-  html = html.replace('<div id="root"></div>', `<div id="root"></div>\n    ${noscriptBody}`);
+  html = html.replace('<div id="root"></div>', `<div id="root">\n${notFoundBody}\n    </div>`);
   return html;
 }
 
@@ -438,7 +615,7 @@ function sendDiscoveryResponse(
 }
 
 function handleDiscoveryEndpoint(
-  req: { method?: string; url?: string },
+  req: {method?: string; url?: string},
   res: {
     statusCode: number;
     setHeader: (name: string, value: string | number) => void;
@@ -449,31 +626,66 @@ function handleDiscoveryEndpoint(
   const [pathname] = req.url.split('?');
 
   if (pathname === '/sitemap.xml') {
-    sendDiscoveryResponse(req.method, res, 'application/xml; charset=utf-8', buildSitemapXml(SITE_ORIGIN));
+    sendDiscoveryResponse(
+      req.method,
+      res,
+      'application/xml; charset=utf-8',
+      buildSitemapXml(SITE_ORIGIN),
+    );
     return true;
   }
   if (pathname === '/sitemap_index.xml') {
-    sendDiscoveryResponse(req.method, res, 'application/xml; charset=utf-8', buildSitemapIndexXml(SITE_ORIGIN));
+    sendDiscoveryResponse(
+      req.method,
+      res,
+      'application/xml; charset=utf-8',
+      buildSitemapIndexXml(SITE_ORIGIN),
+    );
     return true;
   }
   if (pathname === '/rss.xml') {
-    sendDiscoveryResponse(req.method, res, 'application/rss+xml; charset=utf-8', buildRssXml(SITE_ORIGIN));
+    sendDiscoveryResponse(
+      req.method,
+      res,
+      'application/rss+xml; charset=utf-8',
+      buildRssXml(SITE_ORIGIN),
+    );
     return true;
   }
   if (pathname === '/robots.txt') {
-    sendDiscoveryResponse(req.method, res, 'text/plain; charset=utf-8', buildRobotsTxt(SITE_ORIGIN));
+    sendDiscoveryResponse(
+      req.method,
+      res,
+      'text/plain; charset=utf-8',
+      buildRobotsTxt(SITE_ORIGIN),
+    );
     return true;
   }
   if (pathname === '/llms.txt') {
-    sendDiscoveryResponse(req.method, res, 'text/plain; charset=utf-8', buildLlmsTxt(SITE_ORIGIN));
+    sendDiscoveryResponse(
+      req.method,
+      res,
+      'text/plain; charset=utf-8',
+      buildLlmsTxt(SITE_ORIGIN),
+    );
     return true;
   }
   if (pathname === '/llms-full.txt') {
-    sendDiscoveryResponse(req.method, res, 'text/plain; charset=utf-8', buildLlmsFullTxt(SITE_ORIGIN));
+    sendDiscoveryResponse(
+      req.method,
+      res,
+      'text/plain; charset=utf-8',
+      buildLlmsFullTxt(SITE_ORIGIN),
+    );
     return true;
   }
   if (pathname === '/ai-catalog.json') {
-    sendDiscoveryResponse(req.method, res, 'application/json; charset=utf-8', buildAiCatalogJson(SITE_ORIGIN));
+    sendDiscoveryResponse(
+      req.method,
+      res,
+      'application/json; charset=utf-8',
+      buildAiCatalogJson(SITE_ORIGIN),
+    );
     return true;
   }
   for (const keyToken of INDEXNOW_HOSTED_KEYS) {
@@ -482,10 +694,10 @@ function handleDiscoveryEndpoint(
       return true;
     }
   }
-  if (pathname && /^\/.*\.xml$/i.test(pathname)) {
+  if (pathname && /^\/.*\.(xml|webmanifest)$/i.test(pathname)) {
     res.statusCode = 404;
     res.setHeader('Content-Type', 'text/plain; charset=utf-8');
-    res.end(req.method === 'HEAD' ? undefined : 'XML resource not found');
+    res.end(req.method === 'HEAD' ? undefined : 'Not Found');
     return true;
   }
 
@@ -499,14 +711,17 @@ function shalasahayakStaticHtmlPlugin(): Plugin {
       server.middlewares.use((req, res, next) => {
         if (handleDiscoveryEndpoint(req, res)) return;
 
-        if (req.method === 'GET' && req.url) {
+        if ((req.method === 'GET' || req.method === 'HEAD') && req.url) {
           const [pathname, query] = req.url.split('?');
-          if (
-            pathname &&
-            pathname !== '/index.html' &&
-            /^\/([a-z0-9-]+|pillar\/[a-z0-9-]+|compare\/[a-z0-9-]+|circular\/[a-z0-9-]+|guide\/[a-z0-9-]+|utility\/[a-z0-9-]+)\.html$/i.test(pathname)
-          ) {
-            req.url = query ? `/index.html?${query}` : '/index.html';
+          if (pathname) {
+            // Permanent 301 redirect from legacy .html routes to extensionless canonical URLs
+            const redirectTarget = getLegacyHtmlRedirectTarget(pathname);
+            if (redirectTarget) {
+              res.statusCode = 301;
+              res.setHeader('Location', query ? `${redirectTarget}?${query}` : redirectTarget);
+              res.end();
+              return;
+            }
           }
         }
         next();
@@ -515,6 +730,37 @@ function shalasahayakStaticHtmlPlugin(): Plugin {
     configurePreviewServer(server) {
       server.middlewares.use((req, res, next) => {
         if (handleDiscoveryEndpoint(req, res)) return;
+
+        if ((req.method === 'GET' || req.method === 'HEAD') && req.url) {
+          const [pathname, query] = req.url.split('?');
+          if (pathname) {
+            const redirectTarget = getLegacyHtmlRedirectTarget(pathname);
+            if (redirectTarget) {
+              res.statusCode = 301;
+              res.setHeader('Location', query ? `${redirectTarget}?${query}` : redirectTarget);
+              res.end();
+              return;
+            }
+            // Return true HTTP 404 for unknown paths on preview server
+            if (
+              !pathname.startsWith('/assets/') &&
+              !pathname.startsWith('/api/') &&
+              !isKnownIndexablePath(pathname) &&
+              !/\.(css|js|png|jpe?g|webp|gif|svg|ico|woff2?|map|pdf)$/i.test(pathname)
+            ) {
+              const dist404 = path.resolve(__dirname, 'dist/404.html');
+              res.statusCode = 404;
+              if (fs.existsSync(dist404) && !/\.[a-z0-9]{1,8}$/i.test(pathname)) {
+                res.setHeader('Content-Type', 'text/html; charset=utf-8');
+                res.end(req.method === 'HEAD' ? undefined : fs.readFileSync(dist404, 'utf-8'));
+              } else {
+                res.setHeader('Content-Type', 'text/plain; charset=utf-8');
+                res.end(req.method === 'HEAD' ? undefined : 'Not Found');
+              }
+              return;
+            }
+          }
+        }
         next();
       });
     },
@@ -535,12 +781,16 @@ function shalasahayakStaticHtmlPlugin(): Plugin {
         if (routePath === '/') {
           fs.writeFileSync(indexHtmlPath, renderedHtml, 'utf-8');
         } else {
-          const relativeFile = routePath.replace(/^\//, '');
+          // Emit dist/<route>.html so Cloudflare Pages & Express serve /<route> directly at HTTP 200
+          const relativeFile = `${routePath.replace(/^\//, '')}.html`;
           const outPath = path.join(distDir, relativeFile);
           fs.mkdirSync(path.dirname(outPath), {recursive: true});
           fs.writeFileSync(outPath, renderedHtml, 'utf-8');
         }
       }
+
+      // Emit real static dist/404.html (disables Cloudflare Pages SPA 200 soft-404 fallback)
+      fs.writeFileSync(path.join(distDir, '404.html'), buildStatic404Html(templateHtml), 'utf-8');
 
       const generatedFiles: Record<string, string> = {
         'sitemap.xml': buildSitemapXml(SITE_ORIGIN),
@@ -590,6 +840,36 @@ export default defineConfig(() => {
         },
       },
     ],
+    build: {
+      rollupOptions: {
+        output: {
+          manualChunks(id) {
+            if (id.includes('node_modules')) {
+              if (id.includes('react-dom') || id.includes('/react/') || id.includes('scheduler')) {
+                return 'vendor-react';
+              }
+              if (id.includes('lucide-react')) {
+                return 'vendor-icons';
+              }
+              if (id.includes('docx') || id.includes('jszip') || id.includes('xlsx')) {
+                return 'vendor-office';
+              }
+              return undefined;
+            }
+            if (id.includes('/src/data/pageSeoContent')) {
+              return 'data-seo-content';
+            }
+            if (id.includes('/src/data/employeeSuiteCatalog')) {
+              return 'data-suite-catalog';
+            }
+            if (id.includes('/src/data/topicalMap') || id.includes('/src/data/comparisons')) {
+              return 'data-topical-map';
+            }
+            return undefined;
+          },
+        },
+      },
+    },
     resolve: {
       alias: {
         '@': path.resolve(__dirname, '.'),

@@ -20,8 +20,11 @@ import type {
 } from '../types/portal';
 import {
   getCalculatorHref,
+  getCircularHref,
   getClusterMapHref,
   getComparisonHref,
+  getGuideHref,
+  getLegalHref,
   getPillarHref,
   getSubdomainHref,
   getSuiteToolHref,
@@ -257,8 +260,8 @@ const WORKSPACE_SPECS: Record<WorkspaceToolId, TopicSpec> = {
       {
         question: { en: 'Will my saved data stay intact if I refresh the browser?', hi: 'क्या ब्राउज़र रीफ्रेश करने पर मेरा सहेजा गया डेटा सुरक्षित रहेगा?' },
         answer: {
-          en: 'Yes, data persists across page reloads and across all individual .html pages on the same browser until you explicitly click Clear Database or clear your browser site data.',
-          hi: 'हाँ, जब तक आप स्वयं Clear Database न दबाएँ या ब्राउज़र डेटा न हटाएँ, यह डेटा सभी .html पृष्ठों पर सुरक्षित बना रहता है।',
+          en: 'Yes, data persists across page reloads and across all pages on the same browser until you explicitly click Clear Database or clear your browser site data.',
+          hi: 'हाँ, जब तक आप स्वयं Clear Database न दबाएँ या ब्राउज़र डेटा न हटाएँ, यह डेटा सभी पृष्ठों पर सुरक्षित बना रहता है।',
         },
       },
     ],
@@ -1432,7 +1435,7 @@ const WORKSPACE_SPECS: Record<WorkspaceToolId, TopicSpec> = {
     related: [
       { label: { en: 'Shivira Monthly Activities', hi: 'मासिक शिविरा गतिविधियां' }, href: getWorkspaceHref('shivira-activities'), tag: { en: 'Shivira', hi: 'शिविरा' } },
       { label: { en: 'MDM / PM POSHAN Calculator', hi: 'एमडीएम कैलकुलेटर' }, href: getCalculatorHref('mdm'), tag: { en: 'MDM', hi: 'एमडीएम' } },
-      { label: { en: 'Shivira Planning Guide', hi: 'शिविरा योजना गाइड' }, href: '/guide/shivira-panchang-monthly-school-planning.html', tag: { en: 'Guide', hi: 'गाइड' } },
+      { label: { en: 'Shivira Planning Guide', hi: 'शिविरा योजना गाइड' }, href: '/guide/shivira-panchang-monthly-school-planning', tag: { en: 'Guide', hi: 'गाइड' } },
       { label: { en: 'Shivira Desk Hub', hi: 'शिविरा डेस्क' }, href: getSubdomainHref('shivira'), tag: { en: 'Desk', hi: 'डेस्क' } },
     ],
   },
@@ -1672,7 +1675,7 @@ const WORKSPACE_SPECS: Record<WorkspaceToolId, TopicSpec> = {
       { label: { en: 'Local Data Hub & Parser', hi: 'लोकल डेटाबेस हब' }, href: getWorkspaceHref('data-hub'), tag: { en: 'Data', hi: 'डेटा' } },
       { label: { en: 'Official Application Maker', hi: 'प्रार्थना-पत्र मेकर' }, href: getWorkspaceHref('application-maker'), tag: { en: 'Useful', hi: 'उपयोगी' } },
       { label: { en: 'SD Smart ICT Auto', hi: 'स्मार्ट ICT ऑटो' }, href: getWorkspaceHref('sd-ict'), tag: { en: 'SD Tools', hi: 'शालादर्पण' } },
-      { label: { en: 'Staff Window Leave Guide', hi: 'स्टाफ विंडो अवकाश गाइड' }, href: '/guide/staff-window-online-cl-pl-leave.html', tag: { en: 'Guide', hi: 'गाइड' } },
+      { label: { en: 'Staff Window Leave Guide', hi: 'स्टाफ विंडो अवकाश गाइड' }, href: '/guide/staff-window-online-cl-pl-leave', tag: { en: 'Guide', hi: 'गाइड' } },
     ],
   },
   'sd-marks': {
@@ -1749,7 +1752,7 @@ const WORKSPACE_SPECS: Record<WorkspaceToolId, TopicSpec> = {
     ],
     related: [
       { label: { en: 'Exam Percentage & CCE Grade', hi: 'परीक्षा प्रतिशत व ग्रेड' }, href: getCalculatorHref('exam-grade'), tag: { en: 'Calc', hi: 'कैलकुलेटर' } },
-      { label: { en: 'ShalaDarpan Marks Entry Guide', hi: 'अंक प्रविष्टि गाइड' }, href: '/guide/shaladarpan-exam-marks-and-sessional-entry.html', tag: { en: 'Guide', hi: 'गाइड' } },
+      { label: { en: 'ShalaDarpan Marks Entry Guide', hi: 'अंक प्रविष्टि गाइड' }, href: '/guide/shaladarpan-exam-marks-and-sessional-entry', tag: { en: 'Guide', hi: 'गाइड' } },
       { label: { en: 'SD Admission Auto Filler', hi: 'प्रवेश ऑटो फ़िलर' }, href: getWorkspaceHref('sd-admission'), tag: { en: 'SD Tools', hi: 'शालादर्पण' } },
       { label: { en: 'SD Tools Desk', hi: 'शालादर्पण टूल्स' }, href: getSubdomainHref('tools'), tag: { en: 'Desk', hi: 'डेस्क' } },
     ],
@@ -1828,7 +1831,7 @@ const WORKSPACE_SPECS: Record<WorkspaceToolId, TopicSpec> = {
     ],
     related: [
       { label: { en: 'Age Cutoff Calculator', hi: 'आयु गणना कैलकुलेटर' }, href: getCalculatorHref('age-retirement'), tag: { en: 'Calc', hi: 'कैलकुलेटर' } },
-      { label: { en: 'UDISE+ Progression Guide', hi: 'UDISE+ प्रोग्रेशन गाइड' }, href: '/guide/udise-plus-student-progression-and-pen.html', tag: { en: 'Guide', hi: 'गाइड' } },
+      { label: { en: 'UDISE+ Progression Guide', hi: 'UDISE+ प्रोग्रेशन गाइड' }, href: '/guide/udise-plus-student-progression-and-pen', tag: { en: 'Guide', hi: 'गाइड' } },
       { label: { en: 'Local Data Hub & Parser', hi: 'लोकल डेटाबेस हब' }, href: getWorkspaceHref('data-hub'), tag: { en: 'Data', hi: 'डेटा' } },
       { label: { en: 'SD Tools Desk', hi: 'शालादर्पण टूल्स' }, href: getSubdomainHref('tools'), tag: { en: 'Desk', hi: 'डेस्क' } },
     ],
@@ -1987,7 +1990,7 @@ const WORKSPACE_SPECS: Record<WorkspaceToolId, TopicSpec> = {
       },
     ],
     related: [
-      { label: { en: 'Staff Window Online Leave Guide', hi: 'स्टाफ विंडो अवकाश गाइड' }, href: '/guide/staff-window-online-cl-pl-leave.html', tag: { en: 'Guide', hi: 'गाइड' } },
+      { label: { en: 'Staff Window Online Leave Guide', hi: 'स्टाफ विंडो अवकाश गाइड' }, href: '/guide/staff-window-online-cl-pl-leave', tag: { en: 'Guide', hi: 'गाइड' } },
       { label: { en: 'Invitation Card Maker', hi: 'निमंत्रण पत्र मेकर' }, href: getWorkspaceHref('invitation-maker'), tag: { en: 'Useful', hi: 'उपयोगी' } },
       { label: { en: 'SD Staff Attendance Auto', hi: 'स्टाफ़ उपस्थिति ऑटो' }, href: getWorkspaceHref('sd-attendance'), tag: { en: 'SD Tools', hi: 'शालादर्पण' } },
       { label: { en: 'Useful Tools Desk', hi: 'उपयोगी टूल्स' }, href: getSubdomainHref('useful'), tag: { en: 'Desk', hi: 'डेस्क' } },
@@ -2228,7 +2231,7 @@ const WORKSPACE_SPECS: Record<WorkspaceToolId, TopicSpec> = {
       },
     ],
     related: [
-      { label: { en: 'UDISE+ Progression Guide', hi: 'UDISE+ प्रोग्रेशन गाइड' }, href: '/guide/udise-plus-student-progression-and-pen.html', tag: { en: 'Guide', hi: 'गाइड' } },
+      { label: { en: 'UDISE+ Progression Guide', hi: 'UDISE+ प्रोग्रेशन गाइड' }, href: '/guide/udise-plus-student-progression-and-pen', tag: { en: 'Guide', hi: 'गाइड' } },
       { label: { en: 'Lado / Scholarship Auto Script', hi: 'लाडो / छात्रवृत्ति ऑटो' }, href: getWorkspaceHref('incharge-lado'), tag: { en: 'Incharge', hi: 'प्रभारी' } },
       { label: { en: 'FTB / Library Register', hi: 'FTB / पुस्तकालय रजिस्टर' }, href: getWorkspaceHref('incharge-ftb'), tag: { en: 'Incharge', hi: 'प्रभारी' } },
       { label: { en: 'Local Data Hub & Parser', hi: 'लोकल डेटाबेस हब' }, href: getWorkspaceHref('data-hub'), tag: { en: 'Data', hi: 'डेटा' } },
@@ -2291,8 +2294,8 @@ const WORKSPACE_SPECS: Record<WorkspaceToolId, TopicSpec> = {
     ],
     related: [
       { label: { en: 'YouTube Video Tutorials', hi: 'यूट्यूब वीडियो अनुभाग' }, href: getWorkspaceHref('videos-hub'), tag: { en: 'Videos', hi: 'वीडियो' } },
-      { label: { en: 'IFMS 3.0 Salary Bill Guide', hi: 'IFMS 3.0 वेतन बिल गाइड' }, href: '/guide/ifms-3-ddo-salary-bill-verification.html', tag: { en: 'Guide', hi: 'गाइड' } },
-      { label: { en: 'UDISE+ Progression Guide', hi: 'UDISE+ प्रोग्रेशन गाइड' }, href: '/guide/udise-plus-student-progression-and-pen.html', tag: { en: 'Guide', hi: 'गाइड' } },
+      { label: { en: 'IFMS 3.0 Salary Bill Guide', hi: 'IFMS 3.0 वेतन बिल गाइड' }, href: '/guide/ifms-3-ddo-salary-bill-verification', tag: { en: 'Guide', hi: 'गाइड' } },
+      { label: { en: 'UDISE+ Progression Guide', hi: 'UDISE+ प्रोग्रेशन गाइड' }, href: '/guide/udise-plus-student-progression-and-pen', tag: { en: 'Guide', hi: 'गाइड' } },
       { label: { en: 'Main Hub Home', hi: 'मुख्य केंद्र' }, href: '/', tag: { en: 'Hub', hi: 'मुख्य' } },
     ],
   },
@@ -2923,7 +2926,7 @@ const CALCULATOR_SPECS: Record<CalculatorId, TopicSpec> = {
       },
     ],
     related: [
-      { label: { en: 'MDM Monthly Return Guide', hi: 'मासिक एमडीएम रिपोर्ट गाइड' }, href: '/guide/mdm-monthly-report-reconciliation.html', tag: { en: 'Guide', hi: 'गाइड' } },
+      { label: { en: 'MDM Monthly Return Guide', hi: 'मासिक एमडीएम रिपोर्ट गाइड' }, href: '/guide/mdm-monthly-report-reconciliation', tag: { en: 'Guide', hi: 'गाइड' } },
       { label: { en: 'Shivira Holidays + Sundays PDF', hi: 'शिविरा वार्षिक अवकाश PDF' }, href: getWorkspaceHref('shivira-holidays'), tag: { en: 'Shivira', hi: 'शिविरा' } },
       { label: { en: 'MDM Quick Desk', hi: 'एमडीएम डेस्क' }, href: getSubdomainHref('mdm'), tag: { en: 'Desk', hi: 'डेस्क' } },
       { label: { en: '7th Pay Salary Calculator', hi: '7वां वेतन कैलकुलेटर' }, href: getCalculatorHref('salary'), tag: { en: 'Calc', hi: 'कैलकुलेटर' } },
@@ -3013,7 +3016,7 @@ const CALCULATOR_SPECS: Record<CalculatorId, TopicSpec> = {
     related: [
       { label: { en: '8th Pay Commission Calculator', hi: '8वां वेतन कैलकुलेटर' }, href: getWorkspaceHref('eighth-cpc'), tag: { en: '8th CPC', hi: '8वां वेतन' } },
       { label: { en: 'Auto Fixation Arrear Calculator', hi: 'वेतन एरियर मेकर' }, href: getWorkspaceHref('fixation'), tag: { en: 'Arrear', hi: 'एरियर' } },
-      { label: { en: 'IFMS 3.0 Salary Bill Guide', hi: 'IFMS 3.0 वेतन बिल गाइड' }, href: '/guide/ifms-3-ddo-salary-bill-verification.html', tag: { en: 'Guide', hi: 'गाइड' } },
+      { label: { en: 'IFMS 3.0 Salary Bill Guide', hi: 'IFMS 3.0 वेतन बिल गाइड' }, href: '/guide/ifms-3-ddo-salary-bill-verification', tag: { en: 'Guide', hi: 'गाइड' } },
       { label: { en: 'Teacher Desk Hub', hi: 'शिक्षक डेस्क' }, href: getSubdomainHref('teacher'), tag: { en: 'Desk', hi: 'डेस्क' } },
     ],
   },
@@ -3169,7 +3172,7 @@ const CALCULATOR_SPECS: Record<CalculatorId, TopicSpec> = {
     related: [
       { label: { en: 'SD Marks Auto Update', hi: 'शालादर्पण अंक अपडेट' }, href: getWorkspaceHref('sd-marks'), tag: { en: 'SD Tools', hi: 'शालादर्पण' } },
       { label: { en: 'Board Exam Seating Plan', hi: 'बोर्ड बैठक व्यवस्था' }, href: getWorkspaceHref('exam-board-seating'), tag: { en: 'Exam', hi: 'परीक्षा' } },
-      { label: { en: 'Exam Marks Entry Guide', hi: 'अंक प्रविष्टि गाइड' }, href: '/guide/shaladarpan-exam-marks-and-sessional-entry.html', tag: { en: 'Guide', hi: 'गाइड' } },
+      { label: { en: 'Exam Marks Entry Guide', hi: 'अंक प्रविष्टि गाइड' }, href: '/guide/shaladarpan-exam-marks-and-sessional-entry', tag: { en: 'Guide', hi: 'गाइड' } },
       { label: { en: 'Exam Desk Hub', hi: 'परीक्षा डेस्क' }, href: getSubdomainHref('exam'), tag: { en: 'Desk', hi: 'डेस्क' } },
     ],
   },
@@ -3192,11 +3195,11 @@ function buildSubdomainContent(id: SubdomainId): PageRichContent {
       schemaType: 'WebApplication',
       departmentRef: { en: 'Rajasthan School Education Utility Ecosystem', hi: 'राजस्थान स्कूल शिक्षा उपयोगिता मंच' },
       overviewEn: [
-        'ShalaSahayak (shalasahayak.in) is built as a calm, distraction-free, mobile-first digital office desk for Rajasthan Government school teachers, Principals, PEEOs, Exam In-charges, and Scheme In-charges. Every single module—from PEEO Annual Increment Orders and Rajasthan-rule Time Tables to 8th Pay Commission projections, Fixation Due/Drawn Arrear Sheets, RBSE Exam Seating Plans, and Full-Year Shivira Holidays—opens on its own dedicated, bookmarkable .html page with instant PDF and bilingual Hindi Print export.',
+        'ShalaSahayak (shalasahayak.in) is built as a calm, distraction-free, mobile-first digital office desk for Rajasthan Government school teachers, Principals, PEEOs, Exam In-charges, and Scheme In-charges. Every single module—from PEEO Annual Increment Orders and Rajasthan-rule Time Tables to 8th Pay Commission projections, Fixation Due/Drawn Arrear Sheets, RBSE Exam Seating Plans, and Full-Year Shivira Holidays—opens on its own dedicated, bookmarkable URL with instant PDF and bilingual Hindi Print export.',
         'At the heart of ShalaSahayak sits our privacy-first Local Data Hub & Parser. Import your school’s Employee and Student Excel or CSV spreadsheets once on your device, and every tool automatically pulls matching fields while keeping any missing column strictly blank. Your school’s confidential records never leave your browser.',
       ],
       overviewHi: [
-        'शाला सहायक (shalasahayak.in) राजस्थान के राजकीय विद्यालयों के शिक्षकों, संस्थाप्रधानों, पीईईओ और कार्य प्रभारियों के लिए निर्मित एक शांत, तेज़ और मोबाइल-फ़्रेंडली डिजिटल कार्यालय केंद्र है। प्रत्येक टूल—समय-सारणी, वार्षिक वेतन वृद्धि आदेश, वेतन एरियर, 8वां वेतन कैलकुलेटर, परीक्षा बैठक व्यवस्था व शिविरा अवकाश—अपने स्वयं के समर्पित .html पृष्ठ पर खुलता है और PDF व हिंदी प्रिंट निर्यात प्रदान करता है।',
+        'शाला सहायक (shalasahayak.in) राजस्थान के राजकीय विद्यालयों के शिक्षकों, संस्थाप्रधानों, पीईईओ और कार्य प्रभारियों के लिए निर्मित एक शांत, तेज़ और मोबाइल-फ़्रेंडली डिजिटल कार्यालय केंद्र है। प्रत्येक टूल—समय-सारणी, वार्षिक वेतन वृद्धि आदेश, वेतन एरियर, 8वां वेतन कैलकुलेटर, परीक्षा बैठक व्यवस्था व शिविरा अवकाश—अपने स्वयं के समर्पित पृष्ठ पर खुलता है और PDF व हिंदी प्रिंट निर्यात प्रदान करता है।',
         'इसके केंद्र में गोपनीयता-आधारित लोकल डेटाबेस हब एवं पार्सर है। एक बार अपनी विद्यालय की कार्मिक व विद्यार्थी एक्सेल/CSV फाइल इम्पोर्ट करें और सभी मॉड्यूल में स्वतः विवरण भरें—जबकि अनुपस्थित फ़ील्ड पूर्णतः रिक्त रहते हैं। आपका कोई भी डेटा बाहरी सर्वर पर अपलोड नहीं होता।',
       ],
       prereqEn: [
@@ -3225,8 +3228,8 @@ function buildSubdomainContent(id: SubdomainId): PageRichContent {
         {
           heading: { en: 'Step 3: Open Any Dedicated Module or Calculator Page', hi: 'चरण 3: किसी भी मॉड्यूल या कैलकुलेटर का पूर्ण पृष्ठ खोलें' },
           body: {
-            en: 'Tap any icon tile—PEEO Increment, School Timetable, 8th Pay Calculator, Fixation Arrear, Exam Seating, Shivira Holidays, SD Automation, Useful Tools, or Incharge Desk—to open its dedicated full .html workspace.',
-            hi: 'किसी भी आइकॉन पर क्लिक करें—पीईईओ, शिक्षक, परीक्षा, शिविरा, शाला दर्पण टूल्स, उपयोगी टूल्स या कार्य प्रभारी—प्रत्येक सुविधा अपने स्वतंत्र .html पृष्ठ पर खुलती है।',
+            en: 'Tap any icon tile—PEEO Increment, School Timetable, 8th Pay Calculator, Fixation Arrear, Exam Seating, Shivira Holidays, SD Automation, Useful Tools, or Incharge Desk—to open its dedicated full workspace.',
+            hi: 'किसी भी आइकॉन पर क्लिक करें—पीईईओ, शिक्षक, परीक्षा, शिविरा, शाला दर्पण टूल्स, उपयोगी टूल्स या कार्य प्रभारी—प्रत्येक सुविधा अपने स्वतंत्र पृष्ठ पर खुलती है।',
           },
         },
         {
@@ -3254,10 +3257,10 @@ function buildSubdomainContent(id: SubdomainId): PageRichContent {
           },
         },
         {
-          question: { en: 'Does every tool open on its own direct shareable link?', hi: 'क्या प्रत्येक टूल का अपना अलग सीधे साझा करने योग्य लिंक (.html पेज) है?' },
+          question: { en: 'Does every tool open on its own direct shareable link?', hi: 'क्या प्रत्येक टूल का अपना अलग सीधे साझा करने योग्य लिंक है?' },
           answer: {
-            en: 'Yes! Every desk, calculator, workspace, circular, and guide has its own dedicated .html URL so you can bookmark or share any exact tool in teacher WhatsApp groups.',
-            hi: 'हाँ! प्रत्येक डेस्क, कैलकुलेटर, टूल, परिपत्र और गाइड का अपना अलग .html लिंक है जिसे आप बुकमार्क या व्हाट्सएप पर सीधे साझा कर सकते हैं।',
+            en: 'Yes! Every desk, calculator, workspace, circular, and guide has its own clean dedicated URL so you can bookmark or share any exact tool in teacher WhatsApp groups.',
+            hi: 'हाँ! प्रत्येक डेस्क, कैलकुलेटर, टूल, परिपत्र और गाइड का अपना अलग स्थायी लिंक है जिसे आप बुकमार्क या व्हाट्सएप पर सीधे साझा कर सकते हैं।',
           },
         },
         {
@@ -3302,7 +3305,7 @@ function buildSubdomainContent(id: SubdomainId): PageRichContent {
           ? getWorkspaceHref(w.targetId as WorkspaceToolId)
           : w.actionType === 'calculator'
             ? getCalculatorHref(w.targetId as CalculatorId)
-            : `/guide/${GUIDES.find((g) => g.id === w.targetId)?.slug ?? w.targetId}.html`,
+            : getGuideHref(GUIDES.find((g) => g.id === w.targetId)?.slug ?? w.targetId),
       tag: desk.navLabel,
     }));
 
@@ -3315,11 +3318,11 @@ function buildSubdomainContent(id: SubdomainId): PageRichContent {
     schemaType: 'CollectionPage',
     departmentRef: { en: `${desk.title.en} — Rajasthan School Workflow Hub`, hi: `${desk.title.hi} — राजस्थान विद्यालय कार्य केंद्र` },
     overviewEn: [
-      `The ${desk.title.en} desk (${desk.host}) brings together all essential utilities, order makers, calculators, and departmental checklists required by ${desk.audience.en} across Rajasthan Government schools. Instead of juggling disconnected spreadsheets and outdated PDF templates, every workflow under this desk opens as its own clean, bookmarkable .html page.`,
+      `The ${desk.title.en} desk (${desk.host}) brings together all essential utilities, order makers, calculators, and departmental checklists required by ${desk.audience.en} across Rajasthan Government schools. Instead of juggling disconnected spreadsheets and outdated PDF templates, every workflow under this desk opens on its own clean, bookmarkable URL.`,
       `${desk.summary.en} All interactive modules under this desk integrate smoothly with the ShalaSahayak Local Data Hub—so importing your school’s Excel or CSV roster once automatically fills available employee or student fields while strictly keeping missing columns blank.`,
     ],
     overviewHi: [
-      `${desk.title.hi} (${desk.host}) राजस्थान के राजकीय विद्यालयों के ${desk.audience.hi} हेतु सभी आवश्यक टूल्स, आदेश मेकर, कैलकुलेटर और विभागीय चेकलिस्ट को एक ही शांत स्थान पर संगठित करता है। इस डेस्क के अंतर्गत प्रत्येक सुविधा अपने स्वतंत्र .html पृष्ठ पर खुलती है।`,
+      `${desk.title.hi} (${desk.host}) राजस्थान के राजकीय विद्यालयों के ${desk.audience.hi} हेतु सभी आवश्यक टूल्स, आदेश मेकर, कैलकुलेटर और विभागीय चेकलिस्ट को एक ही शांत स्थान पर संगठित करता है। इस डेस्क के अंतर्गत प्रत्येक सुविधा अपने स्वतंत्र पृष्ठ पर खुलती है।`,
       `${desk.summary.hi} इस डेस्क के सभी टूल शाला सहायक लोकल डेटाबेस हब से जुड़ते हैं—अतः एक बार एक्सेल या CSV फाइल इम्पोर्ट करने पर उपलब्ध विवरण स्वतः भर जाते हैं और अनुपस्थित फ़ील्ड पूर्णतः रिक्त रहते हैं।`,
     ],
     prereqEn: [
@@ -3334,8 +3337,8 @@ function buildSubdomainContent(id: SubdomainId): PageRichContent {
       {
         heading: { en: `Step 1: Select Any Tool Icon in ${desk.navLabel.en}`, hi: `चरण 1: ${desk.navLabel.hi} डेस्क में वांछित टूल चुनें` },
         body: {
-          en: `Click any square icon tile above to launch its full-screen dedicated .html workspace—every sub-tool has its own URL, PDF export, and detailed instructions.`,
-          hi: `ऊपर दिए गए किसी भी आइकॉन टाइल पर क्लिक कर उसका स्वतंत्र .html कार्य-पृष्ठ खोलें—प्रत्येक उप-टूल में PDF निर्यात व विस्तृत गाइड उपलब्ध है।`,
+          en: `Click any square icon tile above to launch its full-screen dedicated workspace—every sub-tool has its own URL, PDF export, and detailed instructions.`,
+          hi: `ऊपर दिए गए किसी भी आइकॉन टाइल पर क्लिक कर उसका स्वतंत्र कार्य-पृष्ठ खोलें—प्रत्येक उप-टूल में PDF निर्यात व विस्तृत गाइड उपलब्ध है।`,
         },
       },
       {
@@ -3379,8 +3382,8 @@ function buildSubdomainContent(id: SubdomainId): PageRichContent {
       {
         question: { en: 'Can I bookmark individual tools from this desk?', hi: 'क्या मैं इस डेस्क के किसी विशेष टूल को सीधे बुकमार्क कर सकता हूँ?' },
         answer: {
-          en: 'Yes! Every tool opens at its own permanent .html path so you can bookmark it or share it directly with school colleagues.',
-          hi: 'हाँ! प्रत्येक टूल अपने स्थायी .html पते पर खुलता है जिसे आप सीधे बुकमार्क या साझा कर सकते हैं।',
+          en: 'Yes! Every tool opens at its own permanent URL so you can bookmark it or share it directly with school colleagues.',
+          hi: 'हाँ! प्रत्येक टूल अपने स्थायी पते पर खुलता है जिसे आप सीधे बुकमार्क या साझा कर सकते हैं।',
         },
       },
       {
@@ -4063,11 +4066,11 @@ function buildClusterMapContent(): PageRichContent {
     },
     overviewParagraphs: {
       en: [
-        'This interactive cluster-map.html hub visualizes ShalaSahayak.in’s Hub-and-Spoke architecture across 7 Authority Pillars, 4 fair Comparison pages, and 120+ Rajasthan school and employee utilities.',
+        'This interactive /cluster-map hub visualizes ShalaSahayak.in’s Hub-and-Spoke architecture across 7 Authority Pillars, 4 fair Comparison pages, and 120+ Rajasthan school and employee utilities.',
         'Every route is continuously audited for Sitemaps.org compliance (<50k URLs, zero deprecated priority/changefreq tags), reciprocal en-IN/hi-IN/x-default hreflang, HTTPS canonical alignment, Schema.org JSON-LD, thin-content prevention, and AI/GEO citability.',
       ],
       hi: [
-        'यह इंटरैक्टिव cluster-map.html पृष्ठ शाला सहायक के 7 पिलर, 4 तुलना पृष्ठ और 120+ राजस्थान शिक्षा टूल्स की हब-एंड-स्पोक संरचना दर्शाता है।',
+        'यह इंटरैक्टिव /cluster-map पृष्ठ शाला सहायक के 7 पिलर, 4 तुलना पृष्ठ और 120+ राजस्थान शिक्षा टूल्स की हब-एंड-स्पोक संरचना दर्शाता है।',
         'प्रत्येक पृष्ठ की Sitemaps.org शुद्धता, पारस्परिक en-IN/hi-IN/x-default hreflang, HTTPS कैनोनिकल, Schema.org JSON-LD और GEO साइटेबिलिटी हेतु नियमित जांच होती है।',
       ],
     },
@@ -4094,7 +4097,7 @@ function buildClusterMapContent(): PageRichContent {
     rulesAndNotes: {
       en: [
         'All XML sitemaps exclude deprecated <priority> and <changefreq> tags and enforce strict RFC 3986 percent-encoding.',
-        'Every HTML page ships reciprocal en-IN / hi-IN / x-default hreflang links aligned with its canonical HTTPS URL.',
+        'Every page ships reciprocal en-IN / hi-IN / x-default hreflang links aligned with its clean extensionless HTTPS canonical URL.',
       ],
       hi: [
         'सभी XML साइटमैप में पुराने <priority> व <changefreq> टैग हटा दिए गए हैं और RFC 3986 URL एन्कोडिंग लागू है।',
@@ -4103,8 +4106,8 @@ function buildClusterMapContent(): PageRichContent {
     },
     faqs: [
       {
-        question: { en: 'How does cluster-map.html differ from topical-map.html?', hi: 'cluster-map.html और topical-map.html में क्या अंतर है?' },
-        answer: { en: 'topical-map.html is the directory of all 7 Pillars and their Cluster Spokes, while cluster-map.html adds an interactive Hub-and-Spoke SVG graph, 7x7 internal link matrix, 84+ expanded keyword intent table, and live technical/GEO audit.', hi: 'topical-map.html सभी 7 पिलर व क्लस्टर टूल्स की निर्देशिका है, जबकि cluster-map.html इंटरैक्टिव SVG ग्राफ़, 7x7 आंतरिक लिंक मैट्रिक्स, 84+ कीवर्ड इंटेंट तालिका और लाइव SEO/GEO ऑडिट प्रदान करता है।' },
+        question: { en: 'How does /cluster-map differ from /topical-map?', hi: '/cluster-map और /topical-map में क्या अंतर है?' },
+        answer: { en: '/topical-map is the directory of all 7 Pillars and their Cluster Spokes, while /cluster-map adds an interactive Hub-and-Spoke SVG graph, 7x7 internal link matrix, 84+ expanded keyword intent table, and live technical/GEO audit.', hi: '/topical-map सभी 7 पिलर व क्लस्टर टूल्स की निर्देशिका है, जबकि /cluster-map इंटरैक्टिव SVG ग्राफ़, 7x7 आंतरिक लिंक मैट्रिक्स, 84+ कीवर्ड इंटेंट तालिका और लाइव SEO/GEO ऑडिट प्रदान करता है।' },
       },
     ],
     seedComments: [],
@@ -4123,42 +4126,244 @@ function buildClusterMapContent(): PageRichContent {
   };
 }
 
+function buildNotFoundContent(missingPath: string): PageRichContent {
+  return {
+    seoTitle: {
+      en: 'Page Not Found (404) | ShalaSahayak',
+      hi: 'पृष्ठ उपलब्ध नहीं (404) | शाला सहायक',
+    },
+    seoDescription: {
+      en: 'The requested ShalaSahayak page could not be found. Browse Rajasthan teacher calculators, DA arrear sheets, IFMS 3.0 tools, and Shivira guides from Main Hub.',
+      hi: 'वांछित शाला सहायक पृष्ठ उपलब्ध नहीं है। मुख्य केंद्र से राजस्थान शिक्षक कैलकुलेटर, DA एरियर शीट, IFMS 3.0 टूल्स और शिविरा गाइड देखें।',
+    },
+    schemaType: 'WebPage',
+    readMinutes: 1,
+    updatedISO: '2026-12-04',
+    blogHeadline: {
+      en: `Page Not Found: ${missingPath || '/404'}`,
+      hi: `पृष्ठ उपलब्ध नहीं मिला: ${missingPath || '/404'}`,
+    },
+    overviewParagraphs: {
+      en: ['The URL you visited does not match an active ShalaSahayak page. Use the quick links below to reach our Rajasthan Education calculators, order makers, and topical hubs.'],
+      hi: ['आपने जो लिंक खोला है वह शाला सहायक पर उपलब्ध नहीं है। नीचे दिए गए लिंक से हमारे राजस्थान शिक्षा कैलकुलेटर, आदेश मेकर और गाइड खोलें।'],
+    },
+    prerequisites: { en: [], hi: [] },
+    steps: [],
+    rulesAndNotes: { en: [], hi: [] },
+    faqs: [],
+    seedComments: [],
+    relatedLinks: [
+      { label: { en: 'Main Hub Home', hi: 'मुख्य केंद्र' }, href: '/', tag: { en: 'Home', hi: 'होम' } },
+      { label: { en: '67+ Employee Utility Suite', hi: '67+ कर्मचारी सूट' }, href: getWorkspaceHref('employee-suite'), tag: { en: 'Suite', hi: 'सूट' } },
+      { label: { en: '8th Pay Commission Calculator', hi: '8वां वेतन कैलकुलेटर' }, href: getWorkspaceHref('eighth-cpc'), tag: { en: 'Salary', hi: 'वेतन' } },
+      { label: { en: 'Topical Authority Map', hi: 'टॉपिकल मैप' }, href: getTopicalMapHref(), tag: { en: 'Map', hi: 'मैप' } },
+    ],
+  };
+}
+
+const HOME_TITLE_EN = 'ShalaSahayak — Rajasthan Teacher, IFMS & ShalaDarpan Tools';
+const HOME_DESC_EN =
+  'Free Rajasthan Education Department tools for teachers, Principals & PEEOs: 7th/8th CPC salary, DA arrear (60–63%), IFMS 3.0, ShalaDarpan & Shivira PDFs.';
+
+const BRAND_SUFFIX_RE = /\s*(?:[|–—-])\s*ShalaSahayak(?:\.in)?\s*$/gi;
+const DANGLING_TAIL_WORDS_RE = /\s+(?:&|and|or|for|of|to|in|on|with|by|the|a|an|vs\.?|from)$/i;
+
+/**
+ * Normalizes any English <title> to <= 60 characters with a single "| ShalaSahayak" brand suffix,
+ * clean word-boundary trimming, and zero duplicate brand names.
+ */
+function formatSeoTitleEn(rawTitle: string): string {
+  const cleaned = rawTitle
+    .replace(/\s+/g, ' ')
+    .replace(BRAND_SUFFIX_RE, '')
+    .replace(BRAND_SUFFIX_RE, '')
+    .trim();
+
+  const suffix = ' | ShalaSahayak';
+  const maxCore = 60 - suffix.length; // 45 chars
+
+  if (cleaned.length <= maxCore) {
+    return `${cleaned}${suffix}`;
+  }
+
+  // Prefer natural concise prefix before parentheticals or subtitles if still descriptive
+  let candidate = cleaned
+    .replace(/\s*\([^)]*\)/g, '')
+    .replace(/\s*:\s*.*$/, '')
+    .trim();
+
+  if (candidate.length < 18 || candidate.length > maxCore) {
+    candidate = cleaned;
+  }
+
+  if (candidate.length > maxCore) {
+    const slice = candidate.slice(0, maxCore + 1);
+    const lastSpace = slice.lastIndexOf(' ');
+    candidate = (lastSpace >= 16 ? slice.slice(0, lastSpace) : candidate.slice(0, maxCore)).trim();
+  }
+
+  candidate = candidate
+    .replace(/[:;,–—\-/|(\[]+$/, '')
+    .replace(DANGLING_TAIL_WORDS_RE, '')
+    .replace(/[:;,–—\-/|(\[]+$/, '')
+    .trim();
+
+  return `${candidate}${suffix}`;
+}
+
+/**
+ * Normalizes any English <meta name="description"> to <= 155 characters (even after HTML escaping)
+ * on a clean sentence or word boundary.
+ */
+function formatSeoDescriptionEn(rawDesc: string): string {
+  const cleaned = rawDesc
+    .replace(/<->/g, 'to')
+    .replace(/>=\s*/g, 'min ')
+    .replace(/<=\s*/g, 'up to ')
+    .replace(/[<>]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+
+  if (cleaned.length <= 153) return cleaned;
+
+  const limit = 152;
+  const within = cleaned.slice(0, limit + 1);
+
+  // If there is a clean sentence boundary between 105 and 153 chars, end there
+  const lastPeriod = within.lastIndexOf('. ');
+  if (lastPeriod >= 105) {
+    return within.slice(0, lastPeriod + 1).trim();
+  }
+
+  const lastSpace = within.lastIndexOf(' ');
+  let trimmed = (lastSpace >= 90 ? within.slice(0, lastSpace) : cleaned.slice(0, limit)).trim();
+  trimmed = trimmed
+    .replace(/[:;,–—\-/|(\[&]+$/, '')
+    .replace(DANGLING_TAIL_WORDS_RE, '')
+    .replace(/[:;,–—\-/|(\[&.]+$/, '')
+    .trim();
+
+  return `${trimmed}.`;
+}
+
+/**
+ * Produces a concise, citation-ready 40–60 word Direct Answer capsule (AEO + GEO)
+ * from a page's primary overview and metadata for Featured Snippets, AI Overviews, and Voice Speakable.
+ */
+export function buildDirectAnswerText(rich: PageRichContent, lang: Language): string {
+  const primary = (rich.overviewParagraphs[lang][0] || rich.seoDescription[lang] || '')
+    .replace(/\s+/g, ' ')
+    .trim();
+  if (!primary) return rich.seoDescription[lang];
+
+  const words = primary.split(/\s+/);
+  if (words.length <= 58) return primary;
+
+  // Prefer ending cleanly at the first or second sentence boundary within 32–58 words
+  const sentences = primary.split(/(?<=[.।?!])\s+/);
+  let assembled = '';
+  for (const s of sentences) {
+    const candidate = assembled ? `${assembled} ${s}` : s;
+    const count = candidate.split(/\s+/).length;
+    if (count <= 58) {
+      assembled = candidate;
+      if (count >= 30) break;
+    } else {
+      break;
+    }
+  }
+  if (assembled && assembled.split(/\s+/).length >= 22) {
+    return assembled;
+  }
+  return `${words.slice(0, 52).join(' ').replace(/[,;:\-]+$/, '')}.`;
+}
+
+function finalizeSeoContent(raw: PageRichContent, route: AppRoute): PageRichContent {
+  const normalizedLinks = raw.relatedLinks.map((link) => ({
+    ...link,
+    href: link.href.replace(/\.html$/i, ''),
+  }));
+
+  if (route.kind === 'hub') {
+    return {
+      ...raw,
+      seoTitle: { ...raw.seoTitle, en: HOME_TITLE_EN },
+      seoDescription: { ...raw.seoDescription, en: HOME_DESC_EN },
+      relatedLinks: normalizedLinks,
+    };
+  }
+
+  return {
+    ...raw,
+    seoTitle: {
+      ...raw.seoTitle,
+      en: formatSeoTitleEn(raw.seoTitle.en),
+    },
+    seoDescription: {
+      ...raw.seoDescription,
+      en: formatSeoDescriptionEn(raw.seoDescription.en),
+    },
+    relatedLinks: normalizedLinks,
+  };
+}
+
 /**
  * Resolves full bilingual SEO metadata, FAQ items, step-by-step blog article,
  * seed community comments, and internal cross-links for ANY route in the app.
  */
 export function getPageRichContent(route: AppRoute): PageRichContent {
+  let raw: PageRichContent;
   switch (route.kind) {
     case 'hub':
-      return buildSubdomainContent('main');
+      raw = buildSubdomainContent('main');
+      break;
     case 'subdomain':
-      return buildSubdomainContent(route.id);
+      raw = buildSubdomainContent(route.id);
+      break;
     case 'workspace':
-      return buildContentFromSpec(WORKSPACE_SPECS[route.id]);
+      raw = buildContentFromSpec(WORKSPACE_SPECS[route.id]);
+      break;
     case 'suite-tool':
-      return buildSuiteToolContent(route.slug);
+      raw = buildSuiteToolContent(route.slug);
+      break;
     case 'calculator':
-      return buildContentFromSpec(CALCULATOR_SPECS[route.id]);
+      raw = buildContentFromSpec(CALCULATOR_SPECS[route.id]);
+      break;
     case 'circular':
-      return buildCircularContent(route.id);
+      raw = buildCircularContent(route.id);
+      break;
     case 'guide':
-      return buildGuideContent(route.slug);
+      raw = buildGuideContent(route.slug);
+      break;
     case 'pillar':
-      return buildPillarContent(route.slug);
+      raw = buildPillarContent(route.slug);
+      break;
     case 'topical-map':
-      return buildTopicalMapContent();
+      raw = buildTopicalMapContent();
+      break;
     case 'cluster-map':
-      return buildClusterMapContent();
+      raw = buildClusterMapContent();
+      break;
     case 'comparison':
-      return buildComparisonContent(route.slug);
+      raw = buildComparisonContent(route.slug);
+      break;
     case 'legal':
-      return buildLegalContent(route.id);
+      raw = buildLegalContent(route.id);
+      break;
+    case 'not-found':
+      raw = buildNotFoundContent(route.path);
+      break;
   }
+  return finalizeSeoContent(raw, route);
 }
 
 export function getRouteBreadcrumb(route: AppRoute, lang: Language): Array<{ name: string; path: string }> {
   const home = { name: lang === 'hi' ? 'मुख्य केंद्र' : 'Main Hub', path: '/' };
   if (route.kind === 'hub') return [home];
+
+  if (route.kind === 'not-found') {
+    return [home, { name: lang === 'hi' ? 'पृष्ठ उपलब्ध नहीं (404)' : '404 Not Found', path: route.path || '/404' }];
+  }
 
   if (route.kind === 'topical-map') {
     return [
@@ -4222,7 +4427,13 @@ export function getRouteBreadcrumb(route: AppRoute, lang: Language): Array<{ nam
 
   if (route.kind === 'legal') {
     const content = getPageRichContent(route);
-    return [home, { name: content.seoTitle[lang].split(' – ')[0], path: `/${route.id}.html` }];
+    return [
+      home,
+      {
+        name: content.seoTitle[lang].replace(/\s*[|–—-]\s*(?:ShalaSahayak|शाला सहायक).*$/, ''),
+        path: getLegalHref(route.id),
+      },
+    ];
   }
 
   if (route.kind === 'suite-tool') {
@@ -4244,21 +4455,25 @@ export function getRouteBreadcrumb(route: AppRoute, lang: Language): Array<{ nam
         ? 'useful'
         : route.id === 'timetable' || route.id === 'increment' || route.id === 'class-teacher-order' || route.id === 'school-verification'
           ? 'peeo'
-          : route.id === 'fixation' || route.id === 'lesson-plan' || route.id === 'fixation-form' || route.id === 'eighth-cpc' || route.id === 'employee-suite'
+          : route.id === 'fixation' || route.id === 'lesson-plan' || route.id === 'fixation-form' || route.id === 'eighth-cpc' || route.id === 'employee-suite' || route.id === 'service-forms-kit'
             ? 'teacher'
-            : route.id.startsWith('exam-')
-              ? 'exam'
-              : route.id.startsWith('shivira-')
-                ? 'shivira'
-                : route.id.startsWith('sd-')
-                  ? 'tools'
-                  : route.id.startsWith('incharge-') || route.id === 'work-incharge'
-                    ? 'incharge'
-                    : route.id === 'blogs-hub'
-                      ? 'blogs'
-                      : route.id === 'videos-hub'
-                        ? 'videos'
-                        : 'useful';
+            : route.id === 'da-orders-ifms'
+              ? 'office'
+              : route.id === 'mdm-shaladarpan-hub'
+                ? 'mdm'
+                : route.id.startsWith('exam-')
+                  ? 'exam'
+                  : route.id.startsWith('shivira-')
+                    ? 'shivira'
+                    : route.id.startsWith('sd-')
+                      ? 'tools'
+                      : route.id.startsWith('incharge-') || route.id === 'work-incharge'
+                        ? 'incharge'
+                        : route.id === 'blogs-hub'
+                          ? 'blogs'
+                          : route.id === 'videos-hub'
+                            ? 'videos'
+                            : 'useful';
     const desk = getSubdomainById(parentId);
     return [
       home,
@@ -4283,7 +4498,7 @@ export function getRouteBreadcrumb(route: AppRoute, lang: Language): Array<{ nam
     return [
       home,
       { name: desk.navLabel[lang], path: getSubdomainHref(desk.id) },
-      { name: circ.orderNo, path: `/circular/${circ.id}.html` },
+      { name: circ.orderNo, path: getCircularHref(circ.id) },
     ];
   }
 
@@ -4292,6 +4507,6 @@ export function getRouteBreadcrumb(route: AppRoute, lang: Language): Array<{ nam
   return [
     home,
     { name: desk.navLabel[lang], path: getSubdomainHref(desk.id) },
-    { name: guide.title[lang], path: `/guide/${guide.slug}.html` },
+    { name: guide.title[lang], path: getGuideHref(guide.slug) },
   ];
 }

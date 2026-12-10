@@ -81,6 +81,7 @@ export function classifyRouteTaxonomy(route: AppRoute): PageTaxonomyType {
     case 'cluster-map':
       return 'listing';
     case 'legal':
+    case 'not-found':
       return 'legal';
   }
 }
@@ -102,6 +103,7 @@ export function classifyRouteIntent(route: AppRoute): SearchIntentType {
     case 'topical-map':
     case 'cluster-map':
     case 'legal':
+    case 'not-found':
       return 'navigational';
   }
 }

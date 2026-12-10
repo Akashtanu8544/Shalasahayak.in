@@ -21,10 +21,11 @@ export type AppRoute =
   | { kind: 'calculator'; id: CalculatorId }
   | { kind: 'circular'; id: string }
   | { kind: 'guide'; slug: string }
-  | { kind: 'legal'; id: LegalSectionId };
+  | { kind: 'legal'; id: LegalSectionId }
+  | { kind: 'not-found'; path: string };
 
-export const TOPICAL_MAP_PATH = '/topical-map.html';
-export const CLUSTER_MAP_PATH = '/cluster-map.html';
+export const TOPICAL_MAP_PATH = '/topical-map';
+export const CLUSTER_MAP_PATH = '/cluster-map';
 
 export const PILLAR_PARENT_SUBDOMAIN: Record<PillarSlug, Exclude<SubdomainId, 'main'>> = {
   'rajasthan-7th-8th-cpc-salary-arrear': 'teacher',
@@ -49,50 +50,50 @@ export const COMPARISON_SLUGS = Object.keys(COMPARISON_PARENT_SUBDOMAIN) as Comp
 
 export const SUBDOMAIN_PATHS: Record<SubdomainId, string> = {
   main: '/',
-  peeo: '/peeo-desk.html',
-  office: '/office-desk.html',
-  teacher: '/teacher-desk.html',
-  exam: '/exam-desk.html',
-  shivira: '/shivira-calendar.html',
-  tools: '/shaladarpan-tools.html',
-  useful: '/useful-tools.html',
-  incharge: '/incharge-desk.html',
-  mdm: '/mdm-desk.html',
-  blogs: '/blogs.html',
-  videos: '/videos.html',
+  peeo: '/peeo-desk',
+  office: '/office-desk',
+  teacher: '/teacher-desk',
+  exam: '/exam-desk',
+  shivira: '/shivira-calendar',
+  tools: '/shaladarpan-tools',
+  useful: '/useful-tools',
+  incharge: '/incharge-desk',
+  mdm: '/mdm-desk',
+  blogs: '/blogs',
+  videos: '/videos',
 };
 
 export const WORKSPACE_PATHS: Record<WorkspaceToolId, string> = {
-  'data-hub': '/local-data-hub-parser.html',
-  timetable: '/school-timetable-maker.html',
-  increment: '/peeo-annual-increment-maker.html',
-  fixation: '/auto-fixation-arrear-calculator.html',
-  'class-teacher-order': '/class-teacher-order-maker.html',
-  'school-verification': '/school-data-verification-order.html',
-  'lesson-plan': '/lesson-plan-maker.html',
-  'fixation-form': '/pay-fixation-form-maker.html',
-  'eighth-cpc': '/8th-pay-commission-salary-calculator.html',
-  'exam-board-seating': '/board-exam-seating-arrangement.html',
-  'exam-local-seating': '/local-exam-seating-arrangement.html',
-  'exam-duty-roster': '/exam-duty-roster-maker.html',
-  'shivira-holidays': '/shivira-annual-holidays-pdf.html',
-  'shivira-activities': '/shivira-monthly-activities-planner.html',
-  'sd-ict': '/shaladarpan-smart-ict-auto.html',
-  'sd-attendance': '/shaladarpan-staff-attendance-auto.html',
-  'sd-marks': '/shaladarpan-marks-auto-update.html',
-  'sd-admission': '/shaladarpan-admission-auto-filler.html',
-  'invitation-maker': '/school-invitation-card-maker.html',
-  'application-maker': '/official-application-maker.html',
-  'incharge-lado': '/lado-scholarship-auto-script.html',
-  'incharge-ftb': '/ftb-library-demand-register.html',
-  'incharge-udise': '/udise-pen-transport-voucher.html',
-  'work-incharge': '/work-incharge-maker.html',
-  'blogs-hub': '/helping-blogs-hub.html',
-  'videos-hub': '/youtube-tutorial-videos.html',
-  'employee-suite': '/employee-utility-suite.html',
-  'da-orders-ifms': '/da-order-rajasthan-ifms-salary-slip.html',
-  'service-forms-kit': '/macp-9-18-27-selection-grade-forms.html',
-  'mdm-shaladarpan-hub': '/mdm-cook-salary-shaladarpan-staff-hub.html',
+  'data-hub': '/local-data-hub-parser',
+  timetable: '/school-timetable-maker',
+  increment: '/peeo-annual-increment-maker',
+  fixation: '/auto-fixation-arrear-calculator',
+  'class-teacher-order': '/class-teacher-order-maker',
+  'school-verification': '/school-data-verification-order',
+  'lesson-plan': '/lesson-plan-maker',
+  'fixation-form': '/pay-fixation-form-maker',
+  'eighth-cpc': '/8th-pay-commission-salary-calculator',
+  'exam-board-seating': '/board-exam-seating-arrangement',
+  'exam-local-seating': '/local-exam-seating-arrangement',
+  'exam-duty-roster': '/exam-duty-roster-maker',
+  'shivira-holidays': '/shivira-annual-holidays-pdf',
+  'shivira-activities': '/shivira-monthly-activities-planner',
+  'sd-ict': '/shaladarpan-smart-ict-auto',
+  'sd-attendance': '/shaladarpan-staff-attendance-auto',
+  'sd-marks': '/shaladarpan-marks-auto-update',
+  'sd-admission': '/shaladarpan-admission-auto-filler',
+  'invitation-maker': '/school-invitation-card-maker',
+  'application-maker': '/official-application-maker',
+  'incharge-lado': '/lado-scholarship-auto-script',
+  'incharge-ftb': '/ftb-library-demand-register',
+  'incharge-udise': '/udise-pen-transport-voucher',
+  'work-incharge': '/work-incharge-maker',
+  'blogs-hub': '/helping-blogs-hub',
+  'videos-hub': '/youtube-tutorial-videos',
+  'employee-suite': '/employee-utility-suite',
+  'da-orders-ifms': '/da-order-rajasthan-ifms-salary-slip',
+  'service-forms-kit': '/macp-9-18-27-selection-grade-forms',
+  'mdm-shaladarpan-hub': '/mdm-cook-salary-shaladarpan-staff-hub',
 };
 
 export const WORKSPACE_PARENT_SUBDOMAIN: Record<WorkspaceToolId, SubdomainId> = {
@@ -129,10 +130,10 @@ export const WORKSPACE_PARENT_SUBDOMAIN: Record<WorkspaceToolId, SubdomainId> = 
 };
 
 export const CALCULATOR_PATHS: Record<CalculatorId, string> = {
-  mdm: '/mdm-pm-poshan-calculator.html',
-  salary: '/rajasthan-7th-pay-salary-calculator.html',
-  'age-retirement': '/service-age-retirement-calculator.html',
-  'exam-grade': '/exam-percentage-cce-grade-calculator.html',
+  mdm: '/mdm-pm-poshan-calculator',
+  salary: '/rajasthan-7th-pay-salary-calculator',
+  'age-retirement': '/service-age-retirement-calculator',
+  'exam-grade': '/exam-percentage-cce-grade-calculator',
 };
 
 export const CALCULATOR_PARENT_SUBDOMAIN: Record<CalculatorId, SubdomainId> = {
@@ -143,10 +144,10 @@ export const CALCULATOR_PARENT_SUBDOMAIN: Record<CalculatorId, SubdomainId> = {
 };
 
 export const LEGAL_PATHS: Record<LegalSectionId, string> = {
-  privacy: '/privacy-policy.html',
-  terms: '/terms-of-use.html',
-  disclaimer: '/disclaimer.html',
-  contact: '/contact-us.html',
+  privacy: '/privacy-policy',
+  terms: '/terms-of-use',
+  disclaimer: '/disclaimer',
+  contact: '/contact-us',
 };
 
 export function getSubdomainHref(id: SubdomainId): string {
@@ -158,7 +159,7 @@ export function getWorkspaceHref(id: WorkspaceToolId): string {
 }
 
 export function getSuiteToolHref(slug: string): string {
-  return `/utility/${slug}.html`;
+  return `/utility/${slug}`;
 }
 
 export function getCalculatorHref(id: CalculatorId): string {
@@ -166,15 +167,15 @@ export function getCalculatorHref(id: CalculatorId): string {
 }
 
 export function getCircularHref(id: string): string {
-  return `/circular/${id}.html`;
+  return `/circular/${id}`;
 }
 
 export function getGuideHref(slug: string): string {
-  return `/guide/${slug}.html`;
+  return `/guide/${slug}`;
 }
 
 export function getPillarHref(slug: PillarSlug): string {
-  return `/pillar/${slug}.html`;
+  return `/pillar/${slug}`;
 }
 
 export function getTopicalMapHref(): string {
@@ -186,7 +187,7 @@ export function getClusterMapHref(): string {
 }
 
 export function getComparisonHref(slug: ComparisonSlug): string {
-  return `/compare/${slug}.html`;
+  return `/compare/${slug}`;
 }
 
 export function getLegalHref(id: LegalSectionId): string {
@@ -219,6 +220,8 @@ export function getRoutePath(route: AppRoute): string {
       return getGuideHref(route.slug);
     case 'legal':
       return LEGAL_PATHS[route.id];
+    case 'not-found':
+      return route.path || '/404';
   }
 }
 
@@ -248,6 +251,8 @@ export function getRouteKey(route: AppRoute): string {
       return `guide:${route.slug}`;
     case 'legal':
       return `legal:${route.id}`;
+    case 'not-found':
+      return 'not-found';
   }
 }
 
@@ -257,6 +262,7 @@ export function getParentSubdomainId(route: AppRoute): SubdomainId {
     case 'topical-map':
     case 'cluster-map':
     case 'legal':
+    case 'not-found':
       return 'main';
     case 'subdomain':
       return route.id;
@@ -287,102 +293,128 @@ export function getParentSubdomainId(route: AppRoute): SubdomainId {
 function normalizePath(rawPath: string): string {
   const cleaned = rawPath.split('#')[0].split('?')[0].trim();
   if (!cleaned || cleaned === '/' || cleaned === '/index.html') return '/';
-  return cleaned.startsWith('/') ? cleaned : `/${cleaned}`;
+  const withLeadingSlash = cleaned.startsWith('/') ? cleaned : `/${cleaned}`;
+  return withLeadingSlash.length > 1 ? withLeadingSlash.replace(/\/+$/, '') : '/';
 }
 
 /**
- * Resolves any .html URL path (or legacy ?desk= query) into a strongly-typed AppRoute.
+ * Resolves any extensionless URL path (or legacy .html / ?desk= URL) into a strongly-typed AppRoute.
+ * Unknown paths resolve explicitly to `{ kind: 'not-found', path }` instead of soft-404ing to hub.
  */
 export function parseLocationToRoute(pathname: string, search = ''): AppRoute {
-  const path = normalizePath(pathname);
+  const rawPath = normalizePath(pathname);
+  const path = rawPath === '/' ? '/' : rawPath.replace(/\.html$/i, '');
+
+  if (path === '/') {
+    if (search) {
+      try {
+        const params = new URLSearchParams(search);
+        const desk = params.get('desk') as SubdomainId | null;
+        if (desk && desk !== 'main' && desk in SUBDOMAIN_PATHS) {
+          return { kind: 'subdomain', id: desk };
+        }
+      } catch {
+        // ignore invalid query
+      }
+    }
+    return { kind: 'hub' };
+  }
 
   // 1. Subdomain desks
   for (const [id, routePath] of Object.entries(SUBDOMAIN_PATHS) as Array<[SubdomainId, string]>) {
-    if (id !== 'main' && (path === routePath || path === routePath.replace(/\.html$/, ''))) {
+    if (id !== 'main' && path === routePath) {
       return { kind: 'subdomain', id };
     }
   }
 
   // 2. Workspaces
   for (const [id, routePath] of Object.entries(WORKSPACE_PATHS) as Array<[WorkspaceToolId, string]>) {
-    if (path === routePath || path === routePath.replace(/\.html$/, '')) {
+    if (path === routePath) {
       return { kind: 'workspace', id };
     }
   }
 
   // 3. Calculators
   for (const [id, routePath] of Object.entries(CALCULATOR_PATHS) as Array<[CalculatorId, string]>) {
-    if (path === routePath || path === routePath.replace(/\.html$/, '')) {
+    if (path === routePath) {
       return { kind: 'calculator', id };
     }
   }
 
   // 4. Legal pages
   for (const [id, routePath] of Object.entries(LEGAL_PATHS) as Array<[LegalSectionId, string]>) {
-    if (path === routePath || path === routePath.replace(/\.html$/, '')) {
+    if (path === routePath) {
       return { kind: 'legal', id };
     }
   }
 
-  // 5. Circulars (/circular/:id.html)
+  // 5. Circulars (/circular/:id)
   if (path.startsWith('/circular/')) {
-    const id = path.replace(/^\/circular\//, '').replace(/\.html$/, '');
+    const id = path.replace(/^\/circular\//, '');
     const found = CIRCULARS.find((c) => c.id === id);
     if (found) return { kind: 'circular', id: found.id };
   }
 
-  // 6. Guides (/guide/:slug.html)
+  // 6. Guides (/guide/:slug)
   if (path.startsWith('/guide/')) {
-    const slug = path.replace(/^\/guide\//, '').replace(/\.html$/, '');
+    const slug = path.replace(/^\/guide\//, '');
     const found = GUIDES.find((g) => g.slug === slug || g.id === slug);
     if (found) return { kind: 'guide', slug: found.slug };
   }
 
-  // 6b. 67-Tool Employee & School Utility Suite (/utility/:slug.html)
+  // 6b. 67-Tool Employee & School Utility Suite (/utility/:slug)
   if (path.startsWith('/utility/')) {
-    const slug = path.replace(/^\/utility\//, '').replace(/\.html$/, '');
+    const slug = path.replace(/^\/utility\//, '');
     const found = getSuiteToolBySlug(slug);
     if (found) return { kind: 'suite-tool', slug: found.slug };
   }
 
-  // 6c. Topical Authority Map (/topical-map.html) & Interactive Cluster Map (/cluster-map.html)
-  if (path === TOPICAL_MAP_PATH || path === '/topical-map') {
+  // 6c. Topical Authority Map (/topical-map) & Interactive Cluster Map (/cluster-map)
+  if (path === TOPICAL_MAP_PATH) {
     return { kind: 'topical-map' };
   }
-  if (path === CLUSTER_MAP_PATH || path === '/cluster-map') {
+  if (path === CLUSTER_MAP_PATH) {
     return { kind: 'cluster-map' };
   }
 
-  // 6d. Pillar Pages (/pillar/:slug.html)
+  // 6d. Pillar Pages (/pillar/:slug)
   if (path.startsWith('/pillar/')) {
-    const slug = path.replace(/^\/pillar\//, '').replace(/\.html$/, '') as PillarSlug;
+    const slug = path.replace(/^\/pillar\//, '') as PillarSlug;
     if (slug in PILLAR_PARENT_SUBDOMAIN) {
       return { kind: 'pillar', slug };
     }
   }
 
-  // 6e. Comparison Pages (/compare/:slug.html)
+  // 6e. Comparison Pages (/compare/:slug)
   if (path.startsWith('/compare/')) {
-    const slug = path.replace(/^\/compare\//, '').replace(/\.html$/, '') as ComparisonSlug;
+    const slug = path.replace(/^\/compare\//, '') as ComparisonSlug;
     if (slug in COMPARISON_PARENT_SUBDOMAIN) {
       return { kind: 'comparison', slug };
     }
   }
 
-  // 7. Legacy ?desk= fallback
-  if (search) {
-    try {
-      const params = new URLSearchParams(search);
-      const desk = params.get('desk') as SubdomainId | null;
-      if (desk && desk !== 'main' && desk in SUBDOMAIN_PATHS) {
-        return { kind: 'subdomain', id: desk };
-      }
-    } catch {
-      // ignore invalid query
-    }
-  }
+  return { kind: 'not-found', path: rawPath };
+}
 
-  return { kind: 'hub' };
+/**
+ * Checks whether a pathname matches one of ShalaSahayak's 141 canonical indexable routes.
+ */
+export function isKnownIndexablePath(pathname: string): boolean {
+  const route = parseLocationToRoute(pathname);
+  return route.kind !== 'not-found';
+}
+
+/**
+ * If a request hits a legacy `.html` URL for a known route (e.g. `/cluster-map.html` or `/index.html`),
+ * returns its canonical extensionless target path for a permanent 301 redirect. Otherwise returns null.
+ */
+export function getLegacyHtmlRedirectTarget(pathname: string): string | null {
+  const cleaned = pathname.split('#')[0].split('?')[0].trim();
+  if (!/\.html$/i.test(cleaned)) return null;
+  if (cleaned.toLowerCase() === '/index.html') return '/';
+  const route = parseLocationToRoute(cleaned);
+  if (route.kind === 'not-found') return null;
+  return getRoutePath(route);
 }
 
 /**

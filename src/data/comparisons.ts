@@ -67,11 +67,11 @@ export const COMPARISON_PAGES: ComparisonPageData[] = [
     },
     shortTitle: { en: '7th CPC vs 8th CPC', hi: '7वां बनाम 8वां वेतन' },
     seoTitle: {
-      en: '7th CPC vs 8th CPC Rajasthan Salary Comparison (Fitment, DA, HRA) | ShalaSahayak',
-      hi: 'राजस्थान 7वां बनाम 8वां वेतन आयोग तुलना (फ़िटमेंट, DA, HRA व शुद्ध वेतन) | शाला सहायक',
+      en: '7th vs 8th CPC Rajasthan Salary Compare | ShalaSahayak',
+      hi: 'राजस्थान 7वां बनाम 8वां वेतन आयोग तुलना | शाला सहायक',
     },
     seoDescription: {
-      en: 'Fair, rule-based comparison of Rajasthan 7th CPC (Levels L-1 to L-24, 63% DA) vs projected 8th Pay Commission fitment factors (1.92x–2.86x), HRA & deductions.',
+      en: 'Compare Rajasthan 7th CPC (L-1 to L-24, 63% DA) vs projected 8th Pay Commission fitment factors (1.92x–2.86x), HRA slabs, and monthly net pay.',
       hi: 'राजस्थान 7वां वेतन आयोग (L-1 से L-24, 63% DA) बनाम अनुमानित 8वां वेतन आयोग फ़िटमेंट फ़ैक्टर (1.92x–2.86x), HRA और कटौतियों का सटीक तुलनात्मक विश्लेषण।',
     },
     executiveVerdict: {
@@ -159,12 +159,12 @@ export const COMPARISON_PAGES: ComparisonPageData[] = [
     },
     primaryCta: {
       label: { en: 'Run Live 7th vs 8th CPC Calculator', hi: 'लाइव 7वां बनाम 8वां वेतन कैलकुलेटर चलाएँ' },
-      href: '/8th-pay-commission-salary-calculator.html',
+      href: '/8th-pay-commission-salary-calculator',
       helper: { en: 'Enter your Pay Level (L-1 to L-24) to compare exact monthly net pay instantly.', hi: 'सटीक मासिक शुद्ध वेतन तुलना के लिए अपना पे-लेवल (L-1 से L-24) दर्ज करें।' },
     },
     secondaryCta: {
       label: { en: 'Open DA 60→63% Arrear Sheet', hi: 'DA 60→63% एरियर शीट खोलें' },
-      href: '/utility/da-arrear-calculator-60-to-63.html',
+      href: '/utility/da-arrear-calculator-60-to-63',
     },
     aggregateRating: { ratingValue: '4.9', reviewCount: 318 },
     citations: [
@@ -193,11 +193,11 @@ export const COMPARISON_PAGES: ComparisonPageData[] = [
     },
     shortTitle: { en: 'IFMS 3.0 vs PayManager', hi: 'IFMS 3.0 बनाम PayManager' },
     seoTitle: {
-      en: 'IFMS 3.0 vs PayManager Rajasthan: DDO Salary, GA-55 & Arrear Comparison | ShalaSahayak',
-      hi: 'IFMS 3.0 बनाम PayManager राजस्थान: DDO वेतन बिल, GA-55 व एरियर तुलना | शाला सहायक',
+      en: 'IFMS 3.0 vs PayManager Rajasthan Guide | ShalaSahayak',
+      hi: 'IFMS 3.0 बनाम PayManager राजस्थान तुलना | शाला सहायक',
     },
     seoDescription: {
-      en: 'Side-by-side comparison of Rajasthan IFMS 3.0 and legacy PayManager for DDOs, PEEOs, and teachers: auto-salary processing, DA arrears, GA-55, and e-Sign.',
+      en: 'Compare Rajasthan IFMS 3.0 and legacy PayManager for DDOs, PEEOs, and teachers: auto-salary bills, DA arrears, GA-55 reports, and Aadhaar e-Sign.',
       hi: 'राजस्थान DDO, पीईईओ व शिक्षकों हेतु IFMS 3.0 बनाम पे-मैनेजर की तुलना: ऑटो वेतन बिल, DA एरियर, GA-55, e-Sign और ट्रेजरी प्रक्रिया।',
     },
     executiveVerdict: {
@@ -285,12 +285,12 @@ export const COMPARISON_PAGES: ComparisonPageData[] = [
     },
     primaryCta: {
       label: { en: 'Open IFMS 3.0 & DDO Office Desk', hi: 'IFMS 3.0 एवं DDO कार्यालय डेस्क खोलें' },
-      href: '/office-desk.html',
+      href: '/office-desk',
       helper: { en: 'Access 19 DDO audit, GA-55, NPS/GPF, and office order utilities.', hi: '19 DDO ऑडिट, GA-55, NPS/GPF एवं कार्यालय आदेश टूल्स का उपयोग करें।' },
     },
     secondaryCta: {
       label: { en: 'Run GA-55 Salary Audit Tool', hi: 'GA-55 वेतन ऑडिट टूल चलाएँ' },
-      href: '/utility/salary-audit-ga-55.html',
+      href: '/utility/salary-audit-ga-55',
     },
     aggregateRating: { ratingValue: '4.8', reviewCount: 274 },
     citations: [
@@ -319,11 +319,11 @@ export const COMPARISON_PAGES: ComparisonPageData[] = [
     },
     shortTitle: { en: 'Old vs New Tax Regime', hi: 'पुराना बनाम नया आयकर' },
     seoTitle: {
-      en: 'Old vs New Tax Regime FY 2026–27 for Rajasthan Teachers (GA-55, 80C, HRA) | ShalaSahayak',
-      hi: 'राजस्थान शिक्षकों हेतु पुराना बनाम नया आयकर रिजीम FY 2026–27 (GA-55, 80C, HRA) | शाला सहायक',
+      en: 'Old vs New Tax Regime FY 2026-27 Guide | ShalaSahayak',
+      hi: 'राजस्थान शिक्षकों हेतु पुराना बनाम नया आयकर रिजीम | शाला सहायक',
     },
     seoDescription: {
-      en: 'Compare Old vs New Income Tax Regime for Rajasthan Govt teachers & employees: GPF/SI 80C deductions, HRA exemption, Home Loan 24(b), Standard Deduction & Section 87A rebate.',
+      en: 'Compare Old vs New Income Tax Regime for Rajasthan teachers: GPF/SI 80C deductions, HRA exemption, Home Loan 24(b), standard deduction & 87A rebate.',
       hi: 'राजस्थान शिक्षकों व राज्य कर्मचारियों के लिए पुराने बनाम नए आयकर रिजीम की तुलना: GPF/SI 80C, HRA छूट, होम लोन 24(b), स्टैंडर्ड डिडक्शन व धारा 87A रिबेट।',
     },
     executiveVerdict: {
@@ -402,12 +402,12 @@ export const COMPARISON_PAGES: ComparisonPageData[] = [
     },
     primaryCta: {
       label: { en: 'Compare Both Regimes in GA-55 Tax Calculator', hi: 'GA-55 आयकर कैलकुलेटर में दोनों रिजीम तुलना करें' },
-      href: '/utility/ga-55-income-tax-calculator-old-vs-new-regime.html',
+      href: '/utility/ga-55-income-tax-calculator-old-vs-new-regime',
       helper: { en: 'Instant side-by-side Old vs New Regime tax saving calculation with PDF export.', hi: 'PDF डाउनलोड के साथ पुराने बनाम नए रिजीम की तुरंत कर-बचत गणना।' },
     },
     secondaryCta: {
       label: { en: 'Open Form 10E Section 89(1) Relief Tool', hi: 'फॉर्म 10E धारा 89(1) राहत टूल खोलें' },
-      href: '/utility/form-10e-income-tax-relief-section-89-1.html',
+      href: '/utility/form-10e-income-tax-relief-section-89-1',
     },
     aggregateRating: { ratingValue: '4.9', reviewCount: 245 },
     citations: [
@@ -436,11 +436,11 @@ export const COMPARISON_PAGES: ComparisonPageData[] = [
     },
     shortTitle: { en: 'ShalaSahayak vs Excel Alternatives', hi: 'शाला सहायक बनाम एक्सेल विकल्प' },
     seoTitle: {
-      en: 'ShalaSahayak.in vs Manual Excel & Offline Alternatives (Timetable, DA Arrear, PEEO) | ShalaSahayak',
-      hi: 'शाला सहायक बनाम मैनुअल एक्सेल एवं अन्य विकल्प (समय-सारणी, DA एरियर, PEEO) | शाला सहायक',
+      en: 'ShalaSahayak vs Manual Excel School Tools | ShalaSahayak',
+      hi: 'शाला सहायक बनाम मैनुअल एक्सेल विद्यालय विकल्प | शाला सहायक',
     },
     seoDescription: {
-      en: 'Honest comparison of ShalaSahayak.in browser tools vs manual Excel macros and desktop utilities for Rajasthan schools: 100% local privacy, bilingual PDF/DOCX, and Shivira rules.',
+      en: 'Compare ShalaSahayak browser tools vs manual Excel macros for Rajasthan schools: 100% local privacy, bilingual PDF/DOCX exports, and Shivira rules.',
       hi: 'राजस्थान विद्यालयों हेतु शाला सहायक ब्राउज़र टूल्स बनाम मैनुअल एक्सेल व डेस्कटॉप विकल्पों की निष्पक्ष तुलना: लोकल गोपनीयता, हिंदी PDF/DOCX व शिविरा नियम।',
     },
     executiveVerdict: {
@@ -528,12 +528,12 @@ export const COMPARISON_PAGES: ComparisonPageData[] = [
     },
     primaryCta: {
       label: { en: 'Explore All 67+ ShalaSahayak Utilities', hi: 'सभी 67+ शाला सहायक टूल्स देखें' },
-      href: '/employee-utility-suite.html',
+      href: '/employee-utility-suite',
       helper: { en: 'Try School Timetable, Work Incharge Maker, DA Arrears & PEEO Orders free.', hi: 'समय-सारणी, कार्य प्रभारी मेकर, DA एरियर व PEEO आदेश निःशुल्क उपयोग करें।' },
     },
     secondaryCta: {
       label: { en: 'Open School Timetable Maker', hi: 'विद्यालय समय-सारणी मेकर खोलें' },
-      href: '/school-timetable-maker.html',
+      href: '/school-timetable-maker',
     },
     aggregateRating: { ratingValue: '4.9', reviewCount: 412 },
     citations: [

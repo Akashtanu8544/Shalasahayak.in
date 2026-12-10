@@ -721,8 +721,8 @@ export function DaOrdersIfmsHub({
         {/* Direct Internal Links to Cluster 1 & Cluster 3 */}
         <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-[var(--border-subtle)] pt-3.5 text-xs">
           <a
-            href="/8th-pay-commission-salary-calculator.html"
-            onClick={(e) => handleLinkNav(e, '/8th-pay-commission-salary-calculator.html')}
+            href="/8th-pay-commission-salary-calculator"
+            onClick={(e) => handleLinkNav(e, '/8th-pay-commission-salary-calculator')}
             className="inline-flex items-center gap-1 font-semibold text-[var(--accent-primary)] hover:underline"
           >
             <span>{isHi ? '8वां वेतन आयोग सैलरी कैलकुलेटर' : 'Rajasthan 8th CPC Salary Calculator'}</span>
@@ -730,8 +730,8 @@ export function DaOrdersIfmsHub({
           </a>
           <span className="text-[var(--border-strong)]" aria-hidden="true">·</span>
           <a
-            href="/macp-9-18-27-selection-grade-forms.html"
-            onClick={(e) => handleLinkNav(e, '/macp-9-18-27-selection-grade-forms.html')}
+            href="/macp-9-18-27-selection-grade-forms"
+            onClick={(e) => handleLinkNav(e, '/macp-9-18-27-selection-grade-forms')}
             className="inline-flex items-center gap-1 font-semibold text-[var(--accent-primary)] hover:underline"
           >
             <span>{isHi ? 'MACP व 9-18-27 चयनित वेतनमान फ़ॉर्म PDF' : 'MACP & 9-18-27 Selection Grade Forms PDF'}</span>
@@ -739,8 +739,8 @@ export function DaOrdersIfmsHub({
           </a>
           <span className="text-[var(--border-strong)]" aria-hidden="true">·</span>
           <a
-            href="/compare/ifms-3-vs-paymanager-rajasthan.html"
-            onClick={(e) => handleLinkNav(e, '/compare/ifms-3-vs-paymanager-rajasthan.html')}
+            href="/compare/ifms-3-vs-paymanager-rajasthan"
+            onClick={(e) => handleLinkNav(e, '/compare/ifms-3-vs-paymanager-rajasthan')}
             className="inline-flex items-center gap-1 font-semibold text-[var(--accent-primary)] hover:underline"
           >
             <span>{isHi ? 'IFMS 3.0 बनाम PayManager तुलना' : 'IFMS 3.0 vs PayManager Comparison'}</span>

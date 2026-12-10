@@ -277,25 +277,25 @@ export function QuickExamSeatingBuilder({
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {[
             {
-              href: '/mdm-cook-salary-shaladarpan-staff-hub.html',
+              href: '/mdm-cook-salary-shaladarpan-staff-hub',
               tag: 'MDM 2026 · IN-CHARGE',
               titleEn: 'MDM Cook Honorarium 2026 & In-Charge Register PDF',
               titleHi: 'MDM कुक मानदेय 2026 PDF व प्रभारी रजिस्टर',
             },
             {
-              href: '/macp-9-18-27-selection-grade-forms.html',
+              href: '/macp-9-18-27-selection-grade-forms',
               tag: 'MACP (EN) · 9-18-27 (HI)',
               titleEn: 'MACP Option Form (English) & 9-18-27 Form (Hindi PDF)',
               titleHi: 'MACP विकल्प (English) व 9-18-27 फ़ॉर्म (Hindi PDF)',
             },
             {
-              href: '/board-exam-seating-arrangement.html',
+              href: '/board-exam-seating-arrangement',
               tag: 'RBSE BOARD SEATING',
               titleEn: 'Multi-Room RBSE Board Exam Seating Chart Maker',
               titleHi: 'मल्टी-रूम RBSE बोर्ड परीक्षा बैठक व्यवस्था मेकर',
             },
             {
-              href: '/local-exam-seating-arrangement.html',
+              href: '/local-exam-seating-arrangement',
               tag: 'CLASSES 1–9 & 11',
               titleEn: 'Local School Exam Seating Arrangement PDF',
               titleHi: 'स्थानीय विद्यालय परीक्षा सीटिंग प्लान PDF',

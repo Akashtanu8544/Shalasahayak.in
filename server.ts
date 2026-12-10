@@ -17,6 +17,7 @@ import {
   buildSitemapIndexXml,
   buildSitemapXml,
 } from './src/utils/siteManifest';
+import { getLegacyHtmlRedirectTarget, isKnownIndexablePath } from './src/utils/routes';
 
 const PORT = Number(process.env.PORT) || 3000;
 const IS_PROD = process.env.NODE_ENV === 'production';
@@ -594,24 +595,111 @@ async function startServer() {
   });
 
   // =========================================================================
-  // 3. Vite Dev Middleware (dev) OR Static Built Files (production)
+  // 3. Permanent 301 Redirects for Legacy .html Routes & Real HTTP 404s
   // =========================================================================
+  app.use((req, res, next) => {
+    if (req.method !== 'GET' && req.method !== 'HEAD') {
+      next();
+      return;
+    }
+    const redirectTarget = getLegacyHtmlRedirectTarget(req.path);
+    if (redirectTarget) {
+      const qs = req.originalUrl.includes('?') ? req.originalUrl.slice(req.originalUrl.indexOf('?')) : '';
+      res.redirect(301, `${redirectTarget}${qs}`);
+      return;
+    }
+    next();
+  });
+
+  const send404Response = (req: express.Request, res: express.Response, distDir: string) => {
+    const isFileLike = /\.[a-z0-9]{1,12}$/i.test(req.path);
+    const static404Path = path.join(distDir, '404.html');
+    res.status(404).setHeader('Cache-Control', 'no-store');
+    if (!isFileLike && fs.existsSync(static404Path)) {
+      res.setHeader('Content-Type', 'text/html; charset=utf-8').sendFile(static404Path);
+      return;
+    }
+    if (!isFileLike) {
+      res
+        .setHeader('Content-Type', 'text/html; charset=utf-8')
+        .send(
+          '<!doctype html><html lang="en"><head><meta charset="utf-8" /><title>404 — Page Not Found | ShalaSahayak</title><meta name="robots" content="noindex, nofollow" /></head><body><main style="max-width:680px;margin:4rem auto;font-family:sans-serif;padding:1.5rem"><h1>404 — Page Not Found</h1><p>The requested page does not exist on ShalaSahayak.in.</p><p><a href="/">Return to ShalaSahayak Main Hub</a></p></main></body></html>'
+        );
+      return;
+    }
+    res.type('text/plain; charset=utf-8').send('Not Found');
+  };
+
+  // =========================================================================
+  // 4. Vite Dev Middleware (dev) OR Static Built Files (production)
+  // =========================================================================
+  const distDir = path.resolve(ROOT_DIR, 'dist');
+  const publicDir = path.resolve(ROOT_DIR, 'public');
+
   if (!IS_PROD) {
     const vite = await createViteServer({
       server: { middlewareMode: true },
       appType: 'spa',
     });
-    app.use(vite.middlewares);
-  } else {
-    const distDir = path.resolve(ROOT_DIR, 'dist');
-    app.use(express.static(distDir, { extensions: ['html'] }));
-    app.get('*', (req, res) => {
-      // Never return HTML for non-HTML file requests (prevents "Sitemap is HTML" errors)
-      if (/\.(xml|txt|json|xsl|js|css|map|png|jpe?g|webp|gif|svg|ico|woff2?|pdf)$/i.test(req.path)) {
-        res.status(404).type('text/plain; charset=utf-8').send('Not Found');
+
+    // Return true HTTP 404 for unknown routes/files even in dev mode (prevents soft-404s)
+    app.use((req, res, next) => {
+      if (req.method !== 'GET' && req.method !== 'HEAD') {
+        next();
         return;
       }
-      res.sendFile(path.join(distDir, 'index.html'));
+      const p = req.path;
+      const isViteInternal =
+        p.startsWith('/@') ||
+        p.startsWith('/src/') ||
+        p.startsWith('/node_modules/') ||
+        p.startsWith('/api/') ||
+        p === '/favicon.ico';
+      if (isViteInternal || isKnownIndexablePath(p)) {
+        next();
+        return;
+      }
+      // Allow actual files that exist inside public/
+      const candidatePublicFile = path.resolve(publicDir, p.replace(/^\/+/, ''));
+      if (
+        candidatePublicFile.startsWith(publicDir + path.sep) &&
+        fs.existsSync(candidatePublicFile) &&
+        fs.statSync(candidatePublicFile).isFile()
+      ) {
+        if (p.startsWith('/assets/')) {
+          res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+        }
+        next();
+        return;
+      }
+      send404Response(req, res, distDir);
+    });
+
+    app.use(vite.middlewares);
+  } else {
+    app.use(
+      '/assets',
+      express.static(path.join(distDir, 'assets'), {
+        immutable: true,
+        maxAge: '1y',
+      })
+    );
+    app.use(
+      express.static(distDir, {
+        extensions: ['html'],
+        setHeaders: (res, filePath) => {
+          if (filePath.endsWith('.html')) {
+            res.setHeader('Cache-Control', 'public, max-age=0, must-revalidate');
+            res.setHeader(
+              'Link',
+              '</llms.txt>; rel="alternate"; type="text/plain", </ai-catalog.json>; rel="alternate"; type="application/json", </sitemap.xml>; rel="sitemap"; type="application/xml"'
+            );
+          }
+        },
+      })
+    );
+    app.get('*', (req, res) => {
+      send404Response(req, res, distDir);
     });
   }
 

@@ -4,18 +4,39 @@
   AddType text/plain .txt
 </IfModule>
 
+<IfModule mod_expires.c>
+  ExpiresActive On
+  ExpiresByType text/html "access plus 0 seconds"
+  ExpiresByType application/javascript "access plus 1 year"
+  ExpiresByType text/css "access plus 1 year"
+  ExpiresByType image/jpeg "access plus 1 year"
+  ExpiresByType image/webp "access plus 1 year"
+  ExpiresByType image/svg+xml "access plus 1 year"
+</IfModule>
+
 <IfModule mod_rewrite.c>
   RewriteEngine On
   RewriteBase /
 
-  # Serve existing files and directories directly (never rewrite sitemap.xml to HTML)
+  # Enforce HTTPS and non-www canonical host (301)
+  RewriteCond %{HTTPS} !=on [OR]
+  RewriteCond %{HTTP_HOST} ^www\.shalasahayak\.in$ [NC]
+  RewriteRule ^ https://shalasahayak.in%{REQUEST_URI} [R=301,L]
+
+  # Redirect legacy .html requests permanently to extensionless canonical URLs
+  RewriteCond %{THE_REQUEST} \s/+(.+?)\.html[\s?] [NC]
+  RewriteRule ^ /%1 [R=301,L]
+
+  # Serve existing files and directories directly
   RewriteCond %{REQUEST_FILENAME} -f [OR]
   RewriteCond %{REQUEST_FILENAME} -d
   RewriteRule ^ - [L]
 
-  # Never return index.html for missing non-HTML asset/sitemap extensions
-  RewriteRule \.(xml|txt|json|xsl|js|css|map|png|jpe?g|webp|gif|svg|ico|woff2?|pdf)$ - [R=404,L]
+  # Serve extensionless pre-rendered HTML files directly with HTTP 200
+  RewriteCond %{REQUEST_FILENAME}.html -f
+  RewriteRule ^(.+)$ $1.html [L]
 
-  # Route SPA paths to index.html
-  RewriteRule . /index.html [L]
+  # Return real HTTP 404 for unknown routes & files (no soft-404 fallback to index.html)
+  ErrorDocument 404 /404.html
+  RewriteRule ^ - [R=404,L]
 </IfModule>

@@ -4,6 +4,17 @@
   Permissions-Policy: camera=(), microphone=(), geolocation=()
   Strict-Transport-Security: max-age=31536000; includeSubDomains; preload
 
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/*.html
+  Cache-Control: public, max-age=0, must-revalidate
+  Link: </llms.txt>; rel="alternate"; type="text/plain", </ai-catalog.json>; rel="alternate"; type="application/json", </sitemap.xml>; rel="sitemap"; type="application/xml"
+
+/
+  Cache-Control: public, max-age=0, must-revalidate
+  Link: </llms.txt>; rel="alternate"; type="text/plain", </ai-catalog.json>; rel="alternate"; type="application/json", </sitemap.xml>; rel="sitemap"; type="application/xml"
+
 /sitemap.xml
   Content-Type: application/xml; charset=utf-8
   X-Content-Type-Options: nosniff
@@ -34,6 +45,10 @@
   Content-Type: application/json; charset=utf-8
   X-Content-Type-Options: nosniff
 
+/9c40a8e7418f47c88668a5e2845a569a.txt
+  Content-Type: text/plain; charset=utf-8
+  X-Content-Type-Options: nosniff
+
 /1981280bd828442486feb0ae14a491b8.txt
   Content-Type: text/plain; charset=utf-8
   X-Content-Type-Options: nosniff
@@ -41,4 +56,3 @@
 /8a28f48581e642f2ae9392240e64320e.txt
   Content-Type: text/plain; charset=utf-8
   X-Content-Type-Options: nosniff
-

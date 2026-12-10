@@ -1,11 +1,20 @@
-# Serve SEO & AI discovery files directly without SPA HTML fallback
-/sitemap.xml        /sitemap.xml        200
-/sitemap_index.xml  /sitemap_index.xml  200
-/robots.txt         /robots.txt         200
-/rss.xml            /rss.xml            200
-/llms.txt           /llms.txt           200
-/llms-full.txt      /llms-full.txt      200
-/ai-catalog.json                       /ai-catalog.json                       200
-/1981280bd828442486feb0ae14a491b8.txt  /1981280bd828442486feb0ae14a491b8.txt  200
-/8a28f48581e642f2ae9392240e64320e.txt  /8a28f48581e642f2ae9392240e64320e.txt  200
+# Enforce HTTPS apex host (301 permanent redirects for http:// and www.)
+http://shalasahayak.in/*        https://shalasahayak.in/:splat  301!
+http://www.shalasahayak.in/*    https://shalasahayak.in/:splat  301!
+https://www.shalasahayak.in/*   https://shalasahayak.in/:splat  301!
 
+# Permanent 301 redirect from legacy .html routes to canonical extensionless URLs
+/index.html                     /                               301
+/*.html                         /:splat                         301
+
+# Serve SEO, AI discovery & IndexNow verification files directly
+/sitemap.xml                            /sitemap.xml                            200
+/sitemap_index.xml                      /sitemap_index.xml                      200
+/robots.txt                             /robots.txt                             200
+/rss.xml                                /rss.xml                                200
+/llms.txt                               /llms.txt                               200
+/llms-full.txt                          /llms-full.txt                          200
+/ai-catalog.json                        /ai-catalog.json                        200
+/9c40a8e7418f47c88668a5e2845a569a.txt   /9c40a8e7418f47c88668a5e2845a569a.txt   200
+/1981280bd828442486feb0ae14a491b8.txt   /1981280bd828442486feb0ae14a491b8.txt   200
+/8a28f48581e642f2ae9392240e64320e.txt   /8a28f48581e642f2ae9392240e64320e.txt   200

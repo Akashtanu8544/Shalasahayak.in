@@ -15,7 +15,7 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { CIRCULARS, GUIDES } from '../data/circularsAndGuides';
-import { getPageRichContent } from '../data/pageSeoContent';
+import { buildDirectAnswerText, getPageRichContent } from '../data/pageSeoContent';
 import { getInternalLinkContextForRoute } from '../data/topicalMap';
 import type { BilingualText, Language, SubdomainId } from '../types/portal';
 import { exportTablePdf } from '../utils/pdfExport';
@@ -241,10 +241,114 @@ export function PageSeoContentSection({
     });
   };
 
+  const directAnswer = useMemo(() => buildDirectAnswerText(content, lang), [content, lang]);
+
   return (
     <div className="mx-auto w-full max-w-[1440px] px-4 pb-10 sm:px-7 lg:px-10">
+      {/* 0. AEO Direct Answer Capsule + GEO Statutory Facts + SXO Quick Jump Bar */}
+      <section
+        id="quick-answer"
+        aria-labelledby="quick-answer-heading"
+        className="mt-6 rounded-2xl border border-emerald-200/80 bg-[var(--bg-surface)] p-5 shadow-[var(--tile-shadow)] dark:border-emerald-900/60 sm:p-6"
+      >
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-subtle)] pb-3">
+          <div className="flex items-center gap-2">
+            <span className="inline-flex h-6 items-center rounded-md bg-emerald-50 px-2 text-[11px] font-bold uppercase tracking-wide text-emerald-800 dark:bg-emerald-950/70 dark:text-emerald-300">
+              {lang === 'hi' ? 'त्वरित उत्तर' : 'Quick Answer'}
+            </span>
+            <h2
+              id="quick-answer-heading"
+              className="text-sm font-bold tracking-tight text-[var(--text-primary)] sm:text-base"
+            >
+              {content.blogHeadline[lang]}
+            </h2>
+          </div>
+          <span className="font-mono-tabular text-[11px] text-[var(--text-muted)]">
+            {lang === 'hi' ? 'सत्यापित:' : 'Verified:'} {content.updatedISO}
+          </span>
+        </div>
+
+        <p
+          className="aeo-direct-answer mt-3 text-sm leading-relaxed text-[var(--text-secondary)] sm:text-[15px]"
+          data-aeo="direct-answer"
+        >
+          {directAnswer}
+        </p>
+
+        {/* GEO Statutory Facts & Trust Strip */}
+        <dl
+          data-geo="facts"
+          className="mt-4 grid grid-cols-1 gap-2.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-3.5 text-xs sm:grid-cols-3"
+        >
+          <div>
+            <dt className="font-semibold text-[var(--text-muted)]">
+              {lang === 'hi' ? 'विभागीय नियम / स्रोत' : 'Departmental Authority'}
+            </dt>
+            <dd className="mt-0.5 font-medium text-[var(--text-primary)]">
+              {linkContext.pillar.statutoryEntities.slice(0, 2).join(' · ')}
+            </dd>
+          </div>
+          <div>
+            <dt className="font-semibold text-[var(--text-muted)]">
+              {lang === 'hi' ? 'लक्षित उपयोगकर्ता' : 'Built For'}
+            </dt>
+            <dd className="mt-0.5 font-medium text-[var(--text-primary)]">
+              {linkContext.pillar.targetAudience[lang]}
+            </dd>
+          </div>
+          <div>
+            <dt className="font-semibold text-[var(--text-muted)]">
+              {lang === 'hi' ? 'डेटा गोपनीयता' : 'Privacy Guarantee'}
+            </dt>
+            <dd className="mt-0.5 font-medium text-emerald-700 dark:text-emerald-300">
+              {lang === 'hi'
+                ? '100% ब्राउज़र-लोकल गणना (कोई सर्वर अपलोड नहीं)'
+                : '100% Client-Side Browser (Zero Server Upload)'}
+            </dd>
+          </div>
+        </dl>
+
+        {/* SXO In-Page Quick Jump Links */}
+        <nav
+          aria-label={lang === 'hi' ? 'पृष्ठ अनुभाग नेविगेशन' : 'On This Page'}
+          className="mt-3.5 flex flex-wrap items-center gap-2 text-xs"
+        >
+          <span className="font-semibold text-[var(--text-muted)]">
+            {lang === 'hi' ? 'सीधे जाएँ:' : 'Jump to:'}
+          </span>
+          <a
+            href="#page-faq"
+            className="rounded-md border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2.5 py-1 font-medium text-[var(--text-primary)] transition-colors hover:border-[var(--accent-primary)] hover:text-[var(--accent-primary)]"
+          >
+            {lang === 'hi' ? `FAQ (${content.faqs.length})` : `FAQ (${content.faqs.length})`}
+          </a>
+          <a
+            href="#step-by-step-blog"
+            className="rounded-md border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2.5 py-1 font-medium text-[var(--text-primary)] transition-colors hover:border-[var(--accent-primary)] hover:text-[var(--accent-primary)]"
+          >
+            {lang === 'hi'
+              ? `चरणबद्ध गाइड (${content.steps.length})`
+              : `Step-by-Step Guide (${content.steps.length})`}
+          </a>
+          {route.kind !== 'hub' && route.kind !== 'topical-map' && route.kind !== 'cluster-map' && (
+            <a
+              href="#topic-cluster-links"
+              className="rounded-md border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2.5 py-1 font-medium text-[var(--text-primary)] transition-colors hover:border-[var(--accent-primary)] hover:text-[var(--accent-primary)]"
+            >
+              {lang === 'hi' ? 'संबंधित टूल्स' : 'Related Tools'}
+            </a>
+          )}
+          <a
+            href="#comments-suggestions"
+            className="rounded-md border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2.5 py-1 font-medium text-[var(--text-primary)] transition-colors hover:border-[var(--accent-primary)] hover:text-[var(--accent-primary)]"
+          >
+            {lang === 'hi' ? 'सुझाव व टिप्पणियाँ' : 'Comments'}
+          </a>
+        </nav>
+      </section>
+
       {/* 1. Social Share Bar (WhatsApp & Telegram) */}
-      <div className="mt-6">
+      <div className="mt-5">
         <SocialShareBar
           title={content.seoTitle[lang]}
           url={fullShareUrl}
@@ -252,7 +356,7 @@ export function PageSeoContentSection({
         />
       </div>
 
-      {/* Quick Related Internal .html Links */}
+      {/* Quick Related Internal Links */}
       {content.relatedLinks.length > 0 && (
         <nav
           aria-label={lang === 'hi' ? 'संबंधित पृष्ठ' : 'Related Pages'}
@@ -600,6 +704,7 @@ export function PageSeoContentSection({
                 <button
                   type="button"
                   aria-expanded={isOpen}
+                  aria-controls={`faq-panel-${idx}`}
                   onClick={() => toggleFaq(idx)}
                   className="flex w-full items-start justify-between gap-4 text-left"
                 >
@@ -617,11 +722,13 @@ export function PageSeoContentSection({
                     )}
                   </span>
                 </button>
-                {isOpen && (
-                  <p className="mt-2.5 pl-7 text-sm leading-relaxed text-[var(--text-secondary)]">
-                    {faq.answer[lang]}
-                  </p>
-                )}
+                <p
+                  id={`faq-panel-${idx}`}
+                  hidden={!isOpen}
+                  className="aeo-faq-answer mt-2.5 pl-7 text-sm leading-relaxed text-[var(--text-secondary)]"
+                >
+                  {faq.answer[lang]}
+                </p>
               </div>
             );
           })}

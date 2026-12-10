@@ -587,8 +587,8 @@ export function MdmShalaDarpanHub({
 
             <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-[var(--border-subtle)] pt-3 text-xs">
               <a
-                href="/mdm-pm-poshan-calculator.html"
-                onClick={(e) => handleLinkNav(e, '/mdm-pm-poshan-calculator.html')}
+                href="/mdm-pm-poshan-calculator"
+                onClick={(e) => handleLinkNav(e, '/mdm-pm-poshan-calculator')}
                 className="inline-flex items-center gap-1 font-semibold text-[var(--accent-primary)] hover:underline"
               >
                 <span>{isHi ? 'MDM खाद्यान्न व कन्वर्जन कॉस्ट कैलकुलेटर' : 'MDM Grain & Conversion Cost Calculator'}</span>
@@ -596,8 +596,8 @@ export function MdmShalaDarpanHub({
               </a>
               <span className="text-[var(--border-strong)]" aria-hidden="true">·</span>
               <a
-                href="/school-timetable-maker.html"
-                onClick={(e) => handleLinkNav(e, '/school-timetable-maker.html')}
+                href="/school-timetable-maker"
+                onClick={(e) => handleLinkNav(e, '/school-timetable-maker')}
                 className="inline-flex items-center gap-1 font-semibold text-[var(--accent-primary)] hover:underline"
               >
                 <span>{isHi ? '2-शिक्षक व कक्षा समय-सारणी PDF' : 'School Timetable & 2-Teacher PDF'}</span>

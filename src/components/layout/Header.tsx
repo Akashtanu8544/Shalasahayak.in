@@ -50,6 +50,8 @@ export interface HeaderProps {
   onOpenGuide: (item: GuideItem) => void;
   /** Optional subdomain context label (e.g. 'peeo.shalasahayak.in' or 'exam.shalasahayak.in') */
   activeSubdomainHost?: string;
+  /** Optional initial query populated from URL /?q= SearchAction */
+  initialSearchQuery?: string;
 }
 
 /**
@@ -68,15 +70,23 @@ export function Header({
   onOpenCircular,
   onOpenGuide,
   activeSubdomainHost,
+  initialSearchQuery = '',
 }: HeaderProps) {
   const copy = UI_COPY[lang];
   const { employees, students } = useSchoolData();
   const dbTotal = employees.length + students.length;
-  const [query, setQuery] = useState('');
-  const [isOpen, setIsOpen] = useState(false);
+  const [query, setQuery] = useState(initialSearchQuery);
+  const [isOpen, setIsOpen] = useState(Boolean(initialSearchQuery));
   const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (initialSearchQuery) {
+      setQuery(initialSearchQuery);
+      setIsOpen(true);
+    }
+  }, [initialSearchQuery]);
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {

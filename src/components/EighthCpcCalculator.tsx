@@ -852,8 +852,8 @@ export function EighthCpcCalculator({
                 </p>
               </div>
               <a
-                href="/da-order-rajasthan-ifms-salary-slip.html"
-                onClick={(e) => handleLinkNav(e, '/da-order-rajasthan-ifms-salary-slip.html')}
+                href="/da-order-rajasthan-ifms-salary-slip"
+                onClick={(e) => handleLinkNav(e, '/da-order-rajasthan-ifms-salary-slip')}
                 className="inline-flex items-center gap-1 text-xs font-semibold text-[#0b453c] hover:underline dark:text-emerald-400"
               >
                 <span>{lang === 'en' ? 'Full DA Order & IFMS Guide' : 'DA आदेश व IFMS गाइड'}</span>
@@ -949,8 +949,8 @@ export function EighthCpcCalculator({
 
             <div className="mt-3.5 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-slate-200 pt-3 text-xs dark:border-slate-800">
               <a
-                href="/da-order-rajasthan-ifms-salary-slip.html"
-                onClick={(e) => handleLinkNav(e, '/da-order-rajasthan-ifms-salary-slip.html')}
+                href="/da-order-rajasthan-ifms-salary-slip"
+                onClick={(e) => handleLinkNav(e, '/da-order-rajasthan-ifms-salary-slip')}
                 className="inline-flex items-center gap-1 font-semibold text-[#0b453c] hover:underline dark:text-emerald-400"
               >
                 <span>{lang === 'en' ? 'IFMS 3.0 PayManager Slip & DA Orders' : 'IFMS 3.0 पे-मैनेजर पर्ची व DA आदेश'}</span>
@@ -958,8 +958,8 @@ export function EighthCpcCalculator({
               </a>
               <span className="text-slate-300 dark:text-slate-700" aria-hidden="true">·</span>
               <a
-                href="/macp-9-18-27-selection-grade-forms.html"
-                onClick={(e) => handleLinkNav(e, '/macp-9-18-27-selection-grade-forms.html')}
+                href="/macp-9-18-27-selection-grade-forms"
+                onClick={(e) => handleLinkNav(e, '/macp-9-18-27-selection-grade-forms')}
                 className="inline-flex items-center gap-1 font-semibold text-[#0b453c] hover:underline dark:text-emerald-400"
               >
                 <span>{lang === 'en' ? 'MACP & 9-18-27 Selection Grade Forms' : 'MACP व 9-18-27 चयनित वेतनमान फ़ॉर्म'}</span>
@@ -967,8 +967,8 @@ export function EighthCpcCalculator({
               </a>
               <span className="text-slate-300 dark:text-slate-700" aria-hidden="true">·</span>
               <a
-                href="/compare/7th-cpc-vs-8th-cpc-rajasthan.html"
-                onClick={(e) => handleLinkNav(e, '/compare/7th-cpc-vs-8th-cpc-rajasthan.html')}
+                href="/compare/7th-cpc-vs-8th-cpc-rajasthan"
+                onClick={(e) => handleLinkNav(e, '/compare/7th-cpc-vs-8th-cpc-rajasthan')}
                 className="inline-flex items-center gap-1 font-semibold text-[#0b453c] hover:underline dark:text-emerald-400"
               >
                 <span>{lang === 'en' ? '7th vs 8th CPC Matrix' : '7th बनाम 8th CPC तुलना'}</span>

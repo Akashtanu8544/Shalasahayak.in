@@ -10,14 +10,13 @@
     </script>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>ShalaSahayak – Rajasthan School Portals, Tools &amp; Guides</title>
+    <title>ShalaSahayak — Rajasthan Teacher, IFMS &amp; ShalaDarpan Tools</title>
     <meta
       name="description"
-      content="Calm, fast home base for Rajasthan teachers, school heads, and PEEOs. Access ShalaDarpan, IFMS 3.0, PayManager, MDM calculators, circulars, and guides."
+      content="Free Rajasthan Education Department tools for teachers, Principals &amp; PEEOs: 7th/8th CPC salary, DA arrear (60–63%), IFMS 3.0, ShalaDarpan &amp; Shivira PDFs."
     />
     <link rel="icon" type="image/jpeg" href="/assets/aistudio/images_ed79f2c5.jpeg" />
     <link rel="apple-touch-icon" href="/assets/aistudio/images_ed79f2c5.jpeg" />
-    <link rel="preload" as="image" href="/assets/aistudio/images_ed79f2c5.jpeg" fetchpriority="high" />
     <link rel="canonical" href="https://shalasahayak.in/" />
     <link rel="alternate" hreflang="en-IN" href="https://shalasahayak.in/" />
     <link rel="alternate" hreflang="hi-IN" href="https://shalasahayak.in/" />
@@ -25,6 +24,7 @@
     <link rel="sitemap" type="application/xml" title="Sitemap" href="/sitemap.xml" />
     <link rel="alternate" type="application/rss+xml" title="ShalaSahayak Updates RSS" href="/rss.xml" />
     <link rel="alternate" type="text/plain" title="LLMs Directory" href="/llms.txt" />
+    <link rel="alternate" type="text/plain" title="LLMs Full Knowledge Digest" href="/llms-full.txt" />
     <link rel="alternate" type="application/json" title="AI Topical Catalog" href="/ai-catalog.json" />
     <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1" />
     <meta name="googlebot" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1" />
@@ -37,26 +37,26 @@
     <meta property="og:url" content="https://shalasahayak.in/" />
     <meta property="og:locale" content="en_IN" />
     <meta property="og:locale:alternate" content="hi_IN" />
-    <meta property="og:title" content="ShalaSahayak – Rajasthan School Portals, Tools &amp; Guides" />
+    <meta property="og:title" content="ShalaSahayak — Rajasthan Teacher, IFMS &amp; ShalaDarpan Tools" />
     <meta
       property="og:description"
-      content="Calm, fast home base for Rajasthan teachers, school heads, and PEEOs. Access ShalaDarpan, IFMS 3.0, PayManager, MDM calculators, circulars, and guides."
+      content="Free Rajasthan Education Department tools for teachers, Principals &amp; PEEOs: 7th/8th CPC salary, DA arrear (60–63%), IFMS 3.0, ShalaDarpan &amp; Shivira PDFs."
     />
-    <meta property="og:image" content="https://shalasahayak.in/assets/aistudio/images_ed79f2c5.jpeg" />
+    <meta property="og:image" content="https://shalasahayak.in/assets/og-shalasahayak-1200x630.jpg" />
     <meta property="og:image:type" content="image/jpeg" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="ShalaSahayak School Assistant Logo" />
+    <meta property="og:image:alt" content="ShalaSahayak — Rajasthan Teacher, IFMS &amp; ShalaDarpan Tools" />
 
     <!-- Twitter / X Social Card -->
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="ShalaSahayak – Rajasthan School Portals, Tools &amp; Guides" />
+    <meta name="twitter:title" content="ShalaSahayak — Rajasthan Teacher, IFMS &amp; ShalaDarpan Tools" />
     <meta
       name="twitter:description"
-      content="Calm, fast home base for Rajasthan teachers, school heads, and PEEOs. Access ShalaDarpan, IFMS 3.0, PayManager, MDM calculators, circulars, and guides."
+      content="Free Rajasthan Education Department tools for teachers, Principals &amp; PEEOs: 7th/8th CPC salary, DA arrear (60–63%), IFMS 3.0, ShalaDarpan &amp; Shivira PDFs."
     />
-    <meta name="twitter:image" content="https://shalasahayak.in/assets/aistudio/images_ed79f2c5.jpeg" />
-    <meta name="twitter:image:alt" content="ShalaSahayak School Assistant Logo" />
+    <meta name="twitter:image" content="https://shalasahayak.in/assets/og-shalasahayak-1200x630.jpg" />
+    <meta name="twitter:image:alt" content="ShalaSahayak — Rajasthan Teacher, IFMS &amp; ShalaDarpan Tools" />
 
     <!-- Bilingual Typography: Plus Jakarta Sans + Noto Sans Devanagari + IBM Plex Mono -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -66,60 +66,70 @@
       rel="stylesheet"
     />
 
-    <!-- Structured Data: Organization, WebSite & BreadcrumbList JSON-LD -->
-    <script type="application/ld+json" id="ld-organization">
+    <!-- Structured Data: Linked @graph (Organization + WebSite on homepage) & BreadcrumbList JSON-LD -->
+    <script type="application/ld+json" id="ld-graph">
       {
         "@context": "https://schema.org",
-        "@type": "Organization",
-        "name": "ShalaSahayak",
-        "alternateName": "शाला सहायक",
-        "url": "https://shalasahayak.in/",
-        "logo": {
-          "@type": "ImageObject",
-          "url": "https://shalasahayak.in/assets/aistudio/images_ed79f2c5.jpeg",
-          "width": 1200,
-          "height": 630
-        },
-        "areaServed": {
-          "@type": "State",
-          "name": "Rajasthan",
-          "containedInPlace": {
-            "@type": "Country",
-            "name": "India"
+        "@graph": [
+          {
+            "@type": "Organization",
+            "@id": "https://shalasahayak.in/#organization",
+            "name": "ShalaSahayak",
+            "alternateName": "शाला सहायक",
+            "description": "Independent bilingual Rajasthan Education Department utility portal providing 100% browser-side 7th/8th CPC salary, DA arrear (60%–63%), IFMS 3.0, ShalaDarpan, RBSE exam, Shivira, and MDM calculators and official formats.",
+            "url": "https://shalasahayak.in/",
+            "publishingPrinciples": "https://shalasahayak.in/legal/disclaimer",
+            "correctionsPolicy": "https://shalasahayak.in/legal/contact",
+            "knowsLanguage": ["en-IN", "hi-IN"],
+            "logo": {
+              "@type": "ImageObject",
+              "url": "https://shalasahayak.in/assets/aistudio/images_ed79f2c5.jpeg",
+              "width": 554,
+              "height": 554
+            },
+            "areaServed": {
+              "@type": "State",
+              "name": "Rajasthan",
+              "containedInPlace": {
+                "@type": "Country",
+                "name": "India"
+              }
+            },
+            "contactPoint": {
+              "@type": "ContactPoint",
+              "contactType": "editorial support",
+              "email": "help@shalasahayak.in",
+              "availableLanguage": ["English", "Hindi"]
+            },
+            "knowsAbout": [
+              "Rajasthan 7th Pay Commission",
+              "Rajasthan 8th Pay Commission",
+              "IFMS 3.0 Rajasthan",
+              "ShalaDarpan Portal",
+              "Rajasthan Service Rules 1951",
+              "Shivira Panchang 2026-27",
+              "RBSE Board Examination Administration",
+              "PM POSHAN Mid-Day Meal Rajasthan"
+            ]
+          },
+          {
+            "@type": "WebSite",
+            "@id": "https://shalasahayak.in/#website",
+            "url": "https://shalasahayak.in/",
+            "name": "ShalaSahayak",
+            "alternateName": "शाला सहायक",
+            "description": "Independent bilingual utility hub for Rajasthan Education Department teachers, Principals, PEEOs, DDOs, and staff.",
+            "inLanguage": ["en-IN", "hi-IN"],
+            "publisher": {
+              "@id": "https://shalasahayak.in/#organization"
+            },
+            "potentialAction": {
+              "@type": "SearchAction",
+              "target": "https://shalasahayak.in/?q={search_term_string}",
+              "query-input": "required name=search_term_string"
+            }
           }
-        },
-        "contactPoint": {
-          "@type": "ContactPoint",
-          "contactType": "editorial support",
-          "email": "help@shalasahayak.in",
-          "availableLanguage": ["English", "Hindi"]
-        },
-        "knowsAbout": [
-          "Rajasthan 7th Pay Commission",
-          "Rajasthan 8th Pay Commission",
-          "IFMS 3.0 Rajasthan",
-          "ShalaDarpan Portal",
-          "Rajasthan Service Rules 1951",
-          "Shivira Panchang 2026-27",
-          "RBSE Board Examination Administration",
-          "PM POSHAN Mid-Day Meal Rajasthan"
         ]
-      }
-    </script>
-    <script type="application/ld+json" id="ld-website">
-      {
-        "@context": "https://schema.org",
-        "@type": "WebSite",
-        "name": "ShalaSahayak",
-        "alternateName": "शाला सहायक",
-        "url": "https://shalasahayak.in/",
-        "description": "Independent utility hub for Rajasthan Education Department teachers, school heads, PEEOs, and staff.",
-        "inLanguage": ["en-IN", "hi-IN"],
-        "potentialAction": {
-          "@type": "SearchAction",
-          "target": "https://shalasahayak.in/?q={search_term_string}",
-          "query-input": "required name=search_term_string"
-        }
       }
     </script>
     <script type="application/ld+json" id="ld-breadcrumb">

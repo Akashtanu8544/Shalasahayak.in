@@ -18,7 +18,7 @@ import {
 } from 'lucide-react';
 import { CIRCULARS, GUIDES } from '../data/circularsAndGuides';
 import { COMPARISON_PAGES } from '../data/comparisons';
-import { getSuiteToolsBySubdomain, type UtilitySubdomainId } from '../data/employeeSuiteCatalog';
+import { getSuiteToolsBySubdomain, SUITE_TOOLS, type UtilitySubdomainId } from '../data/employeeSuiteCatalog';
 import { formatDateLocalized, UI_COPY } from '../data/i18n';
 import { CALCULATORS, QUICK_PORTALS } from '../data/portalsAndTools';
 import { getSubdomainById, SUBDOMAINS } from '../data/subdomains';
@@ -52,6 +52,8 @@ import { Card } from './ui/Card';
 
 interface MainHubViewProps {
   lang: Language;
+  searchQuery?: string;
+  onClearSearchQuery?: () => void;
   onSelectSubdomain: (id: SubdomainId) => void;
   onOpenCalculator: (id: CalculatorId) => void;
   onOpenWorkspace: (id: WorkspaceToolId) => void;
@@ -66,6 +68,8 @@ const SUITE_CATEGORY_DESKS: UtilitySubdomainId[] = ['peeo', 'office', 'teacher',
 
 export function MainHubView({
   lang,
+  searchQuery = '',
+  onClearSearchQuery,
   onSelectSubdomain,
   onOpenCalculator,
   onOpenWorkspace,
@@ -76,6 +80,24 @@ export function MainHubView({
 }: MainHubViewProps) {
   const copy = UI_COPY[lang];
   const [contentFilter, setContentFilter] = useState<'all' | SubdomainId>('all');
+
+  const queryMatches = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    if (!q) return null;
+    const hit = (fields: Array<string | undefined>) =>
+      fields.some((f) => f && f.toLowerCase().includes(q));
+    return {
+      q: searchQuery.trim(),
+      tools: SUITE_TOOLS.filter((t) =>
+        hit([t.title.en, t.title.hi, t.description.en, t.description.hi, t.slug, ...t.keywords])
+      ).slice(0, 8),
+      desks: SUBDOMAINS.filter(
+        (s) => s.id !== 'main' && hit([s.title.en, s.title.hi, s.navLabel.en, s.navLabel.hi, ...s.keywords])
+      ).slice(0, 4),
+      guides: GUIDES.filter((g) => hit([g.title.en, g.title.hi, g.summary.en, ...g.keywords])).slice(0, 4),
+      circulars: CIRCULARS.filter((c) => hit([c.title.en, c.title.hi, c.orderNo, ...c.keywords])).slice(0, 4),
+    };
+  }, [searchQuery]);
 
   const deskCards = useMemo(() => SUBDOMAINS.filter((s) => s.id !== 'main'), []);
   const externalPortals = useMemo(
@@ -100,9 +122,9 @@ export function MainHubView({
       columns: ['Resource', 'Type / Host', 'Desk'],
       rows: [
         ...externalPortals.map((p) => [p.name.en, p.hostDisplay, 'Official Portal']),
-        ['Auto Timetable Maker', 'shalasahayak.in/school-timetable-maker.html', 'School / Class / Teacher PDF'],
-        ['PEEO Auto Increment Maker', 'shalasahayak.in/peeo-annual-increment-maker.html', '1 July Pay Matrix Order PDF'],
-        ['Auto Fixation Arrear Calculator', 'shalasahayak.in/auto-fixation-arrear-calculator.html', 'Due/Drawn Arrear Sheet PDF'],
+        ['Auto Timetable Maker', 'shalasahayak.in/school-timetable-maker', 'School / Class / Teacher PDF'],
+        ['PEEO Auto Increment Maker', 'shalasahayak.in/peeo-annual-increment-maker', '1 July Pay Matrix Order PDF'],
+        ['Auto Fixation Arrear Calculator', 'shalasahayak.in/auto-fixation-arrear-calculator', 'Due/Drawn Arrear Sheet PDF'],
         ...CIRCULARS.map((c) => [c.title.en, c.orderNo, c.dateISO]),
       ],
       signatures: [],
@@ -185,18 +207,18 @@ export function MainHubView({
   return (
     <div className="mx-auto w-full max-w-[1440px] px-4 pt-5 sm:px-7 sm:pt-7 lg:px-10">
       {/* 0. FD Order Update Strip (DA 60% -> 63% + 67+ Employee Utility Suite Direct Jump) */}
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-2.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3.5 py-2.5 shadow-[var(--tile-shadow)]">
-        <div className="flex min-w-0 items-center gap-2.5">
+      <div className="mb-4 flex flex-col gap-2.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3.5 py-2.5 shadow-[var(--tile-shadow)] sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-2.5 gap-y-1 sm:flex-nowrap">
           <span className="inline-flex shrink-0 items-center rounded-md bg-[var(--accent-primary)]/12 px-2 py-0.5 text-[11px] font-bold tracking-wide text-[var(--accent-primary)]">
             {lang === 'hi' ? 'वित्त विभाग अपडेट' : 'FD ORDER UPDATE'}
           </span>
-          <p className="truncate text-xs font-semibold text-[var(--text-primary)] sm:text-sm">
+          <p className="min-w-0 text-xs font-semibold leading-snug text-[var(--text-primary)] sm:text-sm">
             {lang === 'hi'
               ? '3% महंगाई भत्ता वृद्धि (60% से 63%) एरियर शीट व 67+ राज्य कर्मचारी यूटिलिटी सक्रिय'
               : '3% Dearness Allowance Hike (60% to 63%) Arrear Sheets & 67+ Employee Utilities Active'}
           </p>
         </div>
-        <div className="flex shrink-0 items-center gap-2">
+        <div className="flex shrink-0 flex-wrap items-center gap-2">
           <a
             href={getSuiteToolHref('da-arrear-calculator-60-to-63')}
             onClick={(e) => {
@@ -226,11 +248,114 @@ export function MainHubView({
         </div>
       </div>
 
+      {/* 0b. Live Search Results Banner when arriving via /?q={search_term_string} */}
+      {queryMatches && (
+        <section
+          aria-label={lang === 'hi' ? 'खोज परिणाम' : 'Search Results'}
+          className="mb-4 rounded-2xl border border-[var(--accent-primary)]/40 bg-[var(--bg-surface)] p-4 shadow-[var(--tile-shadow)] sm:p-5"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-subtle)] pb-2.5">
+            <h2 className="text-sm font-bold text-[var(--text-primary)]">
+              {lang === 'hi'
+                ? `"${queryMatches.q}" के लिए खोज परिणाम`
+                : `Search results for "${queryMatches.q}"`}
+            </h2>
+            {onClearSearchQuery && (
+              <button
+                type="button"
+                onClick={onClearSearchQuery}
+                className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2.5 py-1 text-xs font-semibold text-[var(--text-secondary)] hover:border-[var(--accent-primary)] hover:text-[var(--accent-primary)]"
+              >
+                {lang === 'hi' ? 'खोज साफ़ करें' : 'Clear Search'}
+              </button>
+            )}
+          </div>
+          {queryMatches.tools.length +
+            queryMatches.desks.length +
+            queryMatches.guides.length +
+            queryMatches.circulars.length ===
+          0 ? (
+            <p className="mt-3 text-xs text-[var(--text-muted)]">
+              {lang === 'hi'
+                ? 'इस खोज के लिए कोई सीधा परिणाम नहीं मिला। नीचे सभी डेस्क व टूल्स देखें।'
+                : 'No direct match found. Explore all Rajasthan Education tools and desks below.'}
+            </p>
+          ) : (
+            <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
+              {queryMatches.tools.map((tool) => (
+                <a
+                  key={tool.id}
+                  href={getSuiteToolHref(tool.slug)}
+                  onClick={(e) => {
+                    if (isPlainLeftClick(e)) {
+                      e.preventDefault();
+                      onOpenSuiteTool(tool.slug);
+                    }
+                  }}
+                  className="flex items-center justify-between gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 py-2 text-xs font-semibold text-[var(--text-primary)] hover:border-[var(--accent-primary)] hover:text-[var(--accent-primary)]"
+                >
+                  <span className="truncate">{tool.title[lang]}</span>
+                  <ChevronRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                </a>
+              ))}
+              {queryMatches.desks.map((desk) => (
+                <a
+                  key={desk.id}
+                  href={getSubdomainHref(desk.id)}
+                  onClick={(e) => {
+                    if (isPlainLeftClick(e)) {
+                      e.preventDefault();
+                      onSelectSubdomain(desk.id);
+                    }
+                  }}
+                  className="flex items-center justify-between gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 py-2 text-xs font-semibold text-[var(--text-primary)] hover:border-[var(--accent-primary)] hover:text-[var(--accent-primary)]"
+                >
+                  <span className="truncate">{desk.title[lang]}</span>
+                  <ChevronRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                </a>
+              ))}
+              {queryMatches.guides.map((guide) => (
+                <a
+                  key={guide.id}
+                  href={getGuideHref(guide.slug)}
+                  onClick={(e) => {
+                    if (isPlainLeftClick(e)) {
+                      e.preventDefault();
+                      onOpenGuide(guide);
+                    }
+                  }}
+                  className="flex items-center justify-between gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 py-2 text-xs font-semibold text-[var(--text-primary)] hover:border-[var(--accent-primary)] hover:text-[var(--accent-primary)]"
+                >
+                  <span className="truncate">{guide.title[lang]}</span>
+                  <ChevronRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                </a>
+              ))}
+              {queryMatches.circulars.map((circ) => (
+                <a
+                  key={circ.id}
+                  href={getCircularHref(circ.id)}
+                  onClick={(e) => {
+                    if (isPlainLeftClick(e)) {
+                      e.preventDefault();
+                      onOpenCircular(circ);
+                    }
+                  }}
+                  className="flex items-center justify-between gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 py-2 text-xs font-semibold text-[var(--text-primary)] hover:border-[var(--accent-primary)] hover:text-[var(--accent-primary)]"
+                >
+                  <span className="truncate">{circ.title[lang]}</span>
+                  <ChevronRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                </a>
+              ))}
+            </div>
+          )}
+        </section>
+      )}
+
       {/* 1. High-Contrast, Icon-Centric Hero Grid for Frequently Used Portals & Power Tools */}
       <section aria-labelledby="hub-hero-heading">
-        <div className="desk-banner rounded-2xl p-5 shadow-md sm:p-6">
-          <div className="flex items-center justify-between gap-3">
-            <div className="flex items-center gap-2.5">
+        <div className="desk-banner overflow-hidden rounded-2xl p-4 shadow-md sm:p-6">
+          <div className="flex items-center justify-between gap-2.5 sm:gap-3">
+            <div className="flex min-w-0 flex-1 items-center gap-2.5">
               <span className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-white p-0.5 shadow-sm">
                 <img
                   src={BRAND_LOGO_PATH}
@@ -243,10 +368,10 @@ export function MainHubView({
               </span>
               <h1
                 id="hub-hero-heading"
-                className="text-base font-bold tracking-tight text-[var(--banner-title)] sm:text-lg"
+                className="min-w-0 truncate text-base font-bold tracking-tight text-[var(--banner-title)] sm:text-lg"
               >
                 {copy.brandName}
-                <span className="ml-2 font-mono-tabular text-xs font-normal text-[var(--banner-subtitle)]/80">
+                <span className="ml-2 hidden font-mono-tabular text-xs font-normal text-[var(--banner-subtitle)]/80 sm:inline">
                   shalasahayak.in
                 </span>
               </h1>
@@ -257,7 +382,7 @@ export function MainHubView({
               onClick={handleExportHubPdf}
               title={lang === 'hi' ? 'डायरेक्टरी PDF डाउनलोड' : 'Export Hub Directory PDF'}
               aria-label="Export Hub Directory PDF"
-              className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-[var(--banner-title)] px-3 text-xs font-bold text-slate-950 transition-opacity hover:opacity-90"
+              className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-lg bg-[var(--banner-title)] px-3 text-xs font-bold text-slate-950 transition-opacity hover:opacity-90"
             >
               <FileDown className="h-3.5 w-3.5" aria-hidden="true" />
               <span>PDF</span>

@@ -7,21 +7,31 @@ export interface PageSeoMetadata {
   canonicalUrl: string;
   breadcrumb: Array<{ name: string; path: string }>;
   faqs?: Array<{ question: string; answer: string }>;
-  howToSteps?: Array<{ name: string; text: string }>;
   itemList?: Array<{ name: string; path: string; description?: string }>;
-  productRating?: {
-    name: string;
-    description: string;
-    ratingValue: string;
-    reviewCount: number;
-  };
+  aboutEntities?: string[];
+  keywords?: string[];
   wordCount?: number;
   modifiedTime?: string;
   articleSection?: string;
   schemaType?: 'WebApplication' | 'Article' | 'CollectionPage' | 'WebPage' | 'Dataset';
+  noindex?: boolean;
 }
 
 const SITE_ORIGIN = 'https://shalasahayak.in';
+const ORG_ID = `${SITE_ORIGIN}/#organization`;
+const WEBSITE_ID = `${SITE_ORIGIN}/#website`;
+const OG_IMAGE_URL = `${SITE_ORIGIN}/assets/og-shalasahayak-1200x630.jpg`;
+const LOGO_URL = `${SITE_ORIGIN}/assets/aistudio/images_ed79f2c5.jpeg`;
+
+const SPEAKABLE_SPEC = {
+  '@type': 'SpeakableSpecification',
+  cssSelector: ['h1', '.aeo-direct-answer', '.aeo-faq-answer'],
+};
+
+const EDUCATIONAL_AUDIENCE = {
+  '@type': 'EducationalAudience',
+  educationalRole: 'teacher, school principal, PEEO, DDO, Rajasthan government employee',
+};
 
 function upsertJsonLd(id: string, payload: Record<string, unknown> | null): void {
   let el = document.getElementById(id) as HTMLScriptElement | null;
@@ -39,10 +49,81 @@ function upsertJsonLd(id: string, payload: Record<string, unknown> | null): void
 }
 
 /**
- * Synchronizes <title>, meta description, canonical URL, hreflang, full OpenGraph
- * (including article:section / article:modified_time / og:locale / image dimensions),
- * Twitter cards, and Schema.org JSON-LD (BreadcrumbList, Primary Page, ItemList,
- * Product/AggregateRating, HowTo, and FAQPage) for every individual .html page route.
+ * Builds the root @graph containing Organization (with accurate 554x554 logo, E-E-A-T policies)
+ * and WebSite (with SearchAction) for the homepage ONLY.
+ */
+function buildHomeGraphSchema(): Record<string, unknown> {
+  return {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'Organization',
+        '@id': ORG_ID,
+        name: 'ShalaSahayak',
+        alternateName: 'शाला सहायक',
+        description:
+          'Independent bilingual Rajasthan Education Department utility portal providing 100% browser-side 7th/8th CPC salary, DA arrear (60%–63%), IFMS 3.0, ShalaDarpan, RBSE exam, Shivira, and MDM calculators and official formats.',
+        url: `${SITE_ORIGIN}/`,
+        publishingPrinciples: `${SITE_ORIGIN}/legal/disclaimer`,
+        correctionsPolicy: `${SITE_ORIGIN}/legal/contact`,
+        knowsLanguage: ['en-IN', 'hi-IN'],
+        logo: {
+          '@type': 'ImageObject',
+          url: LOGO_URL,
+          width: 554,
+          height: 554,
+        },
+        areaServed: {
+          '@type': 'State',
+          name: 'Rajasthan',
+          containedInPlace: {
+            '@type': 'Country',
+            name: 'India',
+          },
+        },
+        contactPoint: {
+          '@type': 'ContactPoint',
+          contactType: 'editorial support',
+          email: 'help@shalasahayak.in',
+          availableLanguage: ['English', 'Hindi'],
+        },
+        knowsAbout: [
+          'Rajasthan 7th Pay Commission',
+          'Rajasthan 8th Pay Commission',
+          'IFMS 3.0 Rajasthan',
+          'ShalaDarpan Portal',
+          'Rajasthan Service Rules 1951',
+          'Shivira Panchang 2026-27',
+          'RBSE Board Examination Administration',
+          'PM POSHAN Mid-Day Meal Rajasthan',
+        ],
+      },
+      {
+        '@type': 'WebSite',
+        '@id': WEBSITE_ID,
+        url: `${SITE_ORIGIN}/`,
+        name: 'ShalaSahayak',
+        alternateName: 'शाला सहायक',
+        description:
+          'Independent bilingual utility hub for Rajasthan Education Department teachers, Principals, PEEOs, DDOs, and staff.',
+        inLanguage: ['en-IN', 'hi-IN'],
+        publisher: {
+          '@id': ORG_ID,
+        },
+        potentialAction: {
+          '@type': 'SearchAction',
+          target: `${SITE_ORIGIN}/?q={search_term_string}`,
+          'query-input': 'required name=search_term_string',
+        },
+      },
+    ],
+  };
+}
+
+/**
+ * Synchronizes <title>, meta description, robots, canonical URL, hreflang, OpenGraph (1200x630),
+ * Twitter cards, and clean Schema.org JSON-LD (linked @id Organization/WebSite on `/` only,
+ * BreadcrumbList, Primary Page with SpeakableSpecification & about entities, ItemList, and visible FAQPage).
  */
 export function syncPageSeo(meta: PageSeoMetadata, lang: Language): void {
   document.title = meta.title;
@@ -61,36 +142,41 @@ export function syncPageSeo(meta: PageSeoMetadata, lang: Language): void {
     if (el) el.content = content;
   };
 
-  const liveUrl =
-    typeof window !== 'undefined' && window.location.origin.startsWith('http')
-      ? `${SITE_ORIGIN}${meta.path === '/' ? '/' : meta.path}`
-      : meta.canonicalUrl;
-  const logoUrl = `${SITE_ORIGIN}/assets/aistudio/images_ed79f2c5.jpeg`;
+  const cleanPath = meta.path === '/' ? '/' : meta.path.replace(/\.html$/i, '');
+  const liveUrl = `${SITE_ORIGIN}${cleanPath}`;
   const ogType = meta.schemaType === 'Article' ? 'article' : 'website';
+  const robotsValue = meta.noindex
+    ? 'noindex, nofollow'
+    : 'index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1';
 
+  setMeta('meta[name="robots"]', robotsValue);
+  setMeta('meta[name="googlebot"]', robotsValue);
+  setMeta('meta[name="bingbot"]', robotsValue);
   setMeta('meta[name="description"]', meta.description);
+
   setMeta('meta[property="og:title"]', meta.title);
   setMeta('meta[property="og:description"]', meta.description);
   setMeta('meta[property="og:url"]', liveUrl);
   setMeta('meta[property="og:type"]', ogType);
   setMeta('meta[property="og:locale"]', lang === 'hi' ? 'hi_IN' : 'en_IN');
   setMeta('meta[property="og:locale:alternate"]', lang === 'hi' ? 'en_IN' : 'hi_IN');
-  setMeta('meta[property="og:image"]', logoUrl);
+  setMeta('meta[property="og:image"]', OG_IMAGE_URL);
   setMeta('meta[property="og:image:type"]', 'image/jpeg');
   setMeta('meta[property="og:image:width"]', '1200');
   setMeta('meta[property="og:image:height"]', '630');
   setMeta('meta[property="og:image:alt"]', meta.title);
-  if (meta.articleSection) {
+
+  if (meta.articleSection && !meta.noindex) {
     setMeta('meta[property="article:section"]', meta.articleSection);
   }
-  if (meta.modifiedTime) {
+  if (meta.modifiedTime && !meta.noindex) {
     setMeta('meta[property="article:modified_time"]', `${meta.modifiedTime}T00:00:00+05:30`);
   }
 
   setMeta('meta[name="twitter:card"]', 'summary_large_image');
   setMeta('meta[name="twitter:title"]', meta.title);
   setMeta('meta[name="twitter:description"]', meta.description);
-  setMeta('meta[name="twitter:image"]', logoUrl);
+  setMeta('meta[name="twitter:image"]', OG_IMAGE_URL);
   setMeta('meta[name="twitter:image:alt"]', meta.title);
 
   const canonicalEl = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
@@ -107,6 +193,27 @@ export function syncPageSeo(meta: PageSeoMetadata, lang: Language): void {
     }
   }
 
+  // Remove any legacy deprecated script IDs if present
+  upsertJsonLd('ld-howto', null);
+  upsertJsonLd('ld-product-rating', null);
+  upsertJsonLd('ld-organization', null);
+  upsertJsonLd('ld-website', null);
+
+  // 0. Root @graph (Organization + WebSite) on homepage ONLY
+  if (cleanPath === '/' && !meta.noindex) {
+    upsertJsonLd('ld-graph', buildHomeGraphSchema());
+  } else {
+    upsertJsonLd('ld-graph', null);
+  }
+
+  if (meta.noindex) {
+    upsertJsonLd('ld-breadcrumb', null);
+    upsertJsonLd('ld-page-schema', null);
+    upsertJsonLd('ld-itemlist', null);
+    upsertJsonLd('ld-faq', null);
+    return;
+  }
+
   // 1. BreadcrumbList JSON-LD
   upsertJsonLd('ld-breadcrumb', {
     '@context': 'https://schema.org',
@@ -115,95 +222,99 @@ export function syncPageSeo(meta: PageSeoMetadata, lang: Language): void {
       '@type': 'ListItem',
       position: idx + 1,
       name: crumb.name,
-      item: `${SITE_ORIGIN}${crumb.path === '/' ? '/' : crumb.path}`,
+      item: `${SITE_ORIGIN}${crumb.path === '/' ? '/' : crumb.path.replace(/\.html$/i, '')}`,
     })),
   });
 
-  // 2. Primary Page Schema (WebApplication / Article / CollectionPage / Dataset)
+  const aboutNodes =
+    meta.aboutEntities && meta.aboutEntities.length > 0
+      ? meta.aboutEntities.slice(0, 6).map((entity) => ({ '@type': 'Thing', name: entity }))
+      : undefined;
+  const keywordsStr =
+    meta.keywords && meta.keywords.length > 0 ? meta.keywords.slice(0, 8).join(', ') : undefined;
+
+  // 2. Primary Page Schema (linked to #organization & #website via @id + GEO entities + AEO Speakable)
   if (meta.schemaType === 'WebApplication') {
     upsertJsonLd('ld-page-schema', {
       '@context': 'https://schema.org',
       '@type': 'WebApplication',
+      '@id': `${liveUrl}#webapp`,
       name: meta.title,
       url: liveUrl,
       applicationCategory: 'EducationalApplication',
       operatingSystem: 'All',
-      inLanguage: lang === 'hi' ? 'hi-IN' : 'en-IN',
+      isAccessibleForFree: true,
+      inLanguage: ['en-IN', 'hi-IN'],
       description: meta.description,
+      audience: EDUCATIONAL_AUDIENCE,
+      ...(aboutNodes ? { about: aboutNodes } : {}),
+      ...(keywordsStr ? { keywords: keywordsStr } : {}),
       ...(meta.modifiedTime ? { dateModified: meta.modifiedTime } : {}),
       offers: {
         '@type': 'Offer',
         price: '0',
         priceCurrency: 'INR',
       },
-      publisher: {
-        '@type': 'Organization',
-        name: 'ShalaSahayak',
-        url: SITE_ORIGIN,
-      },
+      isPartOf: { '@id': WEBSITE_ID },
+      publisher: { '@id': ORG_ID },
     });
   } else if (meta.schemaType === 'Article') {
     upsertJsonLd('ld-page-schema', {
       '@context': 'https://schema.org',
       '@type': 'Article',
+      '@id': `${liveUrl}#article`,
       headline: meta.title,
       description: meta.description,
       url: liveUrl,
-      image: logoUrl,
-      inLanguage: lang === 'hi' ? 'hi-IN' : 'en-IN',
+      image: OG_IMAGE_URL,
+      isAccessibleForFree: true,
+      inLanguage: ['en-IN', 'hi-IN'],
+      speakable: SPEAKABLE_SPEC,
+      audience: EDUCATIONAL_AUDIENCE,
+      ...(aboutNodes ? { about: aboutNodes } : {}),
+      ...(keywordsStr ? { keywords: keywordsStr } : {}),
       ...(meta.articleSection ? { articleSection: meta.articleSection } : {}),
       ...(meta.modifiedTime ? { datePublished: meta.modifiedTime, dateModified: meta.modifiedTime } : {}),
       ...(meta.wordCount ? { wordCount: meta.wordCount } : {}),
-      author: {
-        '@type': 'Organization',
-        name: 'ShalaSahayak Editorial Desk',
-        url: `${SITE_ORIGIN}/`,
-      },
-      reviewedBy: {
-        '@type': 'Organization',
-        name: 'Rajasthan Education Payroll & Administration Review Panel',
-      },
-      publisher: {
-        '@type': 'Organization',
-        name: 'ShalaSahayak',
-        url: SITE_ORIGIN,
-        logo: {
-          '@type': 'ImageObject',
-          url: logoUrl,
-        },
-      },
+      author: { '@id': ORG_ID },
+      publisher: { '@id': ORG_ID },
+      isPartOf: { '@id': WEBSITE_ID },
     });
   } else if (meta.schemaType === 'Dataset') {
     upsertJsonLd('ld-page-schema', {
       '@context': 'https://schema.org',
       '@type': 'Dataset',
+      '@id': `${liveUrl}#dataset`,
       name: meta.title,
       description: meta.description,
       url: liveUrl,
-      inLanguage: lang === 'hi' ? 'hi-IN' : 'en-IN',
+      isAccessibleForFree: true,
+      inLanguage: ['en-IN', 'hi-IN'],
+      ...(aboutNodes ? { about: aboutNodes } : {}),
+      ...(keywordsStr ? { keywords: keywordsStr } : {}),
       ...(meta.modifiedTime ? { dateModified: meta.modifiedTime } : {}),
       license: 'https://creativecommons.org/licenses/by-nc/4.0/',
-      creator: {
-        '@type': 'Organization',
-        name: 'ShalaSahayak',
-        url: SITE_ORIGIN,
-      },
+      creator: { '@id': ORG_ID },
+      isPartOf: { '@id': WEBSITE_ID },
       spatialCoverage: 'Rajasthan, India',
     });
   } else {
     upsertJsonLd('ld-page-schema', {
       '@context': 'https://schema.org',
       '@type': meta.schemaType ?? 'WebPage',
+      '@id': `${liveUrl}#webpage`,
       name: meta.title,
       description: meta.description,
       url: liveUrl,
-      inLanguage: lang === 'hi' ? 'hi-IN' : 'en-IN',
+      isAccessibleForFree: true,
+      inLanguage: ['en-IN', 'hi-IN'],
+      speakable: SPEAKABLE_SPEC,
+      audience: EDUCATIONAL_AUDIENCE,
+      ...(aboutNodes ? { about: aboutNodes } : {}),
+      ...(keywordsStr ? { keywords: keywordsStr } : {}),
       ...(meta.modifiedTime ? { dateModified: meta.modifiedTime } : {}),
-      isPartOf: {
-        '@type': 'WebSite',
-        name: 'ShalaSahayak',
-        url: `${SITE_ORIGIN}/`,
-      },
+      isPartOf: { '@id': WEBSITE_ID },
+      publisher: { '@id': ORG_ID },
     });
   }
 
@@ -218,7 +329,7 @@ export function syncPageSeo(meta: PageSeoMetadata, lang: Language): void {
         '@type': 'ListItem',
         position: idx + 1,
         name: item.name,
-        url: `${SITE_ORIGIN}${item.path === '/' ? '/' : item.path}`,
+        url: `${SITE_ORIGIN}${item.path === '/' ? '/' : item.path.replace(/\.html$/i, '')}`,
         ...(item.description ? { description: item.description } : {}),
       })),
     });
@@ -226,36 +337,7 @@ export function syncPageSeo(meta: PageSeoMetadata, lang: Language): void {
     upsertJsonLd('ld-itemlist', null);
   }
 
-  // 4. Product + AggregateRating JSON-LD for Comparison Pages
-  if (meta.productRating) {
-    upsertJsonLd('ld-product-rating', {
-      '@context': 'https://schema.org',
-      '@type': 'Product',
-      name: meta.productRating.name,
-      description: meta.productRating.description,
-      brand: {
-        '@type': 'Organization',
-        name: 'ShalaSahayak',
-      },
-      offers: {
-        '@type': 'Offer',
-        price: '0',
-        priceCurrency: 'INR',
-        availability: 'https://schema.org/InStock',
-      },
-      aggregateRating: {
-        '@type': 'AggregateRating',
-        ratingValue: meta.productRating.ratingValue,
-        bestRating: '5',
-        worstRating: '1',
-        ratingCount: meta.productRating.reviewCount,
-      },
-    });
-  } else {
-    upsertJsonLd('ld-product-rating', null);
-  }
-
-  // 5. FAQPage Schema JSON-LD
+  // 4. FAQPage Schema JSON-LD (only emitted when matching Q&A text is visibly rendered on page)
   if (meta.faqs && meta.faqs.length > 0) {
     upsertJsonLd('ld-faq', {
       '@context': 'https://schema.org',
@@ -271,23 +353,5 @@ export function syncPageSeo(meta: PageSeoMetadata, lang: Language): void {
     });
   } else {
     upsertJsonLd('ld-faq', null);
-  }
-
-  // 6. HowTo Schema JSON-LD for Step-by-Step Guide
-  if (meta.howToSteps && meta.howToSteps.length > 0) {
-    upsertJsonLd('ld-howto', {
-      '@context': 'https://schema.org',
-      '@type': 'HowTo',
-      name: meta.title,
-      description: meta.description,
-      step: meta.howToSteps.map((s, idx) => ({
-        '@type': 'HowToStep',
-        position: idx + 1,
-        name: s.name,
-        text: s.text,
-      })),
-    });
-  } else {
-    upsertJsonLd('ld-howto', null);
   }
 }

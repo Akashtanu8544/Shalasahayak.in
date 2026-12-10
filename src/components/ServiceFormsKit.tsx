@@ -728,8 +728,8 @@ export function ServiceFormsKit({
 
             <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-[var(--border-subtle)] pt-3 text-xs">
               <a
-                href="/da-order-rajasthan-ifms-salary-slip.html"
-                onClick={(e) => handleLinkNav(e, '/da-order-rajasthan-ifms-salary-slip.html')}
+                href="/da-order-rajasthan-ifms-salary-slip"
+                onClick={(e) => handleLinkNav(e, '/da-order-rajasthan-ifms-salary-slip')}
                 className="inline-flex items-center gap-1 font-semibold text-[var(--accent-primary)] hover:underline"
               >
                 <span>{isHi ? 'IFMS 3.0 सैलरी स्लिप व DA आदेश' : 'IFMS 3.0 Slip & DA Orders'}</span>
@@ -737,8 +737,8 @@ export function ServiceFormsKit({
               </a>
               <span className="text-[var(--border-strong)]" aria-hidden="true">·</span>
               <a
-                href="/auto-fixation-arrear-calculator.html"
-                onClick={(e) => handleLinkNav(e, '/auto-fixation-arrear-calculator.html')}
+                href="/auto-fixation-arrear-calculator"
+                onClick={(e) => handleLinkNav(e, '/auto-fixation-arrear-calculator')}
                 className="inline-flex items-center gap-1 font-semibold text-[var(--accent-primary)] hover:underline"
               >
                 <span>{isHi ? 'ऑटो स्थिरीकरण एरियर कैलकुलेटर' : 'Auto Fixation Arrear Sheet'}</span>
@@ -746,8 +746,8 @@ export function ServiceFormsKit({
               </a>
               <span className="text-[var(--border-strong)]" aria-hidden="true">·</span>
               <a
-                href="/mdm-cook-salary-shaladarpan-staff-hub.html"
-                onClick={(e) => handleLinkNav(e, '/mdm-cook-salary-shaladarpan-staff-hub.html')}
+                href="/mdm-cook-salary-shaladarpan-staff-hub"
+                onClick={(e) => handleLinkNav(e, '/mdm-cook-salary-shaladarpan-staff-hub')}
                 className="inline-flex items-center gap-1 font-semibold text-[var(--accent-primary)] hover:underline"
               >
                 <span>{isHi ? 'शाला दर्पण स्टाफ लॉगिन हब' : 'Shala Darpan Staff Login Hub'}</span>

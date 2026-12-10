@@ -1,39 +1,13 @@
-import { useCallback, useEffect, useState } from 'react';
-import { AutomationScriptsWorkspace } from './components/AutomationScriptsWorkspace';
-import { CalculatorPage } from './components/CalculatorPage';
-import { ClusterMapPage } from './components/ClusterMapPage';
-import { ComparisonPage } from './components/ComparisonPage';
-import { DaOrdersIfmsHub } from './components/DaOrdersIfmsHub';
-import { DataHubWorkspace } from './components/DataHubWorkspace';
-import { DocumentReaderPage } from './components/DocumentReaderPage';
-import { EighthCpcCalculator } from './components/EighthCpcCalculator';
-import { EmployeeUtilitySuite } from './components/EmployeeUtilitySuite';
-import { ExamWorkspace } from './components/ExamWorkspace';
-import { FixationArrearCalculator } from './components/FixationArrearCalculator';
-import { InchargeWorkspace } from './components/InchargeWorkspace';
-import { IncrementMaker } from './components/IncrementMaker';
+import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
 import { Footer, Header } from './components/layout';
-import { LegalPage } from './components/LegalPage';
 import { MainHubView } from './components/MainHubView';
-import { MdmShalaDarpanHub } from './components/MdmShalaDarpanHub';
 import { PageSeoContentSection } from './components/PageSeoContentSection';
 import { PdfPreviewModal } from './components/PdfPreviewModal';
-import { PeeoOrderMaker } from './components/PeeoOrderMaker';
-import { PillarPage } from './components/PillarPage';
-import { ResourcesWorkspace } from './components/ResourcesWorkspace';
 import { ScrollProgressBar } from './components/ScrollProgressBar';
-import { ServiceFormsKit } from './components/ServiceFormsKit';
-import { ShiviraWorkspace } from './components/ShiviraWorkspace';
 import { SubdomainNav } from './components/SubdomainNav';
-import { SubdomainView } from './components/SubdomainView';
-import { TeacherToolsWorkspace } from './components/TeacherToolsWorkspace';
-import { TimetableMaker } from './components/TimetableMaker';
-import { TopicalMapHub } from './components/TopicalMapHub';
-import { UsefulToolsWorkspace } from './components/UsefulToolsWorkspace';
-import { WorkInchargeMaker } from './components/WorkInchargeMaker';
 import { SchoolDataProvider } from './context/SchoolDataContext';
 import { CIRCULARS, GUIDES } from './data/circularsAndGuides';
-import { COMPARISON_PAGES, getComparisonBySlug } from './data/comparisons';
+import { COMPARISON_PAGES } from './data/comparisons';
 import { getPageRichContent, getRouteBreadcrumb } from './data/pageSeoContent';
 import { getSubdomainById } from './data/subdomains';
 import {
@@ -57,10 +31,93 @@ import {
   getPillarHref,
   getRouteKey,
   getRoutePath,
+  getTopicalMapHref,
+  getWorkspaceHref,
+  isPlainLeftClick,
   parseLocationToRoute,
   type AppRoute,
 } from './utils/routes';
 import { syncPageSeo } from './utils/seo';
+
+// Route-level code splitting for heavy interactive workspaces & pages (breaks up monolith bundle)
+const AutomationScriptsWorkspace = lazy(() =>
+  import('./components/AutomationScriptsWorkspace').then((m) => ({ default: m.AutomationScriptsWorkspace }))
+);
+const CalculatorPage = lazy(() =>
+  import('./components/CalculatorPage').then((m) => ({ default: m.CalculatorPage }))
+);
+const ClusterMapPage = lazy(() =>
+  import('./components/ClusterMapPage').then((m) => ({ default: m.ClusterMapPage }))
+);
+const ComparisonPage = lazy(() =>
+  import('./components/ComparisonPage').then((m) => ({ default: m.ComparisonPage }))
+);
+const DaOrdersIfmsHub = lazy(() =>
+  import('./components/DaOrdersIfmsHub').then((m) => ({ default: m.DaOrdersIfmsHub }))
+);
+const DataHubWorkspace = lazy(() =>
+  import('./components/DataHubWorkspace').then((m) => ({ default: m.DataHubWorkspace }))
+);
+const DocumentReaderPage = lazy(() =>
+  import('./components/DocumentReaderPage').then((m) => ({ default: m.DocumentReaderPage }))
+);
+const EighthCpcCalculator = lazy(() =>
+  import('./components/EighthCpcCalculator').then((m) => ({ default: m.EighthCpcCalculator }))
+);
+const EmployeeUtilitySuite = lazy(() =>
+  import('./components/EmployeeUtilitySuite').then((m) => ({ default: m.EmployeeUtilitySuite }))
+);
+const ExamWorkspace = lazy(() =>
+  import('./components/ExamWorkspace').then((m) => ({ default: m.ExamWorkspace }))
+);
+const FixationArrearCalculator = lazy(() =>
+  import('./components/FixationArrearCalculator').then((m) => ({ default: m.FixationArrearCalculator }))
+);
+const InchargeWorkspace = lazy(() =>
+  import('./components/InchargeWorkspace').then((m) => ({ default: m.InchargeWorkspace }))
+);
+const IncrementMaker = lazy(() =>
+  import('./components/IncrementMaker').then((m) => ({ default: m.IncrementMaker }))
+);
+const LegalPage = lazy(() =>
+  import('./components/LegalPage').then((m) => ({ default: m.LegalPage }))
+);
+const MdmShalaDarpanHub = lazy(() =>
+  import('./components/MdmShalaDarpanHub').then((m) => ({ default: m.MdmShalaDarpanHub }))
+);
+const PeeoOrderMaker = lazy(() =>
+  import('./components/PeeoOrderMaker').then((m) => ({ default: m.PeeoOrderMaker }))
+);
+const PillarPage = lazy(() =>
+  import('./components/PillarPage').then((m) => ({ default: m.PillarPage }))
+);
+const ResourcesWorkspace = lazy(() =>
+  import('./components/ResourcesWorkspace').then((m) => ({ default: m.ResourcesWorkspace }))
+);
+const ServiceFormsKit = lazy(() =>
+  import('./components/ServiceFormsKit').then((m) => ({ default: m.ServiceFormsKit }))
+);
+const ShiviraWorkspace = lazy(() =>
+  import('./components/ShiviraWorkspace').then((m) => ({ default: m.ShiviraWorkspace }))
+);
+const SubdomainView = lazy(() =>
+  import('./components/SubdomainView').then((m) => ({ default: m.SubdomainView }))
+);
+const TeacherToolsWorkspace = lazy(() =>
+  import('./components/TeacherToolsWorkspace').then((m) => ({ default: m.TeacherToolsWorkspace }))
+);
+const TimetableMaker = lazy(() =>
+  import('./components/TimetableMaker').then((m) => ({ default: m.TimetableMaker }))
+);
+const TopicalMapHub = lazy(() =>
+  import('./components/TopicalMapHub').then((m) => ({ default: m.TopicalMapHub }))
+);
+const UsefulToolsWorkspace = lazy(() =>
+  import('./components/UsefulToolsWorkspace').then((m) => ({ default: m.UsefulToolsWorkspace }))
+);
+const WorkInchargeMaker = lazy(() =>
+  import('./components/WorkInchargeMaker').then((m) => ({ default: m.WorkInchargeMaker }))
+);
 
 function readInitialLanguage(): Language {
   try {
@@ -84,17 +141,41 @@ function readInitialRoute(): AppRoute {
   return parseLocationToRoute(window.location.pathname, window.location.search);
 }
 
+function readQueryParamQ(): string {
+  if (typeof window === 'undefined') return '';
+  try {
+    return new URLSearchParams(window.location.search).get('q')?.trim() ?? '';
+  } catch {
+    return '';
+  }
+}
+
+function WorkspaceLoadingFallback({ lang }: { lang: Language }) {
+  return (
+    <div className="mx-auto w-full max-w-[1440px] px-4 py-12 sm:px-7 lg:px-10">
+      <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-8 text-center shadow-[var(--tile-shadow)]">
+        <div className="mx-auto h-7 w-7 animate-spin rounded-full border-2 border-[var(--accent-primary)] border-t-transparent" />
+        <p className="mt-3 text-sm font-medium text-[var(--text-secondary)]">
+          {lang === 'hi' ? 'कार्यक्षेत्र लोड हो रहा है…' : 'Loading workspace…'}
+        </p>
+      </div>
+    </div>
+  );
+}
+
 function AppShell() {
   const [lang, setLang] = useState<Language>(readInitialLanguage);
   const [theme, setTheme] = useState<ThemeMode>(readInitialTheme);
   const [route, setRoute] = useState<AppRoute>(readInitialRoute);
+  const [urlSearchQuery, setUrlSearchQuery] = useState<string>(readQueryParamQ);
 
   const activeSubdomainId = getParentSubdomainId(route);
 
   const navigateToRoute = useCallback((nextRoute: AppRoute) => {
     const nextPath = getRoutePath(nextRoute);
     setRoute(nextRoute);
-    if (typeof window !== 'undefined' && window.location.pathname !== nextPath) {
+    setUrlSearchQuery('');
+    if (typeof window !== 'undefined' && (window.location.pathname !== nextPath || window.location.search)) {
       try {
         window.history.pushState({ route: nextRoute }, '', nextPath);
       } catch {
@@ -112,10 +193,24 @@ function AppShell() {
     [navigateToRoute]
   );
 
+  // Normalize legacy .html address bar path to canonical extensionless URL without reload
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    if (route.kind !== 'not-found' && /\.html$/i.test(window.location.pathname)) {
+      const canonicalPath = getRoutePath(route);
+      try {
+        window.history.replaceState({ route }, '', `${canonicalPath}${window.location.search}`);
+      } catch {
+        // Ignore history restrictions
+      }
+    }
+  }, [route]);
+
   // Listen for browser Back/Forward buttons
   useEffect(() => {
     const handlePopState = () => {
       setRoute(parseLocationToRoute(window.location.pathname, window.location.search));
+      setUrlSearchQuery(readQueryParamQ());
       window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
     };
     window.addEventListener('popstate', handlePopState);
@@ -137,7 +232,7 @@ function AppShell() {
     }
   }, [theme]);
 
-  // Language & full per-page SEO + JSON-LD sync (WebApplication/Article + BreadcrumbList + FAQPage + HowTo)
+  // Language & full per-page SEO + clean JSON-LD sync (no deprecated HowTo or invalid Product)
   useEffect(() => {
     try {
       localStorage.setItem('shalasahayak_lang', lang);
@@ -148,7 +243,7 @@ function AppShell() {
     const rich = getPageRichContent(route);
     const path = getRoutePath(route);
     const breadcrumb = getRouteBreadcrumb(route, lang);
-    const parentPillar = getPillarForRoute(route);
+    const parentPillar = route.kind !== 'not-found' ? getPillarForRoute(route) : null;
 
     const itemList =
       route.kind === 'pillar'
@@ -178,17 +273,6 @@ function AppShell() {
               ]
             : undefined;
 
-    const comparisonData =
-      route.kind === 'comparison' ? getComparisonBySlug(route.slug) : undefined;
-    const productRating = comparisonData
-      ? {
-          name: comparisonData.title[lang],
-          description: comparisonData.seoDescription[lang],
-          ratingValue: comparisonData.aggregateRating.ratingValue,
-          reviewCount: comparisonData.aggregateRating.reviewCount,
-        }
-      : undefined;
-
     const wordCount = [
       rich.blogHeadline[lang],
       ...rich.overviewParagraphs[lang],
@@ -210,18 +294,19 @@ function AppShell() {
         breadcrumb,
         schemaType: rich.schemaType,
         modifiedTime: rich.updatedISO,
-        articleSection: parentPillar.shortTitle[lang],
+        articleSection: parentPillar?.shortTitle[lang],
+        aboutEntities: parentPillar?.statutoryEntities,
+        keywords: parentPillar?.primaryKeywords,
         itemList,
-        productRating,
         wordCount,
-        faqs: rich.faqs.map((f) => ({
-          question: f.question[lang],
-          answer: f.answer[lang],
-        })),
-        howToSteps: rich.steps.map((s) => ({
-          name: s.heading[lang],
-          text: s.body[lang],
-        })),
+        noindex: route.kind === 'not-found',
+        faqs:
+          route.kind !== 'not-found'
+            ? rich.faqs.map((f) => ({
+                question: f.question[lang],
+                answer: f.answer[lang],
+              }))
+            : undefined,
       },
       lang
     );
@@ -287,6 +372,17 @@ function AppShell() {
       navigateToRoute({ kind: 'hub' });
     }
   }, [activeSubdomainId, navigateToRoute]);
+
+  const handleClearSearchQuery = useCallback(() => {
+    setUrlSearchQuery('');
+    if (typeof window !== 'undefined' && window.location.search) {
+      try {
+        window.history.replaceState({ route }, '', window.location.pathname);
+      } catch {
+        // Ignore history restrictions
+      }
+    }
+  }, [route]);
 
   const renderWorkspace = (workspaceId: WorkspaceToolId) => {
     switch (workspaceId) {
@@ -457,12 +553,70 @@ function AppShell() {
     }
   };
 
+  const renderNotFoundPage = (missingPath: string) => (
+    <div className="mx-auto w-full max-w-[920px] px-4 py-12 sm:px-7 lg:px-10">
+      <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 shadow-[var(--tile-shadow)] sm:p-10">
+        <span className="inline-flex items-center rounded-md bg-[var(--accent-primary)]/12 px-2.5 py-1 font-mono-tabular text-xs font-bold text-[var(--accent-primary)]">
+          HTTP 404 · NOT FOUND
+        </span>
+        <h1 className="mt-3 text-2xl font-bold tracking-tight text-[var(--text-primary)] sm:text-3xl">
+          {lang === 'hi' ? 'पृष्ठ उपलब्ध नहीं मिला (404)' : 'Page Not Found (404)'}
+        </h1>
+        <p className="mt-2 text-sm leading-relaxed text-[var(--text-secondary)]">
+          {lang === 'hi'
+            ? `लिंक "${missingPath}" शाला सहायक पर उपलब्ध नहीं है। कृपया नीचे दिए गए प्रमुख टूल्स या मुख्य केंद्र पर जाएँ।`
+            : `The path "${missingPath}" does not match an active ShalaSahayak page. Jump back to the Main Hub or open one of our core Rajasthan Education utilities below.`}
+        </p>
+        <div className="mt-6 flex flex-wrap gap-2.5">
+          <a
+            href="/"
+            onClick={(e) => {
+              if (isPlainLeftClick(e)) {
+                e.preventDefault();
+                navigateToRoute({ kind: 'hub' });
+              }
+            }}
+            className="inline-flex h-10 items-center rounded-xl bg-[var(--accent-primary)] px-4 text-sm font-bold text-white transition-opacity hover:opacity-90 dark:text-slate-950"
+          >
+            {lang === 'hi' ? 'मुख्य केंद्र पर जाएँ' : 'Go to Main Hub'}
+          </a>
+          <a
+            href={getWorkspaceHref('employee-suite')}
+            onClick={(e) => {
+              if (isPlainLeftClick(e)) {
+                e.preventDefault();
+                handleOpenWorkspace('employee-suite');
+              }
+            }}
+            className="inline-flex h-10 items-center rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-4 text-sm font-semibold text-[var(--text-primary)] transition-colors hover:border-[var(--accent-primary)] hover:text-[var(--accent-primary)]"
+          >
+            {lang === 'hi' ? '67+ कर्मचारी टूल्स' : '67+ Employee Utility Suite'}
+          </a>
+          <a
+            href={getTopicalMapHref()}
+            onClick={(e) => {
+              if (isPlainLeftClick(e)) {
+                e.preventDefault();
+                navigateToRoute({ kind: 'topical-map' });
+              }
+            }}
+            className="inline-flex h-10 items-center rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-4 text-sm font-semibold text-[var(--text-primary)] transition-colors hover:border-[var(--accent-primary)] hover:text-[var(--accent-primary)]"
+          >
+            {lang === 'hi' ? 'टॉपिकल मैप' : 'Topical Map'}
+          </a>
+        </div>
+      </div>
+    </div>
+  );
+
   const renderPrimaryPage = () => {
     switch (route.kind) {
       case 'hub':
         return (
           <MainHubView
             lang={lang}
+            searchQuery={urlSearchQuery}
+            onClearSearchQuery={handleClearSearchQuery}
             onSelectSubdomain={handleSelectSubdomain}
             onOpenCalculator={handleOpenCalculator}
             onOpenWorkspace={handleOpenWorkspace}
@@ -568,15 +722,24 @@ function AppShell() {
             onNavigatePath={navigateToPath}
           />
         );
+      case 'not-found':
+        return renderNotFoundPage(route.path);
     }
   };
 
   return (
     <div className="honeycomb-canvas flex min-h-screen flex-col text-[var(--text-primary)]">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-lg focus:bg-[var(--accent-primary)] focus:px-4 focus:py-2 focus:text-xs focus:font-bold focus:text-white focus:shadow-lg"
+      >
+        {lang === 'hi' ? 'मुख्य सामग्री पर जाएँ' : 'Skip to main content'}
+      </a>
       <ScrollProgressBar routeKey={getRouteKey(route)} lang={lang} />
       <Header
         lang={lang}
         theme={theme}
+        initialSearchQuery={urlSearchQuery}
         onToggleLang={() => setLang((prev) => (prev === 'en' ? 'hi' : 'en'))}
         onToggleTheme={() => setTheme((prev) => (prev === 'light' ? 'dark' : 'light'))}
         onSelectSubdomain={handleSelectSubdomain}
@@ -597,14 +760,18 @@ function AppShell() {
       />
 
       <main id="main-content" className="flex-1">
-        {renderPrimaryPage()}
+        <Suspense fallback={<WorkspaceLoadingFallback lang={lang} />}>
+          {renderPrimaryPage()}
+        </Suspense>
 
-        {/* Every single .html page renders Permalink, Suggestions/Comments, FAQ & Complete Step-by-Step Blog below */}
-        <PageSeoContentSection
-          route={route}
-          lang={lang}
-          onNavigatePath={navigateToPath}
-        />
+        {/* Every indexable page renders Permalink, Suggestions/Comments, FAQ & Step-by-Step Blog below */}
+        {route.kind !== 'not-found' && (
+          <PageSeoContentSection
+            route={route}
+            lang={lang}
+            onNavigatePath={navigateToPath}
+          />
+        )}
       </main>
 
       <Footer

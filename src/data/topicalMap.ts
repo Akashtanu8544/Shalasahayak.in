@@ -1090,6 +1090,7 @@ export function getPillarForRoute(route: AppRoute): PillarDefinition {
     case 'topical-map':
     case 'cluster-map':
     case 'legal':
+    case 'not-found':
       return PILLAR_TOPICS[0];
   }
 }
@@ -1163,12 +1164,12 @@ export function computeTopicalCoverage(allContentPaths: string[]): TopicalCovera
   // Hub, Topical Map, Cluster Map & Legal utility pages are navigational root/compliance pages, not topical orphans
   const nonOrphanSystemPaths = new Set<string>([
     '/',
-    '/topical-map.html',
-    '/cluster-map.html',
-    '/privacy-policy.html',
-    '/terms-of-use.html',
-    '/disclaimer.html',
-    '/contact-us.html',
+    '/topical-map',
+    '/cluster-map',
+    '/privacy-policy',
+    '/terms-of-use',
+    '/disclaimer',
+    '/contact-us',
   ]);
 
   let orphanCount = 0;

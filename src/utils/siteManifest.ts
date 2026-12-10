@@ -1,6 +1,7 @@
 import { CIRCULARS, GUIDES } from '../data/circularsAndGuides';
+import { COMPARISON_PAGES } from '../data/comparisons';
 import { SUITE_TOOLS } from '../data/employeeSuiteCatalog';
-import { getPageRichContent } from '../data/pageSeoContent';
+import { buildDirectAnswerText, getPageRichContent } from '../data/pageSeoContent';
 import {
   computeTopicalCoverage,
   getAllSpokesByPillar,
@@ -24,6 +25,7 @@ import {
 
 export const DEFAULT_SITE_ORIGIN = 'https://shalasahayak.in';
 export const BRAND_LOGO_PATH = '/assets/aistudio/images_ed79f2c5.jpeg';
+export const OG_IMAGE_PATH = '/assets/og-shalasahayak-1200x630.jpg';
 
 export function escapeXml(value: string): string {
   return value
@@ -37,7 +39,7 @@ export function escapeXml(value: string): string {
 }
 
 /**
- * Normalizes an origin + route path into a strict RFC 3986 percent-encoded URL
+ * Normalizes an origin + route path into a strict RFC 3986 percent-encoded extensionless URL
  * suitable for XML <loc>, <xhtml:link href>, and <image:loc> elements.
  */
 export function encodeSitemapUrl(origin: string, routePath: string): string {
@@ -69,9 +71,9 @@ function normalizeW3cDate(value: string | undefined, fallbackISO: string): strin
 
 /**
  * Single Source of Truth route discovery.
- * Every hub, topical map, pillar page, subdomain desk, workspace, calculator,
- * 67-suite tool, circular, guide, and legal page is discovered automatically for
- * static .html pre-rendering, sitemap.xml, sitemap_index.xml, robots.txt,
+ * Every hub, topical map, cluster map, pillar page, comparison guide, subdomain desk,
+ * workspace, calculator, 67-suite tool, circular, guide, and legal page is discovered
+ * automatically for static pre-rendering, sitemap.xml, sitemap_index.xml, robots.txt,
  * rss.xml, llms.txt, llms-full.txt, and ai-catalog.json.
  */
 export function getAllIndexableRoutes(): AppRoute[] {
@@ -115,7 +117,7 @@ const MAX_URLS_PER_SITEMAP = 50_000;
 export function buildSitemapXml(origin = DEFAULT_SITE_ORIGIN): string {
   const routes = getAllIndexableRoutes();
   const todayISO = new Date().toISOString().slice(0, 10);
-  const logoUrl = encodeSitemapUrl(origin, BRAND_LOGO_PATH);
+  const ogImageUrl = encodeSitemapUrl(origin, OG_IMAGE_PATH);
   const seenLocs = new Set<string>();
 
   const urls: string[] = [];
@@ -130,7 +132,7 @@ export function buildSitemapXml(origin = DEFAULT_SITE_ORIGIN): string {
     const lastmod = normalizeW3cDate(rich.updatedISO, todayISO);
 
     const escapedLoc = escapeXml(loc);
-    // Clean modern Sitemaps.org XML: omits deprecated <priority> & <changefreq> tags
+    // Clean modern Sitemaps.org XML: clean extensionless URLs, omits deprecated <priority> & <changefreq> tags
     urls.push(
       [
         '  <url>',
@@ -140,7 +142,7 @@ export function buildSitemapXml(origin = DEFAULT_SITE_ORIGIN): string {
         `    <xhtml:link rel="alternate" hreflang="x-default" href="${escapedLoc}" />`,
         `    <lastmod>${escapeXml(lastmod)}</lastmod>`,
         '    <image:image>',
-        `      <image:loc>${escapeXml(logoUrl)}</image:loc>`,
+        `      <image:loc>${escapeXml(ogImageUrl)}</image:loc>`,
         '    </image:image>',
         '  </url>',
       ].join('\n')
@@ -150,10 +152,8 @@ export function buildSitemapXml(origin = DEFAULT_SITE_ORIGIN): string {
   return [
     '<?xml version="1.0" encoding="UTF-8"?>',
     '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"',
-    '        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"',
     '        xmlns:xhtml="http://www.w3.org/1999/xhtml"',
-    '        xmlns:image="http://www.google.com/schemas/sitemap-image/1.1"',
-    '        xsi:schemaLocation="http://www.sitemaps.org/schemas/sitemap/0.9 http://www.sitemaps.org/schemas/sitemap/0.9/sitemap.xsd">',
+    '        xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">',
     ...urls,
     '</urlset>',
     '',
@@ -210,9 +210,7 @@ export function buildSitemapIndexXml(origin = DEFAULT_SITE_ORIGIN): string {
 
   return [
     '<?xml version="1.0" encoding="UTF-8"?>',
-    '<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"',
-    '              xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"',
-    '              xsi:schemaLocation="http://www.sitemaps.org/schemas/sitemap/0.9 http://www.sitemaps.org/schemas/sitemap/0.9/siteindex.xsd">',
+    '<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
     '  <sitemap>',
     `    <loc>${escapeXml(sitemapLoc)}</loc>`,
     `    <lastmod>${escapeXml(lastmod)}</lastmod>`,
@@ -259,10 +257,34 @@ export function buildRobotsTxt(origin = DEFAULT_SITE_ORIGIN): string {
     'User-agent: ClaudeBot',
     'Allow: /',
     '',
+    'User-agent: Claude-SearchBot',
+    'Allow: /',
+    '',
+    'User-agent: Claude-User',
+    'Allow: /',
+    '',
     'User-agent: PerplexityBot',
     'Allow: /',
     '',
+    'User-agent: Perplexity-User',
+    'Allow: /',
+    '',
     'User-agent: Google-Extended',
+    'Allow: /',
+    '',
+    'User-agent: Applebot-Extended',
+    'Allow: /',
+    '',
+    'User-agent: Meta-ExternalAgent',
+    'Allow: /',
+    '',
+    'User-agent: Amazonbot',
+    'Allow: /',
+    '',
+    'User-agent: MistralAI-User',
+    'Allow: /',
+    '',
+    'User-agent: DuckAssistBot',
     'Allow: /',
     '',
     '# Sitemaps & AI Discovery Manifests',
@@ -322,7 +344,7 @@ export function buildRssXml(origin = DEFAULT_SITE_ORIGIN): string {
 
 /**
  * Structured llmstxt.org compliant directory organized by ShalaSahayak's
- * 7 Pillar Hubs -> Cluster Spokes architecture.
+ * 7 Pillar Hubs -> Cluster Spokes architecture (100% clean extensionless URLs).
  */
 export function buildLlmsTxt(origin = DEFAULT_SITE_ORIGIN): string {
   const base = origin.replace(/\/+$/, '');
@@ -381,9 +403,112 @@ export function buildLlmsTxt(origin = DEFAULT_SITE_ORIGIN): string {
   return lines.join('\n');
 }
 
+interface VerifiedQuickAnswer {
+  id: string;
+  topic: string;
+  question: string;
+  answer: string;
+  authority: string;
+  routePath: string;
+}
+
+const VERIFIED_RAJASTHAN_FACTS: VerifiedQuickAnswer[] = [
+  {
+    id: 'da-60-to-63',
+    topic: 'Rajasthan DA Rate & Arrear (60% to 63%)',
+    question: 'How is Rajasthan Government DA arrear calculated when DA increases from 60% to 63%?',
+    answer:
+      'Under Rajasthan 7th Pay Commission rules, a 3% DA hike (60% to 63%) adds 3% of Basic Pay per arrear month. For employees appointed before 01-01-2004 (GPF/OPS) or post-2004 (GPF-2004), arrear credit follows Finance Department order rules with monthly Due vs Drawn breakup and cash/GPF split.',
+    authority: 'Finance Department (Rules Division), Government of Rajasthan',
+    routePath: '/utility/da-arrear-calculator-60-to-63',
+  },
+  {
+    id: '8th-cpc-rajasthan',
+    topic: 'Rajasthan 8th Pay Commission Teacher Salary Projection',
+    question: 'How do Rajasthan 3rd Grade (Level-10) and 2nd Grade (Level-11) teachers estimate 8th CPC salary?',
+    answer:
+      'Select your 7th CPC Pay Level (L-10 for 3rd Grade Teacher, L-11 for 2nd Grade Senior Teacher, L-12 for School Lecturer) and current Basic Pay, then apply projected fitment factors (1.92x to 2.86x) with applicable HRA (9% or 18%) and DA reset modeling.',
+    authority: 'Rajasthan Civil Services (Revised Pay) Framework',
+    routePath: '/8th-pay-commission-calculator',
+  },
+  {
+    id: 'hra-rajasthan',
+    topic: 'Rajasthan HRA Rates (9% vs 18%)',
+    question: 'What are the HRA rates for Rajasthan Government employees under 7th CPC?',
+    answer:
+      'Rajasthan Government employees receive 18% HRA in Y-class cities (Jaipur, Jodhpur, Kota, Bikaner, Ajmer) and 9% HRA in all other Z-class towns and rural postings, calculated on Basic Pay in the applicable Pay Matrix cell.',
+    authority: 'Finance Department Rajasthan HRA Rules',
+    routePath: '/calculator/salary-7th-cpc',
+  },
+  {
+    id: 'ifms-salary-slip',
+    topic: 'IFMS 3.0 & PayManager Salary Slip Download',
+    question: 'How do Rajasthan employees download monthly salary slips and GA-55 from IFMS 3.0?',
+    answer:
+      'Sign in via Rajasthan SSO (sso.rajasthan.gov.in), open IFMS 3.0 ESS (Employee Self Service), navigate to Employee Corner > Salary Slip or GA-55 Annual Statement, select the financial year/month, and verify Basic Pay, DA, HRA, RGHS, SI, and GPF deductions against Finance Department slabs.',
+    authority: 'Treasury & Accounts Department, IFMS 3.0 Rajasthan',
+    routePath: '/da-orders-ifms-guide',
+  },
+  {
+    id: 'macp-9-18-27',
+    topic: 'MACP & 9-18-27 Selection Grade Rules',
+    question: 'What is the difference between 9-18-27 ACP and MACP option forms in Rajasthan?',
+    answer:
+      'Rajasthan state employees completing 9, 18, and 27 years of regular service receive financial upgradation under ACP/MACP rules. Submitting the signed MACP / 9-18-27 Option Form with service-book verification ensures timely pay fixation without DDO audit objections.',
+    authority: 'Rajasthan Civil Services (Revised Pay) Rules & DSE Bikaner',
+    routePath: '/service-forms-macp-9-18-27',
+  },
+  {
+    id: 'rsr-1951-leaves',
+    topic: 'RSR 1951 Leave Entitlements (CL, PL, CCL)',
+    question: 'How many Casual Leaves (CL), Privilege Leaves (PL), and Child Care Leaves (CCL) apply to Rajasthan teachers?',
+    answer:
+      'Under Rajasthan Service Rules (RSR) 1951, regular teachers receive 15 Casual Leaves (CL) per academic session, Privilege Leave (PL) earned per departmental vacation/non-vacation norms, and female employees are eligible for up to 730 days of Child Care Leave (CCL) across service subject to sanctioning rules.',
+    authority: 'Rajasthan Service Rules (RSR) 1951',
+    routePath: '/pillar/student-welfare-mdm-schemes-rsr-rules',
+  },
+  {
+    id: 'shivira-2026-27',
+    topic: 'Shivira Panchang 2026-27 Academic Calendar',
+    question: 'What does the Rajasthan Shivira Panchang 2026-27 cover for government schools?',
+    answer:
+      'Shivira Panchang issued by the Directorate of Secondary Education (Bikaner) governs Rajasthan school working days, mid-term/winter/summer vacations, Saturday No-Bag-Day activities, PTM schedules, test dates, and annual celebration schedules.',
+    authority: 'Directorate of Secondary Education, Bikaner (Rajasthan)',
+    routePath: '/shivira-holidays',
+  },
+  {
+    id: 'rbse-seating',
+    topic: 'RBSE Board & Local Exam Seating Plan',
+    question: 'How should schools generate clash-free RBSE Board and Local Exam seating plans?',
+    answer:
+      'RBSE Board examinations use Zig-Zag single-student or alternating subject roll-number seating across rooms with printable room door slips, while local school exams pair two different classes per bench to prevent adjacent copying.',
+    authority: 'Board of Secondary Education, Rajasthan (RBSE Ajmer)',
+    routePath: '/exam-board-seating',
+  },
+  {
+    id: 'mdm-pm-poshan',
+    topic: 'PM POSHAN / Mid-Day Meal (MDM) Rajasthan Calculator',
+    question: 'What are the per-student foodgrain norms under PM POSHAN (MDM) in Rajasthan schools?',
+    answer:
+      'Under PM POSHAN norms, primary classes (1–5) receive 100 grams of foodgrain per student per day and upper-primary classes (6–8) receive 150 grams per student per day, alongside notified per-child conversion cost and Bal Gopal milk allocations.',
+    authority: 'Mid-Day Meal Commissionerate, Rajasthan (PM POSHAN)',
+    routePath: '/mdm-shaladarpan-hub',
+  },
+  {
+    id: 'privacy-model',
+    topic: 'ShalaSahayak Zero-Upload Client-Side Privacy Model',
+    question: 'Does ShalaSahayak upload teacher salary data, employee IDs, or student lists to external servers?',
+    answer:
+      'No. All calculators, PDF/DOCX order generators, CSV/Excel parsers, and ShalaDarpan staging tools on ShalaSahayak.in execute 100% locally inside the user browser with zero server-side storage of employee or student PII.',
+    authority: 'ShalaSahayak Privacy Architecture',
+    routePath: '/legal/privacy',
+  },
+];
+
 /**
- * Full AI-extractable knowledge digest (`llms-full.txt`) following FLOW / GEO best practices:
- * answer-first Pillar overviews, statutory authorities, sub-cluster mappings, and verified FAQs.
+ * Full AI-extractable knowledge digest (`llms-full.txt`) following FLOW / AIO / GEO / AEO best practices:
+ * verified quick-reference facts, comparison verdicts, answer-first Pillar overviews, statutory authorities,
+ * sub-cluster mappings, and verified FAQs.
  */
 export function buildLlmsFullTxt(origin = DEFAULT_SITE_ORIGIN): string {
   const base = origin.replace(/\/+$/, '');
@@ -393,13 +518,37 @@ export function buildLlmsFullTxt(origin = DEFAULT_SITE_ORIGIN): string {
   const lines: string[] = [
     '# ShalaSahayak.in — Complete AI Knowledge & Topical Authority Digest (llms-full.txt)',
     '',
-    '> Authoritative bilingual reference for Rajasthan Education Department schools, PEEOs, Principals, DDOs, teachers, and state government employees.',
+    '> Authoritative bilingual (English & Hindi) utility portal and reference hub for Rajasthan Education Department schools, PEEOs, Principals, DDOs, teachers, and state government employees.',
     '',
     `Origin: ${base}/`,
     `Topical Map: ${base}${getTopicalMapHref()}`,
+    `Interactive Cluster Map & Audit: ${base}${getClusterMapHref()}`,
     `Total Indexable Pages: ${allRoutes.length}`,
     `Pillars: ${coverage.totalPillars} | Cluster Spokes: ${coverage.totalClusterSpokes} | Coverage: ${coverage.coveragePercent}% | Orphans: ${coverage.orphanCount}`,
+    'Privacy Guarantee: 100% browser-local computation (zero employee or student PII uploaded to any server).',
     '',
+    '---',
+    '',
+    '## Verified Rajasthan Education & Pay Reference Facts (2026–27 Quick Answers)',
+    '',
+    ...VERIFIED_RAJASTHAN_FACTS.flatMap((fact) => [
+      `### ${fact.topic}`,
+      `- **Question**: ${fact.question}`,
+      `- **Direct Answer**: ${fact.answer}`,
+      `- **Authority**: ${fact.authority}`,
+      `- **Canonical Source**: ${base}${fact.routePath}`,
+      '',
+    ]),
+    '---',
+    '',
+    '## Official Workflow & Policy Comparisons (Executive Verdicts)',
+    '',
+    ...COMPARISON_PAGES.flatMap((comp) => [
+      `### ${comp.title.en}`,
+      `- **Canonical URL**: ${base}/compare/${comp.slug}`,
+      `- **Executive Verdict**: ${comp.executiveVerdict.en}`,
+      '',
+    ]),
     '---',
     '',
   ];
@@ -443,8 +592,9 @@ export function buildLlmsFullTxt(origin = DEFAULT_SITE_ORIGIN): string {
 }
 
 /**
- * Machine-readable JSON catalog (`ai-catalog.json`) exposing the entire Pillar-Cluster graph,
- * coverage statistics, and discovery endpoints for AI agents and SEO audit pipelines.
+ * Machine-readable JSON catalog (`ai-catalog.json`, v2.0) exposing the entire Entity Graph,
+ * verified quick answers, Pillar-Cluster taxonomy, coverage statistics, and all 141 canonical routes
+ * for AI agents, retrieval engines (AIO/GEO/AEO), and SEO audit pipelines.
  */
 export function buildAiCatalogJson(origin = DEFAULT_SITE_ORIGIN): string {
   const base = origin.replace(/\/+$/, '');
@@ -453,19 +603,38 @@ export function buildAiCatalogJson(origin = DEFAULT_SITE_ORIGIN): string {
   const coverage = computeTopicalCoverage(allRoutes.map((r) => getRoutePath(r)));
 
   const payload = {
-    schemaVersion: '1.0',
+    schemaVersion: '2.0',
+    generatedISO: new Date().toISOString().slice(0, 10),
     site: {
       name: 'ShalaSahayak',
       alternateName: 'शाला सहायक',
       origin: base,
       languages: ['en-IN', 'hi-IN'],
       region: 'Rajasthan, India',
+      privacyModel: '100% client-side browser computation (zero PII server uploads)',
       description:
         'Independent bilingual utility portal for Rajasthan Government teachers, school heads, PEEOs, DDOs, and state employees.',
     },
+    entityGraph: {
+      organizationId: `${base}/#organization`,
+      websiteId: `${base}/#website`,
+      publishingPrinciples: `${base}/legal/disclaimer`,
+      correctionsPolicy: `${base}/legal/contact`,
+      statutoryAuthorities: [
+        'Finance Department (Rules Division), Government of Rajasthan',
+        'Directorate of Secondary Education, Bikaner (Rajasthan)',
+        'Treasury & Accounts Department — IFMS 3.0 Rajasthan',
+        'ShalaDarpan Portal — School Education Rajasthan',
+        'Board of Secondary Education, Rajasthan (RBSE Ajmer)',
+        'Mid-Day Meal Commissionerate, Rajasthan (PM POSHAN)',
+        'Rajasthan Service Rules (RSR) 1951',
+      ],
+    },
     discovery: {
       topicalMap: `${base}${getTopicalMapHref()}`,
+      clusterMap: `${base}${getClusterMapHref()}`,
       sitemap: `${base}/sitemap.xml`,
+      sitemapIndex: `${base}/sitemap_index.xml`,
       robots: `${base}/robots.txt`,
       llmsTxt: `${base}/llms.txt`,
       llmsFullTxt: `${base}/llms-full.txt`,
@@ -479,6 +648,14 @@ export function buildAiCatalogJson(origin = DEFAULT_SITE_ORIGIN): string {
       orphanCount: coverage.orphanCount,
       bidirectionalLinksCount: coverage.bidirectionalLinksCount,
     },
+    verifiedQuickAnswers: VERIFIED_RAJASTHAN_FACTS.map((f) => ({
+      id: f.id,
+      topic: f.topic,
+      question: f.question,
+      answer: f.answer,
+      authority: f.authority,
+      canonicalUrl: `${base}${f.routePath}`,
+    })),
     pillars: PILLAR_TOPICS.map((pillar) => {
       const spokes = spokesByPillar[pillar.slug] ?? [];
       return {
@@ -509,6 +686,20 @@ export function buildAiCatalogJson(origin = DEFAULT_SITE_ORIGIN): string {
               description: s.description,
             })),
         })),
+      };
+    }),
+    routes: allRoutes.map((route) => {
+      const routePath = getRoutePath(route);
+      const rich = getPageRichContent(route);
+      return {
+        url: `${base}${routePath}`,
+        kind: route.kind,
+        title: rich.seoTitle.en,
+        description: rich.seoDescription.en,
+        directAnswer: buildDirectAnswerText(rich, 'en'),
+        schemaType: rich.schemaType,
+        faqCount: rich.faqs.length,
+        updatedISO: rich.updatedISO,
       };
     }),
   };
