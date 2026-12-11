@@ -1,4 +1,7 @@
 import type { CircularItem, GuideItem } from '../types/portal';
+import { DEEP_GUIDES_PAY_FINANCE } from './deepGuidesPayFinance';
+import { DEEP_GUIDES_RULES_TAX } from './deepGuidesRulesTax';
+import { DEEP_GUIDES_SCHOOL_ADMIN } from './deepGuidesSchoolAdmin';
 
 /**
  * Latest Circulars & Step-by-Step Operational Guides
@@ -165,6 +168,9 @@ export const CIRCULARS: CircularItem[] = [
 ];
 
 export const GUIDES: GuideItem[] = [
+  ...DEEP_GUIDES_PAY_FINANCE,
+  ...DEEP_GUIDES_RULES_TAX,
+  ...DEEP_GUIDES_SCHOOL_ADMIN,
   {
     id: 'guide-mdm-monthly-return',
     slug: 'mdm-monthly-report-reconciliation',

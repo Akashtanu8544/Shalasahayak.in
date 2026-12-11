@@ -622,6 +622,7 @@ function AppShell() {
             lang={lang}
             initialTab={workspaceId === 'blogs-hub' ? 'blogs' : 'videos'}
             onBack={handleBackFromWorkspace}
+            onNavigatePath={navigateToPath}
           />
         );
       case 'employee-suite':

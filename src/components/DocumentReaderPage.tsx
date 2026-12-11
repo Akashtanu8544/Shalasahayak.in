@@ -1,10 +1,23 @@
 import { useEffect, useState } from 'react';
-import { ArrowLeft, ArrowUpRight, Calculator, FileDown, Printer } from 'lucide-react';
+import {
+  ArrowLeft,
+  ArrowRight,
+  ArrowUpRight,
+  BookOpen,
+  Calculator,
+  CheckCircle2,
+  FileDown,
+  HelpCircle,
+  Lightbulb,
+  ListChecks,
+  Printer,
+  ShieldCheck,
+} from 'lucide-react';
 import { formatDateLocalized, UI_COPY } from '../data/i18n';
 import { getSubdomainById } from '../data/subdomains';
 import type { CalculatorId, CircularItem, GuideItem, Language } from '../types/portal';
 import { exportTablePdf, printBilingualPdfSheet } from '../utils/pdfExport';
-import { getCalculatorHref, getSubdomainHref, isPlainLeftClick } from '../utils/routes';
+import { getCalculatorHref, getSubdomainHref, getWorkspaceHref, isPlainLeftClick } from '../utils/routes';
 
 export type PageDocumentItem =
   | { type: 'circular'; item: CircularItem }
@@ -50,11 +63,16 @@ export function DocumentReaderPage({
       };
     }
     const g = documentItem.item;
+    const sectionRows = (g.sections ?? []).map((sec) => [
+      sec.heading.en,
+      [...sec.paragraphs.en, ...(sec.bullets?.en ?? [])].join(' '),
+    ]);
     return {
       title: g.title.en,
-      subtitle: `Updated: ${g.updatedISO} | Read Time: ${g.readMinutes} min`,
-      columns: ['Step', 'Details'],
+      subtitle: `${g.statutoryRef?.en ? `${g.statutoryRef.en} | ` : ''}Updated: ${g.updatedISO} | Read Time: ${g.readMinutes} min`,
+      columns: ['Section / Step', 'Details'],
       rows: [
+        ...sectionRows,
         ...g.steps.map((s) => [s.heading.en, s.detail.en]),
         ...g.checklist.en.map((c, idx) => [`Check #${idx + 1}`, c]),
       ],
@@ -83,15 +101,24 @@ export function DocumentReaderPage({
       });
     } else {
       const g = documentItem.item;
+      const sectionRows = (g.sections ?? []).map((sec) => [
+        sec.heading[lang],
+        sec.paragraphs[lang].join(' '),
+      ]);
       printBilingualPdfSheet({
         title: g.title[lang],
-        subtitle: `${copy.updatedLabel}: ${formatDateLocalized(g.updatedISO, lang)}`,
-        columns: [lang === 'hi' ? 'चरण' : 'Step', lang === 'hi' ? 'विवरण' : 'Detail'],
-        rows: g.steps.map((s) => [s.heading[lang], s.detail[lang]]),
+        subtitle: `${g.statutoryRef?.[lang] ? `${g.statutoryRef[lang]} · ` : ''}${copy.updatedLabel}: ${formatDateLocalized(g.updatedISO, lang)}`,
+        columns: [lang === 'hi' ? 'खंड / चरण' : 'Section / Step', lang === 'hi' ? 'विवरण' : 'Detail'],
+        rows: [
+          ...sectionRows,
+          ...g.steps.map((s) => [s.heading[lang], s.detail[lang]]),
+        ],
         notes: g.checklist[lang],
       });
     }
   };
+
+  const guideItem = documentItem.type === 'guide' ? documentItem.item : null;
 
   return (
     <div className="mx-auto w-full max-w-[1440px] px-4 pt-6 sm:px-7 sm:pt-8 lg:px-10">
@@ -111,6 +138,23 @@ export function DocumentReaderPage({
           {copy.backToMainHub}
         </a>
         <span aria-hidden="true">/</span>
+        {!isCircular && (
+          <>
+            <a
+              href={getWorkspaceHref('blogs-hub')}
+              onClick={(e) => {
+                if (isPlainLeftClick(e)) {
+                  e.preventDefault();
+                  onNavigatePath(getWorkspaceHref('blogs-hub'));
+                }
+              }}
+              className="font-medium text-[var(--text-secondary)] hover:text-[var(--accent-primary)] hover:underline"
+            >
+              {lang === 'hi' ? 'ब्लॉग एवं गाइड' : 'Blogs & Guides'}
+            </a>
+            <span aria-hidden="true">/</span>
+          </>
+        )}
         <a
           href={getSubdomainHref(desk.id)}
           onClick={(e) => {
@@ -165,6 +209,12 @@ export function DocumentReaderPage({
               {documentItem.item.department[lang]}
             </p>
           )}
+          {guideItem?.statutoryRef && (
+            <p className="mt-1.5 text-xs text-emerald-100/90">
+              {lang === 'hi' ? 'विभागीय संदर्भ: ' : 'Statutory Reference: '}
+              <span className="font-medium text-white">{guideItem.statutoryRef[lang]}</span>
+            </p>
+          )}
         </div>
 
         <div className="flex shrink-0 flex-wrap items-center gap-2">
@@ -190,10 +240,83 @@ export function DocumentReaderPage({
 
       {/* Editorial Body */}
       <article className="mt-5 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 shadow-[var(--tile-shadow)] sm:p-8">
-        <div className="w-full">
-          <p className="text-[15px] leading-relaxed text-[var(--text-secondary)]">
-            {documentItem.item.summary[lang]}
-          </p>
+        <div className="mx-auto max-w-4xl">
+          {/* Editorial Byline / Verification Strip */}
+          {!isCircular && (
+            <div className="mb-5 flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-subtle)] pb-4 text-xs text-[var(--text-muted)]">
+              <div className="inline-flex items-center gap-2">
+                <ShieldCheck className="h-4 w-4 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
+                <span className="font-semibold text-[var(--text-primary)]">
+                  {lang === 'hi'
+                    ? 'शाला सहायक संपादकीय डेस्क • राजस्थान शिक्षा व वित्त नियम संदर्भ'
+                    : 'ShalaSahayak Editorial Desk • Verified Rajasthan Rules Handbook'}
+                </span>
+              </div>
+              <span className="font-mono-tabular">
+                {lang === 'hi' ? 'अद्यतन:' : 'Reviewed:'} {formatDateLocalized(documentItem.item.updatedISO, lang)}
+              </span>
+            </div>
+          )}
+
+          {/* Lead Summary / Intro Paragraphs */}
+          {guideItem?.introParagraphs ? (
+            <div className="space-y-4">
+              {guideItem.introParagraphs[lang].map((para, idx) => (
+                <p key={idx} className="text-[15.5px] leading-relaxed text-[var(--text-secondary)]">
+                  {para}
+                </p>
+              ))}
+            </div>
+          ) : (
+            <p className="text-[15.5px] leading-relaxed text-[var(--text-secondary)]">
+              {documentItem.item.summary[lang]}
+            </p>
+          )}
+
+          {/* Jump-to-Section Table of Contents for Deep Guides */}
+          {guideItem?.sections && guideItem.sections.length > 0 && (
+            <nav
+              aria-label={lang === 'hi' ? 'लेख अनुक्रमणिका' : 'Table of contents'}
+              className="mt-6 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-4"
+            >
+              <div className="flex items-center gap-2 text-xs font-bold tracking-wide text-[var(--accent-primary)] uppercase">
+                <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>{lang === 'hi' ? 'इस गाइड में शामिल विषय' : 'Inside This Guide'}</span>
+              </div>
+              <ul className="mt-2.5 grid gap-1.5 sm:grid-cols-2">
+                {guideItem.sections.map((sec) => (
+                  <li key={sec.id}>
+                    <a
+                      href={`#${sec.id}`}
+                      className="text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--accent-primary)] hover:underline"
+                    >
+                      {sec.heading[lang]}
+                    </a>
+                  </li>
+                ))}
+                {guideItem.referenceTable && (
+                  <li>
+                    <a
+                      href="#guide-reference-table"
+                      className="text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--accent-primary)] hover:underline"
+                    >
+                      {lang === 'hi' ? 'संदर्भ दर / नियम तालिका' : 'Official Reference & Rate Table'}
+                    </a>
+                  </li>
+                )}
+                {guideItem.faqs && guideItem.faqs.length > 0 && (
+                  <li>
+                    <a
+                      href="#guide-faqs"
+                      className="text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--accent-primary)] hover:underline"
+                    >
+                      {lang === 'hi' ? 'अक्सर पूछे जाने वाले प्रश्न (FAQ)' : 'Frequently Asked Questions'}
+                    </a>
+                  </li>
+                )}
+              </ul>
+            </nav>
+          )}
 
           {isCircular ? (
             <section className="mt-6 border-t border-[var(--border-subtle)] pt-6">
@@ -213,11 +336,101 @@ export function DocumentReaderPage({
             </section>
           ) : (
             <>
-              <section className="mt-6 border-t border-[var(--border-subtle)] pt-6">
+              {/* Deep Long-Form Editorial Sections */}
+              {guideItem?.sections && guideItem.sections.length > 0 && (
+                <div className="mt-7 space-y-8 border-t border-[var(--border-subtle)] pt-7">
+                  {guideItem.sections.map((sec) => (
+                    <section key={sec.id} id={sec.id} className="scroll-mt-24 space-y-3.5">
+                      <h2 className="text-lg font-bold tracking-tight text-[var(--text-primary)]">
+                        {sec.heading[lang]}
+                      </h2>
+                      {sec.paragraphs[lang].map((p, pIdx) => (
+                        <p key={pIdx} className="text-[15.5px] leading-relaxed text-[var(--text-secondary)]">
+                          {p}
+                        </p>
+                      ))}
+                      {sec.bullets && sec.bullets[lang].length > 0 && (
+                        <ul className="space-y-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-4 text-[14.5px] leading-relaxed text-[var(--text-secondary)]">
+                          {sec.bullets[lang].map((b, bIdx) => (
+                            <li key={bIdx} className="flex items-start gap-2.5">
+                              <CheckCircle2
+                                className="mt-1 h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400"
+                                aria-hidden="true"
+                              />
+                              <span>{b}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      )}
+                      {sec.tip && (
+                        <div className="flex items-start gap-3 rounded-xl border border-amber-200/80 bg-amber-50/70 p-4 text-sm leading-relaxed text-amber-950 dark:border-amber-800/60 dark:bg-amber-950/30 dark:text-amber-100">
+                          <Lightbulb className="mt-0.5 h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" aria-hidden="true" />
+                          <p>
+                            <strong className="font-bold">
+                              {lang === 'hi' ? 'महत्वपूर्ण सुझाव: ' : 'Practical DDO / Teacher Tip: '}
+                            </strong>
+                            {sec.tip[lang]}
+                          </p>
+                        </div>
+                      )}
+                    </section>
+                  ))}
+                </div>
+              )}
+
+              {/* Statutory Reference Table */}
+              {guideItem?.referenceTable && (
+                <section
+                  id="guide-reference-table"
+                  className="mt-8 scroll-mt-24 border-t border-[var(--border-subtle)] pt-7"
+                >
+                  <h2 className="text-base font-bold text-[var(--text-primary)]">
+                    {guideItem.referenceTable.caption[lang]}
+                  </h2>
+                  <div className="mt-3.5 overflow-x-auto rounded-xl border border-[var(--border-subtle)]">
+                    <table className="w-full min-w-[540px] border-collapse text-left text-xs sm:text-sm">
+                      <thead className="bg-[var(--bg-canvas)] text-[var(--text-primary)]">
+                        <tr>
+                          {guideItem.referenceTable.headers[lang].map((head, hIdx) => (
+                            <th
+                              key={hIdx}
+                              className="border-b border-[var(--border-subtle)] px-3.5 py-2.5 font-bold"
+                            >
+                              {head}
+                            </th>
+                          ))}
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-[var(--border-subtle)] text-[var(--text-secondary)]">
+                        {guideItem.referenceTable.rows[lang].map((row, rIdx) => (
+                          <tr
+                            key={rIdx}
+                            className={rIdx % 2 === 1 ? 'bg-[var(--bg-canvas)]/50' : ''}
+                          >
+                            {row.map((cell, cIdx) => (
+                              <td
+                                key={cIdx}
+                                className={`px-3.5 py-2.5 leading-snug ${
+                                  cIdx === 0 ? 'font-semibold text-[var(--text-primary)]' : ''
+                                }`}
+                              >
+                                {cell}
+                              </td>
+                            ))}
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </section>
+              )}
+
+              {/* Step-by-Step Workflow */}
+              <section className="mt-8 border-t border-[var(--border-subtle)] pt-7">
                 <h2 className="text-base font-bold text-[var(--text-primary)]">
                   {copy.stepByStepHeading}
                 </h2>
-                <div className="mt-4 space-y-5">
+                <div className="mt-4 space-y-4">
                   {documentItem.item.steps.map((step, idx) => (
                     <div
                       key={idx}
@@ -226,7 +439,7 @@ export function DocumentReaderPage({
                       <h3 className="text-[15px] font-bold text-[var(--text-primary)]">
                         {step.heading[lang]}
                       </h3>
-                      <p className="mt-1.5 text-[15px] leading-relaxed text-[var(--text-secondary)]">
+                      <p className="mt-1.5 text-[14.5px] leading-relaxed text-[var(--text-secondary)]">
                         {step.detail[lang]}
                       </p>
                     </div>
@@ -234,10 +447,14 @@ export function DocumentReaderPage({
                 </div>
               </section>
 
-              <section className="mt-6 border-t border-[var(--border-subtle)] pt-6">
-                <h2 className="text-base font-bold text-[var(--text-primary)]">
-                  {copy.checklistHeading}
-                </h2>
+              {/* Interactive Checklist */}
+              <section className="mt-8 border-t border-[var(--border-subtle)] pt-7">
+                <div className="flex items-center gap-2">
+                  <ListChecks className="h-4 w-4 text-[var(--accent-primary)]" aria-hidden="true" />
+                  <h2 className="text-base font-bold text-[var(--text-primary)]">
+                    {copy.checklistHeading}
+                  </h2>
+                </div>
                 <ul className="mt-3.5 space-y-2.5">
                   {documentItem.item.checklist[lang].map((checkItem, idx) => (
                     <li key={idx}>
@@ -256,11 +473,70 @@ export function DocumentReaderPage({
                   ))}
                 </ul>
               </section>
+
+              {/* Paired ShalaSahayak Tools Strip */}
+              {guideItem?.pairedLinks && guideItem.pairedLinks.length > 0 && (
+                <section className="mt-8 border-t border-[var(--border-subtle)] pt-7">
+                  <h2 className="text-base font-bold text-[var(--text-primary)]">
+                    {lang === 'hi'
+                      ? 'संबंधित शाला सहायक कैलकुलेटर व फॉर्म टूल्स'
+                      : 'Paired ShalaSahayak Calculators & Ready Forms'}
+                  </h2>
+                  <div className="mt-3.5 grid gap-3 sm:grid-cols-3">
+                    {guideItem.pairedLinks.map((link) => (
+                      <a
+                        key={link.href}
+                        href={link.href}
+                        onClick={(e) => {
+                          if (isPlainLeftClick(e)) {
+                            e.preventDefault();
+                            onNavigatePath(link.href);
+                          }
+                        }}
+                        className="group flex items-center justify-between gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-3.5 text-xs font-bold text-[var(--text-primary)] transition hover:border-[var(--accent-primary)]"
+                      >
+                        <span className="leading-snug">{link.label[lang]}</span>
+                        <ArrowRight className="h-4 w-4 shrink-0 text-[var(--accent-primary)] transition-transform group-hover:translate-x-0.5" />
+                      </a>
+                    ))}
+                  </div>
+                </section>
+              )}
+
+              {/* Visible FAQs */}
+              {guideItem?.faqs && guideItem.faqs.length > 0 && (
+                <section
+                  id="guide-faqs"
+                  className="mt-8 scroll-mt-24 border-t border-[var(--border-subtle)] pt-7"
+                >
+                  <div className="flex items-center gap-2">
+                    <HelpCircle className="h-4 w-4 text-[var(--accent-primary)]" aria-hidden="true" />
+                    <h2 className="text-base font-bold text-[var(--text-primary)]">
+                      {lang === 'hi' ? 'अक्सर पूछे जाने वाले प्रश्न (FAQs)' : 'Frequently Asked Questions'}
+                    </h2>
+                  </div>
+                  <div className="mt-4 space-y-3.5">
+                    {guideItem.faqs.map((faq, fIdx) => (
+                      <div
+                        key={fIdx}
+                        className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-4"
+                      >
+                        <h3 className="text-sm font-bold text-[var(--text-primary)]">
+                          {faq.question[lang]}
+                        </h3>
+                        <p className="mt-1.5 text-sm leading-relaxed text-[var(--text-secondary)]">
+                          {faq.answer[lang]}
+                        </p>
+                      </div>
+                    ))}
+                  </div>
+                </section>
+              )}
             </>
           )}
 
           {/* Action Bar */}
-          <div className="mt-7 flex flex-wrap items-center gap-3 border-t border-[var(--border-subtle)] pt-5">
+          <div className="mt-8 flex flex-wrap items-center gap-3 border-t border-[var(--border-subtle)] pt-5">
             {documentItem.item.relatedToolId && (
               <a
                 href={getCalculatorHref(documentItem.item.relatedToolId)}
@@ -288,6 +564,15 @@ export function DocumentReaderPage({
               </a>
             )}
           </div>
+
+          {/* Independent Verification Note */}
+          {!isCircular && (
+            <p className="mt-5 rounded-xl bg-[var(--bg-canvas)] px-4 py-3 text-[11.5px] leading-relaxed text-[var(--text-muted)]">
+              {lang === 'hi'
+                ? 'नोट: यह गाइड राजस्थान शिक्षा एवं वित्त विभाग के प्रकाशित नियमों के आधार पर शिक्षकों व पीईईओ के मार्गदर्शन हेतु स्वतंत्र रूप से तैयार की गई है। किसी भी अंतिम वित्तीय या सेवा आदेश हेतु कृपया संबंधित आधिकारिक विभागीय अधिसूचना का संदर्भ अवश्य लें।'
+                : 'Editorial Note: This independent guide is written for Rajasthan school teachers, Principals, and PEEOs based on published Rajasthan Finance & Education Department rules. Always cross-verify final financial or service actions against the latest official Gazette notification.'}
+            </p>
+          )}
         </div>
       </article>
     </div>

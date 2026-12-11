@@ -45,6 +45,7 @@ export const SEO_CLUSTERS: SeoClusterDefinition[] = [
       '/udise-pen-transport-voucher',
       '/utility/shala-darpan-sso-photo-signature-resizer',
       '/utility/ifms-3-shala-darpan-monthly-ddo-compliance-guide',
+      '/guide/shala-darpan-staff-window-beneficiary-lado-udise-guide',
       '/pillar/shaladarpan-udise-digital-school-tools',
     ],
     keywords: [
@@ -117,6 +118,7 @@ export const SEO_CLUSTERS: SeoClusterDefinition[] = [
       '/shivira-annual-holidays-pdf',
       '/shivira-monthly-activities-planner',
       '/utility/shivira-panchang-academic-calendar-2026-27',
+      '/guide/shivira-panchang-2026-27-december-sheetkalin-avkash-guide',
       '/pillar/shivira-panchang-academic-calendar',
     ],
     keywords: [
@@ -187,6 +189,7 @@ export const SEO_CLUSTERS: SeoClusterDefinition[] = [
       '/utility/sna-single-nodal-account-tracker',
       '/utility/docx-ddo-sanction-increment-relieving-templates',
       '/comparison/ifms-3-vs-paymanager-rajasthan',
+      '/guide/ifms-3-rajasthan-salary-slip-bill-status-guide',
       '/pillar/ifms-ddo-salary-audit-accounts',
     ],
     keywords: [
@@ -263,6 +266,7 @@ export const SEO_CLUSTERS: SeoClusterDefinition[] = [
       '/auto-fixation-arrear-calculator',
       '/surrender-arrear-difference-sheet',
       '/utility/excel-multi-month-salary-surrender-arrear-xlsx',
+      '/guide/da-order-60-to-63-rajasthan-arrear-calculation-guide',
       '/pillar/rajasthan-7th-8th-cpc-salary-arrear',
     ],
     keywords: [
@@ -338,6 +342,7 @@ export const SEO_CLUSTERS: SeoClusterDefinition[] = [
       '/comparison/7th-cpc-vs-8th-cpc-rajasthan',
       '/calculators',
       '/teacher-desk',
+      '/guide/8th-pay-commission-rajasthan-teacher-salary-guide',
     ],
     keywords: [
       '8th pay commission in rajasthan',
@@ -410,6 +415,8 @@ export const SEO_CLUSTERS: SeoClusterDefinition[] = [
       '/utility/ops-gpf-deduction-advance-withdrawal-rules',
       '/utility/fixed-remuneration-probation-trainee-l1-l24',
       '/utility/2-year-probation-confirmation-pay-fitting-rules',
+      '/guide/rghs-slab-opd-ipd-limit-form-probation-rules-rajasthan',
+      '/guide/gpf-2004-si-deduction-slab-probation-rules-rajasthan',
     ],
     keywords: [
       'rghs slab rajasthan 2026',
@@ -481,6 +488,7 @@ export const SEO_CLUSTERS: SeoClusterDefinition[] = [
       '/utility/salary-audit-ga-55',
       '/utility/income-tax-fy-2026-27-new-vs-old-regime-guide',
       '/comparison/old-tax-regime-vs-new-tax-regime-rajasthan-teachers',
+      '/guide/ga-55-download-income-tax-fy-2026-27-old-vs-new-regime',
     ],
     keywords: [
       'ga 55 download',
@@ -549,6 +557,7 @@ export const SEO_CLUSTERS: SeoClusterDefinition[] = [
       '/utility/macp-9-18-27-years-financial-upgradation-guide',
       '/utility/pay-fixation-confirmation-probation-trainee',
       '/utility/docx-probation-confirmation-pay-fixation-proposal',
+      '/guide/macp-9-18-27-pay-fixation-option-form-rajasthan-rules',
     ],
     keywords: [
       'macp rules rajasthan in hindi pdf',
@@ -620,6 +629,7 @@ export const SEO_CLUSTERS: SeoClusterDefinition[] = [
       '/pl-surrender-order-maker',
       '/pl-retirement-encashment-order-maker',
       '/formats',
+      '/guide/hra-rates-pl-surrender-15-days-annual-increment-rajasthan',
     ],
     keywords: [
       'hra rates in rajasthan 7th pay commission',
@@ -691,6 +701,7 @@ export const SEO_CLUSTERS: SeoClusterDefinition[] = [
       '/mdm-cook-salary-shaladarpan-staff-hub',
       '/transport-voucher-forms-uc-maker',
       '/incharge-desk',
+      '/guide/mdm-pm-poshan-cooking-cost-2026-bal-gopal-cch-guide',
       '/pillar/student-welfare-mdm-schemes-rsr-rules',
     ],
     keywords: [
@@ -760,6 +771,7 @@ export const SEO_CLUSTERS: SeoClusterDefinition[] = [
       '/lesson-plan-maker',
       '/school-invitation-card-maker',
       '/official-application-maker',
+      '/guide/rajasthan-school-timetable-work-incharge-rbse-cce-guide',
       '/pillar/peeo-principal-school-administration',
     ],
     keywords: [
@@ -905,6 +917,7 @@ export const SEO_CLUSTERS: SeoClusterDefinition[] = [
       '/life-non-employment-certificate-maker',
       '/utility/superannuation-retirement-relieving-order',
       '/utility/docx-employee-leave-option-form-noc-formats',
+      '/guide/rajasthan-service-rules-rsr-1951-retirement-ops-leave-guide',
     ],
     keywords: [
       'rajasthan service rules 1951 pdf',

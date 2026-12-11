@@ -255,6 +255,49 @@ export interface GuideStep {
   detail: BilingualText;
 }
 
+export interface GuideSection {
+  id: string;
+  heading: BilingualText;
+  paragraphs: {
+    en: string[];
+    hi: string[];
+  };
+  bullets?: {
+    en: string[];
+    hi: string[];
+  };
+  tip?: BilingualText;
+}
+
+export interface GuideReferenceTable {
+  caption: BilingualText;
+  headers: {
+    en: string[];
+    hi: string[];
+  };
+  rows: {
+    en: string[][];
+    hi: string[][];
+  };
+}
+
+export interface GuideFaq {
+  question: BilingualText;
+  answer: BilingualText;
+}
+
+export interface GuidePairedLink {
+  label: BilingualText;
+  href: string;
+}
+
+export type GuideCategory =
+  | 'salary-da'
+  | 'ifms-ddo'
+  | 'shaladarpan-udise'
+  | 'shivira-mdm'
+  | 'rsr-leave-exam';
+
 export interface GuideItem {
   id: string;
   slug: string;
@@ -263,11 +306,21 @@ export interface GuideItem {
   updatedISO: string;
   title: BilingualText;
   summary: BilingualText;
+  category?: GuideCategory;
+  statutoryRef?: BilingualText;
+  introParagraphs?: {
+    en: string[];
+    hi: string[];
+  };
+  sections?: GuideSection[];
+  referenceTable?: GuideReferenceTable;
   steps: GuideStep[];
   checklist: {
     en: string[];
     hi: string[];
   };
+  faqs?: GuideFaq[];
+  pairedLinks?: GuidePairedLink[];
   relatedToolId?: CalculatorId;
   officialPortalUrl?: string;
   officialPortalName?: BilingualText;

@@ -3844,57 +3844,78 @@ function buildCircularContent(id: string): PageRichContent {
 function buildGuideContent(slug: string): PageRichContent {
   const guide = GUIDES.find((g) => g.slug === slug || g.id === slug) ?? GUIDES[0];
   const desk = getSubdomainById(guide.subdomainId);
+
+  const deepOverviewEn = [
+    ...(guide.introParagraphs?.en ?? [guide.summary.en]),
+    ...(guide.sections?.flatMap((sec) => sec.paragraphs.en.slice(0, 1)) ?? [
+      `This practical ${guide.readMinutes}-minute guide is tailored for ${desk.audience.en} in Rajasthan Government schools. Follow the numbered checklist above and the quick FAQs below to complete your portal work cleanly without common lock or objection errors.`,
+    ]),
+  ];
+
+  const deepOverviewHi = [
+    ...(guide.introParagraphs?.hi ?? [guide.summary.hi]),
+    ...(guide.sections?.flatMap((sec) => sec.paragraphs.hi.slice(0, 1)) ?? [
+      `यह व्यावहारिक ${guide.readMinutes}-मिनट की मार्गदर्शिका राजस्थान के राजकीय विद्यालयों के ${desk.audience.hi} के लिए तैयार की गई है। बिना किसी त्रुटि या कोषागार आपत्ति के कार्य पूर्ण करने हेतु ऊपर दिए गए चरणों व नीचे दिए गए सामान्य प्रश्नों का पालन करें।`,
+    ]),
+  ];
+
+  const guideFaqs =
+    guide.faqs && guide.faqs.length > 0
+      ? guide.faqs
+      : [
+          {
+            question: { en: 'How long does it take to complete this workflow?', hi: 'इस प्रक्रिया को पूर्ण करने में सामान्यतः कितना समय लगता है?' },
+            answer: {
+              en: `Once your prerequisite records are ready, following these ${guide.steps.length} steps takes roughly ${guide.readMinutes}–10 minutes on the official portal.`,
+              hi: `आवश्यक अभिलेख तैयार होने पर इन ${guide.steps.length} चरणों के माध्यम से लगभग ${guide.readMinutes}–10 मिनट में कार्य पूर्ण हो जाता है।`,
+            },
+          },
+          {
+            question: { en: 'Can I print this step-by-step guide and checklist as PDF?', hi: 'क्या मैं इस चरणबद्ध गाइड व चेकलिस्ट का PDF प्रिंट निकाल सकता हूँ?' },
+            answer: {
+              en: 'Yes! Click the PDF or Print button in the guide header above to save a neat A4 copy.',
+              hi: 'हाँ! ऊपर दिए गए PDF या प्रिंट बटन से स्पष्ट A4 प्रति सहेजें।',
+            },
+          },
+          {
+            question: { en: 'What if I still face a technical portal lock issue?', hi: 'यदि आधिकारिक पोर्टल पर तकनीकी लॉक समस्या आए तो क्या करें?' },
+            answer: {
+              en: 'Contact your concerned PEEO, CBEO MIS In-charge, or the official department helpdesk with your School UDISE/NIC code and screenshot.',
+              hi: 'अपने संबंधित पीईईओ, सीबीईओ एमआईएस प्रभारी या आधिकारिक विभागीय हेल्पडेस्क से विद्यालय कोड सहित संपर्क करें।',
+            },
+          },
+        ];
+
   return buildContentFromSpec({
     title: guide.title,
     seoDesc: {
-      en: `${guide.summary.en} Complete step-by-step Rajasthan school checklist with downloadable PDF guide on ShalaSahayak.`,
-      hi: `${guide.summary.hi} संपूर्ण चरणबद्ध राजस्थान विद्यालय चेकलिस्ट व PDF गाइड शाला सहायक पर।`,
+      en: `${guide.summary.en} Original Rajasthan Education Department handbook with reference tables, FAQs & PDF download on ShalaSahayak.`,
+      hi: `${guide.summary.hi} राजस्थान शिक्षा विभाग हेतु संदर्भ तालिका, सामान्य प्रश्न व PDF सहित संपूर्ण गाइड शाला सहायक पर।`,
     },
     schemaType: 'Article',
-    departmentRef: desk.title,
-    overviewEn: [
-      guide.summary.en,
-      `This practical ${guide.readMinutes}-minute guide is tailored for ${desk.audience.en} in Rajasthan Government schools. Follow the numbered checklist above and the quick FAQs below to complete your portal work cleanly without common lock or objection errors.`,
-    ],
-    overviewHi: [
-      guide.summary.hi,
-      `यह व्यावहारिक ${guide.readMinutes}-मिनट की मार्गदर्शिका राजस्थान के राजकीय विद्यालयों के ${desk.audience.hi} के लिए तैयार की गई है। बिना किसी त्रुटि या कोषागार आपत्ति के कार्य पूर्ण करने हेतु ऊपर दिए गए चरणों व नीचे दिए गए सामान्य प्रश्नों का पालन करें।`,
-    ],
+    departmentRef: guide.statutoryRef ?? desk.title,
+    overviewEn: deepOverviewEn,
+    overviewHi: deepOverviewHi,
     prereqEn: guide.checklist.en,
     prereqHi: guide.checklist.hi,
     steps: guide.steps.map((s) => ({ heading: s.heading, body: s.detail })),
     rulesEn: [
+      ...(guide.statutoryRef ? [`Primary Reference: ${guide.statutoryRef.en}.`] : []),
       'Always retain a signed hard copy of generated verification sheets in the relevant school register.',
       'Never share official portal credentials or OTPs outside authorized *.rajasthan.gov.in websites.',
     ],
     rulesHi: [
+      ...(guide.statutoryRef ? [`प्रमुख संदर्भ: ${guide.statutoryRef.hi}।`] : []),
       'जनरेट किए गए सत्यापन प्रपत्रों की हस्ताक्षरित प्रति सदैव विद्यालय पंजिका में सुरक्षित रखें।',
       'कभी भी आधिकारिक पोर्टल का पासवर्ड या OTP किसी अनधिकृत साइट पर साझा न करें।',
     ],
-    faqs: [
-      {
-        question: { en: 'How long does it take to complete this workflow?', hi: 'इस प्रक्रिया को पूर्ण करने में सामान्यतः कितना समय लगता है?' },
-        answer: {
-          en: `Once your prerequisite records are ready, following these ${guide.steps.length} steps takes roughly ${guide.readMinutes}–10 minutes on the official portal.`,
-          hi: `आवश्यक अभिलेख तैयार होने पर इन ${guide.steps.length} चरणों के माध्यम से लगभग ${guide.readMinutes}–10 मिनट में कार्य पूर्ण हो जाता है।`,
-        },
-      },
-      {
-        question: { en: 'Can I print this step-by-step guide and checklist as PDF?', hi: 'क्या मैं इस चरणबद्ध गाइड व चेकलिस्ट का PDF प्रिंट निकाल सकता हूँ?' },
-        answer: {
-          en: 'Yes! Click the PDF or Print button in the guide header above to save a neat A4 copy.',
-          hi: 'हाँ! ऊपर दिए गए PDF या प्रिंट बटन से स्पष्ट A4 प्रति सहेजें।',
-        },
-      },
-      {
-        question: { en: 'What if I still face a technical portal lock issue?', hi: 'यदि आधिकारिक पोर्टल पर तकनीकी लॉक समस्या आए तो क्या करें?' },
-        answer: {
-          en: 'Contact your concerned PEEO, CBEO MIS In-charge, or the official department helpdesk with your School UDISE/NIC code and screenshot.',
-          hi: 'अपने संबंधित पीईईओ, सीबीईओ एमआईएस प्रभारी या आधिकारिक विभागीय हेल्पडेस्क से विद्यालय कोड सहित संपर्क करें।',
-        },
-      },
-    ],
+    faqs: guideFaqs,
     related: [
+      ...(guide.pairedLinks?.map((l) => ({
+        label: l.label,
+        href: l.href,
+        tag: { en: 'Tool', hi: 'टूल' },
+      })) ?? []),
       { label: desk.title, href: getSubdomainHref(desk.id), tag: desk.navLabel },
       ...(guide.relatedToolId
         ? [
@@ -3905,7 +3926,7 @@ function buildGuideContent(slug: string): PageRichContent {
             },
           ]
         : []),
-      { label: { en: 'YouTube Video Section', hi: 'यूट्यूब वीडियो' }, href: getWorkspaceHref('videos-hub'), tag: { en: 'Videos', hi: 'वीडियो' } },
+      { label: { en: 'All Helping Blogs & Guides', hi: 'सभी ब्लॉग एवं गाइड' }, href: getWorkspaceHref('blogs-hub'), tag: { en: 'Blogs', hi: 'ब्लॉग' } },
       { label: { en: 'Main Hub Home', hi: 'मुख्य केंद्र' }, href: '/', tag: { en: 'Hub', hi: 'मुख्य' } },
     ],
   });
