@@ -1,9 +1,6 @@
 import { useMemo, useState } from 'react';
 import {
   ArrowLeft,
-  Calculator,
-  FileSpreadsheet,
-  MessageSquare,
   Search,
   Sparkles,
   X,
@@ -21,6 +18,7 @@ import { isPlainLeftClick } from '../utils/routes';
 import { IconTile } from './IconTile';
 import LazyCommentsWidget from './LazyCommentsWidget';
 import { PinnedToolsStrip } from './PinnedToolsStrip';
+import { RichTileSvg } from './RichColorIcons';
 
 export interface CategoryHubWorkspaceProps {
   hubKind: 'formats-hub' | 'calculators-hub' | 'suggestions-hub';
@@ -70,7 +68,7 @@ export function CategoryHubWorkspace({
   const meta =
     hubKind === 'formats-hub'
       ? {
-          icon: FileSpreadsheet,
+          iconKey: 'file-spreadsheet' as const,
           title: isHi ? 'फ़ॉर्मेट्स एवं राजकीय प्रपत्र' : 'Formats & Official Forms',
           subtitle: isHi
             ? '19 राजकीय PDF प्रपत्र व Excel / PDF / Word दस्तावेज़ पैक'
@@ -78,21 +76,19 @@ export function CategoryHubWorkspace({
         }
       : hubKind === 'calculators-hub'
         ? {
-            icon: Calculator,
+            iconKey: 'calculator' as const,
             title: isHi ? 'कैलकुलेटर हब' : 'Calculators Hub',
             subtitle: isHi
               ? '7वां व 8वां वेतन, DA एरियर, GA-55 आयकर, प्रोबेशन, MACP, MDM, आयु व ग्रेड'
               : '7th & 8th CPC Salary, DA Arrear, GA-55 Tax, Probation, MACP, MDM, Age & Exam Grade',
           }
         : {
-            icon: MessageSquare,
+            iconKey: 'message-square' as const,
             title: isHi ? 'सुझाव एवं प्रतिक्रिया बॉक्स' : 'Suggestions & Feedback Box',
             subtitle: isHi
               ? 'नए टूल, प्रपत्र या नियम अपडेट का सुझाव सीधे यहाँ लिखें'
               : 'Request a new tool, official format, or rule update directly below',
           };
-
-  const HeaderIcon = meta.icon;
 
   return (
     <div className="mx-auto w-full max-w-[1440px] px-4 pt-5 sm:px-7 sm:pt-6 lg:px-10">
@@ -113,8 +109,8 @@ export function CategoryHubWorkspace({
             <ArrowLeft className="h-4 w-4" aria-hidden="true" />
           </a>
           <div className="flex min-w-0 items-center gap-2.5">
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[var(--accent-primary)]/12 text-[var(--accent-primary)]">
-              <HeaderIcon className="h-5 w-5" aria-hidden="true" />
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-white shadow-sm ring-1 ring-slate-200/80 dark:bg-slate-800 dark:ring-slate-700">
+              <RichTileSvg icon={meta.iconKey} className="h-7 w-7" />
             </span>
             <div className="min-w-0">
               <h1 className="truncate text-base font-bold tracking-tight text-[var(--text-primary)] sm:text-xl">

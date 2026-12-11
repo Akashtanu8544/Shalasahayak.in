@@ -19,6 +19,8 @@ import {
   OFFICIAL_GOVT_PORTALS,
   type UnifiedToolItem,
 } from '../../data/toolDirectory';
+import { OfficialPortalLogo } from '../OfficialPortalLogo';
+import { RichTileSvg } from '../RichColorIcons';
 import type {
   CalculatorId,
   CircularItem,
@@ -413,9 +415,12 @@ export function Header({
                                         openUnifiedTool(tool);
                                       }
                                     }}
-                                    className="min-w-0 flex-1 truncate text-xs font-semibold text-[var(--text-primary)]"
+                                    className="flex min-w-0 flex-1 items-center gap-2 text-xs font-semibold text-[var(--text-primary)]"
                                   >
-                                    {tool.title[lang]}
+                                    <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-white shadow-2xs ring-1 ring-slate-200/70 dark:bg-slate-800 dark:ring-slate-700">
+                                      <RichTileSvg icon={tool.icon} className="h-4 w-4" />
+                                    </span>
+                                    <span className="truncate">{tool.title[lang]}</span>
                                   </a>
                                   <button
                                     type="button"
@@ -445,7 +450,12 @@ export function Header({
                                 onClick={() => setSearchOpen(false)}
                                 className="flex items-center justify-between gap-2 rounded-lg px-2 py-1.5 text-xs font-medium hover:bg-[var(--bg-subtle)]"
                               >
-                                <span className="truncate">{p.name[lang]}</span>
+                                <span className="flex min-w-0 items-center gap-2">
+                                  <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-white p-0.5 shadow-2xs ring-1 ring-slate-200/70">
+                                    <OfficialPortalLogo portalId={p.id} className="h-5 w-5" />
+                                  </span>
+                                  <span className="truncate">{p.name[lang]}</span>
+                                </span>
                                 <ArrowUpRight className="h-3.5 w-3.5 shrink-0 text-[var(--accent-heritage)]" />
                               </a>
                             ))}

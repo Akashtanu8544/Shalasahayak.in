@@ -1,5 +1,5 @@
-import { useMemo } from 'react';
-import { Clock, Pin, Sparkles, X } from 'lucide-react';
+import { useMemo, useState } from 'react';
+import { Clock, Pin, Star, X } from 'lucide-react';
 import { useUserPrefs } from '../context/UserPrefsContext';
 import {
   DEFAULT_POPULAR_TOOL_KEYS,
@@ -9,6 +9,7 @@ import {
 import type { Language } from '../types/portal';
 import { isPlainLeftClick } from '../utils/routes';
 import { IconTile } from './IconTile';
+import { RichTileSvg } from './RichColorIcons';
 
 export interface PinnedToolsStripProps {
   lang: Language;
@@ -18,9 +19,9 @@ export interface PinnedToolsStripProps {
 }
 
 /**
- * Compact Favourite / Pinned Tools Strip.
- * Shows user's pinned tools; if none are pinned yet, automatically displays
- * Recently Used & Most Used tools (falling back to top Rajasthan defaults).
+ * Favourite / Pinned & Recent Tools Strip modeled on the clean icon-launcher pattern:
+ * Segmented tab switcher between "पसंदीदा टूल्स" (Favourites) & "हालिया टूल्स" (Recent),
+ * rendering rich multi-color squircle icon tiles (or compact icon chips inside sub-desks).
  */
 export function PinnedToolsStrip({
   lang,
@@ -30,78 +31,101 @@ export function PinnedToolsStrip({
 }: PinnedToolsStripProps) {
   const { pinnedToolKeys, isPinned, togglePin, getRecentAndMostUsedKeys } = useUserPrefs();
   const isHi = lang === 'hi';
+  const [activeTab, setActiveTab] = useState<'favourites' | 'recent'>('favourites');
 
-  const hasPinned = pinnedToolKeys.length > 0;
+  const favouriteItems = useMemo(() => {
+    const sourceKeys =
+      pinnedToolKeys.length > 0 ? pinnedToolKeys : DEFAULT_POPULAR_TOOL_KEYS;
+    return sourceKeys
+      .map((k) => getToolByKey(k))
+      .filter((t): t is UnifiedToolItem => Boolean(t))
+      .slice(0, maxItems);
+  }, [pinnedToolKeys, maxItems]);
 
-  const { items, mode } = useMemo(() => {
-    if (hasPinned) {
-      const pinned = pinnedToolKeys
-        .map((k) => getToolByKey(k))
-        .filter((t): t is UnifiedToolItem => Boolean(t))
-        .slice(0, maxItems);
-      return { items: pinned, mode: 'pinned' as const };
-    }
-
+  const recentItems = useMemo(() => {
     const usedKeys = getRecentAndMostUsedKeys(maxItems);
     const mergedKeys = [...usedKeys];
     for (const defKey of DEFAULT_POPULAR_TOOL_KEYS) {
       if (mergedKeys.length >= maxItems) break;
       if (!mergedKeys.includes(defKey)) mergedKeys.push(defKey);
     }
-
-    const resolved = mergedKeys
+    return mergedKeys
       .map((k) => getToolByKey(k))
       .filter((t): t is UnifiedToolItem => Boolean(t))
       .slice(0, maxItems);
+  }, [getRecentAndMostUsedKeys, maxItems]);
 
-    return {
-      items: resolved,
-      mode: usedKeys.length > 0 ? ('recent' as const) : ('popular' as const),
-    };
-  }, [hasPinned, pinnedToolKeys, getRecentAndMostUsedKeys, maxItems]);
+  const recentUsedCount = useMemo(
+    () => getRecentAndMostUsedKeys(maxItems).length,
+    [getRecentAndMostUsedKeys, maxItems]
+  );
 
+  const items = activeTab === 'favourites' ? favouriteItems : recentItems;
   if (items.length === 0) return null;
 
   return (
     <section
-      aria-label={isHi ? 'पसंदीदा एवं हालिया टूल्स' : 'Pinned & Recent Tools'}
+      aria-label={isHi ? 'पसंदीदा एवं हालिया टूल्स' : 'Favourite & Recent Tools'}
       className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3.5 py-3 shadow-[var(--tile-shadow)] sm:px-4 sm:py-3.5"
     >
-      <div className="mb-2.5 flex items-center justify-between gap-2">
-        <div className="flex min-w-0 items-center gap-2">
-          {mode === 'pinned' ? (
-            <Pin className="h-3.5 w-3.5 shrink-0 text-[var(--accent-primary)]" aria-hidden="true" />
-          ) : mode === 'recent' ? (
-            <Clock className="h-3.5 w-3.5 shrink-0 text-[var(--accent-primary)]" aria-hidden="true" />
-          ) : (
-            <Sparkles className="h-3.5 w-3.5 shrink-0 text-[var(--accent-heritage)]" aria-hidden="true" />
-          )}
-          <h2 className="truncate text-xs font-bold tracking-tight text-[var(--text-primary)] sm:text-[13px]">
-            {mode === 'pinned'
-              ? isHi
-                ? 'पिन किए गए पसंदीदा टूल्स'
-                : 'Pinned Favourite Tools'
-              : mode === 'recent'
-                ? isHi
-                  ? 'हाल ही में व सर्वाधिक उपयोग किए गए'
-                  : 'Recently & Most Used'
-                : isHi
-                  ? 'सर्वाधिक उपयोगी टूल्स (पिन करें)'
-                  : 'Most Used Tools (Pin your favourites)'}
-          </h2>
-          <span className="font-mono-tabular text-[11px] text-[var(--text-muted)]">
-            ({items.length})
-          </span>
+      {/* Header Bar: Segmented Switcher (Favourites / Recent) */}
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+        <div
+          role="tablist"
+          aria-label={isHi ? 'टूल्स दृश्य' : 'Tools view'}
+          className="inline-flex items-center gap-1 rounded-xl bg-[var(--bg-subtle)] p-1"
+        >
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activeTab === 'favourites'}
+            onClick={() => setActiveTab('favourites')}
+            className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold whitespace-nowrap transition-colors ${
+              activeTab === 'favourites'
+                ? 'bg-amber-400 text-slate-950 shadow-2xs'
+                : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+            }`}
+          >
+            <Star
+              className={`h-3.5 w-3.5 ${activeTab === 'favourites' ? 'fill-current' : ''}`}
+              aria-hidden="true"
+            />
+            <span>{isHi ? 'पसंदीदा टूल्स' : 'Favourite Tools'}</span>
+            <span className="font-mono-tabular text-[11px] opacity-80">
+              {favouriteItems.length}
+            </span>
+          </button>
+
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activeTab === 'recent'}
+            onClick={() => setActiveTab('recent')}
+            className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold whitespace-nowrap transition-colors ${
+              activeTab === 'recent'
+                ? 'bg-amber-400 text-slate-950 shadow-2xs'
+                : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+            }`}
+          >
+            <Clock className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>{isHi ? 'हालिया टूल्स' : 'Recent Tools'}</span>
+            <span className="font-mono-tabular text-[11px] opacity-80">
+              {recentUsedCount > 0 ? recentUsedCount : recentItems.length}
+            </span>
+          </button>
         </div>
 
-        <span className="hidden text-[11px] text-[var(--text-muted)] sm:inline">
-          {mode === 'pinned'
-            ? isHi
-              ? 'हटाने के लिए पिन दबाएँ'
-              : 'Tap pin to remove'
-            : isHi
-              ? 'किसी भी टूल को पिन करें'
-              : 'Pin any tool for 1-tap access'}
+        <span className="hidden items-center gap-1.5 text-[11px] font-medium text-[var(--text-muted)] sm:inline-flex">
+          <Pin className="h-3 w-3 text-amber-500" aria-hidden="true" />
+          <span>
+            {pinnedToolKeys.length > 0
+              ? isHi
+                ? 'कार्ड के कोने से पिन/अनपिन करें'
+                : 'Tap card corner to pin/unpin'
+              : isHi
+                ? 'पसंदीदा बनाने हेतु पिन दबाएँ'
+                : 'Tap pin to save favourites'}
+          </span>
         </span>
       </div>
 
@@ -123,9 +147,12 @@ export function PinnedToolsStrip({
                     }
                   }}
                   title={tool.title[lang]}
-                  className="flex items-center gap-2 py-2 pl-2.5 pr-1.5 text-xs font-semibold text-[var(--text-primary)] whitespace-nowrap hover:text-[var(--accent-primary)]"
+                  className="flex items-center gap-2 py-1.5 pl-2 pr-1.5 text-xs font-semibold text-[var(--text-primary)] whitespace-nowrap hover:text-[var(--accent-primary)]"
                 >
-                  <span className="truncate max-w-[140px] sm:max-w-[165px]">
+                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-white shadow-2xs ring-1 ring-slate-200/70 dark:bg-slate-800 dark:ring-slate-700">
+                    <RichTileSvg icon={tool.icon} className="h-4.5 w-4.5" />
+                  </span>
+                  <span className="max-w-[140px] truncate sm:max-w-[165px]">
                     {tool.shortTitle[lang]}
                   </span>
                 </a>
@@ -144,8 +171,8 @@ export function PinnedToolsStrip({
                   title={pinned ? (isHi ? 'अनपिन करें' : 'Unpin') : isHi ? 'पिन करें' : 'Pin'}
                   className={`mr-1.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-md transition-colors ${
                     pinned
-                      ? 'text-[var(--accent-primary)] hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-950/50'
-                      : 'text-[var(--text-muted)] hover:bg-[var(--accent-primary-soft)] hover:text-[var(--accent-primary)]'
+                      ? 'text-amber-600 hover:bg-rose-50 hover:text-rose-600 dark:text-amber-300 dark:hover:bg-rose-950/50'
+                      : 'text-[var(--text-muted)] hover:bg-amber-50 hover:text-amber-600 dark:hover:bg-amber-950/40'
                   }`}
                 >
                   {pinned ? (
@@ -159,7 +186,7 @@ export function PinnedToolsStrip({
           })}
         </div>
       ) : (
-        <div className="grid grid-cols-3 gap-2.5 sm:grid-cols-6">
+        <div className="grid grid-cols-3 gap-2.5 sm:grid-cols-6 sm:gap-3">
           {items.map((tool) => (
             <IconTile
               key={tool.key}
@@ -168,6 +195,7 @@ export function PinnedToolsStrip({
               tone={tool.tone}
               href={tool.href}
               compact
+              ariaLabel={tool.title[lang]}
               pinned={isPinned(tool.key)}
               onTogglePin={() => togglePin(tool.key)}
               pinAriaLabel={

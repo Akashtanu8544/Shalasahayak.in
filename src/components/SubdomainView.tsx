@@ -40,6 +40,7 @@ import {
 } from '../utils/routes';
 import { IconTile } from './IconTile';
 import { PinnedToolsStrip } from './PinnedToolsStrip';
+import { RichTileSvg } from './RichColorIcons';
 
 interface SubdomainViewProps {
   subdomain: SubdomainConfig;
@@ -231,6 +232,9 @@ export function SubdomainView({
             >
               <ArrowLeft className="h-4 w-4" aria-hidden="true" />
             </a>
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-white shadow-sm ring-1 ring-white/40">
+              <RichTileSvg icon={subdomain.icon} className="h-7 w-7" />
+            </span>
             <div className="min-w-0">
               <div className="flex items-center gap-2">
                 <h1

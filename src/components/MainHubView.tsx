@@ -46,8 +46,10 @@ import {
   isPlainLeftClick,
 } from '../utils/routes';
 import { AdSlot } from './AdSlot';
-import { IconTile, renderTileIcon } from './IconTile';
+import { IconTile } from './IconTile';
+import { OfficialPortalLogo } from './OfficialPortalLogo';
 import { PinnedToolsStrip } from './PinnedToolsStrip';
+import { RichTileSvg } from './RichColorIcons';
 
 interface MainHubViewProps {
   lang: Language;
@@ -409,7 +411,7 @@ export function MainHubView({
           </div>
         </div>
 
-        <div className="mt-3.5 grid grid-cols-3 gap-2 sm:grid-cols-4 md:grid-cols-6">
+        <div className="mt-3.5 grid grid-cols-3 gap-2.5 sm:grid-cols-4 md:grid-cols-6">
           {visiblePortals.map((portal) => (
             <a
               key={portal.id}
@@ -417,16 +419,16 @@ export function MainHubView({
               target="_blank"
               rel="noopener noreferrer"
               title={`${portal.name[lang]} (${portal.hostDisplay})`}
-              className="group relative flex flex-col items-center justify-center rounded-xl border border-white/14 bg-white/8 px-2 py-2.5 text-center text-white transition-all duration-150 hover:-translate-y-0.5 hover:border-[var(--banner-title)]/65 hover:bg-white/16"
+              className="group relative flex flex-col items-center justify-center rounded-2xl border border-white/14 bg-white/10 px-2 py-3 text-center text-white transition-all duration-150 hover:-translate-y-0.5 hover:border-[var(--banner-title)]/70 hover:bg-white/18"
             >
               <ArrowUpRight
                 aria-hidden="true"
-                className="absolute right-1.5 top-1.5 h-3 w-3 text-white/45 transition-colors group-hover:text-[var(--banner-title)]"
+                className="absolute right-2 top-2 h-3 w-3 text-white/50 transition-colors group-hover:text-[var(--banner-title)]"
               />
-              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-slate-950/35 text-[var(--banner-title)] ring-1 ring-white/15">
-                {renderTileIcon(portal.icon, 'h-4 w-4')}
+              <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-white p-1.5 shadow-sm ring-1 ring-white/40 transition-transform duration-150 group-hover:scale-105">
+                <OfficialPortalLogo portalId={portal.id} className="h-9 w-9" />
               </span>
-              <span className="mt-1.5 max-w-full truncate text-[11.5px] font-semibold text-white">
+              <span className="mt-2 max-w-full truncate text-[12px] font-bold text-white">
                 {portal.name[lang]}
               </span>
             </a>
@@ -517,9 +519,12 @@ export function MainHubView({
                                     openUnifiedTool(tool);
                                   }
                                 }}
-                                className="min-w-0 flex-1 truncate text-xs font-semibold text-[var(--text-primary)] hover:text-[var(--accent-primary)]"
+                                className="flex min-w-0 flex-1 items-center gap-2 text-xs font-semibold text-[var(--text-primary)] hover:text-[var(--accent-primary)]"
                               >
-                                {tool.title[lang]}
+                                <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-white shadow-2xs ring-1 ring-slate-200/70 dark:bg-slate-800 dark:ring-slate-700">
+                                  <RichTileSvg icon={tool.icon} className="h-4 w-4" />
+                                </span>
+                                <span className="truncate">{tool.title[lang]}</span>
                               </a>
                               <button
                                 type="button"
@@ -555,7 +560,12 @@ export function MainHubView({
                             onClick={() => setDropdownOpen(false)}
                             className="flex items-center justify-between gap-2 rounded-xl px-2.5 py-2 text-xs font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-subtle)]"
                           >
-                            <span className="truncate">{p.name[lang]}</span>
+                            <span className="flex min-w-0 items-center gap-2">
+                              <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-white p-0.5 shadow-2xs ring-1 ring-slate-200/70">
+                                <OfficialPortalLogo portalId={p.id} className="h-5 w-5" />
+                              </span>
+                              <span className="truncate">{p.name[lang]}</span>
+                            </span>
                             <ArrowUpRight className="h-3.5 w-3.5 shrink-0 text-[var(--accent-heritage)]" />
                           </a>
                         ))}
@@ -659,6 +669,7 @@ export function MainHubView({
                 title={tool.title[lang]}
                 className="inline-flex shrink-0 items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-1.5 text-xs font-semibold text-[var(--text-primary)] whitespace-nowrap transition-colors hover:border-[var(--accent-primary)] hover:text-[var(--accent-primary)]"
               >
+                <RichTileSvg icon={tool.icon} className="h-4 w-4 shrink-0" />
                 <span>{tool.shortTitle[lang]}</span>
               </a>
             ))}
@@ -666,9 +677,9 @@ export function MainHubView({
         </div>
       </section>
 
-      {/* 4. PIN FAVOURITE TOOLS STRIP (Auto-falls back to Recently & Most Used if none pinned) */}
+      {/* 4. PIN FAVOURITE & RECENT TOOLS ICON GRID */}
       <div className="mt-4">
-        <PinnedToolsStrip lang={lang} onOpenTool={openUnifiedTool} maxItems={6} />
+        <PinnedToolsStrip lang={lang} onOpenTool={openUnifiedTool} maxItems={6} compact={false} />
       </div>
 
       {/* 5. MAIN DASHBOARD — EXACTLY THE 12 REQUESTED ICON OPTIONS ONLY */}
