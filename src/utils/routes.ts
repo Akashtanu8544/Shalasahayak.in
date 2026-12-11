@@ -1,5 +1,9 @@
 import { CIRCULARS, GUIDES } from '../data/circularsAndGuides';
-import { getSuiteToolBySlug, getSuiteToolSubdomain } from '../data/employeeSuiteCatalog';
+import {
+  getSuiteToolBySlug,
+  getSuiteToolSubdomain,
+  LEGACY_SUITE_SLUG_REDIRECTS,
+} from '../data/employeeSuiteCatalog';
 import type {
   CalculatorId,
   ComparisonSlug,
@@ -409,11 +413,17 @@ export function parseLocationToRoute(pathname: string, search = ''): AppRoute {
     if (found) return { kind: 'guide', slug: found.slug };
   }
 
-  // 6b. 67-Tool Employee & School Utility Suite (/utility/:slug)
+  // 6b. Unique Employee & School Utility Suite (/utility/:slug) + legacy duplicate slug redirects
   if (path.startsWith('/utility/')) {
     const slug = path.replace(/^\/utility\//, '');
     const found = getSuiteToolBySlug(slug);
     if (found) return { kind: 'suite-tool', slug: found.slug };
+    const redirected = LEGACY_SUITE_SLUG_REDIRECTS[slug];
+    if (redirected) {
+      if (redirected.kind === 'suite') return { kind: 'suite-tool', slug: redirected.slug };
+      if (redirected.kind === 'workspace') return { kind: 'workspace', id: redirected.id };
+      if (redirected.kind === 'calculator') return { kind: 'calculator', id: redirected.id };
+    }
   }
 
   // 6c. Topical Authority Map (/topical-map) & Interactive Cluster Map (/cluster-map)
@@ -452,16 +462,28 @@ export function isKnownIndexablePath(pathname: string): boolean {
 }
 
 /**
- * If a request hits a legacy `.html` URL for a known route (e.g. `/cluster-map.html` or `/index.html`),
- * returns its canonical extensionless target path for a permanent 301 redirect. Otherwise returns null.
+ * If a request hits a legacy `.html` URL (e.g. `/cluster-map.html`) OR a deduplicated legacy `/utility/<old-slug>` URL,
+ * returns its canonical target path for a permanent 301 redirect. Otherwise returns null.
  */
 export function getLegacyHtmlRedirectTarget(pathname: string): string | null {
   const cleaned = pathname.split('#')[0].split('?')[0].trim();
-  if (!/\.html$/i.test(cleaned)) return null;
-  if (cleaned.toLowerCase() === '/index.html') return '/';
-  const route = parseLocationToRoute(cleaned);
-  if (route.kind === 'not-found') return null;
-  return getRoutePath(route);
+  if (/\.html$/i.test(cleaned)) {
+    if (cleaned.toLowerCase() === '/index.html') return '/';
+    const route = parseLocationToRoute(cleaned);
+    if (route.kind === 'not-found') return null;
+    return getRoutePath(route);
+  }
+  const norm = normalizePath(cleaned);
+  if (norm.startsWith('/utility/')) {
+    const slug = norm.replace(/^\/utility\//, '');
+    if (slug in LEGACY_SUITE_SLUG_REDIRECTS) {
+      const route = parseLocationToRoute(norm);
+      if (route.kind !== 'not-found') {
+        return getRoutePath(route);
+      }
+    }
+  }
+  return null;
 }
 
 /**

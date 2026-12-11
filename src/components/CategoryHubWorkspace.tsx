@@ -73,16 +73,16 @@ export function CategoryHubWorkspace({
           icon: FileSpreadsheet,
           title: isHi ? 'फ़ॉर्मेट्स एवं राजकीय प्रपत्र' : 'Formats & Official Forms',
           subtitle: isHi
-            ? '19 राजकीय PDF प्रपत्र, आदेश प्रारूप व रेडी-टू-प्रिंट फॉर्मेट'
-            : '19 Rajasthan Govt PDF proformas, office orders & printable formats',
+            ? '19 राजकीय PDF प्रपत्र व Excel / PDF / Word दस्तावेज़ पैक'
+            : '19 Rajasthan Govt PDF proformas & Excel / PDF / Word document packs',
         }
       : hubKind === 'calculators-hub'
         ? {
             icon: Calculator,
             title: isHi ? 'कैलकुलेटर हब' : 'Calculators Hub',
             subtitle: isHi
-              ? 'वेतन, 8वां वेतन आयोग, DA एरियर, DDO बजट, MDM व परीक्षा ग्रेड'
-              : 'Salary, 8th CPC, DA Arrear, DDO Budget, MDM & Exam Grade calculators',
+              ? '7वां व 8वां वेतन, DA एरियर, GA-55 आयकर, प्रोबेशन, MACP, MDM, आयु व ग्रेड'
+              : '7th & 8th CPC Salary, DA Arrear, GA-55 Tax, Probation, MACP, MDM, Age & Exam Grade',
           }
         : {
             icon: MessageSquare,
@@ -198,7 +198,7 @@ export function CategoryHubWorkspace({
                 [
                   { id: 'all', hi: `सभी (${allTools.length})`, en: `All (${allTools.length})` },
                   { id: 'official', hi: '19 राजकीय PDF प्रपत्र', en: '19 Official Govt PDFs' },
-                  { id: 'orders', hi: 'आदेश व टेम्पलेट', en: 'Orders & Templates' },
+                  { id: 'orders', hi: 'Excel / PDF / Word पैक', en: 'Excel / PDF / Word Packs' },
                 ] as const
               ).map((tab) => (
                 <button

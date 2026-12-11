@@ -238,8 +238,38 @@ export function PageSeoContentSection({
         </section>
       )}
 
-      {/* 4. Clean Collapsible FAQ & Step-by-Step Guide (Keeps 100% SEO/AEO/GEO text while staying visually minimal) */}
-      <div className="mt-4 space-y-2.5">
+      {/* 4. Always-Visible Publisher Summary & Verified Statutory Note (Guarantees AdSense Value Compliance) */}
+      {!isHub && (
+        <section
+          aria-label={isHi ? 'टूल परिचय एवं विभागीय नियम सारांश' : 'Tool Overview & Rule Summary'}
+          className="mt-4 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-4 shadow-[var(--tile-shadow)] sm:px-5"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="text-sm font-bold text-[var(--text-primary)]">
+              {content.blogHeadline[lang]}
+            </h2>
+            <span className="font-mono-tabular text-[11px] text-[var(--text-muted)]">
+              {isHi ? `अद्यतन: ${content.updatedISO}` : `Updated: ${content.updatedISO}`}
+            </span>
+          </div>
+          <p className="aeo-direct-answer mt-1.5 text-xs leading-relaxed text-[var(--text-secondary)] sm:text-[13px]" data-aeo="direct-answer">
+            {directAnswer}
+          </p>
+          {content.rulesAndNotes[lang].length > 0 && (
+            <div className="mt-2.5 grid grid-cols-1 gap-1.5 border-t border-[var(--border-subtle)] pt-2.5 sm:grid-cols-2">
+              {content.rulesAndNotes[lang].slice(0, 2).map((note, idx) => (
+                <p key={idx} className="flex items-start gap-1.5 text-xs text-[var(--text-secondary)]">
+                  <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--accent-primary)]" aria-hidden="true" />
+                  <span>{note}</span>
+                </p>
+              ))}
+            </div>
+          )}
+        </section>
+      )}
+
+      {/* 5. Clean Collapsible FAQ & Step-by-Step Guide (Keeps 100% SEO/AEO/GEO text while staying visually minimal) */}
+      <div className="mt-3 space-y-2.5">
         <details
           id="page-faq"
           className="group rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-3 shadow-[var(--tile-shadow)] sm:px-5"

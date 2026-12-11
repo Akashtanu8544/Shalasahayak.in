@@ -66,12 +66,12 @@ export const SUITE_SECTIONS: SuiteSectionMeta[] = [
     id: 'arrear',
     anchorId: 'section-arrear',
     number: '01',
-    title: { en: 'DA Arrear & Salary Arrear', hi: 'महंगाई भत्ता व वेतन एरियर' },
+    title: { en: 'DA Arrear, Progression & GA-55 Tax', hi: 'महंगाई भत्ता, प्रगति व GA-55 आयकर' },
     subtitle: {
-      en: '60→63% & 58→60% DA arrear sheets, multi-month salary difference, PL surrender arrear & GA-55 tax form',
-      hi: '60→63% व 58→60% डीए एरियर शीट, बहु-मासिक वेतन अंतर, PL समर्पण एरियर व GA-55 आयकर प्रपत्र',
+      en: 'Custom & 60→63% DA arrear calculator, 50%–63% master DA progression table, RSR arrear order & GA-55 income tax',
+      hi: '60→63% व कस्टम डीए एरियर कैलकुलेटर, 50%–63% मास्टर डीए तालिका, RSR एरियर आदेश व GA-55 आयकर गणना',
     },
-    shortLabel: { en: 'DA & Arrear', hi: 'डीए व एरियर' },
+    shortLabel: { en: 'DA & Tax', hi: 'डीए व आयकर' },
   },
   {
     id: 'fixation',
@@ -79,92 +79,70 @@ export const SUITE_SECTIONS: SuiteSectionMeta[] = [
     number: '02',
     title: { en: 'Pay Fixation & MACP (9/18/27 Yrs)', hi: 'वेतन स्थिरीकरण एवं MACP / ACP' },
     subtitle: {
-      en: '2-year Probation Confirmation Cell-1 fitting and MACP/ACP (9/18/27 & 10/20/30 yrs) Pay Matrix calculator',
-      hi: '2-वर्ष परिवीक्षा स्थायीकरण सेल-1 फ़िटिंग एवं MACP/ACP (9/18/27 व 10/20/30 वर्ष) पे-मैट्रिक्स कैलकुलेटर',
+      en: '2-year Probation Confirmation Cell-1 calculator and MACP/ACP (9/18/27 & 10/20/30 yrs) Pay Matrix stage calculator',
+      hi: '2-वर्ष परिवीक्षा स्थायीकरण सेल-1 कैलकुलेटर एवं MACP/ACP (9/18/27 व 10/20/30 वर्ष) पे-मैट्रिक्स कैलकुलेटर',
     },
     shortLabel: { en: 'Fixation & MACP', hi: 'फ़िक्सेशन व MACP' },
   },
   {
-    id: 'increment',
-    anchorId: 'section-increment',
-    number: '03',
-    title: { en: 'Annual Increment & Service Orders', hi: 'वार्षिक वेतन वृद्धि एवं सेवा आदेश' },
-    subtitle: {
-      en: '1st July 3% vertical Pay Matrix annual increment office order & batch staff schedule',
-      hi: '1 जुलाई 3% वार्षिक वेतन वृद्धि कार्यालय आदेश एवं सामूहिक स्टाफ़ अनुसूची',
-    },
-    shortLabel: { en: 'Increment', hi: 'वेतन वृद्धि' },
-  },
-  {
     id: 'orders',
     anchorId: 'section-orders',
-    number: '04',
-    title: { en: 'Government Office Orders & Circulars', hi: 'राजकीय कार्यालय आदेश एवं परिपत्र' },
+    number: '03',
+    title: { en: 'Retirement & Relieving Orders', hi: 'सेवानिवृत्ति एवं कार्यमुक्ति आदेश' },
     subtitle: {
-      en: 'Ready-to-print HRA sanction (Y/Z), 15-day PL surrender encashment, and superannuation relieving orders',
-      hi: 'HRA स्वीकृति (Y/Z), 15-दिवसीय PL समर्पण नकदीकरण एवं सेवानिवृत्ति कार्यमुक्ति कार्यालय आदेश',
+      en: 'Official 60-year superannuation retirement, charge handover & No-Dues relieving office order generator',
+      hi: '60-वर्ष अधिवार्षिकी सेवानिवृत्ति, चार्ज हस्तांतरण एवं अदेय (No-Dues) कार्यमुक्ति कार्यालय आदेश',
     },
-    shortLabel: { en: 'Govt Orders', hi: 'राजकीय आदेश' },
+    shortLabel: { en: 'Relieving Order', hi: 'कार्यमुक्ति आदेश' },
   },
   {
     id: 'documents',
     anchorId: 'section-documents',
-    number: '05',
-    title: { en: 'Excel Sheets, PDFs & Word Documents', hi: 'एक्सेल शीट्स, पीडीएफ एवं वर्ड डॉक्यूमेंट्स' },
+    number: '04',
+    title: { en: 'Excel Workbooks, Checklists & Word Packs', hi: 'एक्सेल वर्कबुक, चेक-लिस्ट व वर्ड पैक' },
     subtitle: {
-      en: 'Client-side generated .XLSX workbooks, official .PDF compendiums, and editable .DOCX office templates',
-      hi: 'ब्राउज़र में तैयार .XLSX एक्सेल शीट्स, आधिकारिक .PDF संग्रह एवं संपादन योग्य .DOCX प्रारूप',
+      en: 'Client-side .XLSX workbooks, DDO verification .PDF charts, and editable .DOCX office templates',
+      hi: 'ब्राउज़र में तैयार .XLSX एक्सेल शीट्स, डीडीओ चेक-लिस्ट .PDF एवं संपादन योग्य .DOCX प्रारूप',
     },
     shortLabel: { en: 'XLSX / PDF / DOC', hi: 'एक्सेल/PDF/वर्ड' },
   },
   {
     id: 'deductions',
     anchorId: 'section-deductions',
-    number: '06',
-    title: { en: 'Sansthapan & Deductions', hi: 'संस्थापन व कटौती स्लैब' },
+    number: '05',
+    title: { en: 'Pay Matrix & Statutory Reference', hi: 'पे-मैट्रिक्स व वैधानिक कटौती स्लैब' },
     subtitle: {
-      en: 'RGHS, GPF, GPF Probation, State Insurance (SI), GIS/GPA slabs & full 7th CPC Pay Matrix (L-1 to L-24)',
-      hi: 'RGHS, GPF, परिवीक्षा GPF, राज्य बीमा (SI), GIS/GPA स्लैब एवं संपूर्ण 7वां पे-मैट्रिक्स (L-1 से L-24)',
+      en: 'Interactive L-1 to L-24 Pay Matrix, RGHS/GPF/SI/GPA deduction lookup, Departments directory & Probation chart',
+      hi: 'L-1 से L-24 पे-मैट्रिक्स, RGHS/GPF/SI/GPA कटौती जाँच, विभाग निर्देशिका व परिवीक्षा नियत पारिश्रमिक चार्ट',
     },
-    shortLabel: { en: 'Slabs & Matrix', hi: 'कटौती स्लैब' },
-  },
-  {
-    id: 'salary-ref',
-    anchorId: 'section-salary-ref',
-    number: '07',
-    title: { en: 'Salary & Pay Reference', hi: 'वेतन गणना व पे-मैट्रिक्स' },
-    subtitle: {
-      en: 'Live Rajasthan Employee Salary Calculator (60%/63% DA), 8th CPC estimator, Departments directory & Probation Pay',
-      hi: 'लाइव राजस्थान कर्मचारी वेतन कैलकुलेटर (60%/63% DA), 8वां वेतन आयोग, विभाग निर्देशिका व परिवीक्षा वेतन',
-    },
-    shortLabel: { en: 'Salary & 8th CPC', hi: 'वेतन व 8th CPC' },
+    shortLabel: { en: 'Matrix & Slabs', hi: 'मैट्रिक्स व स्लैब' },
   },
   {
     id: 'audit',
     anchorId: 'section-audit',
-    number: '08',
-    title: { en: 'Salary Audit Tools', hi: 'वेतन ऑडिट टूल्स' },
+    number: '06',
+    title: { en: 'IFMS 3.0 & GA-55 Salary Audit', hi: 'IFMS 3.0 व GA-55 वेतन ऑडिट' },
     subtitle: {
-      en: 'Verify GA-55, IFMS Innersheet, IFMS Payslip, RGHS, GPF, SI (March) & GIS/GPA (April) deductions automatically',
-      hi: 'GA-55, IFMS इनरशीट, पे-स्लिप, RGHS, GPF, SI (मार्च) व GIS/GPA (अप्रैल) कटौती त्रुटि जांच',
+      en: 'Unified audit tool for Basic, DA, HRA, RGHS, GPF, SI (March) & GIS/GPA (April) bill verification',
+      hi: 'मूल वेतन, DA, HRA, RGHS, GPF, SI (मार्च) व GIS/GPA (अप्रैल) कटौती त्रुटि की एकीकृत जाँच',
     },
-    shortLabel: { en: 'Salary Audits', hi: 'वेतन ऑडिट' },
+    shortLabel: { en: 'Salary Audit', hi: 'वेतन ऑडिट' },
   },
   {
     id: 'school',
     anchorId: 'section-school',
-    number: '09',
-    title: { en: 'School Utilities', hi: 'विद्यालय उपयोगी टूल्स' },
+    number: '07',
+    title: { en: 'Advanced School Utilities', hi: 'उन्नत विद्यालय टूल्स' },
     subtitle: {
-      en: 'GA-55 Vetan Draw tax form, Exam Seating, SNA Samagra Shiksha Tracker & Shivira School Timetables',
-      hi: 'GA-55 वेतन ड्रॉ आयकर प्रपत्र, परीक्षा बैठक व्यवस्था, SNA समग्र शिक्षा ट्रैकर व शिविरा समय-सारणी',
+      en: 'Samagra Shiksha SNA Grant/UC Tracker and Senior Secondary Multi-Faculty (Arts/Science/Commerce) Timetable',
+      hi: 'समग्र शिक्षा SNA ग्रांट ट्रैकर एवं उच्च माध्यमिक बहु-संकाय (कला/विज्ञान/वाणिज्य) समय-सारणी',
     },
     shortLabel: { en: 'School Tools', hi: 'विद्यालय टूल्स' },
   },
   {
     id: 'shivira',
     anchorId: 'section-shivira',
-    number: '10',
+    number: '08',
     title: { en: 'Shivira Panchang (Month-Wise)', hi: 'शिविरा पंचांग (माहवार)' },
     subtitle: {
       en: 'Complete 12-month Academic Calendar Portal (July 2026 – June 2027) with timings, holidays, No-Bag Day & SD tasks',
@@ -175,7 +153,7 @@ export const SUITE_SECTIONS: SuiteSectionMeta[] = [
   {
     id: 'blogs',
     anchorId: 'section-blogs',
-    number: '11',
+    number: '09',
     title: { en: 'Blog Posts & Scheme Guides', hi: 'ब्लॉग लेख, सरकारी योजनाएं व भर्ती पोर्टल' },
     subtitle: {
       en: '11 in-depth guides on OPS vs NPS/UPS, PMFBY, RSR 1951, Govt Jobs, 63% DA Arrear, MACP, RGHS & Income Tax',
@@ -186,21 +164,22 @@ export const SUITE_SECTIONS: SuiteSectionMeta[] = [
   {
     id: 'other',
     anchorId: 'section-other',
-    number: '12',
-    title: { en: 'Other Utilities & Rules', hi: 'अन्य उपयोगी सेवाएं व परीक्षा पोर्टल' },
+    number: '10',
+    title: { en: 'Digital Utilities & Exam Portal', hi: 'डिजिटल यूटिलिटी एवं परीक्षा पोर्टल' },
     subtitle: {
-      en: 'Krutidev 010 <-> Unicode converter, Client-side PDF Utility Suite (<100KB), RAS Syllabus/Tests & Service Helpers',
-      hi: 'कृतिदेव 010 <-> यूनिकोड कन्वर्टर, PDF यूटिलिटी सूट (<100KB), RAS टेस्ट सीरीज़ व सेवा सहायक टूल्स',
+      en: 'Krutidev 010 <-> Unicode converter, Client-side PDF Utility Suite (<100KB), Photo Resizer, RAS Portal & Leave Calc',
+      hi: 'कृतिदेव 010 <-> यूनिकोड कन्वर्टर, PDF यूटिलिटी सूट (<100KB), फ़ोटो रीसाइज़र, RAS पोर्टल व अवकाश कैलकुलेटर',
     },
     shortLabel: { en: 'Krutidev & PDF', hi: 'कृतिदेव व PDF' },
   },
 ];
 
 /**
- * Exact 67 Utilities across all 12 Sections (9 + 2 + 1 + 3 + 10 + 6 + 6 + 8 + 5 + 1 + 11 + 5 = 67)
+ * 40 Strictly Unique Utilities across 10 Sections — ZERO duplicate/copy tools.
+ * Every duplicate wrapper or cloned preset has been merged/eliminated with legacy redirects.
  */
 export const SUITE_TOOLS: SuiteToolItem[] = [
-  // ================= SECTION 01: DA Arrear & Salary Arrear (9) =================
+  // ================= SECTION 01: DA Arrear, Progression & GA-55 Tax (4) =================
   {
     id: 'da-60-63',
     slug: 'da-arrear-calculator-60-to-63',
@@ -209,42 +188,27 @@ export const SUITE_TOOLS: SuiteToolItem[] = [
     format: 'CALC',
     engine: 'da-arrear',
     preset: 'da-60-63',
-    title: { en: 'DA Arrear Calculator 60 to 63%', hi: 'डीए एरियर कैलकुलेटर 60% से 63%' },
+    title: { en: 'DA Arrear Calculator (60→63% & Custom Rates)', hi: 'डीए एरियर कैलकुलेटर (60→63% व कस्टम दर)' },
     description: {
-      en: 'Active FD Order 3% Dearness Allowance hike calculation, monthly cash/GPF breakup & printable bill copy.',
-      hi: 'सक्रिय वित्त विभाग आदेश 3% महंगाई भत्ता वृद्धि गणना, मासिक नकद/GPF विवरण व प्रिंट योग्य बिल प्रति।',
+      en: 'Compute 60%→63%, 58%→60%, or custom-rate Dearness Allowance arrears with monthly cash/GPF breakup & printable PDF.',
+      hi: '60%→63%, 58%→60% या किसी भी कस्टम दर से महंगाई भत्ता एरियर, मासिक नकद/GPF विवरण व प्रिंट योग्य PDF।',
     },
-    keywords: ['da', '60 to 63', '63%', 'arrear', 'dearness allowance', 'fd order', 'डीए', 'एरियर'],
-  },
-  {
-    id: 'da-58-60',
-    slug: 'da-arrear-calculator-58-to-60',
-    sectionId: 'arrear',
-    topRank: 2,
-    format: 'CALC',
-    engine: 'da-arrear',
-    preset: 'da-58-60',
-    title: { en: 'DA Arrear Calculator 58 to 60%', hi: 'डीए एरियर कैलकुलेटर 58% से 60%' },
-    description: {
-      en: '2% DA arrear monthly breakup with GPF-2004 / GPF-SAB credit & cash payable calculation.',
-      hi: '2% डीए एरियर का मासिक विवरण एवं GPF-2004 / GPF-SAB अंतरण व नकद भुगतान गणना।',
-    },
-    keywords: ['da', '58 to 60', '60%', 'arrear', 'gpf', 'डीए'],
+    keywords: ['da', '60 to 63', '58 to 60', '63%', 'arrear', 'custom da', 'dearness allowance', 'fd order', 'डीए', 'एरियर'],
   },
   {
     id: 'da-50-63-master',
     slug: 'da-arrear-sheet-50-to-63',
     sectionId: 'arrear',
-    topRank: 3,
+    topRank: 2,
     format: 'CALC',
     engine: 'da-arrear',
     preset: 'da-50-63',
-    title: { en: 'DA Arrear Calculation Sheet 50 to 63%', hi: 'मास्टर डीए एरियर गणना शीट (50% से 63%)' },
+    title: { en: 'Master DA Progression Sheet (50% to 63%)', hi: 'मास्टर डीए वृद्धि तालिका (50% से 63%)' },
     description: {
-      en: 'Master retroactive DA arrear progression table across 50%, 53%, 55%, 58%, 60% & 63% slabs.',
-      hi: '50%, 53%, 55%, 58%, 60% व 63% सभी स्लैब्स की मास्टर पूर्वव्यापी डीए एरियर तालिका।',
+      en: 'Complete retroactive DA arrear progression schedule across 50%, 53%, 55%, 58%, 60% & 63% slabs in one table.',
+      hi: '50%, 53%, 55%, 58%, 60% व 63% सभी स्लैब्स की एकीकृत पूर्वव्यापी डीए एरियर प्रगति तालिका।',
     },
-    keywords: ['master da', '50 to 63', 'retro', 'progression', 'sheet', 'डीए'],
+    keywords: ['master da', '50 to 63', 'retro', 'progression', 'sheet', 'डीए तालिका'],
   },
   {
     id: 'school-arrear-order-1',
@@ -253,82 +217,27 @@ export const SUITE_TOOLS: SuiteToolItem[] = [
     format: 'ORDER',
     engine: 'da-arrear',
     preset: 'order-format-1',
-    title: { en: 'School Salary Arrear Order (Format 1)', hi: 'विद्यालय वेतन एरियर स्वीकृति आदेश (प्रारूप-1)' },
+    title: { en: 'School Salary Arrear Sanction Order (RSR)', hi: 'विद्यालय वेतन एरियर स्वीकृति आदेश (RSR)' },
     description: {
-      en: 'Draft official DDO/PEEO sanction order for school salary arrears under Rajasthan Service Rules (RSR).',
+      en: 'Draft official DDO/PEEO sanction order & treasury copy for school salary arrears under Rajasthan Service Rules.',
       hi: 'राजस्थान सेवा नियम (RSR) के अंतर्गत विद्यालय वेतन एरियर का आधिकारिक डीडीओ/पीईईओ स्वीकृति आदेश।',
     },
-    keywords: ['arrear order', 'format 1', 'rsr', 'ddo', 'sanction', 'वेतन एरियर आदेश'],
-  },
-  {
-    id: 'school-arrear-order-2',
-    slug: 'school-salary-arrear-order-format-2',
-    sectionId: 'arrear',
-    format: 'ORDER',
-    engine: 'da-arrear',
-    preset: 'order-format-2',
-    title: { en: 'School Salary Arrear Order (Format 2)', hi: 'विद्यालय वेतन एरियर कार्यालय आदेश (प्रारूप-2)' },
-    description: {
-      en: 'Ready-to-print tabular school salary arrear sanction order with endorsement & treasury bill copy.',
-      hi: 'पृष्ठांकन व कोषागार बिल प्रति सहित प्रिंट-तैयार सारणीबद्ध विद्यालय वेतन एरियर आदेश।',
-    },
-    keywords: ['arrear order', 'format 2', 'tabular', 'treasury', 'bill', 'वेतन एरियर'],
-  },
-  {
-    id: 'salary-arrear-multimonth',
-    slug: 'salary-arrear-calculator-multi-month',
-    sectionId: 'arrear',
-    format: 'CALC',
-    engine: 'da-arrear',
-    preset: 'multi-month',
-    title: { en: 'Salary Arrear Calculator (Multi-Month)', hi: 'बहु-मासिक वेतन एरियर कैलकुलेटर' },
-    description: {
-      en: 'Month-by-month Due vs Drawn Basic Pay, DA, HRA, deductions (GPF/SI/RGHS) & net difference statement.',
-      hi: 'माह-वार देय बनाम आहरित मूल वेतन, डीए, एचआरए, कटौतियाँ व शुद्ध एरियर अंतर विवरण।',
-    },
-    keywords: ['multi month', 'due drawn', 'salary arrear', 'hra', 'deductions', 'देय आहरित'],
-  },
-  {
-    id: 'general-da-arrear',
-    slug: 'general-da-arrear-calculator',
-    sectionId: 'arrear',
-    format: 'CALC',
-    engine: 'da-arrear',
-    preset: 'general-da',
-    title: { en: 'General DA Arrear Calculator', hi: 'सामान्य डीए एरियर कैलकुलेटर (कस्टम दर)' },
-    description: {
-      en: 'Custom start/end DA % and custom month count across any fiscal period with instant Excel & PDF export.',
-      hi: 'किसी भी वित्तीय अवधि हेतु मनचाही प्रारंभिक व संशोधित डीए दर पर त्वरित एरियर गणना।',
-    },
-    keywords: ['general da', 'custom da', 'arrear calculator', 'कस्टम डीए'],
-  },
-  {
-    id: 'surrender-arrear-pl',
-    slug: 'surrender-arrear-difference-15-day-pl',
-    sectionId: 'arrear',
-    format: 'CALC',
-    engine: 'da-arrear',
-    preset: 'pl-surrender-arrear',
-    title: { en: 'Surrender Arrear Difference (15-Day PL)', hi: '15-दिवसीय पीएल समर्पण एरियर अंतर कैलकुलेटर' },
-    description: {
-      en: 'Calculate 15-day Privilege Leave (PL) surrender encashment arrear difference due to retroactive DA hike.',
-      hi: 'पूर्वव्यापी डीए वृद्धि के कारण 15 दिन के उपार्जित अवकाश (PL) समर्पण का अंतर एरियर निकालें।',
-    },
-    keywords: ['surrender', '15 day pl', 'pl arrear', 'encashment', 'समर्पण एरियर'],
+    keywords: ['arrear order', 'rsr', 'ddo', 'sanction', 'treasury', 'वेतन एरियर आदेश'],
   },
   {
     id: 'ga55-income-tax',
     slug: 'ga-55-income-tax-calculation-form',
     sectionId: 'arrear',
+    topRank: 3,
     format: 'CALC',
     engine: 'da-arrear',
     preset: 'ga55-tax',
-    title: { en: 'GA-55 Income Tax Calculation Form', hi: 'GA-55 आयकर गणना प्रपत्र (FY 2026-27)' },
+    title: { en: 'GA-55 & Vetan Draw Income Tax Calculator (FY 2026-27)', hi: 'GA-55 / वेतन ड्रॉ आयकर गणना प्रपत्र (FY 2026-27)' },
     description: {
-      en: '12-month GA-55 salary sheet with 80C, 80D, standard deduction & New vs Old Tax Regime comparison.',
-      hi: '12-मासिक GA-55 वेतन विवरण, धारा 80C/80D, मानक कटौती एवं नई बनाम पुरानी कर व्यवस्था तुलना।',
+      en: '12-month GA-55 / Vetan Draw salary statement with 80C, 80D, standard deduction & New vs Old Tax Regime comparison.',
+      hi: '12-मासिक GA-55 व वेतन ड्रॉ विवरण, धारा 80C/80D, मानक कटौती एवं नई बनाम पुरानी कर व्यवस्था तुलना।',
     },
-    keywords: ['ga-55', 'ga55', 'income tax', '80c', '80d', 'new regime', 'आयकर गणना'],
+    keywords: ['ga-55', 'ga55', 'vetan draw', 'income tax', '80c', '80d', 'new regime', 'आयकर गणना', 'वेतन ड्रॉ'],
   },
 
   // ================= SECTION 02: Pay Fixation & MACP (2) =================
@@ -340,12 +249,12 @@ export const SUITE_TOOLS: SuiteToolItem[] = [
     format: 'CALC',
     engine: 'fixation-orders',
     preset: 'probation-fixation',
-    title: { en: 'Pay Fixation & Confirmation Fitting (Probation Trainee)', hi: 'परिवीक्षा स्थायीकरण व वेतन स्थिरीकरण (Probation)' },
+    title: { en: 'Probation Confirmation Date & Cell-1 Calculator', hi: 'परिवीक्षा स्थायीकरण तिथि व सेल-1 कैलकुलेटर' },
     description: {
-      en: '2-year Probation Trainee confirmation placement at Cell-1 of Level L-1 to L-24 with printable fitting order.',
-      hi: '2 वर्ष परिवीक्षा पूर्ण होने पर पे-लेवल (L-1 से L-24) के सेल-1 पर स्थिरीकरण व स्थायीकरण आदेश।',
+      en: 'Compute 2-year Probation confirmation date (+ EOL >30 days impact), Cell-1 pay jump & fitting summary across L-1 to L-24.',
+      hi: '2-वर्ष परिवीक्षा स्थायीकरण तिथि (30 दिन से अधिक EOL प्रभाव सहित) व पे-लेवल सेल-1 वेतन वृद्धि गणना।',
     },
-    keywords: ['probation', 'confirmation', 'cell 1', 'fixation', 'परिवीक्षा', 'स्थिरीकरण'],
+    keywords: ['probation', 'confirmation', 'cell 1', 'eol', 'fixation', 'परिवीक्षा', 'स्थायीकरण'],
   },
   {
     id: 'macp-9-18-27',
@@ -363,64 +272,16 @@ export const SUITE_TOOLS: SuiteToolItem[] = [
     keywords: ['macp', 'acp', '9 18 27', '10 20 30', 'pay fixation', 'upgradation', 'चयनित वेतनमान'],
   },
 
-  // ================= SECTION 03: Annual Increment & Service Orders (1) =================
-  {
-    id: 'annual-increment-1-july',
-    slug: 'annual-increment-order-generator-1st-july',
-    sectionId: 'increment',
-    topRank: 1,
-    format: 'ORDER',
-    engine: 'existing-workspace',
-    preset: 'increment',
-    existingWorkspaceId: 'increment',
-    title: { en: 'Annual Increment Order Generator (1st July)', hi: 'वार्षिक वेतन वृद्धि आदेश जनरेटर (1 जुलाई)' },
-    description: {
-      en: '3% vertical Pay Matrix annual increment office order for staff with ≥6 months qualifying service.',
-      hi: 'न्यूनतम 6 माह सेवा पूर्ण करने वाले कार्मिकों का 1 जुलाई 3% वार्षिक वेतन वृद्धि कार्यालय आदेश।',
-    },
-    keywords: ['increment', '1st july', '3%', 'annual increment', 'order', 'वार्षिक वेतन वृद्धि'],
-  },
-
-  // ================= SECTION 04: Government Office Orders & Circulars (3) =================
-  {
-    id: 'hra-sanction-order',
-    slug: 'hra-sanction-office-order-generator',
-    sectionId: 'orders',
-    topRank: 1,
-    format: 'ORDER',
-    engine: 'fixation-orders',
-    preset: 'hra-order',
-    title: { en: 'HRA Sanction Office Order Generator', hi: 'HRA स्वीकृति कार्यालय आदेश जनरेटर' },
-    description: {
-      en: 'Generate official HRA sanction orders for Y-category (20%) & Z-category (10%) city classification updates.',
-      hi: 'Y-श्रेणी (20%) एवं Z-श्रेणी (10%) शहर वर्गीकरण के अनुसार मकान किराया भत्ता स्वीकृति आदेश।',
-    },
-    keywords: ['hra', 'sanction order', 'y city', 'z city', '20%', '10%', 'मकान किराया भत्ता'],
-  },
-  {
-    id: 'pl-surrender-order',
-    slug: 'pl-surrender-sanction-office-order',
-    sectionId: 'orders',
-    topRank: 2,
-    format: 'ORDER',
-    engine: 'fixation-orders',
-    preset: 'pl-order',
-    title: { en: '15-Day PL Surrender Sanction Office Order', hi: '15-दिवसीय पीएल समर्पण स्वीकृति आदेश' },
-    description: {
-      en: 'Annual 15-day Privilege Leave (PL) surrender encashment office order with Basic + DA calculation.',
-      hi: 'वार्षिक 15 दिवस उपार्जित अवकाश (PL) समर्पण एवं नकद भुगतान स्वीकृति कार्यालय आदेश।',
-    },
-    keywords: ['pl surrender', '15 day', 'encashment', 'privilege leave', 'office order', 'पीएल समर्पण'],
-  },
+  // ================= SECTION 03: Retirement & Relieving Orders (1) =================
   {
     id: 'superannuation-relieving-order',
     slug: 'superannuation-retirement-relieving-order',
     sectionId: 'orders',
-    topRank: 3,
+    topRank: 1,
     format: 'ORDER',
     engine: 'fixation-orders',
     preset: 'retirement-order',
-    title: { en: 'Superannuation, Retirement & Relieving Order', hi: 'अधिवार्षिकी सेवानिवृत्ति एवं कार्यमुक्ति आदेश' },
+    title: { en: 'Superannuation Retirement & Relieving Order', hi: 'अधिवार्षिकी सेवानिवृत्ति एवं कार्यमुक्ति आदेश' },
     description: {
       en: 'Official 60-year retirement & relieving office order with service history, charge handover & no-dues clauses.',
       hi: 'सेवा विवरण, चार्ज हस्तांतरण एवं अदेय (No-Dues) प्रमाण-पत्र सहित सेवानिवृत्ति कार्यमुक्ति आदेश।',
@@ -428,7 +289,7 @@ export const SUITE_TOOLS: SuiteToolItem[] = [
     keywords: ['retirement', 'superannuation', 'relieving order', 'no dues', 'सेवानिवृत्ति', 'कार्यमुक्ति'],
   },
 
-  // ================= SECTION 05: Excel Sheets, PDFs & Word Documents (10) =================
+  // ================= SECTION 04: Excel Workbooks, Checklists & Word Packs (9) =================
   {
     id: 'xlsx-da-60-63',
     slug: 'excel-da-arrear-60-to-63-xlsx',
@@ -437,7 +298,7 @@ export const SUITE_TOOLS: SuiteToolItem[] = [
     format: 'XLSX',
     engine: 'docs-generator',
     preset: 'xlsx-da-60-63',
-    title: { en: 'DA Arrear Calculation Excel Sheet (60% to 63%) [.XLSX]', hi: 'डीए एरियर गणना एक्सेल शीट (60% से 63%) [.XLSX]' },
+    title: { en: 'DA Arrear Bulk Excel Workbook (60%→63%) [.XLSX]', hi: 'डीए एरियर सामूहिक एक्सेल वर्कबुक (60%→63%) [.XLSX]' },
     description: {
       en: 'Auto-formulated working .XLSX workbook for 60%→63% DA arrear bills across multiple staff members.',
       hi: 'स्टाफ़ के 60% से 63% डीए एरियर बिल हेतु फ़ॉर्मूला-युक्त .XLSX एक्सेल वर्कबुक डाउनलोड करें।',
@@ -452,7 +313,7 @@ export const SUITE_TOOLS: SuiteToolItem[] = [
     format: 'XLSX',
     engine: 'docs-generator',
     preset: 'xlsx-ga55-tax',
-    title: { en: 'GA-55 & Income Tax Master Excel Workbook FY 2026-27 [.XLSX]', hi: 'GA-55 व आयकर मास्टर एक्सेल वर्कबुक FY 2026-27 [.XLSX]' },
+    title: { en: 'GA-55 & Income Tax Master Workbook FY 2026-27 [.XLSX]', hi: 'GA-55 व आयकर मास्टर एक्सेल वर्कबुक FY 2026-27 [.XLSX]' },
     description: {
       en: 'Complete 12-month GA-55 + New/Old Regime Income Tax computation workbook generated directly in browser.',
       hi: '12-मासिक GA-55 व नई/पुरानी आयकर गणना मास्टर .XLSX वर्कबुक तुरंत डाउनलोड करें।',
@@ -467,7 +328,7 @@ export const SUITE_TOOLS: SuiteToolItem[] = [
     format: 'XLSX',
     engine: 'docs-generator',
     preset: 'xlsx-macp-fixation',
-    title: { en: 'MACP (9/18/27 Yrs) & Pay Fixation Automated Excel Sheet [.XLSX]', hi: 'MACP (9/18/27 वर्ष) व वेतन स्थिरीकरण एक्सेल शीट [.XLSX]' },
+    title: { en: 'MACP (9/18/27) & Pay Matrix Excel Workbook [.XLSX]', hi: 'MACP (9/18/27) व पे-मैट्रिक्स एक्सेल शीट [.XLSX]' },
     description: {
       en: 'Downloadable .XLSX sheet with L-1 to L-24 Pay Matrix reference, probation fitting & MACP stage tables.',
       hi: 'L-1 से L-24 पे-मैट्रिक्स, परिवीक्षा फ़िटिंग व MACP गणना सहित स्वचालित .XLSX शीट।',
@@ -481,26 +342,12 @@ export const SUITE_TOOLS: SuiteToolItem[] = [
     format: 'XLSX',
     engine: 'docs-generator',
     preset: 'xlsx-multimonth-surrender',
-    title: { en: 'Multi-Month Salary & Surrender Arrear Excel Sheet [.XLSX]', hi: 'बहु-मासिक वेतन व समर्पण एरियर एक्सेल शीट [.XLSX]' },
+    title: { en: 'Multi-Month Salary & Surrender Arrear Sheet [.XLSX]', hi: 'बहु-मासिक वेतन व समर्पण एरियर एक्सेल शीट [.XLSX]' },
     description: {
       en: 'Due/Drawn multi-month salary difference and 15-day PL surrender arrear Excel sheet generator.',
       hi: 'देय-आहरित बहु-मासिक वेतन अंतर एवं 15-दिवसीय पीएल समर्पण एरियर .XLSX शीट।',
     },
     keywords: ['excel', 'xlsx', 'salary arrear', 'surrender', 'due drawn'],
-  },
-  {
-    id: 'pdf-pay-matrix-l1-l24',
-    slug: 'pdf-rajasthan-7th-cpc-pay-matrix-l1-l24',
-    sectionId: 'documents',
-    format: 'PDF',
-    engine: 'docs-generator',
-    preset: 'pdf-pay-matrix',
-    title: { en: 'Rajasthan 7th CPC Official Pay Matrix Table (L-1 to L-24) [.PDF]', hi: 'राजस्थान 7वां वेतन आयोग आधिकारिक पे-मैट्रिक्स (L-1 से L-24) [.PDF]' },
-    description: {
-      en: 'Printable A4 landscape Pay Matrix compendium covering all 24 Rajasthan Pay Levels with Grade Pay & probation pay.',
-      hi: 'सभी 24 पे-लेवल, ग्रेड-पे एवं परिवीक्षा वेतन सहित प्रिंट योग्य A4 पे-मैट्रिक्स PDF।',
-    },
-    keywords: ['pdf', 'pay matrix', 'l1 to l24', '7th cpc', 'पे-मैट्रिक्स'],
   },
   {
     id: 'pdf-macp-checklist',
@@ -509,10 +356,10 @@ export const SUITE_TOOLS: SuiteToolItem[] = [
     format: 'PDF',
     engine: 'docs-generator',
     preset: 'pdf-macp-checklist',
-    title: { en: 'MACP / ACP Application & DDO Verification Check-List [.PDF]', hi: 'MACP / ACP आवेदन एवं डीडीओ सत्यापन चेक-लिस्ट [.PDF]' },
+    title: { en: 'MACP / ACP DDO Verification Check-List [.PDF]', hi: 'MACP / ACP डीडीओ सत्यापन चेक-लिस्ट [.PDF]' },
     description: {
-      en: 'Official 14-point DDO / PEEO document checklist & employee application proforma for 9/18/27 year ACP/MACP.',
-      hi: '9/18/27 वर्षीय ACP/MACP हेतु 14-बिंदु डीडीओ/पीईईओ सत्यापन चेक-लिस्ट व आवेदन प्रपत्र PDF।',
+      en: 'Official 9-point DDO / PEEO document checklist & employee application proforma for 9/18/27 year ACP/MACP.',
+      hi: '9/18/27 वर्षीय ACP/MACP हेतु डीडीओ/पीईईओ सत्यापन चेक-लिस्ट व आवेदन प्रपत्र PDF।',
     },
     keywords: ['pdf', 'macp', 'acp', 'checklist', 'ddo', 'प्रपत्र'],
   },
@@ -523,7 +370,7 @@ export const SUITE_TOOLS: SuiteToolItem[] = [
     format: 'PDF',
     engine: 'docs-generator',
     preset: 'pdf-statutory-slabs',
-    title: { en: 'RGHS, GPF, SI & GPA Statutory Deduction Slabs Compendium [.PDF]', hi: 'RGHS, GPF, SI व GPA वैधानिक कटौती स्लैब संग्रह [.PDF]' },
+    title: { en: 'RGHS, GPF, SI & GPA Office Wall Chart [.PDF]', hi: 'RGHS, GPF, SI व GPA कार्यालय चार्ट [.PDF]' },
     description: {
       en: 'Single-page office wall chart PDF of current Rajasthan RGHS, GPF, SI & GIS/GPA deduction slabs.',
       hi: 'राजस्थान कर्मचारियों की RGHS, GPF, SI व GIS/GPA वर्तमान कटौती दरों का कार्यालय चार्ट PDF।',
@@ -537,7 +384,7 @@ export const SUITE_TOOLS: SuiteToolItem[] = [
     format: 'DOCX',
     engine: 'docs-generator',
     preset: 'docx-probation-proposal',
-    title: { en: 'Probation Confirmation & Pay Fixation Proposal Format [.DOCX]', hi: 'परिवीक्षा स्थायीकरण व वेतन स्थिरीकरण प्रस्ताव प्रारूप [.DOCX]' },
+    title: { en: 'Probation Confirmation Proposal Template [.DOCX]', hi: 'परिवीक्षा स्थायीकरण प्रस्ताव वर्ड प्रारूप [.DOCX]' },
     description: {
       en: 'Editable Word document template for 2-year probation confirmation proposal, satisfactory service certificate & Cell-1 fixation.',
       hi: '2-वर्ष परिवीक्षा संतोषजनक सेवा प्रमाण-पत्र एवं सेल-1 स्थिरीकरण प्रस्ताव का संपादन योग्य Word प्रारूप।',
@@ -551,7 +398,7 @@ export const SUITE_TOOLS: SuiteToolItem[] = [
     format: 'DOCX',
     engine: 'docs-generator',
     preset: 'docx-ddo-orders',
-    title: { en: 'DDO Sanction, Increment & Relieving Office Order Templates [.DOCX]', hi: 'डीडीओ स्वीकृति, वेतन वृद्धि व कार्यमुक्ति आदेश टेम्पलेट [.DOCX]' },
+    title: { en: 'DDO Office Orders Editable Word Pack [.DOCX]', hi: 'डीडीओ कार्यालय आदेश वर्ड टेम्पलेट पैक [.DOCX]' },
     description: {
       en: 'Ready-to-edit Word bundle containing HRA sanction, 1st July increment, PL surrender & relieving office orders.',
       hi: 'HRA, 1 जुलाई वेतन वृद्धि, पीएल समर्पण व कार्यमुक्ति आदेशों का संपादन योग्य Word पैक।',
@@ -565,7 +412,7 @@ export const SUITE_TOOLS: SuiteToolItem[] = [
     format: 'DOCX',
     engine: 'docs-generator',
     preset: 'docx-leave-noc',
-    title: { en: 'Employee Leave Application, Option Form & NOC Formats [.DOCX]', hi: 'कार्मिक अवकाश प्रार्थना-पत्र, विकल्प प्रपत्र व NOC प्रारूप [.DOCX]' },
+    title: { en: 'Employee Leave, Option & NOC Word Pack [.DOCX]', hi: 'कार्मिक अवकाश, विकल्प व NOC वर्ड पैक [.DOCX]' },
     description: {
       en: 'Editable Word templates for CL/PL/CCL leave, pay fixation option form, and passport/exam/higher study NOC.',
       hi: 'CL/PL/CCL अवकाश, वेतन स्थिरीकरण विकल्प प्रपत्र एवं परीक्षा/उच्च अध्ययन NOC के Word प्रारूप।',
@@ -573,135 +420,46 @@ export const SUITE_TOOLS: SuiteToolItem[] = [
     keywords: ['docx', 'word', 'leave', 'option form', 'noc', 'प्रार्थना-पत्र'],
   },
 
-  // ================= SECTION 06: Sansthapan & Deductions (6) =================
-  {
-    id: 'slab-rghs',
-    slug: 'rghs-subscription-slabs-rajasthan',
-    sectionId: 'deductions',
-    topRank: 1,
-    format: 'SLAB',
-    engine: 'slabs-salary',
-    preset: 'slab-rghs',
-    title: { en: 'RGHS Subscription Slabs', hi: 'RGHS मासिक अंशदान स्लैब' },
-    description: {
-      en: 'Official monthly RGHS deduction slabs (₹220, ₹330, ₹440, ₹875) by Basic Pay with instant lookup.',
-      hi: 'मूल वेतन के अनुसार आधिकारिक RGHS मासिक कटौती स्लैब (₹220, ₹330, ₹440, ₹875)।',
-    },
-    keywords: ['rghs', 'slab', '220', '330', '440', '875', 'आरजीएचएस'],
-  },
-  {
-    id: 'slab-gpf',
-    slug: 'gpf-deduction-slabs-rajasthan',
-    sectionId: 'deductions',
-    topRank: 2,
-    format: 'SLAB',
-    engine: 'slabs-salary',
-    preset: 'slab-gpf',
-    title: { en: 'GPF Deduction Slabs', hi: 'GPF (सामान्य प्रावधायी निधि) कटौती स्लैब' },
-    description: {
-      en: 'Minimum mandatory GPF / GPF-2004 monthly deduction slabs starting from ₹1,450 up to ₹4,800+.',
-      hi: '₹1,450 से प्रारंभ होकर ₹4,800+ तक की न्यूनतम अनिवार्य GPF / GPF-2004 मासिक कटौती तालिका।',
-    },
-    keywords: ['gpf', 'gpf-2004', 'deduction', 'slab', '1450', 'जीपीएफ'],
-  },
-  {
-    id: 'slab-gpf-probation',
-    slug: 'gpf-probation-trainee-rules',
-    sectionId: 'deductions',
-    topRank: 3,
-    format: 'SLAB',
-    engine: 'slabs-salary',
-    preset: 'slab-gpf-probation',
-    title: { en: 'GPF Probation / Trainee Rules', hi: 'परिवीक्षाधीन कार्मिक GPF कटौती नियम' },
-    description: {
-      en: 'OPS GPF-SAB deduction slabs and rules applicable during 2-year probation trainee fixed remuneration.',
-      hi: '2-वर्ष परिवीक्षा काल में नियत पारिश्रमिक पर लागू OPS GPF-SAB कटौती स्लैब व नियम।',
-    },
-    keywords: ['gpf probation', 'trainee', 'gpf-sab', 'ops', 'परिवीक्षा जीपीएफ'],
-  },
-  {
-    id: 'slab-si',
-    slug: 'state-insurance-si-premium-slabs',
-    sectionId: 'deductions',
-    format: 'SLAB',
-    engine: 'slabs-salary',
-    preset: 'slab-si',
-    title: { en: 'State Insurance (SI) Premium Slabs', hi: 'राज्य बीमा (SI) मासिक प्रीमियम स्लैब' },
-    description: {
-      en: '₹800, ₹1,200, ₹2,200, ₹3,000 & ₹5,000 standard SI slabs plus March 2-stage enhancement up to ₹7,000.',
-      hi: '₹800 से ₹5,000 मानक राज्य बीमा स्लैब एवं मार्च माह में ₹7,000 तक की अतिरिक्त बढ़ोतरी विकल्प।',
-    },
-    keywords: ['si', 'state insurance', 'sipf', 'march', '7000', 'राज्य बीमा'],
-  },
-  {
-    id: 'slab-gis-gpa',
-    slug: 'gis-gpa-accident-insurance-table',
-    sectionId: 'deductions',
-    format: 'SLAB',
-    engine: 'slabs-salary',
-    preset: 'slab-gpa',
-    title: { en: 'GIS / GPA Accident Insurance Table', hi: 'GIS / GPA सामूहिक दुर्घटना बीमा तालिका' },
-    description: {
-      en: 'Annual April GPA deduction options (₹350 / ₹700 / ₹1,400 / ₹2,100) and ₹5L–₹30L accidental insurance cover.',
-      hi: 'अप्रैल वेतन से वार्षिक GPA कटौती विकल्प (₹350 / ₹700 / ₹1400 / ₹2100) एवं ₹5–30 लाख बीमा कवर।',
-    },
-    keywords: ['gis', 'gpa', 'accident insurance', 'april', '350', '700', '1400', '2100', 'दुर्घटना बीमा'],
-  },
+  // ================= SECTION 05: Pay Matrix & Statutory Reference (4) =================
   {
     id: 'pay-matrix-l1-l24',
     slug: '7th-cpc-pay-matrix-table-l1-to-l24',
     sectionId: 'deductions',
+    topRank: 1,
     format: 'SLAB',
     engine: 'slabs-salary',
     preset: 'pay-matrix-full',
-    title: { en: '7th CPC Pay Matrix Table (L-1 to L-24)', hi: '7वां वेतन आयोग पे-मैट्रिक्स तालिका (L-1 से L-24)' },
+    title: { en: '7th CPC Pay Matrix Table (L-1 to L-24)', hi: '7वां वेतन आयोग पे-मैट्रिक्स (L-1 से L-24)' },
     description: {
-      en: 'Interactive searchable Rajasthan 7th CPC Pay Matrix for all 24 Pay Levels (L-1 to L-24) with 40 vertical cells.',
-      hi: 'राजस्थान 7वें वेतन आयोग के सभी 24 पे-लेवल (L-1 से L-24) व 40 सेल्स की इंटरैक्टिव तालिका।',
+      en: 'Interactive searchable Rajasthan 7th CPC Pay Matrix for all 24 Pay Levels (L-1 to L-24) with printable PDF export.',
+      hi: 'राजस्थान 7वें वेतन आयोग के सभी 24 पे-लेवल (L-1 से L-24) की खोज-योग्य तालिका व PDF।',
     },
     keywords: ['pay matrix', 'l1', 'l24', '7th cpc', 'cells', 'grade pay', 'पे-मैट्रिक्स'],
   },
-
-  // ================= SECTION 07: Salary & Pay Reference (6) =================
   {
-    id: 'live-salary-calc',
-    slug: 'rajasthan-govt-employee-salary-calculator',
-    sectionId: 'salary-ref',
-    topRank: 1,
-    format: 'CALC',
-    engine: 'slabs-salary',
-    preset: 'live-salary',
-    title: { en: 'Rajasthan Govt Employee Salary Calculator', hi: 'राजस्थान राजकीय कर्मचारी वेतन कैलकुलेटर' },
-    description: {
-      en: 'Instant Gross & Net In-Hand Salary with DA 60%/63%, HRA 20%/10% (or 18%/9%), auto RGHS, GPF & SI slabs.',
-      hi: 'DA 60%/63%, HRA 20%/10%, स्वतः RGHS, GPF व SI कटौती सहित सकल एवं शुद्ध वेतन गणना।',
-    },
-    keywords: ['salary calculator', 'net salary', '63% da', 'hra', 'in hand', 'वेतन कैलकुलेटर'],
-  },
-  {
-    id: 'eighth-cpc-suite-calc',
-    slug: '8th-pay-commission-salary-pension-calculator',
-    sectionId: 'salary-ref',
+    id: 'slabs-deductions-summary',
+    slug: 'slabs-deductions-summary-guide',
+    sectionId: 'deductions',
     topRank: 2,
-    format: 'CALC',
+    format: 'SLAB',
     engine: 'slabs-salary',
-    preset: 'eighth-cpc-quick',
-    title: { en: '8th Pay Commission Calculator', hi: '8वां वेतन आयोग वेतन व पेंशन कैलकुलेटर' },
+    preset: 'slabs-summary',
+    title: { en: 'RGHS, GPF, SI & GPA Statutory Slabs Lookup', hi: 'RGHS, GPF, SI व GPA कटौती स्लैब जाँच' },
     description: {
-      en: 'Projected 8th CPC Basic Pay, Net Salary & 50% OPS Pension estimator across 1.92x to 2.86x fitment factors.',
-      hi: '1.92x से 2.86x फ़िटमेंट फ़ैक्टर पर संभावित 8वां वेतन आयोग मूल वेतन व 50% पेंशन अनुमान।',
+      en: 'Unified interactive lookup for Rajasthan RGHS, GPF / GPF-SAB (Probation), State Insurance (SI) & April GIS/GPA slabs.',
+      hi: 'किसी भी मूल वेतन हेतु RGHS, GPF/परिवीक्षा GPF-SAB, राज्य बीमा (SI) व अप्रैल GPA स्लैब की एकीकृत जाँच।',
     },
-    keywords: ['8th pay', '8th cpc', 'fitment factor', '1.92', '2.86', 'pension', '8वां वेतन आयोग'],
+    keywords: ['rghs', 'gpf', 'gpf-2004', 'gpf probation', 'si', 'state insurance', 'gis', 'gpa', 'slabs', 'deductions', 'कटौती स्लैब'],
   },
   {
     id: 'departments-posts-dir',
     slug: 'rajasthan-departments-posts-pay-level-directory',
-    sectionId: 'salary-ref',
+    sectionId: 'deductions',
     topRank: 3,
     format: 'PORTAL',
     engine: 'slabs-salary',
     preset: 'departments-directory',
-    title: { en: 'Departments & Posts Directory', hi: 'राजस्थान विभाग एवं पद पे-लेवल निर्देशिका' },
+    title: { en: 'Rajasthan Departments & Posts Pay Directory', hi: 'राजस्थान विभाग एवं पद पे-लेवल निर्देशिका' },
     description: {
       en: 'Searchable Rajasthan state departments, school/education cadres & designations mapped to Pay Levels L-1 to L-24.',
       hi: 'राजस्थान के प्रमुख विभागों, शिक्षा संवर्ग व पदों का पे-लेवल (L-1 से L-24) व ग्रेड-पे विवरण।',
@@ -711,47 +469,19 @@ export const SUITE_TOOLS: SuiteToolItem[] = [
   {
     id: 'probation-fixed-remuneration',
     slug: 'fixed-remuneration-probation-trainee-l1-l24',
-    sectionId: 'salary-ref',
+    sectionId: 'deductions',
     format: 'SLAB',
     engine: 'slabs-salary',
     preset: 'probation-remuneration',
-    title: { en: 'Fixed Remuneration (Probation Trainee)', hi: 'नियत पारिश्रमिक तालिका (परिवीक्षाधीन कार्मिक)' },
+    title: { en: 'Probation Trainee Fixed Remuneration Chart', hi: 'परिवीक्षाधीन कार्मिक नियत पारिश्रमिक तालिका' },
     description: {
-      en: 'Complete 2-year probation trainee fixed monthly pay, GPF/RGHS net in-hand chart across L-1 to L-24.',
-      hi: 'L-1 से L-24 तक 2-वर्ष परिवीक्षा काल का नियत पारिश्रमिक एवं GPF/RGHS पश्चात शुद्ध वेतन चार्ट।',
+      en: 'Complete 2-year probation trainee fixed monthly pay, GPF-SAB/RGHS deductions & net in-hand chart across L-1 to L-24.',
+      hi: 'L-1 से L-24 तक 2-वर्ष परिवीक्षा काल का नियत पारिश्रमिक एवं GPF-SAB/RGHS पश्चात शुद्ध वेतन चार्ट।',
     },
-    keywords: ['probation', 'fixed pay', 'remuneration', '2 year', 'नियत पारिश्रमिक'],
-  },
-  {
-    id: 'slabs-deductions-summary',
-    slug: 'slabs-deductions-summary-guide',
-    sectionId: 'salary-ref',
-    format: 'GUIDE',
-    engine: 'slabs-salary',
-    preset: 'slabs-summary',
-    title: { en: 'Slabs & Deductions Summary Guide', hi: 'समस्त कटौती स्लैब त्वरित संदर्भ गाइड' },
-    description: {
-      en: 'Side-by-side interactive lookup of RGHS, GPF, SI, GIS/GPA & HRA rates for any selected Basic Pay.',
-      hi: 'किसी भी मूल वेतन हेतु RGHS, GPF, SI, GPA व HRA की एकीकृत त्वरित जाँच तालिका।',
-    },
-    keywords: ['summary guide', 'deductions', 'all slabs', 'quick lookup'],
-  },
-  {
-    id: 'probation-gpf-guide',
-    slug: 'probation-trainee-gpf-contribution-guide',
-    sectionId: 'salary-ref',
-    format: 'GUIDE',
-    engine: 'slabs-salary',
-    preset: 'probation-gpf-guide',
-    title: { en: 'Probation Trainee GPF Contribution Guide', hi: 'परिवीक्षा कार्मिक GPF अंशदान एवं पासबुक गाइड' },
-    description: {
-      en: 'Rules for GPF-SAB deduction during probation, SIPF portal ledger check & post-confirmation regular GPF shift.',
-      hi: 'परिवीक्षा में GPF-SAB कटौती, SIPF पोर्टल लेज़र सत्यापन व स्थायीकरण बाद नियमित GPF नियम।',
-    },
-    keywords: ['probation gpf', 'sipf', 'gpf-sab', 'ops', 'जीपीएफ गाइड'],
+    keywords: ['probation', 'fixed pay', 'remuneration', '2 year', 'gpf-sab', 'नियत पारिश्रमिक'],
   },
 
-  // ================= SECTION 08: Salary Audit Tools (8) =================
+  // ================= SECTION 06: IFMS 3.0 & GA-55 Salary Audit (1) =================
   {
     id: 'audit-ga55',
     slug: 'salary-audit-ga-55',
@@ -760,155 +490,24 @@ export const SUITE_TOOLS: SuiteToolItem[] = [
     format: 'AUDIT',
     engine: 'audit',
     preset: 'audit-ga55',
-    title: { en: 'Salary Audit – GA-55', hi: 'वेतन ऑडिट – GA-55 वार्षिक जाँच' },
+    title: { en: 'IFMS 3.0 & GA-55 Complete Salary Audit Tool', hi: 'IFMS 3.0 व GA-55 संपूर्ण वेतन ऑडिट टूल' },
     description: {
-      en: 'Detect Basic, DA, HRA, RGHS, GPF, SI & GPA discrepancies in annual GA-55 salary records automatically.',
-      hi: 'वार्षिक GA-55 वेतन विवरण में मूल वेतन, DA, HRA, RGHS, GPF, SI व GPA त्रुटियों की स्वतः जाँच।',
+      en: 'Unified audit checker for GA-55, IFMS Innersheet & Payslip — verifies Basic, DA, HRA, RGHS, GPF, March SI & April GPA.',
+      hi: 'GA-55, IFMS 3.0 इनरशीट व पे-स्लिप में मूल वेतन, DA, HRA, RGHS, GPF, मार्च SI व अप्रैल GPA त्रुटियों की एकीकृत जाँच।',
     },
-    keywords: ['audit', 'ga-55', 'mismatch', 'salary audit', 'ऑडिट'],
-  },
-  {
-    id: 'audit-ifms-innersheet',
-    slug: 'ifms-innersheet-audit',
-    sectionId: 'audit',
-    topRank: 2,
-    format: 'AUDIT',
-    engine: 'audit',
-    preset: 'audit-innersheet',
-    title: { en: 'IFMS Innersheet Audit', hi: 'IFMS 3.0 इनरशीट वेतन बिल ऑडिट' },
-    description: {
-      en: 'DDO pre-submission audit for IFMS 3.0 monthly salary innersheet rows against Rajasthan statutory rules.',
-      hi: 'बिल लॉक करने से पूर्व IFMS 3.0 मासिक वेतन इनरशीट का वैधानिक नियमों से मिलान।',
-    },
-    keywords: ['ifms', 'innersheet', 'audit', 'ddo', 'bill verification', 'इनरशीट'],
-  },
-  {
-    id: 'audit-ifms-payslip',
-    slug: 'ifms-payslip-audit',
-    sectionId: 'audit',
-    topRank: 3,
-    format: 'AUDIT',
-    engine: 'audit',
-    preset: 'audit-payslip',
-    title: { en: 'IFMS Payslip Audit', hi: 'IFMS 3.0 व्यक्तिगत पे-स्लिप ऑडिट' },
-    description: {
-      en: 'Enter your monthly IFMS 3.0 payslip figures to flag any under/over payment in DA, HRA or deductions.',
-      hi: 'अपनी मासिक IFMS 3.0 पे-स्लिप प्रविष्ट कर DA, HRA व कटौतियों की विसंगति तुरंत पकड़ें।',
-    },
-    keywords: ['payslip', 'ifms', 'audit', 'salary check', 'पे-स्लिप'],
-  },
-  {
-    id: 'audit-rghs',
-    slug: 'rghs-subscription-audit',
-    sectionId: 'audit',
-    format: 'AUDIT',
-    engine: 'audit',
-    preset: 'audit-rghs',
-    title: { en: 'RGHS Subscription (Audit)', hi: 'RGHS अंशदान ऑडिट जाँच' },
-    description: {
-      en: 'Verify if actual monthly RGHS deduction matches statutory Basic Pay slab (₹220 / ₹330 / ₹440 / ₹875).',
-      hi: 'जांचें कि वास्तविक RGHS कटौती मूल वेतन स्लैब (₹220/₹330/₹440/₹875) के अनुरूप है या नहीं।',
-    },
-    keywords: ['rghs audit', 'subscription', '220', '330', '440', '875'],
-  },
-  {
-    id: 'audit-gpf',
-    slug: 'gpf-deduction-audit',
-    sectionId: 'audit',
-    format: 'AUDIT',
-    engine: 'audit',
-    preset: 'audit-gpf',
-    title: { en: 'GPF Deduction (Audit)', hi: 'GPF न्यूनतम कटौती ऑडिट जाँच' },
-    description: {
-      en: 'Check whether monthly GPF / GPF-2004 deduction satisfies minimum slab requirement for your Basic Pay.',
-      hi: 'मूल वेतन के अनुसार न्यूनतम अनिवार्य GPF / GPF-2004 कटौती का सत्यापन करें।',
-    },
-    keywords: ['gpf audit', 'minimum gpf', 'gpf-2004'],
-  },
-  {
-    id: 'audit-gpf-probation',
-    slug: 'gpf-probation-audit',
-    sectionId: 'audit',
-    format: 'AUDIT',
-    engine: 'audit',
-    preset: 'audit-gpf-probation',
-    title: { en: 'GPF Probation Audit', hi: 'परिवीक्षा GPF-SAB ऑडिट जाँच' },
-    description: {
-      en: 'Audit 2-year probation trainee GPF-SAB deduction against Level fixed remuneration.',
-      hi: '2-वर्ष परिवीक्षा काल में नियत पारिश्रमिक के विरुद्ध GPF-SAB कटौती का ऑडिट।',
-    },
-    keywords: ['gpf probation audit', 'trainee audit', 'gpf-sab'],
-  },
-  {
-    id: 'audit-si-march',
-    slug: 'si-premium-march-slab-audit',
-    sectionId: 'audit',
-    format: 'AUDIT',
-    engine: 'audit',
-    preset: 'audit-si',
-    title: { en: 'SI Premium (Audit)', hi: 'राज्य बीमा (SI) मार्च स्लैब ऑडिट' },
-    description: {
-      en: 'Audit State Insurance monthly deduction & verify mandatory March slab revision / further contract enhancement.',
-      hi: 'मार्च माह में अनिवार्य राज्य बीमा (SI) स्लैब संशोधन व अधिकतम बढ़ोतरी की जाँच करें।',
-    },
-    keywords: ['si audit', 'march slab', 'state insurance', 'sipf', 'मार्च स्लैब'],
-  },
-  {
-    id: 'audit-gis-gpa-april',
-    slug: 'gis-gpa-april-deduction-audit',
-    sectionId: 'audit',
-    format: 'AUDIT',
-    engine: 'audit',
-    preset: 'audit-gpa',
-    title: { en: 'GIS / GPA (Audit)', hi: 'GIS / GPA अप्रैल वार्षिक कटौती ऑडिट' },
-    description: {
-      en: 'Verify April salary annual GPA deduction (₹350 / ₹700 / ₹1,400 / ₹2,100) and proposal compliance.',
-      hi: 'अप्रैल वेतन बिल में वार्षिक GPA कटौती (₹350/₹700/₹1400/₹2100) व प्रपोज़ल मिलान जाँच।',
-    },
-    keywords: ['gpa audit', 'gis audit', 'april', '350', '700', '1400', '2100'],
+    keywords: ['audit', 'ga-55', 'ifms', 'innersheet', 'payslip', 'rghs audit', 'gpf audit', 'si audit', 'gpa audit', 'वेतन ऑडिट'],
   },
 
-  // ================= SECTION 09: School Utilities (5) =================
-  {
-    id: 'school-ga55-vetan',
-    slug: 'ga-55-to-vetan-draw-income-tax-form',
-    sectionId: 'school',
-    topRank: 1,
-    format: 'CALC',
-    engine: 'da-arrear',
-    preset: 'ga55-tax',
-    title: { en: 'GA-55 to Vetan Draw – आयकर गणना प्रपत्र', hi: 'GA-55 से वेतन ड्रॉ – आयकर गणना प्रपत्र' },
-    description: {
-      en: 'Convert monthly school Vetan Draw / GA-55 totals into printable FY 2026-27 Income Tax statement.',
-      hi: 'विद्यालय वेतन ड्रॉ व GA-55 से सीधे प्रिंट योग्य FY 2026-27 आयकर गणना प्रपत्र बनाएं।',
-    },
-    keywords: ['vetan draw', 'ga-55', 'income tax', 'school tax', 'वेतन ड्रॉ'],
-  },
-  {
-    id: 'school-seating-gen',
-    slug: 'school-exam-seating-arrangement-generator',
-    sectionId: 'school',
-    topRank: 2,
-    format: 'TOOL',
-    engine: 'existing-workspace',
-    preset: 'exam-board-seating',
-    existingWorkspaceId: 'exam-board-seating',
-    title: { en: 'Seating Arrangement Generator', hi: 'परीक्षा बैठक व्यवस्था जनरेटर' },
-    description: {
-      en: 'Exam roll number room-wise slips, zig-zag seating grid & printable room door notice charts.',
-      hi: 'रोल नंबर कक्ष-वार पर्चियां, ज़िग-ज़ैग बैठक चार्ट एवं परीक्षा कक्ष द्वार नोटिस PDF।',
-    },
-    keywords: ['seating arrangement', 'exam', 'roll number', 'room chart', 'बैठक व्यवस्था'],
-  },
+  // ================= SECTION 07: Advanced School Utilities (2) =================
   {
     id: 'school-sna-tracker',
     slug: 'sna-single-nodal-account-tracker',
     sectionId: 'school',
-    topRank: 3,
+    topRank: 1,
     format: 'TOOL',
     engine: 'school-tools',
     preset: 'sna-tracker',
-    title: { en: 'SNA (Single Nodal Account) Tracker', hi: 'SNA (सिंगल नोडल अकाउंट) समग्र शिक्षा ट्रैकर' },
+    title: { en: 'SNA (Samagra Shiksha) Grant & UC Tracker', hi: 'SNA (समग्र शिक्षा) ग्रांट व UC ट्रैकर' },
     description: {
       en: 'Track Samagra Shiksha composite school grants, component limits, PFMS/SNA vouchers & utilization balance.',
       hi: 'समग्र शिक्षा कंपोजिट ग्रांट, घटकवार सीमा, वाउचर व्यय एवं उपयोगिता प्रमाण-पत्र (UC) ट्रैकर।',
@@ -916,33 +515,19 @@ export const SUITE_TOOLS: SuiteToolItem[] = [
     keywords: ['sna', 'single nodal account', 'samagra shiksha', 'grant', 'pfms', 'समग्र शिक्षा'],
   },
   {
-    id: 'school-timetable-1',
-    slug: 'school-timetable-generator-shivira',
-    sectionId: 'school',
-    format: 'TOOL',
-    engine: 'existing-workspace',
-    preset: 'timetable',
-    existingWorkspaceId: 'timetable',
-    title: { en: 'School Timetable Generator', hi: 'विद्यालय समय-सारणी जनरेटर (शिविरा नियम)' },
-    description: {
-      en: 'Clash-free teacher-wise, class-wise & school-wise timetable under Rajasthan Shivira hard-subject-first rules.',
-      hi: 'राजस्थान शिविरा नियमों (कठिन विषय पहले, कक्षाध्यापक प्रथम कालांश) पर स्वचालित समय-सारणी।',
-    },
-    keywords: ['timetable', 'shivira', 'school schedule', 'समय-सारणी'],
-  },
-  {
     id: 'school-timetable-2-adv',
     slug: 'school-timetable-2-advanced-multi-faculty',
     sectionId: 'school',
+    topRank: 2,
     format: 'TOOL',
     engine: 'school-tools',
     preset: 'timetable-advanced',
-    title: { en: 'School Timetable 2 (Advanced)', hi: 'विद्यालय समय-सारणी 2 (उच्च माध्यमिक बहु-संकाय)' },
+    title: { en: 'Sr. Sec. Multi-Faculty Timetable (Arts/Sci/Com)', hi: 'उच्च माध्यमिक बहु-संकाय समय-सारणी (कला/विज्ञान/वाणिज्य)' },
     description: {
-      en: 'Multi-faculty Secondary & Senior Secondary (Arts, Science, Commerce + Labs) clash-free timetable builder.',
+      en: 'Multi-faculty Senior Secondary (Arts, Science, Commerce + Practical Labs) clash-free timetable builder.',
       hi: 'उच्च माध्यमिक विद्यालयों (कला, विज्ञान, वाणिज्य व प्रैक्टिकल लैब) हेतु उन्नत समय-सारणी मेकर।',
     },
-    keywords: ['timetable 2', 'advanced timetable', 'science arts commerce', 'senior secondary', 'बहु-संकाय'],
+    keywords: ['timetable 2', 'advanced timetable', 'science arts commerce', 'senior secondary', 'practical lab', 'बहु-संकाय'],
   },
 
   // ================= SECTION 10: Shivira Panchang (1) =================
@@ -1200,75 +785,42 @@ export const SUITE_TOOLS: SuiteToolItem[] = [
 export type UtilitySubdomainId = Exclude<SubdomainId, 'main'>;
 
 /**
- * Explicit utility-based distribution of all 67 Employee & School Suite tools
- * across ShalaSahayak's subdomain desks:
- * - peeo (8): PEEO / Principal orders, increments & timetables
- * - office (19): Office / DDO Excel/PDF/DOCX packs, Salary Audits & SNA
- * - teacher (23): Teacher DA/Salary Arrears, Fixation, MACP, Slabs & Leave
- * - exam (2): Exam Seating Arrangement & RAS Test Portal
- * - shivira (1): Shivira Panchang 2026–27 Calendar
- * - tools (3): Krutidev Converter, PDF Suite & Photo/Sign Resizer
- * - blogs (11): Scheme & Rule Guides (OPS/NPS/UPS, RSR, PMFBY, Tax, etc.)
+ * Strictly unique 1-to-1 subdomain desk ownership for every remaining unique Suite Tool.
+ * Note: Tools assigned to 'formats-hub' or 'calculators-hub' in toolDirectory.ts still carry
+ * a parent SubdomainId here solely for breadcrumb/navigation styling.
  */
 export const SUITE_TOOL_SUBDOMAIN_MAP: Record<string, UtilitySubdomainId> = {
-  // PEEO / Principal (8)
+  // PEEO / Principal (3)
   'school-arrear-order-1': 'peeo',
-  'school-arrear-order-2': 'peeo',
-  'annual-increment-1-july': 'peeo',
-  'hra-sanction-order': 'peeo',
-  'pl-surrender-order': 'peeo',
   'superannuation-relieving-order': 'peeo',
-  'school-timetable-1': 'peeo',
   'school-timetable-2-adv': 'peeo',
 
-  // Office / DDO / Accounts & Audits (19)
+  // Office / DDO / Accounts & Audits (3 + 9 document packs parented to office)
   'xlsx-da-60-63': 'office',
   'xlsx-ga55-tax': 'office',
   'xlsx-macp-fixation': 'office',
   'xlsx-multimonth-surrender': 'office',
-  'pdf-pay-matrix-l1-l24': 'office',
   'pdf-macp-checklist': 'office',
   'pdf-statutory-slabs': 'office',
   'docx-probation-confirmation': 'office',
   'docx-ddo-orders-pack': 'office',
   'docx-leave-option-noc': 'office',
   'audit-ga55': 'office',
-  'audit-ifms-innersheet': 'office',
-  'audit-ifms-payslip': 'office',
-  'audit-rghs': 'office',
-  'audit-gpf': 'office',
-  'audit-gpf-probation': 'office',
-  'audit-si-march': 'office',
-  'audit-gis-gpa-april': 'office',
+  'slabs-deductions-summary': 'office',
   'school-sna-tracker': 'office',
 
-  // Teacher / Salary / Fixation / MACP / Slabs (23)
+  // Teacher & Calculators (9)
   'da-60-63': 'teacher',
-  'da-58-60': 'teacher',
   'da-50-63-master': 'teacher',
-  'salary-arrear-multimonth': 'teacher',
-  'general-da-arrear': 'teacher',
-  'surrender-arrear-pl': 'teacher',
   'ga55-income-tax': 'teacher',
   'probation-confirmation-fitting': 'teacher',
   'macp-9-18-27': 'teacher',
-  'slab-rghs': 'teacher',
-  'slab-gpf': 'teacher',
-  'slab-gpf-probation': 'teacher',
-  'slab-si': 'teacher',
-  'slab-gis-gpa': 'teacher',
   'pay-matrix-l1-l24': 'teacher',
-  'live-salary-calc': 'teacher',
-  'eighth-cpc-suite-calc': 'teacher',
   'departments-posts-dir': 'teacher',
   'probation-fixed-remuneration': 'teacher',
-  'slabs-deductions-summary': 'teacher',
-  'probation-gpf-guide': 'teacher',
-  'school-ga55-vetan': 'teacher',
   'util-leave-ccl-calc': 'teacher',
 
-  // Exam (2)
-  'school-seating-gen': 'exam',
+  // Exam (1)
   'util-ras-portal': 'exam',
 
   // Shivira (1)
@@ -1291,6 +843,42 @@ export const SUITE_TOOL_SUBDOMAIN_MAP: Record<string, UtilitySubdomainId> = {
   'guide-rghs-opd-ipd': 'blogs',
   'guide-income-tax-2627': 'blogs',
   'guide-ifms-sd-compliance': 'blogs',
+};
+
+/**
+ * Legacy duplicate suite slugs removed during deduplication, mapped cleanly to their canonical unique tool route.
+ */
+export const LEGACY_SUITE_SLUG_REDIRECTS: Record<
+  string,
+  { kind: 'suite'; slug: string } | { kind: 'workspace'; id: WorkspaceToolId } | { kind: 'calculator'; id: 'salary' }
+> = {
+  'da-arrear-calculator-58-to-60': { kind: 'suite', slug: 'da-arrear-calculator-60-to-63' },
+  'general-da-arrear-calculator': { kind: 'suite', slug: 'da-arrear-calculator-60-to-63' },
+  'school-salary-arrear-order-format-2': { kind: 'suite', slug: 'school-salary-arrear-order-format-1' },
+  'salary-arrear-calculator-multi-month': { kind: 'workspace', id: 'fixation' },
+  'surrender-arrear-difference-15-day-pl': { kind: 'workspace', id: 'form-surrender-arrear' },
+  'ga-55-to-vetan-draw-income-tax-form': { kind: 'suite', slug: 'ga-55-income-tax-calculation-form' },
+  'annual-increment-order-generator-1st-july': { kind: 'workspace', id: 'increment' },
+  'hra-sanction-office-order-generator': { kind: 'workspace', id: 'form-hra-sanction' },
+  'pl-surrender-sanction-office-order': { kind: 'workspace', id: 'form-pl-surrender' },
+  'pdf-rajasthan-7th-cpc-pay-matrix-l1-l24': { kind: 'suite', slug: '7th-cpc-pay-matrix-table-l1-to-l24' },
+  'rajasthan-govt-employee-salary-calculator': { kind: 'calculator', id: 'salary' },
+  '8th-pay-commission-salary-pension-calculator': { kind: 'workspace', id: 'eighth-cpc' },
+  'school-exam-seating-arrangement-generator': { kind: 'workspace', id: 'exam-board-seating' },
+  'school-timetable-generator-shivira': { kind: 'workspace', id: 'timetable' },
+  'rghs-subscription-slabs-rajasthan': { kind: 'suite', slug: 'slabs-deductions-summary-guide' },
+  'gpf-deduction-slabs-rajasthan': { kind: 'suite', slug: 'slabs-deductions-summary-guide' },
+  'gpf-probation-trainee-rules': { kind: 'suite', slug: 'slabs-deductions-summary-guide' },
+  'state-insurance-si-premium-slabs': { kind: 'suite', slug: 'slabs-deductions-summary-guide' },
+  'gis-gpa-accident-insurance-table': { kind: 'suite', slug: 'slabs-deductions-summary-guide' },
+  'probation-trainee-gpf-contribution-guide': { kind: 'suite', slug: 'slabs-deductions-summary-guide' },
+  'ifms-innersheet-audit': { kind: 'suite', slug: 'salary-audit-ga-55' },
+  'ifms-payslip-audit': { kind: 'suite', slug: 'salary-audit-ga-55' },
+  'rghs-subscription-audit': { kind: 'suite', slug: 'salary-audit-ga-55' },
+  'gpf-deduction-audit': { kind: 'suite', slug: 'salary-audit-ga-55' },
+  'gpf-probation-audit': { kind: 'suite', slug: 'salary-audit-ga-55' },
+  'si-premium-march-slab-audit': { kind: 'suite', slug: 'salary-audit-ga-55' },
+  'gis-gpa-april-deduction-audit': { kind: 'suite', slug: 'salary-audit-ga-55' },
 };
 
 export function getSuiteToolSubdomain(tool: SuiteToolItem): UtilitySubdomainId {

@@ -24,6 +24,7 @@ import {
   type SuiteSectionId,
   type SuiteToolItem,
 } from '../data/employeeSuiteCatalog';
+import { useUserPrefs } from '../context/UserPrefsContext';
 import { DA_PROGRESSION_HISTORY } from '../data/rajasthanPayMatrix';
 import type { Language, WorkspaceToolId } from '../types/portal';
 import { exportTablePdf } from '../utils/pdfExport';
@@ -32,9 +33,16 @@ import { DaAndSalaryArrearStudio } from './suite/DaAndSalaryArrearStudio';
 import { PayFixationOrdersStudio } from './suite/PayFixationOrdersStudio';
 import { SchoolShiviraUtilitiesStudio } from './suite/SchoolShiviraUtilitiesStudio';
 import { StatutoryAuditStudio } from './suite/StatutoryAuditStudio';
+import { StepWizardBar, type WizardStepItem } from './ui/StepWizard';
+
+const SUITE_TOOL_STEPS: WizardStepItem[] = [
+  { id: 'inputs', label: { hi: 'विवरण / मान भरें', en: 'Enter Details' }, shortLabel: { hi: 'विवरण भरें', en: 'Fill Details' } },
+  { id: 'verify', label: { hi: 'गणना व नियम जाँच', en: 'Review & Verify' }, shortLabel: { hi: 'सत्यापन', en: 'Verify' } },
+  { id: 'export', label: { hi: 'प्रीव्यू एवं PDF / प्रिंट', en: 'Preview & Export' }, shortLabel: { hi: 'प्रीव्यू / PDF', en: 'Export' } },
+];
 
 const PINNED_STORAGE_KEY = 'shalasahayak_pinned_suite_tools_v1';
-const DEFAULT_PINS = ['da-60-63', 'live-salary-calc', 'macp-9-18-27', 'shivira-panchang-2627'];
+const DEFAULT_PINS = ['da-60-63', 'audit-ga55', 'macp-9-18-27', 'shivira-panchang-2627'];
 
 function loadPinnedIds(): string[] {
   try {
@@ -100,12 +108,18 @@ export function EmployeeUtilitySuite({
   const [pinnedIds, setPinnedIds] = useState<string[]>(loadPinnedIds);
   const [pageSize, setPageSize] = useState<10 | 20 | 50>(10);
   const [pageNum, setPageNum] = useState(1);
+  const [suiteStep, setSuiteStep] = useState(0);
+  const { isPinned: isGlobalPinned, togglePin: toggleGlobalPin } = useUserPrefs();
 
   const directoryRef = useRef<HTMLDivElement | null>(null);
   const activeTool = useMemo(
     () => (activeToolSlug ? getSuiteToolBySlug(activeToolSlug) : undefined),
     [activeToolSlug]
   );
+
+  useEffect(() => {
+    setSuiteStep(0);
+  }, [activeToolSlug]);
 
   useEffect(() => {
     try {
@@ -178,9 +192,9 @@ export function EmployeeUtilitySuite({
       lang,
       title:
         lang === 'hi'
-          ? 'शाला सहायक — 67 राजस्थान विद्यालय एवं राजकीय कर्मचारी उपयोगिता निर्देशिका'
-          : 'ShalaSahayak.in — Complete 67 Rajasthan School & Govt Employee Utility Directory',
-      subtitle: '12 Sections · 63% Active DA · L-1 to L-24 Pay Matrix · Shivira Panchang 2026–27',
+          ? `शाला सहायक — ${SUITE_TOOLS.length} विशिष्ट राजस्थान विद्यालय एवं राजकीय कर्मचारी उपयोगिता निर्देशिका`
+          : `ShalaSahayak.in — Complete ${SUITE_TOOLS.length} Unique Rajasthan School & Govt Employee Utility Directory`,
+      subtitle: `${SUITE_SECTIONS.length} Sections · 63% Active DA · L-1 to L-24 Pay Matrix · Shivira Panchang 2026–27`,
       columns: ['#', lang === 'hi' ? 'अनुभाग' : 'Section', lang === 'hi' ? 'उपयोगिता / टूल' : 'Utility / Tool', 'Format'],
       rows: SUITE_TOOLS.map((t, idx) => [
         String(idx + 1),
@@ -189,7 +203,7 @@ export function EmployeeUtilitySuite({
         t.format,
       ]),
       orientation: 'landscape',
-      fileName: 'shalasahayak-67-employee-utility-directory.pdf',
+      fileName: 'shalasahayak-unique-employee-utility-directory.pdf',
     });
   };
 
@@ -198,7 +212,8 @@ export function EmployeeUtilitySuite({
   // =========================================================================
   if (activeTool) {
     const sectionMeta = getSuiteSectionById(activeTool.sectionId);
-    const isPinned = pinnedIds.includes(activeTool.id);
+    const globalToolKey = `suite:${activeTool.slug}`;
+    const isPinned = pinnedIds.includes(activeTool.id) || isGlobalPinned(globalToolKey);
     const siblingTools = SUITE_TOOLS.filter(
       (t) => t.sectionId === activeTool.sectionId && t.id !== activeTool.id
     );
@@ -260,12 +275,19 @@ export function EmployeeUtilitySuite({
             className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3.5 text-xs font-semibold text-[var(--text-primary)] shadow-2xs transition-colors hover:border-[var(--accent-primary)] hover:text-[var(--accent-primary)]"
           >
             <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>{lang === 'hi' ? 'सभी 67 कर्मचारी टूल्स डायरेक्टरी' : 'All 67 Employee & School Utilities'}</span>
+            <span>
+              {lang === 'hi'
+                ? `सभी ${SUITE_TOOLS.length} विशिष्ट कर्मचारी टूल्स डायरेक्टरी`
+                : `All ${SUITE_TOOLS.length} Unique Employee & School Utilities`}
+            </span>
           </button>
 
           <button
             type="button"
-            onClick={() => togglePin(activeTool.id)}
+            onClick={() => {
+              togglePin(activeTool.id);
+              toggleGlobalPin(globalToolKey);
+            }}
             className={`inline-flex h-9 items-center gap-1.5 rounded-xl border px-3.5 text-xs font-semibold transition-colors ${
               isPinned
                 ? 'border-amber-300 bg-amber-50 text-amber-800 dark:border-amber-800 dark:bg-amber-950/60 dark:text-amber-200'
@@ -300,8 +322,33 @@ export function EmployeeUtilitySuite({
           </p>
         </div>
 
+        {/* Unified Step-by-Step Pattern Bar */}
+        <div className="mt-4">
+          <StepWizardBar
+            steps={SUITE_TOOL_STEPS}
+            currentStep={suiteStep}
+            onStepChange={(idx) => {
+              setSuiteStep(idx);
+              const surface = document.getElementById('suite-tool-engine-surface');
+              if (surface) {
+                const y =
+                  idx === 0
+                    ? surface.offsetTop - 80
+                    : idx === 1
+                      ? surface.offsetTop + Math.min(260, surface.scrollHeight * 0.35)
+                      : surface.offsetTop + Math.min(540, surface.scrollHeight * 0.65);
+                window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
+              }
+            }}
+            lang={lang}
+          />
+        </div>
+
         {/* Interactive Engine Surface */}
-        <div className="mt-5 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 shadow-[var(--tile-shadow)] sm:p-6">
+        <div
+          id="suite-tool-engine-surface"
+          className="mt-4 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 shadow-[var(--tile-shadow)] sm:p-6"
+        >
           {renderToolEngine()}
         </div>
 
@@ -398,8 +445,8 @@ export function EmployeeUtilitySuite({
 
             <h1 className="mt-2 text-xl font-extrabold tracking-tight text-[var(--text-primary)] sm:text-2xl">
               {lang === 'hi'
-                ? '67+ राजस्थान विद्यालय व राजकीय कर्मचारी वेतन, एरियर, ऑडिट एवं शिविरा टूल्स'
-                : '67+ Rajasthan School & Govt Employee Salary, Arrear, Fixation, Audit & Shivira Tools'}
+                ? `${SUITE_TOOLS.length} विशिष्ट राजस्थान विद्यालय व राजकीय कर्मचारी वेतन, एरियर, ऑडिट एवं शिविरा टूल्स`
+                : `${SUITE_TOOLS.length} Unique Rajasthan School & Govt Employee Salary, Arrear, Fixation, Audit & Shivira Tools`}
             </h1>
             <p className="mt-1.5 text-xs leading-relaxed text-[var(--text-secondary)] sm:text-sm">
               {lang === 'hi'
@@ -407,7 +454,7 @@ export function EmployeeUtilitySuite({
                 : 'Zero-backend bilingual utility suite covering 7th/8th CPC (L-1 to L-24), 63% DA arrears, MACP 9/18/27, IFMS 3.0 audits, Excel/PDF/Word templates, Shivira Panchang 2026–27, Krutidev & PDF tools.'}
             </p>
 
-            {/* Instant Search Input across all 67 utilities */}
+            {/* Instant Search Input across all unique utilities */}
             <div className="relative mt-4">
               <Search
                 aria-hidden="true"
@@ -422,8 +469,8 @@ export function EmployeeUtilitySuite({
                 }}
                 placeholder={
                   lang === 'hi'
-                    ? 'सभी 67 टूल्स खोजें — जैसे 63% DA, MACP, GA-55, RGHS, IFMS Audit, Krutidev, PDF...'
-                    : 'Search all 67 utilities & guides — e.g. DA 63%, MACP, GA-55, RGHS, IFMS Audit, Krutidev, PDF...'
+                    ? `सभी ${SUITE_TOOLS.length} टूल्स खोजें — जैसे 63% DA, MACP, GA-55, RGHS, IFMS Audit, Krutidev, PDF...`
+                    : `Search all ${SUITE_TOOLS.length} utilities & guides — e.g. DA 63%, MACP, GA-55, RGHS, IFMS Audit, Krutidev, PDF...`
                 }
                 className="h-11 w-full rounded-xl border border-[var(--border-strong)] bg-[var(--bg-canvas)] pl-10 pr-10 text-xs text-[var(--text-primary)] focus:border-[var(--accent-primary)] focus:outline-none sm:text-sm"
               />
@@ -468,9 +515,9 @@ export function EmployeeUtilitySuite({
           {/* 4-Metric Bar */}
           <div className="mt-5 grid grid-cols-2 gap-2.5 border-t border-[var(--border-subtle)] pt-4 sm:grid-cols-4">
             {[
-              { value: '12', label: lang === 'hi' ? 'कर्मचारी अनुभाग' : 'Employee Sections' },
-              { value: '67+', label: lang === 'hi' ? 'टूल्स व दस्तावेज़' : 'Tools & Documents' },
-              { value: '11', label: lang === 'hi' ? 'ब्लॉग व योजना गाइड' : 'Blog & Scheme Guides' },
+              { value: String(SUITE_SECTIONS.length), label: lang === 'hi' ? 'कर्मचारी अनुभाग' : 'Employee Sections' },
+              { value: String(SUITE_TOOLS.length), label: lang === 'hi' ? 'विशिष्ट टूल्स व पैक' : 'Unique Tools & Packs' },
+              { value: String(SUITE_TOOLS.filter((t) => t.sectionId === 'blogs').length), label: lang === 'hi' ? 'ब्लॉग व योजना गाइड' : 'Blog & Scheme Guides' },
               { value: '63%', label: lang === 'hi' ? 'सक्रिय डीए दर' : 'Active DA Rate' },
             ].map((m) => (
               <div key={m.label} className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 py-2">
@@ -542,11 +589,11 @@ export function EmployeeUtilitySuite({
           <div className="mt-4 flex flex-wrap gap-2">
             <button
               type="button"
-              onClick={() => onOpenSuiteTool('rajasthan-govt-employee-salary-calculator')}
+              onClick={() => onOpenSuiteTool('da-arrear-calculator-60-to-63')}
               className="inline-flex h-9 flex-1 items-center justify-center gap-1.5 rounded-xl bg-[var(--banner-title)] px-3 text-xs font-extrabold text-slate-950 transition-opacity hover:opacity-95"
             >
               <Calculator className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>{lang === 'hi' ? 'लाइव वेतन व DA कैलकुलेटर' : 'Live Salary & DA Calc'}</span>
+              <span>{lang === 'hi' ? 'DA 60→63% एरियर कैलकुलेटर' : 'DA 60→63% Arrear Calc'}</span>
             </button>
             <button
               type="button"
@@ -614,7 +661,9 @@ export function EmployeeUtilitySuite({
                 : 'text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)]'
             }`}
           >
-            {lang === 'hi' ? `सभी 12 अनुभाग (${SUITE_TOOLS.length})` : `All 12 Sections (${SUITE_TOOLS.length})`}
+            {lang === 'hi'
+              ? `सभी ${SUITE_SECTIONS.length} अनुभाग (${SUITE_TOOLS.length})`
+              : `All ${SUITE_SECTIONS.length} Sections (${SUITE_TOOLS.length})`}
           </button>
           {SUITE_SECTIONS.map((sec) => {
             const active = selectedSection === sec.id;

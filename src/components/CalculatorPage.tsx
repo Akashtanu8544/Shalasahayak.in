@@ -1,11 +1,13 @@
 import { useEffect, useMemo, useState } from 'react';
-import { ArrowLeft, Check, Copy, FileDown, Printer, RotateCcw } from 'lucide-react';
+import { ArrowLeft, Check, Copy, FileDown, Pin, Printer, RotateCcw } from 'lucide-react';
+import { useUserPrefs } from '../context/UserPrefsContext';
 import { UI_COPY } from '../data/i18n';
 import { CALCULATORS } from '../data/portalsAndTools';
 import { getSubdomainById } from '../data/subdomains';
 import type { CalculatorId, Language } from '../types/portal';
 import { exportTablePdf, printBilingualPdfSheet } from '../utils/pdfExport';
 import { getCalculatorHref, getSubdomainHref, isPlainLeftClick } from '../utils/routes';
+import { StepWizardBar, StepWizardNavFooter, type WizardStepItem } from './ui/StepWizard';
 
 interface CalculatorPageProps {
   activeCalculator: CalculatorId;
@@ -13,6 +15,24 @@ interface CalculatorPageProps {
   onSelectCalculator: (id: CalculatorId) => void;
   onNavigatePath: (href: string) => void;
 }
+
+const CALC_STEPS: WizardStepItem[] = [
+  {
+    id: 'inputs',
+    label: { hi: 'मान दर्ज करें', en: 'Enter Inputs' },
+    shortLabel: { hi: 'मान भरें', en: 'Inputs' },
+  },
+  {
+    id: 'results',
+    label: { hi: 'गणना परिणाम व विवरण', en: 'Result & Breakdown' },
+    shortLabel: { hi: 'गणना परिणाम', en: 'Results' },
+  },
+  {
+    id: 'preview',
+    label: { hi: 'प्रीव्यू एवं प्रिंट / PDF', en: 'Preview & Print / PDF' },
+    shortLabel: { hi: 'प्रीव्यू / PDF', en: 'Preview & PDF' },
+  },
+];
 
 const INR_FORMATTER = new Intl.NumberFormat('en-IN', {
   minimumFractionDigits: 2,
@@ -70,6 +90,12 @@ export function CalculatorPage({
   onNavigatePath,
 }: CalculatorPageProps) {
   const copy = UI_COPY[lang];
+  const isHi = lang === 'hi';
+  const { isPinned, togglePin } = useUserPrefs();
+  const toolKey = `calc:${activeCalculator}`;
+  const pinned = isPinned(toolKey);
+
+  const [step, setStep] = useState(0);
   const [copied, setCopied] = useState(false);
 
   // 1. MDM State
@@ -95,6 +121,7 @@ export function CalculatorPage({
 
   useEffect(() => {
     setCopied(false);
+    setStep(0);
   }, [activeCalculator]);
 
   const mdmCalc = useMemo(() => {
@@ -307,10 +334,11 @@ export function CalculatorPage({
     };
   };
 
+  const previewTable = buildPdfData();
+
   const handleExportPdf = () => {
-    const data = buildPdfData();
     exportTablePdf({
-      ...data,
+      ...previewTable,
       notes: [activeMeta.ruleReference.en],
       signatures: ['Prepared By', 'Headmaster / Principal'],
       orientation: 'portrait',
@@ -318,14 +346,22 @@ export function CalculatorPage({
   };
 
   const handlePrintSheet = () => {
-    const data = buildPdfData();
     printBilingualPdfSheet({
-      ...data,
+      ...previewTable,
       notes: [activeMeta.ruleReference[lang]],
       signatures: lang === 'hi' ? ['तैयारकर्ता', 'संस्थाप्रधान'] : ['Prepared By', 'Principal'],
       orientation: 'portrait',
     });
   };
+
+  const quickHighlightLabel =
+    activeCalculator === 'mdm'
+      ? `${isHi ? 'कुल राशि' : 'Total'}: ${formatInr(mdmCalc.totalCost)} · ${mdmCalc.totalGrainKg.toFixed(2)} ${isHi ? 'किग्रा' : 'kg'}`
+      : activeCalculator === 'salary'
+        ? `${isHi ? 'शुद्ध वेतन' : 'Net Pay'}: ${formatInr(salaryCalc.net)}`
+        : activeCalculator === 'age-retirement'
+          ? `${isHi ? 'सेवानिवृत्ति' : 'Retirement'}: ${ageCalc.formattedRetireDate}`
+          : `${examCalc.pct.toFixed(2)}% · ${examCalc.grade} (${examCalc.division[lang]})`;
 
   return (
     <div className="mx-auto w-full max-w-[1440px] px-4 pt-6 sm:px-7 sm:pt-8 lg:px-10">
@@ -376,6 +412,18 @@ export function CalculatorPage({
         <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
+            onClick={() => togglePin(toolKey)}
+            className={`inline-flex h-9 items-center gap-1.5 rounded-xl border px-3 text-xs font-semibold whitespace-nowrap ${
+              pinned
+                ? 'border-amber-300/60 bg-amber-400/20 text-amber-100'
+                : 'border-white/15 bg-white/10 text-white hover:bg-white/20'
+            }`}
+          >
+            <Pin className={`h-3.5 w-3.5 ${pinned ? 'fill-current' : ''}`} aria-hidden="true" />
+            <span>{pinned ? (isHi ? 'पिन किया गया' : 'Pinned') : isHi ? 'पिन करें' : 'Pin'}</span>
+          </button>
+          <button
+            type="button"
             onClick={handleReset}
             title={copy.resetInputs}
             aria-label={copy.resetInputs}
@@ -405,7 +453,7 @@ export function CalculatorPage({
       </section>
 
       {/* Crawlable Full-Page Calculator Switcher Tabs */}
-      <div className="mt-5 flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar">
+      <div className="mt-4 flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar">
         {CALCULATORS.map((calc) => {
           const isSelected = calc.id === activeCalculator;
           const href = getCalculatorHref(calc.id);
@@ -432,427 +480,561 @@ export function CalculatorPage({
         })}
       </div>
 
-      {/* Main Full-Page Interactive Calculator Surface */}
+      {/* Unified Step-by-Step Progress Bar */}
+      <div className="mt-4">
+        <StepWizardBar steps={CALC_STEPS} currentStep={step} onStepChange={setStep} lang={lang} />
+      </div>
+
+      {/* Main Step-by-Step Interactive Calculator Surface */}
       <section className="mt-4 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 shadow-[var(--tile-shadow)] sm:p-7">
-        {activeCalculator === 'mdm' && (
-          <div className="space-y-6">
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-              <label className="block">
-                <span className="text-xs font-semibold text-[var(--text-secondary)]">
-                  {lang === 'hi' ? 'प्राथमिक छात्र (बालवाटिका–5)' : 'Primary Students (Balvatika–V)'}
-                </span>
-                <input
-                  type="number"
-                  min={0}
-                  max={10000}
-                  value={primaryStudents}
-                  onChange={(e) => setPrimaryStudents(e.target.value)}
-                  className="mt-1.5 h-11 w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3.5 font-mono-tabular text-sm text-[var(--text-primary)] focus:border-[var(--accent-primary)] focus:outline-none"
-                />
-              </label>
+        {/* STEP 1: INPUTS */}
+        {step === 0 && (
+          <div className="space-y-5">
+            {activeCalculator === 'mdm' && (
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+                <label className="block">
+                  <span className="text-xs font-semibold text-[var(--text-secondary)]">
+                    {isHi ? 'प्राथमिक छात्र (बालवाटिका–5)' : 'Primary Students (Balvatika–V)'}
+                  </span>
+                  <input
+                    type="number"
+                    min={0}
+                    max={10000}
+                    value={primaryStudents}
+                    onChange={(e) => setPrimaryStudents(e.target.value)}
+                    className="mt-1.5 h-11 w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3.5 font-mono-tabular text-sm text-[var(--text-primary)] focus:border-[var(--accent-primary)] focus:outline-none"
+                  />
+                </label>
 
-              <label className="block">
-                <span className="text-xs font-semibold text-[var(--text-secondary)]">
-                  {lang === 'hi' ? 'उच्च प्राथमिक छात्र (कक्षा 6–8)' : 'Upper Primary Students (VI–VIII)'}
-                </span>
-                <input
-                  type="number"
-                  min={0}
-                  max={10000}
-                  value={upperPrimaryStudents}
-                  onChange={(e) => setUpperPrimaryStudents(e.target.value)}
-                  className="mt-1.5 h-11 w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3.5 font-mono-tabular text-sm text-[var(--text-primary)] focus:border-[var(--accent-primary)] focus:outline-none"
-                />
-              </label>
+                <label className="block">
+                  <span className="text-xs font-semibold text-[var(--text-secondary)]">
+                    {isHi ? 'उच्च प्राथमिक छात्र (कक्षा 6–8)' : 'Upper Primary Students (VI–VIII)'}
+                  </span>
+                  <input
+                    type="number"
+                    min={0}
+                    max={10000}
+                    value={upperPrimaryStudents}
+                    onChange={(e) => setUpperPrimaryStudents(e.target.value)}
+                    className="mt-1.5 h-11 w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3.5 font-mono-tabular text-sm text-[var(--text-primary)] focus:border-[var(--accent-primary)] focus:outline-none"
+                  />
+                </label>
 
-              <label className="block">
-                <span className="text-xs font-semibold text-[var(--text-secondary)]">
-                  {lang === 'hi' ? 'मासिक कार्यदिवस (1–31)' : 'Working Days (1–31)'}
-                </span>
-                <input
-                  type="number"
-                  min={0}
-                  max={31}
-                  value={workingDays}
-                  onChange={(e) => setWorkingDays(e.target.value)}
-                  className="mt-1.5 h-11 w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3.5 font-mono-tabular text-sm text-[var(--text-primary)] focus:border-[var(--accent-primary)] focus:outline-none"
-                />
-              </label>
-            </div>
+                <label className="block">
+                  <span className="text-xs font-semibold text-[var(--text-secondary)]">
+                    {isHi ? 'मासिक कार्यदिवस (1–31)' : 'Working Days (1–31)'}
+                  </span>
+                  <input
+                    type="number"
+                    min={0}
+                    max={31}
+                    value={workingDays}
+                    onChange={(e) => setWorkingDays(e.target.value)}
+                    className="mt-1.5 h-11 w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3.5 font-mono-tabular text-sm text-[var(--text-primary)] focus:border-[var(--accent-primary)] focus:outline-none"
+                  />
+                </label>
+              </div>
+            )}
 
-            <div className="divide-y divide-[var(--border-subtle)] rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)]">
-              <div className="grid grid-cols-1 gap-4 p-5 sm:grid-cols-3">
-                <div>
-                  <p className="text-xs text-[var(--text-muted)]">
-                    {lang === 'hi' ? 'कुल कन्वर्जन राशि' : 'Total Cooking Cost'}
-                  </p>
-                  <p className="mt-1 font-mono-tabular text-2xl font-bold text-[var(--accent-primary)]">
-                    {formatInr(mdmCalc.totalCost)}
-                  </p>
+            {activeCalculator === 'salary' && (
+              <div className="space-y-4">
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+                  <label className="block">
+                    <span className="text-xs font-semibold text-[var(--text-secondary)]">
+                      {isHi ? 'मूल वेतन (Basic Pay ₹)' : 'Basic Pay (₹)'}
+                    </span>
+                    <input
+                      type="number"
+                      min={0}
+                      step={100}
+                      value={basicPay}
+                      onChange={(e) => setBasicPay(e.target.value)}
+                      className="mt-1.5 h-11 w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3.5 font-mono-tabular text-sm text-[var(--text-primary)] focus:border-[var(--accent-primary)] focus:outline-none"
+                    />
+                  </label>
+
+                  <label className="block">
+                    <span className="text-xs font-semibold text-[var(--text-secondary)]">
+                      {isHi ? 'महंगाई भत्ता (DA %)' : 'Dearness Allowance (DA %)'}
+                    </span>
+                    <input
+                      type="number"
+                      min={0}
+                      max={150}
+                      value={daPercent}
+                      onChange={(e) => setDaPercent(e.target.value)}
+                      className="mt-1.5 h-11 w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3.5 font-mono-tabular text-sm text-[var(--text-primary)] focus:border-[var(--accent-primary)] focus:outline-none"
+                    />
+                  </label>
+
+                  <div>
+                    <span className="text-xs font-semibold text-[var(--text-secondary)]">
+                      {isHi ? 'मकान किराया भत्ता (HRA)' : 'HRA Slab'}
+                    </span>
+                    <div className="mt-1.5 grid h-11 grid-cols-2 gap-1 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-1">
+                      {([9, 18] as const).map((slab) => (
+                        <button
+                          key={slab}
+                          type="button"
+                          onClick={() => setHraPercent(slab)}
+                          className={`rounded-lg text-xs font-bold font-mono-tabular transition-colors ${
+                            hraPercent === slab
+                              ? 'bg-[var(--accent-primary)] text-white dark:text-slate-950'
+                              : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                          }`}
+                        >
+                          {slab}%
+                        </button>
+                      ))}
+                    </div>
+                  </div>
                 </div>
-                <div>
-                  <p className="text-xs text-[var(--text-muted)]">
-                    {lang === 'hi' ? 'कुल खाद्यान्न (गेहूँ/चावल)' : 'Total Foodgrain'}
-                  </p>
-                  <p className="mt-1 font-mono-tabular text-2xl font-bold text-[var(--text-primary)]">
-                    {mdmCalc.totalGrainKg.toFixed(2)} {lang === 'hi' ? 'किग्रा' : 'kg'}
-                  </p>
-                </div>
-                <div>
-                  <p className="text-xs text-[var(--text-muted)]">
-                    {lang === 'hi' ? 'केंद्र (60%) / राज्य (40%)' : 'Centre (60%) / State (40%)'}
-                  </p>
-                  <p className="mt-1.5 font-mono-tabular text-sm font-semibold text-[var(--text-secondary)]">
-                    {formatInr(mdmCalc.centreShare)} / {formatInr(mdmCalc.stateShare)}
-                  </p>
+
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+                  <label className="block">
+                    <span className="text-xs font-semibold text-[var(--text-secondary)]">
+                      {isHi ? 'जीपीएफ / एनपीएस कटौती (₹)' : 'GPF / NPS Deduction (₹)'}
+                    </span>
+                    <input
+                      type="number"
+                      min={0}
+                      value={gpfDeduction}
+                      onChange={(e) => setGpfDeduction(e.target.value)}
+                      className="mt-1.5 h-11 w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3.5 font-mono-tabular text-sm text-[var(--text-primary)] focus:border-[var(--accent-primary)] focus:outline-none"
+                    />
+                  </label>
+
+                  <label className="block">
+                    <span className="text-xs font-semibold text-[var(--text-secondary)]">
+                      {isHi ? 'राज्य बीमा (SI ₹)' : 'State Insurance (SI ₹)'}
+                    </span>
+                    <input
+                      type="number"
+                      min={0}
+                      value={siDeduction}
+                      onChange={(e) => setSiDeduction(e.target.value)}
+                      className="mt-1.5 h-11 w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3.5 font-mono-tabular text-sm text-[var(--text-primary)] focus:border-[var(--accent-primary)] focus:outline-none"
+                    />
+                  </label>
+
+                  <label className="block">
+                    <span className="text-xs font-semibold text-[var(--text-secondary)]">
+                      {isHi ? 'आरजीएचएस (RGHS ₹)' : 'RGHS Deduction (₹)'}
+                    </span>
+                    <input
+                      type="number"
+                      min={0}
+                      value={rghsDeduction}
+                      onChange={(e) => setRghsDeduction(e.target.value)}
+                      className="mt-1.5 h-11 w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3.5 font-mono-tabular text-sm text-[var(--text-primary)] focus:border-[var(--accent-primary)] focus:outline-none"
+                    />
+                  </label>
                 </div>
               </div>
+            )}
 
-              <div className="grid grid-cols-1 gap-3 p-5 text-sm sm:grid-cols-2">
-                <div className="flex items-baseline justify-between gap-2">
-                  <span className="text-[var(--text-secondary)]">
-                    {lang === 'hi' ? 'प्राथमिक राशि (₹6.78)' : 'Primary Cost (₹6.78)'}
+            {activeCalculator === 'age-retirement' && (
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <label className="block">
+                  <span className="text-xs font-semibold text-[var(--text-secondary)]">
+                    {isHi ? 'जन्मतिथि (Date of Birth)' : 'Date of Birth'}
                   </span>
-                  <span className="font-mono-tabular font-semibold text-[var(--text-primary)]">
-                    {formatInr(mdmCalc.pCost)}
+                  <input
+                    type="date"
+                    value={dob}
+                    onChange={(e) => setDob(e.target.value)}
+                    className="mt-1.5 h-11 w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3.5 font-mono-tabular text-sm text-[var(--text-primary)] focus:border-[var(--accent-primary)] focus:outline-none"
+                  />
+                </label>
+
+                <label className="block">
+                  <span className="text-xs font-semibold text-[var(--text-secondary)]">
+                    {isHi ? 'आयु गणना की संदर्भ तिथि' : 'Calculate Age As Of Date'}
                   </span>
-                </div>
-                <div className="flex items-baseline justify-between gap-2">
-                  <span className="text-[var(--text-secondary)]">
-                    {lang === 'hi' ? 'प्राथमिक खाद्यान्न (100g)' : 'Primary Grain (100g)'}
-                  </span>
-                  <span className="font-mono-tabular font-semibold text-[var(--text-primary)]">
-                    {mdmCalc.pGrainKg.toFixed(2)} {lang === 'hi' ? 'किग्रा' : 'kg'}
-                  </span>
-                </div>
-                <div className="flex items-baseline justify-between gap-2">
-                  <span className="text-[var(--text-secondary)]">
-                    {lang === 'hi' ? 'उच्च प्राथमिक राशि (₹10.17)' : 'Upper Primary Cost (₹10.17)'}
-                  </span>
-                  <span className="font-mono-tabular font-semibold text-[var(--text-primary)]">
-                    {formatInr(mdmCalc.upCost)}
-                  </span>
-                </div>
-                <div className="flex items-baseline justify-between gap-2">
-                  <span className="text-[var(--text-secondary)]">
-                    {lang === 'hi' ? 'उच्च प्राथमिक खाद्यान्न (150g)' : 'Upper Primary Grain (150g)'}
-                  </span>
-                  <span className="font-mono-tabular font-semibold text-[var(--text-primary)]">
-                    {mdmCalc.upGrainKg.toFixed(2)} {lang === 'hi' ? 'किग्रा' : 'kg'}
-                  </span>
-                </div>
+                  <input
+                    type="date"
+                    value={asOfDate}
+                    onChange={(e) => setAsOfDate(e.target.value)}
+                    className="mt-1.5 h-11 w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3.5 font-mono-tabular text-sm text-[var(--text-primary)] focus:border-[var(--accent-primary)] focus:outline-none"
+                  />
+                </label>
               </div>
-            </div>
-          </div>
-        )}
+            )}
 
-        {activeCalculator === 'salary' && (
-          <div className="space-y-6">
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-              <label className="block">
-                <span className="text-xs font-semibold text-[var(--text-secondary)]">
-                  {lang === 'hi' ? 'मूल वेतन (Basic Pay ₹)' : 'Basic Pay (₹)'}
-                </span>
-                <input
-                  type="number"
-                  min={0}
-                  step={100}
-                  value={basicPay}
-                  onChange={(e) => setBasicPay(e.target.value)}
-                  className="mt-1.5 h-11 w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3.5 font-mono-tabular text-sm text-[var(--text-primary)] focus:border-[var(--accent-primary)] focus:outline-none"
-                />
-              </label>
+            {activeCalculator === 'exam-grade' && (
+              <div className="space-y-4">
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                  <label className="block">
+                    <span className="text-xs font-semibold text-[var(--text-secondary)]">
+                      {isHi ? 'पूर्णांक (Maximum Marks)' : 'Maximum Marks'}
+                    </span>
+                    <input
+                      type="number"
+                      min={1}
+                      max={10000}
+                      value={maxMarks}
+                      onChange={(e) => setMaxMarks(e.target.value)}
+                      className="mt-1.5 h-11 w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3.5 font-mono-tabular text-sm text-[var(--text-primary)] focus:border-[var(--accent-primary)] focus:outline-none"
+                    />
+                  </label>
 
-              <label className="block">
-                <span className="text-xs font-semibold text-[var(--text-secondary)]">
-                  {lang === 'hi' ? 'महंगाई भत्ता (DA %)' : 'Dearness Allowance (DA %)'}
-                </span>
-                <input
-                  type="number"
-                  min={0}
-                  max={150}
-                  value={daPercent}
-                  onChange={(e) => setDaPercent(e.target.value)}
-                  className="mt-1.5 h-11 w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3.5 font-mono-tabular text-sm text-[var(--text-primary)] focus:border-[var(--accent-primary)] focus:outline-none"
-                />
-              </label>
+                  <label className="block">
+                    <span className="text-xs font-semibold text-[var(--text-secondary)]">
+                      {isHi ? 'प्राप्तांक (Obtained Marks)' : 'Obtained Marks'}
+                    </span>
+                    <input
+                      type="number"
+                      min={0}
+                      max={Number(maxMarks) || 10000}
+                      value={obtainedMarks}
+                      onChange={(e) => setObtainedMarks(e.target.value)}
+                      className="mt-1.5 h-11 w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3.5 font-mono-tabular text-sm text-[var(--text-primary)] focus:border-[var(--accent-primary)] focus:outline-none"
+                    />
+                  </label>
+                </div>
 
-              <div>
-                <span className="text-xs font-semibold text-[var(--text-secondary)]">
-                  {lang === 'hi' ? 'मकान किराया भत्ता (HRA)' : 'HRA Slab'}
-                </span>
-                <div className="mt-1.5 grid h-11 grid-cols-2 gap-1 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-1">
-                  {([9, 18] as const).map((slab) => (
+                <div className="flex flex-wrap items-center gap-2 text-xs">
+                  <span className="text-[var(--text-muted)]">
+                    {isHi ? 'त्वरित पूर्णांक:' : 'Quick max marks:'}
+                  </span>
+                  {['100', '200', '500', '600'].map((preset) => (
                     <button
-                      key={slab}
+                      key={preset}
                       type="button"
-                      onClick={() => setHraPercent(slab)}
-                      className={`rounded-lg text-xs font-bold font-mono-tabular transition-colors ${
-                        hraPercent === slab
-                          ? 'bg-[var(--accent-primary)] text-white dark:text-slate-950'
-                          : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
-                      }`}
+                      onClick={() => setMaxMarks(preset)}
+                      className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 py-1.5 font-mono-tabular font-semibold text-[var(--text-secondary)] hover:border-[var(--accent-primary)] hover:text-[var(--accent-primary)]"
                     >
-                      {slab}%
+                      {preset}
                     </button>
                   ))}
                 </div>
               </div>
-            </div>
+            )}
 
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-              <label className="block">
-                <span className="text-xs font-semibold text-[var(--text-secondary)]">
-                  {lang === 'hi' ? 'जीपीएफ / एनपीएस कटौती (₹)' : 'GPF / NPS Deduction (₹)'}
-                </span>
-                <input
-                  type="number"
-                  min={0}
-                  value={gpfDeduction}
-                  onChange={(e) => setGpfDeduction(e.target.value)}
-                  className="mt-1.5 h-11 w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3.5 font-mono-tabular text-sm text-[var(--text-primary)] focus:border-[var(--accent-primary)] focus:outline-none"
-                />
-              </label>
-
-              <label className="block">
-                <span className="text-xs font-semibold text-[var(--text-secondary)]">
-                  {lang === 'hi' ? 'राज्य बीमा (SI ₹)' : 'State Insurance (SI ₹)'}
-                </span>
-                <input
-                  type="number"
-                  min={0}
-                  value={siDeduction}
-                  onChange={(e) => setSiDeduction(e.target.value)}
-                  className="mt-1.5 h-11 w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3.5 font-mono-tabular text-sm text-[var(--text-primary)] focus:border-[var(--accent-primary)] focus:outline-none"
-                />
-              </label>
-
-              <label className="block">
-                <span className="text-xs font-semibold text-[var(--text-secondary)]">
-                  {lang === 'hi' ? 'आरजीएचएस (RGHS ₹)' : 'RGHS Deduction (₹)'}
-                </span>
-                <input
-                  type="number"
-                  min={0}
-                  value={rghsDeduction}
-                  onChange={(e) => setRghsDeduction(e.target.value)}
-                  className="mt-1.5 h-11 w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3.5 font-mono-tabular text-sm text-[var(--text-primary)] focus:border-[var(--accent-primary)] focus:outline-none"
-                />
-              </label>
-            </div>
-
-            <div className="divide-y divide-[var(--border-subtle)] rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)]">
-              <div className="grid grid-cols-1 gap-4 p-5 sm:grid-cols-3">
-                <div>
-                  <p className="text-xs text-[var(--text-muted)]">
-                    {lang === 'hi' ? 'अनुमानित शुद्ध वेतन' : 'Estimated Net Pay'}
-                  </p>
-                  <p className="mt-1 font-mono-tabular text-2xl font-bold text-[var(--accent-primary)]">
-                    {formatInr(salaryCalc.net)}
-                  </p>
-                </div>
-                <div>
-                  <p className="text-xs text-[var(--text-muted)]">
-                    {lang === 'hi' ? 'सकल मासिक वेतन' : 'Gross Monthly Pay'}
-                  </p>
-                  <p className="mt-1 font-mono-tabular text-2xl font-bold text-[var(--text-primary)]">
-                    {formatInr(salaryCalc.gross)}
-                  </p>
-                </div>
-                <div>
-                  <p className="text-xs text-[var(--text-muted)]">
-                    {lang === 'hi' ? 'कुल कटौती' : 'Total Deductions'}
-                  </p>
-                  <p className="mt-1 font-mono-tabular text-xl font-semibold text-[var(--accent-heritage)]">
-                    − {formatInr(salaryCalc.deductions)}
-                  </p>
-                </div>
-              </div>
-              <div className="grid grid-cols-1 gap-3 p-5 text-sm sm:grid-cols-2">
-                <div className="flex items-baseline justify-between gap-2">
-                  <span className="text-[var(--text-secondary)]">
-                    {lang === 'hi' ? `महंगाई भत्ता (${daPercent}%)` : `DA (${daPercent}%)`}
-                  </span>
-                  <span className="font-mono-tabular font-semibold text-[var(--text-primary)]">
-                    {formatInr(salaryCalc.daAmt)}
-                  </span>
-                </div>
-                <div className="flex items-baseline justify-between gap-2">
-                  <span className="text-[var(--text-secondary)]">
-                    {lang === 'hi' ? `मकान किराया भत्ता (${hraPercent}%)` : `HRA (${hraPercent}%)`}
-                  </span>
-                  <span className="font-mono-tabular font-semibold text-[var(--text-primary)]">
-                    {formatInr(salaryCalc.hraAmt)}
-                  </span>
-                </div>
-              </div>
-            </div>
-          </div>
-        )}
-
-        {activeCalculator === 'age-retirement' && (
-          <div className="space-y-6">
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <label className="block">
-                <span className="text-xs font-semibold text-[var(--text-secondary)]">
-                  {lang === 'hi' ? 'जन्मतिथि (Date of Birth)' : 'Date of Birth'}
-                </span>
-                <input
-                  type="date"
-                  value={dob}
-                  onChange={(e) => setDob(e.target.value)}
-                  className="mt-1.5 h-11 w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3.5 font-mono-tabular text-sm text-[var(--text-primary)] focus:border-[var(--accent-primary)] focus:outline-none"
-                />
-              </label>
-
-              <label className="block">
-                <span className="text-xs font-semibold text-[var(--text-secondary)]">
-                  {lang === 'hi' ? 'आयु गणना की संदर्भ तिथि' : 'Calculate Age As Of Date'}
-                </span>
-                <input
-                  type="date"
-                  value={asOfDate}
-                  onChange={(e) => setAsOfDate(e.target.value)}
-                  className="mt-1.5 h-11 w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3.5 font-mono-tabular text-sm text-[var(--text-primary)] focus:border-[var(--accent-primary)] focus:outline-none"
-                />
-              </label>
-            </div>
-
-            <div className="divide-y divide-[var(--border-subtle)] rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)]">
-              <div className="grid grid-cols-1 gap-4 p-5 sm:grid-cols-2">
-                <div>
-                  <p className="text-xs text-[var(--text-muted)]">
-                    {lang === 'hi' ? 'संदर्भ तिथि पर सटीक आयु' : 'Exact Age on Reference Date'}
-                  </p>
-                  <p className="mt-1 font-mono-tabular text-xl font-bold text-[var(--text-primary)]">
-                    {ageCalc.exactAge
-                      ? lang === 'hi'
-                        ? `${ageCalc.exactAge.years} वर्ष, ${ageCalc.exactAge.months} माह, ${ageCalc.exactAge.days} दिन`
-                        : `${ageCalc.exactAge.years} yrs, ${ageCalc.exactAge.months} mos, ${ageCalc.exactAge.days} days`
-                      : lang === 'hi'
-                        ? 'मान्य तिथि चुनें'
-                        : 'Select valid dates'}
-                  </p>
-                </div>
-                <div>
-                  <p className="text-xs text-[var(--text-muted)]">
-                    {lang === 'hi' ? '60 वर्ष सेवानिवृत्ति तिथि (RSR)' : '60-Year Retirement Date (RSR)'}
-                  </p>
-                  <p className="mt-1 text-xl font-bold text-[var(--accent-primary)]">
-                    {ageCalc.formattedRetireDate}
-                  </p>
-                </div>
-              </div>
-
-              {ageCalc.remaining && (
-                <div className="flex items-baseline justify-between gap-2 p-5 text-sm">
-                  <span className="text-[var(--text-secondary)]">
-                    {lang === 'hi' ? 'शेष सेवा अवधि (संदर्भ तिथि से)' : 'Remaining Service (from reference date)'}
-                  </span>
-                  <span className="font-mono-tabular font-semibold text-[var(--text-primary)]">
-                    {lang === 'hi'
-                      ? `${ageCalc.remaining.years} वर्ष, ${ageCalc.remaining.months} माह, ${ageCalc.remaining.days} दिन`
-                      : `${ageCalc.remaining.years} yrs, ${ageCalc.remaining.months} mos, ${ageCalc.remaining.days} days`}
-                  </span>
-                </div>
-              )}
-            </div>
-          </div>
-        )}
-
-        {activeCalculator === 'exam-grade' && (
-          <div className="space-y-6">
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <label className="block">
-                <span className="text-xs font-semibold text-[var(--text-secondary)]">
-                  {lang === 'hi' ? 'पूर्णांक (Maximum Marks)' : 'Maximum Marks'}
-                </span>
-                <input
-                  type="number"
-                  min={1}
-                  max={10000}
-                  value={maxMarks}
-                  onChange={(e) => setMaxMarks(e.target.value)}
-                  className="mt-1.5 h-11 w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3.5 font-mono-tabular text-sm text-[var(--text-primary)] focus:border-[var(--accent-primary)] focus:outline-none"
-                />
-              </label>
-
-              <label className="block">
-                <span className="text-xs font-semibold text-[var(--text-secondary)]">
-                  {lang === 'hi' ? 'प्राप्तांक (Obtained Marks)' : 'Obtained Marks'}
-                </span>
-                <input
-                  type="number"
-                  min={0}
-                  max={Number(maxMarks) || 10000}
-                  value={obtainedMarks}
-                  onChange={(e) => setObtainedMarks(e.target.value)}
-                  className="mt-1.5 h-11 w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3.5 font-mono-tabular text-sm text-[var(--text-primary)] focus:border-[var(--accent-primary)] focus:outline-none"
-                />
-              </label>
-            </div>
-
-            <div className="flex flex-wrap items-center gap-2 text-xs">
-              <span className="text-[var(--text-muted)]">
-                {lang === 'hi' ? 'त्वरित पूर्णांक:' : 'Quick max marks:'}
+            {/* Instant live metric readout strip */}
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-4 py-3">
+              <span className="text-xs font-medium text-[var(--text-secondary)]">
+                {isHi ? 'त्वरित गणना:' : 'Instant calculation:'}
               </span>
-              {['100', '200', '500', '600'].map((preset) => (
-                <button
-                  key={preset}
-                  type="button"
-                  onClick={() => setMaxMarks(preset)}
-                  className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 py-1.5 font-mono-tabular font-semibold text-[var(--text-secondary)] hover:border-[var(--accent-primary)] hover:text-[var(--accent-primary)]"
-                >
-                  {preset}
-                </button>
-              ))}
+              <span className="font-mono-tabular text-sm font-bold text-[var(--accent-primary)]">
+                {quickHighlightLabel}
+              </span>
             </div>
 
-            <div className="grid grid-cols-1 gap-4 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-5 sm:grid-cols-3">
-              <div>
-                <p className="text-xs text-[var(--text-muted)]">
-                  {lang === 'hi' ? 'प्रतिशत' : 'Percentage'}
-                </p>
-                <p className="mt-1 font-mono-tabular text-3xl font-bold text-[var(--accent-primary)]">
-                  {examCalc.pct.toFixed(2)}%
-                </p>
-              </div>
-              <div>
-                <p className="text-xs text-[var(--text-muted)]">
-                  {lang === 'hi' ? 'सीसीई ग्रेड' : 'CCE Grade'}
-                </p>
-                <p className="mt-1 font-mono-tabular text-3xl font-bold text-[var(--accent-heritage)]">
-                  {examCalc.grade}
-                </p>
-              </div>
-              <div>
-                <p className="text-xs text-[var(--text-muted)]">
-                  {lang === 'hi' ? 'बोर्ड श्रेणी' : 'Division'}
-                </p>
-                <p className="mt-1 text-xl font-bold text-[var(--text-primary)]">
-                  {examCalc.division[lang]}
-                </p>
-              </div>
-            </div>
+            <StepWizardNavFooter
+              currentStep={step}
+              totalSteps={CALC_STEPS.length}
+              onPrev={() => setStep(0)}
+              onNext={() => setStep(1)}
+              lang={lang}
+              nextLabel={isHi ? 'चरण 2: विस्तृत परिणाम देखें' : 'Step 2: View Breakdown'}
+            />
           </div>
         )}
 
-        {/* Rule Reference & Action Bar */}
-        <div className="mt-6 flex flex-col gap-3 border-t border-[var(--border-subtle)] pt-4 sm:flex-row sm:items-center sm:justify-between">
-          <p className="text-xs leading-relaxed text-[var(--text-muted)]">
-            <span className="font-semibold text-[var(--text-secondary)]">{copy.ruleNoteLabel}:</span>{' '}
-            {activeMeta.ruleReference[lang]}
-          </p>
+        {/* STEP 2: RESULTS & BREAKDOWN */}
+        {step === 1 && (
+          <div className="space-y-5">
+            {activeCalculator === 'mdm' && (
+              <div className="divide-y divide-[var(--border-subtle)] rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)]">
+                <div className="grid grid-cols-1 gap-4 p-5 sm:grid-cols-3">
+                  <div>
+                    <p className="text-xs text-[var(--text-muted)]">
+                      {isHi ? 'कुल कन्वर्जन राशि' : 'Total Cooking Cost'}
+                    </p>
+                    <p className="mt-1 font-mono-tabular text-2xl font-bold text-[var(--accent-primary)]">
+                      {formatInr(mdmCalc.totalCost)}
+                    </p>
+                  </div>
+                  <div>
+                    <p className="text-xs text-[var(--text-muted)]">
+                      {isHi ? 'कुल खाद्यान्न (गेहूँ/चावल)' : 'Total Foodgrain'}
+                    </p>
+                    <p className="mt-1 font-mono-tabular text-2xl font-bold text-[var(--text-primary)]">
+                      {mdmCalc.totalGrainKg.toFixed(2)} {isHi ? 'किग्रा' : 'kg'}
+                    </p>
+                  </div>
+                  <div>
+                    <p className="text-xs text-[var(--text-muted)]">
+                      {isHi ? 'केंद्र (60%) / राज्य (40%)' : 'Centre (60%) / State (40%)'}
+                    </p>
+                    <p className="mt-1.5 font-mono-tabular text-sm font-semibold text-[var(--text-secondary)]">
+                      {formatInr(mdmCalc.centreShare)} / {formatInr(mdmCalc.stateShare)}
+                    </p>
+                  </div>
+                </div>
 
-          <button
-            type="button"
-            onClick={handleCopySummary}
-            className="inline-flex h-9 shrink-0 items-center gap-1.5 self-start rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3.5 text-xs font-semibold text-[var(--text-primary)] hover:border-[var(--accent-primary)] sm:self-auto"
-          >
-            {copied ? <Check className="h-4 w-4 text-emerald-600" /> : <Copy className="h-4 w-4" />}
-            <span>{copied ? copy.copiedSummary : copy.copySummary}</span>
-          </button>
-        </div>
+                <div className="grid grid-cols-1 gap-3 p-5 text-sm sm:grid-cols-2">
+                  <div className="flex items-baseline justify-between gap-2">
+                    <span className="text-[var(--text-secondary)]">
+                      {isHi ? 'प्राथमिक राशि (₹6.78)' : 'Primary Cost (₹6.78)'}
+                    </span>
+                    <span className="font-mono-tabular font-semibold text-[var(--text-primary)]">
+                      {formatInr(mdmCalc.pCost)}
+                    </span>
+                  </div>
+                  <div className="flex items-baseline justify-between gap-2">
+                    <span className="text-[var(--text-secondary)]">
+                      {isHi ? 'प्राथमिक खाद्यान्न (100g)' : 'Primary Grain (100g)'}
+                    </span>
+                    <span className="font-mono-tabular font-semibold text-[var(--text-primary)]">
+                      {mdmCalc.pGrainKg.toFixed(2)} {isHi ? 'किग्रा' : 'kg'}
+                    </span>
+                  </div>
+                  <div className="flex items-baseline justify-between gap-2">
+                    <span className="text-[var(--text-secondary)]">
+                      {isHi ? 'उच्च प्राथमिक राशि (₹10.17)' : 'Upper Primary Cost (₹10.17)'}
+                    </span>
+                    <span className="font-mono-tabular font-semibold text-[var(--text-primary)]">
+                      {formatInr(mdmCalc.upCost)}
+                    </span>
+                  </div>
+                  <div className="flex items-baseline justify-between gap-2">
+                    <span className="text-[var(--text-secondary)]">
+                      {isHi ? 'उच्च प्राथमिक खाद्यान्न (150g)' : 'Upper Primary Grain (150g)'}
+                    </span>
+                    <span className="font-mono-tabular font-semibold text-[var(--text-primary)]">
+                      {mdmCalc.upGrainKg.toFixed(2)} {isHi ? 'किग्रा' : 'kg'}
+                    </span>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {activeCalculator === 'salary' && (
+              <div className="divide-y divide-[var(--border-subtle)] rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)]">
+                <div className="grid grid-cols-1 gap-4 p-5 sm:grid-cols-3">
+                  <div>
+                    <p className="text-xs text-[var(--text-muted)]">
+                      {isHi ? 'अनुमानित शुद्ध वेतन' : 'Estimated Net Pay'}
+                    </p>
+                    <p className="mt-1 font-mono-tabular text-2xl font-bold text-[var(--accent-primary)]">
+                      {formatInr(salaryCalc.net)}
+                    </p>
+                  </div>
+                  <div>
+                    <p className="text-xs text-[var(--text-muted)]">
+                      {isHi ? 'सकल मासिक वेतन' : 'Gross Monthly Pay'}
+                    </p>
+                    <p className="mt-1 font-mono-tabular text-2xl font-bold text-[var(--text-primary)]">
+                      {formatInr(salaryCalc.gross)}
+                    </p>
+                  </div>
+                  <div>
+                    <p className="text-xs text-[var(--text-muted)]">
+                      {isHi ? 'कुल कटौती' : 'Total Deductions'}
+                    </p>
+                    <p className="mt-1 font-mono-tabular text-xl font-semibold text-[var(--accent-heritage)]">
+                      − {formatInr(salaryCalc.deductions)}
+                    </p>
+                  </div>
+                </div>
+                <div className="grid grid-cols-1 gap-3 p-5 text-sm sm:grid-cols-2">
+                  <div className="flex items-baseline justify-between gap-2">
+                    <span className="text-[var(--text-secondary)]">
+                      {isHi ? `महंगाई भत्ता (${daPercent}%)` : `DA (${daPercent}%)`}
+                    </span>
+                    <span className="font-mono-tabular font-semibold text-[var(--text-primary)]">
+                      {formatInr(salaryCalc.daAmt)}
+                    </span>
+                  </div>
+                  <div className="flex items-baseline justify-between gap-2">
+                    <span className="text-[var(--text-secondary)]">
+                      {isHi ? `मकान किराया भत्ता (${hraPercent}%)` : `HRA (${hraPercent}%)`}
+                    </span>
+                    <span className="font-mono-tabular font-semibold text-[var(--text-primary)]">
+                      {formatInr(salaryCalc.hraAmt)}
+                    </span>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {activeCalculator === 'age-retirement' && (
+              <div className="divide-y divide-[var(--border-subtle)] rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)]">
+                <div className="grid grid-cols-1 gap-4 p-5 sm:grid-cols-2">
+                  <div>
+                    <p className="text-xs text-[var(--text-muted)]">
+                      {isHi ? 'संदर्भ तिथि पर सटीक आयु' : 'Exact Age on Reference Date'}
+                    </p>
+                    <p className="mt-1 font-mono-tabular text-xl font-bold text-[var(--text-primary)]">
+                      {ageCalc.exactAge
+                        ? isHi
+                          ? `${ageCalc.exactAge.years} वर्ष, ${ageCalc.exactAge.months} माह, ${ageCalc.exactAge.days} दिन`
+                          : `${ageCalc.exactAge.years} yrs, ${ageCalc.exactAge.months} mos, ${ageCalc.exactAge.days} days`
+                        : isHi
+                          ? 'मान्य तिथि चुनें'
+                          : 'Select valid dates'}
+                    </p>
+                  </div>
+                  <div>
+                    <p className="text-xs text-[var(--text-muted)]">
+                      {isHi ? '60 वर्ष सेवानिवृत्ति तिथि (RSR)' : '60-Year Retirement Date (RSR)'}
+                    </p>
+                    <p className="mt-1 text-xl font-bold text-[var(--accent-primary)]">
+                      {ageCalc.formattedRetireDate}
+                    </p>
+                  </div>
+                </div>
+
+                {ageCalc.remaining && (
+                  <div className="flex items-baseline justify-between gap-2 p-5 text-sm">
+                    <span className="text-[var(--text-secondary)]">
+                      {isHi ? 'शेष सेवा अवधि (संदर्भ तिथि से)' : 'Remaining Service (from reference date)'}
+                    </span>
+                    <span className="font-mono-tabular font-semibold text-[var(--text-primary)]">
+                      {isHi
+                        ? `${ageCalc.remaining.years} वर्ष, ${ageCalc.remaining.months} माह, ${ageCalc.remaining.days} दिन`
+                        : `${ageCalc.remaining.years} yrs, ${ageCalc.remaining.months} mos, ${ageCalc.remaining.days} days`}
+                    </span>
+                  </div>
+                )}
+              </div>
+            )}
+
+            {activeCalculator === 'exam-grade' && (
+              <div className="grid grid-cols-1 gap-4 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-5 sm:grid-cols-3">
+                <div>
+                  <p className="text-xs text-[var(--text-muted)]">
+                    {isHi ? 'प्रतिशत' : 'Percentage'}
+                  </p>
+                  <p className="mt-1 font-mono-tabular text-3xl font-bold text-[var(--accent-primary)]">
+                    {examCalc.pct.toFixed(2)}%
+                  </p>
+                </div>
+                <div>
+                  <p className="text-xs text-[var(--text-muted)]">
+                    {isHi ? 'सीसीई ग्रेड' : 'CCE Grade'}
+                  </p>
+                  <p className="mt-1 font-mono-tabular text-3xl font-bold text-[var(--accent-heritage)]">
+                    {examCalc.grade}
+                  </p>
+                </div>
+                <div>
+                  <p className="text-xs text-[var(--text-muted)]">
+                    {isHi ? 'बोर्ड श्रेणी' : 'Division'}
+                  </p>
+                  <p className="mt-1 text-xl font-bold text-[var(--text-primary)]">
+                    {examCalc.division[lang]}
+                  </p>
+                </div>
+              </div>
+            )}
+
+            <div className="flex flex-col gap-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+              <p className="text-xs leading-relaxed text-[var(--text-muted)]">
+                <span className="font-semibold text-[var(--text-secondary)]">{copy.ruleNoteLabel}:</span>{' '}
+                {activeMeta.ruleReference[lang]}
+              </p>
+              <button
+                type="button"
+                onClick={handleCopySummary}
+                className="inline-flex h-9 shrink-0 items-center gap-1.5 self-start rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3.5 text-xs font-semibold text-[var(--text-primary)] hover:border-[var(--accent-primary)] sm:self-auto"
+              >
+                {copied ? <Check className="h-4 w-4 text-emerald-600" /> : <Copy className="h-4 w-4" />}
+                <span>{copied ? copy.copiedSummary : copy.copySummary}</span>
+              </button>
+            </div>
+
+            <StepWizardNavFooter
+              currentStep={step}
+              totalSteps={CALC_STEPS.length}
+              onPrev={() => setStep(0)}
+              onNext={() => setStep(2)}
+              lang={lang}
+              nextLabel={isHi ? 'चरण 3: प्रीव्यू एवं PDF' : 'Step 3: Preview & Export'}
+            />
+          </div>
+        )}
+
+        {/* STEP 3: PRINTABLE VERIFICATION PREVIEW & EXPORT */}
+        {step === 2 && (
+          <div className="space-y-5">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h2 className="text-base font-bold text-[var(--text-primary)]">
+                  {previewTable.title}
+                </h2>
+                <p className="text-xs text-[var(--text-secondary)]">{previewTable.subtitle}</p>
+              </div>
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  onClick={handleCopySummary}
+                  className="inline-flex h-10 items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3.5 text-xs font-semibold text-[var(--text-primary)] hover:border-[var(--accent-primary)]"
+                >
+                  {copied ? <Check className="h-4 w-4 text-emerald-600" /> : <Copy className="h-4 w-4" />}
+                  <span>{copied ? copy.copiedSummary : copy.copySummary}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={handlePrintSheet}
+                  className="inline-flex h-10 items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-4 text-xs font-semibold text-[var(--text-primary)] hover:border-[var(--accent-primary)]"
+                >
+                  <Printer className="h-4 w-4" aria-hidden="true" />
+                  <span>{isHi ? 'प्रिंट / हिंदी PDF' : 'Print Sheet'}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={handleExportPdf}
+                  className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-[var(--accent-primary)] px-4 text-xs font-bold text-white hover:opacity-90 dark:text-slate-950"
+                >
+                  <FileDown className="h-4 w-4" aria-hidden="true" />
+                  <span>{isHi ? 'PDF डाउनलोड करें' : 'Download PDF'}</span>
+                </button>
+              </div>
+            </div>
+
+            <div className="overflow-x-auto rounded-2xl border border-[var(--border-subtle)]">
+              <table className="w-full border-collapse text-left text-xs">
+                <thead className="bg-[var(--bg-canvas)] text-[var(--text-secondary)]">
+                  <tr>
+                    {previewTable.columns.map((col) => (
+                      <th key={col} className="border-b border-[var(--border-subtle)] px-4 py-2.5 font-bold">
+                        {col}
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[var(--border-subtle)]">
+                  {previewTable.rows.map((row, idx) => (
+                    <tr key={idx}>
+                      {row.map((cell, cIdx) => (
+                        <td
+                          key={cIdx}
+                          className={`px-4 py-2.5 text-[var(--text-primary)] ${cIdx > 0 ? 'font-mono-tabular' : 'font-medium'}`}
+                        >
+                          {cell}
+                        </td>
+                      ))}
+                    </tr>
+                  ))}
+                  {previewTable.summaryRow && (
+                    <tr className="bg-[var(--bg-canvas)] font-bold">
+                      {previewTable.summaryRow.map((cell, cIdx) => (
+                        <td
+                          key={cIdx}
+                          className={`px-4 py-3 text-[var(--accent-primary)] ${cIdx > 0 ? 'font-mono-tabular' : ''}`}
+                        >
+                          {cell}
+                        </td>
+                      ))}
+                    </tr>
+                  )}
+                </tbody>
+              </table>
+            </div>
+
+            <StepWizardNavFooter
+              currentStep={step}
+              totalSteps={CALC_STEPS.length}
+              onPrev={() => setStep(1)}
+              onNext={() => setStep(2)}
+              lang={lang}
+              prevLabel={isHi ? 'परिणाम देखें' : 'Back to Breakdown'}
+            />
+          </div>
+        )}
       </section>
     </div>
   );

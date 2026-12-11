@@ -865,8 +865,8 @@ const WORKSPACE_LABELS: Record<WorkspaceToolId, { title: BilingualText; descript
     description: { en: 'Step-by-step video walkthroughs for ShalaDarpan & IFMS 3.0.', hi: 'शाला दर्पण व IFMS 3.0 के चरणबद्ध वीडियो ट्यूटोरियल।' },
   },
   'employee-suite': {
-    title: { en: 'Master 67-Tool Employee Utility Index', hi: 'संपूर्ण 67 कर्मचारी यूटिलिटी इंडेक्स' },
-    description: { en: 'Searchable master directory of all 67 salary, audit & rule tools.', hi: 'सभी 67 वेतन, ऑडिट एवं नियम टूल्स की खोज-योग्य सूची।' },
+    title: { en: 'Master Employee & School Utility Index', hi: 'संपूर्ण कर्मचारी एवं विद्यालय यूटिलिटी इंडेक्स' },
+    description: { en: 'Searchable master directory of all unique salary, audit, order & rule tools.', hi: 'सभी विशिष्ट वेतन, ऑडिट, आदेश एवं नियम टूल्स की खोज-योग्य सूची।' },
   },
   'da-orders-ifms': {
     title: { en: 'DA Order Tracker (58→60→63%) & IFMS 3.0 Slip Guide', hi: 'राजस्थान DA आदेश (58→60→63%) व IFMS 3.0 वेतन पर्ची गाइड' },
@@ -890,7 +890,7 @@ const WORKSPACE_LABELS: Record<WorkspaceToolId, { title: BilingualText; descript
   },
   'calculators-hub': {
     title: { en: 'All Rajasthan Education & Salary Calculators Hub', hi: 'समस्त वेतन, एरियर एवं विद्यालय कैलकुलेटर' },
-    description: { en: '7th & 8th CPC Salary, DA 60→63% Arrear, MDM PM POSHAN, Age/Retirement, Exam Grade & DDO Budget calculators.', hi: '7वां व 8वां वेतन आयोग, DA 60→63% एरियर, MDM, आयु/सेवानिवृत्ति, ग्रेड व डीडीओ बजट कैलकुलेटर।' },
+    description: { en: '7th & 8th CPC Salary, DA 60→63% Arrear, GA-55 Tax, Probation, MACP, MDM PM POSHAN, Age/Retirement & Exam Grade calculators.', hi: '7वां व 8वां वेतन आयोग, DA 60→63% एरियर, GA-55 आयकर, प्रोबेशन, MACP, MDM, आयु/सेवानिवृत्ति व ग्रेड कैलकुलेटर।' },
   },
   'suggestions-hub': {
     title: { en: 'Teacher Suggestions, Feedback & Tool Requests', hi: 'शिक्षक सुझाव, प्रतिक्रिया एवं नए टूल अनुरोध' },
@@ -937,7 +937,7 @@ function mapSuiteToolToPillar(toolId: string): { pillar: PillarSlug; subClusterI
   if (sub === 'exam') {
     return {
       pillar: 'rbse-board-local-exam-management',
-      subClusterId: tool.id === 'school-seating-gen' ? 'seating-rosters' : 'grading-prep',
+      subClusterId: 'grading-prep',
     };
   }
   if (sub === 'shivira') {

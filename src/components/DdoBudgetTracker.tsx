@@ -6,6 +6,7 @@ import {
   FileDown,
   FileSpreadsheet,
   Landmark,
+  Pin,
   Plus,
   Printer,
   RotateCcw,
@@ -15,6 +16,7 @@ import {
   Wallet,
 } from 'lucide-react';
 import { useSchoolData } from '../context/SchoolDataContext';
+import { useUserPrefs } from '../context/UserPrefsContext';
 import type { Language } from '../types/portal';
 import { exportCsvFile, exportTablePdf } from '../utils/pdfExport';
 import {
@@ -26,6 +28,14 @@ import {
   printOfficialDocumentHtml,
 } from '../utils/officialFormPrint';
 import { exportMultiSheetXlsx } from '../utils/xlsxExport';
+import { StepWizardBar, StepWizardNavFooter, type WizardStepItem } from './ui/StepWizard';
+
+const DDO_STEPS: WizardStepItem[] = [
+  { id: 'office', label: { hi: 'डीडीओ कार्यालय', en: 'DDO Office' }, shortLabel: { hi: 'कार्यालय', en: 'Office' } },
+  { id: 'heads', label: { hi: 'बजट मद व आवंटन', en: 'Budget Heads' }, shortLabel: { hi: 'बजट मद', en: 'Heads' } },
+  { id: 'bills', label: { hi: 'बिल व व्यय प्रविष्टि', en: 'Expenditure Bills' }, shortLabel: { hi: 'व्यय बिल', en: 'Bills' } },
+  { id: 'preview', label: { hi: 'प्रीव्यू एवं PDF/XLSX', en: 'Preview & Export' }, shortLabel: { hi: 'प्रीव्यू / प्रिंट', en: 'Preview' } },
+];
 
 interface DdoBudgetTrackerProps {
   lang: Language;
@@ -319,6 +329,11 @@ function loadSavedState(fallbackOffice: string, fallbackBlock: string): DdoBudge
 export function DdoBudgetTracker({ lang, onBack }: DdoBudgetTrackerProps) {
   const isHi = lang === 'hi';
   const { schoolProfile } = useSchoolData();
+  const { isPinned, togglePin } = useUserPrefs();
+  const pinned = isPinned('ws:ddo-budget-tracker');
+
+  const [step, setStep] = useState(0);
+  const [showAddHeadForm, setShowAddHeadForm] = useState(false);
 
   const [state, setState] = useState<DdoBudgetState>(() =>
     loadSavedState(
@@ -329,7 +344,6 @@ export function DdoBudgetTracker({ lang, onBack }: DdoBudgetTrackerProps) {
 
   const [categoryFilter, setCategoryFilter] = useState<'all' | BudgetCategory>('all');
   const [searchTerm, setSearchTerm] = useState('');
-  const [activeView, setActiveView] = useState<'overview' | 'bills' | 'add-head'>('overview');
 
   // New Expenditure form state
   const [expHeadId, setExpHeadId] = useState<string>(() => state.heads[0]?.id ?? '');
@@ -555,7 +569,7 @@ export function DdoBudgetTracker({ lang, onBack }: DdoBudgetTrackerProps) {
     setNewHeadNameHi('');
     setNewAllotment('');
     setNewOrderNo('');
-    setActiveView('overview');
+    setShowAddHeadForm(false);
     notify(isHi ? 'नया बजट मद जोड़ा गया।' : 'New budget head added.');
   };
 
@@ -886,6 +900,18 @@ export function DdoBudgetTracker({ lang, onBack }: DdoBudgetTrackerProps) {
         <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
+            onClick={() => togglePin('ws:ddo-budget-tracker')}
+            className={`inline-flex h-10 items-center gap-1.5 rounded-xl border px-3 text-xs font-semibold whitespace-nowrap transition-colors ${
+              pinned
+                ? 'border-[var(--accent-primary)] bg-[var(--accent-primary)]/12 text-[var(--accent-primary)]'
+                : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:border-[var(--accent-primary)] hover:text-[var(--accent-primary)]'
+            }`}
+          >
+            <Pin className={`h-3.5 w-3.5 ${pinned ? 'fill-current' : ''}`} aria-hidden="true" />
+            <span>{pinned ? (isHi ? 'पिन किया गया' : 'Pinned') : isHi ? 'पिन करें' : 'Pin'}</span>
+          </button>
+          <button
+            type="button"
             onClick={handleExportXlsx}
             className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-emerald-700 px-3.5 text-xs font-bold text-white transition-opacity hover:opacity-90 whitespace-nowrap shrink-0"
           >
@@ -919,6 +945,19 @@ export function DdoBudgetTracker({ lang, onBack }: DdoBudgetTrackerProps) {
         </div>
       </div>
 
+      {/* Unified Step-by-Step Progress Bar */}
+      <div className="mb-5">
+        <StepWizardBar
+          steps={DDO_STEPS}
+          currentStep={step}
+          onStepChange={(idx) => {
+            setStep(idx);
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          }}
+          lang={lang}
+        />
+      </div>
+
       {feedbackMsg && (
         <div
           role="status"
@@ -928,8 +967,9 @@ export function DdoBudgetTracker({ lang, onBack }: DdoBudgetTrackerProps) {
         </div>
       )}
 
-      {/* Office / DDO Metadata Bar */}
-      <div className="mb-5 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 shadow-[var(--tile-shadow)]">
+      {/* STEP 1: Office / DDO Metadata Bar */}
+      {step === 0 && (
+      <div className="mb-5 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 shadow-[var(--tile-shadow)]">
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
           <label className="block">
             <span className="mb-1 block text-xs font-semibold text-[var(--text-secondary)]">
@@ -1021,9 +1061,19 @@ export function DdoBudgetTracker({ lang, onBack }: DdoBudgetTrackerProps) {
             </button>
           </div>
         </div>
+        <StepWizardNavFooter
+          currentStep={step}
+          totalSteps={DDO_STEPS.length}
+          onPrev={() => setStep(0)}
+          onNext={() => setStep(1)}
+          lang={lang}
+          nextLabel={isHi ? 'चरण 2: बजट मद व आवंटन' : 'Step 2: Budget Heads'}
+        />
       </div>
+      )}
 
-      {/* KPI Summary Strip */}
+      {/* KPI Summary Strip (shown in Step 1 overview and Step 4 preview) */}
+      {(step === 0 || step === 3) && (
       <div className="mb-6 grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
         <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4">
           <div className="flex items-center justify-between text-xs font-semibold text-[var(--text-secondary)]">
@@ -1108,33 +1158,26 @@ export function DdoBudgetTracker({ lang, onBack }: DdoBudgetTrackerProps) {
           </p>
         </div>
       </div>
+      )}
 
-      {/* View Switcher + Filter & Search Toolbar */}
+      {/* Filter & Search Toolbar for Steps 2 & 3 */}
+      {(step === 1 || step === 2) && (
       <div className="mb-4 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-        <div className="flex flex-wrap items-center gap-1 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-1">
-          {(
-            [
-              ['overview', isHi ? 'बजट मद सारांश' : 'Budget Heads Matrix'],
-              ['bills', isHi ? `व्यय बिल लॉग (${state.expenditures.length})` : `Expenditure Bills (${state.expenditures.length})`],
-              ['add-head', isHi ? '+ नया बजट मद जोड़ें' : '+ Add Budget Head'],
-            ] as const
-          ).map(([tabKey, label]) => (
-            <button
-              key={tabKey}
-              type="button"
-              onClick={() => setActiveView(tabKey)}
-              className={`h-9 rounded-lg px-3.5 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
-                activeView === tabKey
-                  ? 'bg-[var(--accent-primary)] text-white dark:text-slate-950'
-                  : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
-              }`}
-            >
-              {label}
-            </button>
-          ))}
-        </div>
-
         <div className="flex flex-wrap items-center gap-2">
+          {step === 1 && (
+            <button
+              type="button"
+              onClick={() => setShowAddHeadForm((v) => !v)}
+              className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-[var(--accent-primary)] px-3.5 text-xs font-bold text-white transition-opacity hover:opacity-90 dark:text-slate-950 whitespace-nowrap"
+            >
+              <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>
+                {showAddHeadForm
+                  ? isHi ? 'फॉर्म बंद करें' : 'Close Form'
+                  : isHi ? 'नया बजट मद जोड़ें' : 'Add Custom Budget Head'}
+              </span>
+            </button>
+          )}
           <div className="relative min-w-[200px] flex-1 sm:flex-none">
             <Search
               className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--text-muted)]"
@@ -1148,28 +1191,103 @@ export function DdoBudgetTracker({ lang, onBack }: DdoBudgetTrackerProps) {
               className="h-9 w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] pl-9 pr-3 text-xs text-[var(--text-primary)] sm:w-64"
             />
           </div>
+        </div>
 
-          <div className="flex flex-wrap items-center gap-1 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-1">
-            {(['all', 'salary', 'office', 'grant', 'welfare'] as const).map((cat) => (
-              <button
-                key={cat}
-                type="button"
-                onClick={() => setCategoryFilter(cat)}
-                className={`h-7 rounded-lg px-2.5 text-xs font-medium whitespace-nowrap transition-colors ${
-                  categoryFilter === cat
-                    ? 'bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-950'
-                    : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
-                }`}
-              >
-                {categoryLabels[cat][lang]}
-              </button>
-            ))}
-          </div>
+        <div className="flex flex-wrap items-center gap-1 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-1">
+          {(['all', 'salary', 'office', 'grant', 'welfare'] as const).map((cat) => (
+            <button
+              key={cat}
+              type="button"
+              onClick={() => setCategoryFilter(cat)}
+              className={`h-7 rounded-lg px-2.5 text-xs font-medium whitespace-nowrap transition-colors ${
+                categoryFilter === cat
+                  ? 'bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-950'
+                  : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+              }`}
+            >
+              {categoryLabels[cat][lang]}
+            </button>
+          ))}
         </div>
       </div>
+      )}
 
-      {/* MAIN CONTENT VIEW */}
-      {activeView === 'overview' && (
+      {/* STEP 2: BUDGET HEADS MATRIX + OPTIONAL ADD HEAD FORM */}
+      {step === 1 && (
+        <div className="space-y-4">
+        {showAddHeadForm && (
+          <form
+            onSubmit={handleAddBudgetHead}
+            className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 shadow-[var(--tile-shadow)]"
+          >
+            <h2 className="text-sm font-bold text-[var(--text-primary)]">
+              {isHi ? 'कस्टम राजस्थान बजट मद / अनुदान जोड़ें' : 'Add Custom Rajasthan Budget Head / Grant'}
+            </h2>
+            <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+              <input
+                type="text"
+                value={newMajorHead}
+                onChange={(e) => setNewMajorHead(e.target.value)}
+                placeholder={isHi ? 'मेजर हेड' : 'Major Head'}
+                className="h-9 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 font-mono-tabular text-xs text-[var(--text-primary)]"
+              />
+              <input
+                type="text"
+                value={newObjectHead}
+                onChange={(e) => setNewObjectHead(e.target.value)}
+                placeholder={isHi ? 'ऑब्जेक्ट हेड' : 'Object Head'}
+                className="h-9 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 font-mono-tabular text-xs text-[var(--text-primary)]"
+              />
+              <input
+                type="text"
+                value={newHeadNameHi}
+                onChange={(e) => setNewHeadNameHi(e.target.value)}
+                placeholder={isHi ? 'मद नाम (हिंदी)' : 'Head Name (Hindi)'}
+                className="h-9 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 text-xs text-[var(--text-primary)]"
+              />
+              <input
+                type="text"
+                value={newHeadNameEn}
+                onChange={(e) => setNewHeadNameEn(e.target.value)}
+                placeholder={isHi ? 'मद नाम (English)' : 'Head Name (English)'}
+                className="h-9 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 text-xs text-[var(--text-primary)]"
+              />
+              <select
+                value={newHeadCategory}
+                onChange={(e) => setNewHeadCategory(e.target.value as BudgetCategory)}
+                className="h-9 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 text-xs text-[var(--text-primary)]"
+              >
+                <option value="salary">{categoryLabels.salary[lang]}</option>
+                <option value="office">{categoryLabels.office[lang]}</option>
+                <option value="grant">{categoryLabels.grant[lang]}</option>
+                <option value="welfare">{categoryLabels.welfare[lang]}</option>
+              </select>
+              <input
+                type="number"
+                min={0}
+                required
+                value={newAllotment}
+                onChange={(e) => setNewAllotment(e.target.value)}
+                placeholder={isHi ? 'आवंटन राशि (₹)' : 'Allotment (₹)'}
+                className="h-9 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 font-mono-tabular text-xs text-[var(--text-primary)]"
+              />
+              <input
+                type="text"
+                value={newOrderNo}
+                onChange={(e) => setNewOrderNo(e.target.value)}
+                placeholder={isHi ? 'स्वीकृति आदेश क्र.' : 'Sanction Order No.'}
+                className="h-9 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 text-xs text-[var(--text-primary)]"
+              />
+              <button
+                type="submit"
+                className="inline-flex h-9 items-center justify-center gap-1.5 rounded-xl bg-[var(--accent-primary)] px-4 text-xs font-bold text-white hover:opacity-90 dark:text-slate-950"
+              >
+                <Plus className="h-3.5 w-3.5" />
+                <span>{isHi ? 'मद सहेजें' : 'Save Head'}</span>
+              </button>
+            </div>
+          </form>
+        )}
         <div className="overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-[var(--tile-shadow)]">
           <div className="overflow-x-auto">
             <table className="w-full min-w-[980px] border-collapse text-left text-xs">
@@ -1291,7 +1409,7 @@ export function DdoBudgetTracker({ lang, onBack }: DdoBudgetTrackerProps) {
                           type="button"
                           onClick={() => {
                             setExpHeadId(h.id);
-                            setActiveView('bills');
+                            setStep(2);
                           }}
                           className="inline-flex h-8 items-center gap-1 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2 text-[11px] font-semibold text-[var(--accent-primary)] hover:border-[var(--accent-primary)] whitespace-nowrap"
                         >
@@ -1336,9 +1454,20 @@ export function DdoBudgetTracker({ lang, onBack }: DdoBudgetTrackerProps) {
             </table>
           </div>
         </div>
+        <StepWizardNavFooter
+          currentStep={step}
+          totalSteps={DDO_STEPS.length}
+          onPrev={() => setStep(0)}
+          onNext={() => setStep(2)}
+          lang={lang}
+          nextLabel={isHi ? 'चरण 3: व्यय बिल दर्ज करें' : 'Step 3: Log Bills'}
+        />
+        </div>
       )}
 
-      {activeView === 'bills' && (
+      {/* STEP 3: EXPENDITURE BILLS */}
+      {step === 2 && (
+        <div>
         <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
           {/* Log New Expenditure Form */}
           <form
@@ -1552,129 +1681,110 @@ export function DdoBudgetTracker({ lang, onBack }: DdoBudgetTrackerProps) {
             </div>
           </div>
         </div>
+        <StepWizardNavFooter
+          currentStep={step}
+          totalSteps={DDO_STEPS.length}
+          onPrev={() => setStep(1)}
+          onNext={() => setStep(3)}
+          lang={lang}
+          nextLabel={isHi ? 'चरण 4: प्रीव्यू एवं PDF/XLSX' : 'Step 4: Preview & Export'}
+        />
+        </div>
       )}
 
-      {activeView === 'add-head' && (
-        <form
-          onSubmit={handleAddBudgetHead}
-          className="max-w-2xl rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 shadow-[var(--tile-shadow)]"
-        >
-          <h2 className="text-base font-bold text-[var(--text-primary)]">
-            {isHi ? 'कस्टम राजस्थान बजट मद / अनुदान जोड़ें' : 'Add Custom Rajasthan Budget Head / Grant'}
-          </h2>
-          <p className="mt-1 text-xs text-[var(--text-secondary)]">
-            {isHi
-              ? 'कोई भी विशेष योजना अनुदान (ICT Lab, PM SHRI, SMC, परीक्षा अनुदान आदि) जोड़ें।'
-              : 'Add any additional scheme grant (PM SHRI, ICT Lab, Sports Grant, Board Exam Grant, etc.).'}
-          </p>
-
-          <div className="mt-4 grid grid-cols-1 gap-3.5 sm:grid-cols-2">
-            <label className="block">
-              <span className="mb-1 block text-xs font-semibold text-[var(--text-secondary)]">
-                {isHi ? 'मेजर / बजट हेड' : 'Major / Budget Head Code'}
-              </span>
-              <input
-                type="text"
-                value={newMajorHead}
-                onChange={(e) => setNewMajorHead(e.target.value)}
-                className="h-10 w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 font-mono-tabular text-xs text-[var(--text-primary)]"
-              />
-            </label>
-            <label className="block">
-              <span className="mb-1 block text-xs font-semibold text-[var(--text-secondary)]">
-                {isHi ? 'ऑब्जेक्ट हेड कोड' : 'Object Head Code'}
-              </span>
-              <input
-                type="text"
-                value={newObjectHead}
-                onChange={(e) => setNewObjectHead(e.target.value)}
-                className="h-10 w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 font-mono-tabular text-xs text-[var(--text-primary)]"
-              />
-            </label>
-            <label className="block">
-              <span className="mb-1 block text-xs font-semibold text-[var(--text-secondary)]">
-                {isHi ? 'मद का नाम (अंग्रेज़ी)' : 'Budget Head Name (English)'}
-              </span>
-              <input
-                type="text"
-                value={newHeadNameEn}
-                onChange={(e) => setNewHeadNameEn(e.target.value)}
-                placeholder="e.g., PM SHRI Smart Classroom Grant"
-                className="h-10 w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 text-xs text-[var(--text-primary)]"
-              />
-            </label>
-            <label className="block">
-              <span className="mb-1 block text-xs font-semibold text-[var(--text-secondary)]">
-                {isHi ? 'मद का नाम (हिंदी)' : 'Budget Head Name (Hindi)'}
-              </span>
-              <input
-                type="text"
-                value={newHeadNameHi}
-                onChange={(e) => setNewHeadNameHi(e.target.value)}
-                placeholder="जैसे: पीएम श्री स्मार्ट कक्षा अनुदान"
-                className="h-10 w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 text-xs text-[var(--text-primary)]"
-              />
-            </label>
-            <label className="block">
-              <span className="mb-1 block text-xs font-semibold text-[var(--text-secondary)]">
-                {isHi ? 'श्रेणी' : 'Category'}
-              </span>
-              <select
-                value={newHeadCategory}
-                onChange={(e) => setNewHeadCategory(e.target.value as BudgetCategory)}
-                className="h-10 w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 text-xs text-[var(--text-primary)]"
+      {/* STEP 4: OFFICIAL REGISTER PREVIEW & EXPORT */}
+      {step === 3 && (
+        <section className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 shadow-[var(--tile-shadow)] sm:p-6">
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 className="text-base font-bold text-[var(--text-primary)]">
+                {state.officeName}
+              </h2>
+              <p className="text-xs text-[var(--text-secondary)]">
+                FY {state.financialYear} · DDO: {state.ddoCode} · {state.treasuryName}
+              </p>
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={handlePrintOfficialRegister}
+                className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-[var(--accent-primary)] px-4 text-xs font-bold text-white hover:opacity-90 dark:text-slate-950"
               >
-                <option value="salary">{categoryLabels.salary[lang]}</option>
-                <option value="office">{categoryLabels.office[lang]}</option>
-                <option value="grant">{categoryLabels.grant[lang]}</option>
-                <option value="welfare">{categoryLabels.welfare[lang]}</option>
-              </select>
-            </label>
-            <label className="block">
-              <span className="mb-1 block text-xs font-semibold text-[var(--text-secondary)]">
-                {isHi ? 'स्वीकृत आवंटन राशि (₹)' : 'Sanctioned Allotment (₹)'}
-              </span>
-              <input
-                type="number"
-                min={0}
-                required
-                value={newAllotment}
-                onChange={(e) => setNewAllotment(e.target.value)}
-                placeholder="150000"
-                className="h-10 w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 font-mono-tabular text-xs font-semibold text-[var(--text-primary)]"
-              />
-            </label>
-            <label className="block sm:col-span-2">
-              <span className="mb-1 block text-xs font-semibold text-[var(--text-secondary)]">
-                {isHi ? 'बजट स्वीकृति आदेश क्रमांक' : 'Budget Sanction Order No.'}
-              </span>
-              <input
-                type="text"
-                value={newOrderNo}
-                onChange={(e) => setNewOrderNo(e.target.value)}
-                placeholder="RCScE/2026/..."
-                className="h-10 w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 text-xs text-[var(--text-primary)]"
-              />
-            </label>
+                <Printer className="h-4 w-4" aria-hidden="true" />
+                <span>{isHi ? 'पंजिका प्रिंट / PDF' : 'Print Official Register'}</span>
+              </button>
+              <button
+                type="button"
+                onClick={handleExportXlsx}
+                className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-emerald-700 px-4 text-xs font-bold text-white hover:opacity-90"
+              >
+                <FileSpreadsheet className="h-4 w-4" aria-hidden="true" />
+                <span>{isHi ? 'Excel (.xlsx)' : 'Export XLSX'}</span>
+              </button>
+              <button
+                type="button"
+                onClick={handleExportPdf}
+                className="inline-flex h-10 items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3.5 text-xs font-semibold text-[var(--text-primary)] hover:border-[var(--accent-primary)]"
+              >
+                <FileDown className="h-4 w-4" aria-hidden="true" />
+                <span>PDF</span>
+              </button>
+            </div>
           </div>
 
-          <div className="mt-5 flex items-center gap-3">
-            <button
-              type="submit"
-              className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-[var(--accent-primary)] px-5 text-xs font-bold text-white transition-opacity hover:opacity-90 dark:text-slate-950"
-            >
-              <Plus className="h-4 w-4" />
-              <span>{isHi ? 'बजट मद सहेजें' : 'Save Budget Head'}</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => setActiveView('overview')}
-              className="inline-flex h-10 items-center rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-4 text-xs font-semibold text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
-            >
-              {isHi ? 'रद्द करें' : 'Cancel'}
-            </button>
+          <div className="overflow-x-auto rounded-xl border border-[var(--border-subtle)]">
+            <table className="w-full min-w-[760px] border-collapse text-left text-xs">
+              <thead>
+                <tr className="border-b border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-[var(--text-secondary)]">
+                  <th className="px-3 py-2.5 font-bold">#</th>
+                  <th className="px-3 py-2.5 font-bold">{isHi ? 'बजट मद' : 'Budget Head'}</th>
+                  <th className="px-3 py-2.5 font-bold">{isHi ? 'मद विवरण' : 'Description'}</th>
+                  <th className="px-3 py-2.5 text-right font-bold">{isHi ? 'आवंटन (₹)' : 'Allotted (₹)'}</th>
+                  <th className="px-3 py-2.5 text-right font-bold">{isHi ? 'व्यय (₹)' : 'Expended (₹)'}</th>
+                  <th className="px-3 py-2.5 text-right font-bold">{isHi ? 'शेष (₹)' : 'Balance (₹)'}</th>
+                  <th className="px-3 py-2.5 text-right font-bold">{isHi ? 'उपयोग %' : 'Used %'}</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[var(--border-subtle)]">
+                {headStats.map((h, i) => (
+                  <tr key={h.id}>
+                    <td className="px-3 py-2 font-mono-tabular text-[var(--text-muted)]">{i + 1}</td>
+                    <td className="px-3 py-2 font-mono-tabular font-semibold text-[var(--text-primary)]">
+                      {h.majorHead} ({h.objectHead})
+                    </td>
+                    <td className="px-3 py-2 text-[var(--text-primary)]">{isHi ? h.nameHi : h.nameEn}</td>
+                    <td className="px-3 py-2 text-right font-mono-tabular">₹{formatInr(h.effectiveBudget)}</td>
+                    <td className="px-3 py-2 text-right font-mono-tabular">₹{formatInr(h.expended)}</td>
+                    <td className={`px-3 py-2 text-right font-mono-tabular font-bold ${h.balance < 0 ? 'text-rose-600' : 'text-emerald-700 dark:text-emerald-400'}`}>
+                      ₹{formatInr(h.balance)}
+                    </td>
+                    <td className="px-3 py-2 text-right font-mono-tabular">{h.pct.toFixed(1)}%</td>
+                  </tr>
+                ))}
+              </tbody>
+              <tfoot>
+                <tr className="border-t-2 border-[var(--border-subtle)] bg-[var(--bg-canvas)] font-bold">
+                  <td colSpan={3} className="px-3 py-2.5">{isHi ? 'महायोग (GRAND TOTAL)' : 'GRAND TOTAL'}</td>
+                  <td className="px-3 py-2.5 text-right font-mono-tabular">₹{formatInr(totals.totalAllotted)}</td>
+                  <td className="px-3 py-2.5 text-right font-mono-tabular">₹{formatInr(totals.totalExpended)}</td>
+                  <td className="px-3 py-2.5 text-right font-mono-tabular text-emerald-700 dark:text-emerald-400">
+                    ₹{formatInr(totals.totalBalance)}
+                  </td>
+                  <td className="px-3 py-2.5 text-right font-mono-tabular">{totals.utilizationPct.toFixed(1)}%</td>
+                </tr>
+              </tfoot>
+            </table>
           </div>
-        </form>
+
+          <StepWizardNavFooter
+            currentStep={step}
+            totalSteps={DDO_STEPS.length}
+            onPrev={() => setStep(2)}
+            onNext={() => setStep(3)}
+            lang={lang}
+            prevLabel={isHi ? 'व्यय बिल संपादित करें' : 'Edit Expenditure Bills'}
+          />
+        </section>
       )}
     </div>
   );

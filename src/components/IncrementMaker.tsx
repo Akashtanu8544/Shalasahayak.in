@@ -5,6 +5,7 @@ import {
   Download,
   FileDown,
   FileSpreadsheet,
+  Pin,
   Plus,
   Printer,
   RotateCcw,
@@ -13,9 +14,17 @@ import {
 } from 'lucide-react';
 import * as XLSX from 'xlsx';
 import { useSchoolData } from '../context/SchoolDataContext';
+import { useUserPrefs } from '../context/UserPrefsContext';
 import { getNextIncrementPay, RAJASTHAN_PAY_MATRIX } from '../data/rajasthanPayMatrix';
 import type { Language } from '../types/portal';
 import { exportCsvFile, exportTablePdf, printBilingualPdfSheet } from '../utils/pdfExport';
+import { StepWizardBar, StepWizardNavFooter, type WizardStepItem } from './ui/StepWizard';
+
+const INC_STEPS: WizardStepItem[] = [
+  { id: 'setup', label: { hi: 'आदेश व डेटा लोड', en: 'Order & Load Staff' }, shortLabel: { hi: 'आदेश व लोड', en: 'Setup & Load' } },
+  { id: 'staff', label: { hi: 'स्टाफ वेतन वृद्धि जाँच', en: 'Verify Staff List' }, shortLabel: { hi: 'स्टाफ सूची', en: 'Staff List' } },
+  { id: 'preview', label: { hi: 'प्रीव्यू एवं PDF / प्रिंट', en: 'Preview & Print PDF' }, shortLabel: { hi: 'प्रीव्यू / PDF', en: 'Preview' } },
+];
 
 interface IncrementMakerProps {
   lang: Language;
@@ -118,6 +127,9 @@ function normalizeLevel(raw: unknown): string {
 
 export function IncrementMaker({ lang, onBack }: IncrementMakerProps) {
   const { employees: dbEmployees, schoolProfile } = useSchoolData();
+  const { isPinned, togglePin } = useUserPrefs();
+  const pinned = isPinned('ws:increment');
+  const [step, setStep] = useState(0);
   const [peeoOffice, setPeeoOffice] = useState(
     schoolProfile.peeoName || schoolProfile.schoolName || 'Office of PEEO, Govt. Sr. Sec. School, Jaipur'
   );
@@ -418,6 +430,18 @@ export function IncrementMaker({ lang, onBack }: IncrementMakerProps) {
         <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
+            onClick={() => togglePin('ws:increment')}
+            className={`inline-flex h-9 items-center gap-1.5 rounded-xl border px-3 text-xs font-semibold whitespace-nowrap ${
+              pinned
+                ? 'border-amber-300/60 bg-amber-400/20 text-amber-100'
+                : 'border-white/15 bg-white/10 text-white hover:bg-white/20'
+            }`}
+          >
+            <Pin className={`h-3.5 w-3.5 ${pinned ? 'fill-current' : ''}`} />
+            <span>{pinned ? (lang === 'hi' ? 'पिन' : 'Pinned') : lang === 'hi' ? 'पिन करें' : 'Pin'}</span>
+          </button>
+          <button
+            type="button"
             onClick={() => {
               setStaff(SAMPLE_STAFF);
               setUploadStatus('');
@@ -457,8 +481,15 @@ export function IncrementMaker({ lang, onBack }: IncrementMakerProps) {
         </div>
       </div>
 
-      {/* Upload & Order Metadata Strip */}
-      <div className="mt-5 grid grid-cols-1 gap-4 lg:grid-cols-12">
+      {/* Unified Step-by-Step Progress Bar */}
+      <div className="mt-4">
+        <StepWizardBar steps={INC_STEPS} currentStep={step} onStepChange={setStep} lang={lang} />
+      </div>
+
+      {/* STEP 1: Upload & Order Metadata Strip */}
+      {step === 0 && (
+      <div className="mt-4">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
         <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 shadow-[var(--tile-shadow)] lg:col-span-7">
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
             <label className="block sm:col-span-2">
@@ -560,9 +591,20 @@ export function IncrementMaker({ lang, onBack }: IncrementMakerProps) {
           </div>
         </div>
       </div>
+      <StepWizardNavFooter
+        currentStep={step}
+        totalSteps={INC_STEPS.length}
+        onPrev={() => setStep(0)}
+        onNext={() => setStep(1)}
+        lang={lang}
+        nextLabel={lang === 'hi' ? 'चरण 2: स्टाफ सूची जाँचें' : 'Step 2: Review Staff List'}
+      />
+      </div>
+      )}
 
-      {/* Auto-Computed Increment Order Table */}
-      <section className="mt-5 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 shadow-[var(--tile-shadow)] sm:p-5">
+      {/* STEP 2: Auto-Computed Increment Order Table */}
+      {step === 1 && (
+      <section className="mt-4 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 shadow-[var(--tile-shadow)] sm:p-5">
         <div className="overflow-x-auto">
           <table className="w-full min-w-[820px] border-collapse text-left text-xs">
             <thead>
@@ -716,7 +758,92 @@ export function IncrementMaker({ lang, onBack }: IncrementMakerProps) {
             {lang === 'hi' ? 'जोड़ें' : 'Add'}
           </button>
         </div>
+
+        <StepWizardNavFooter
+          currentStep={step}
+          totalSteps={INC_STEPS.length}
+          onPrev={() => setStep(0)}
+          onNext={() => setStep(2)}
+          lang={lang}
+          nextLabel={lang === 'hi' ? 'चरण 3: प्रीव्यू एवं PDF' : 'Step 3: Preview & Export'}
+        />
       </section>
+      )}
+
+      {/* STEP 3: PREVIEW & PRINT / PDF */}
+      {step === 2 && (
+        <section className="mt-4 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 shadow-[var(--tile-shadow)]">
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 className="text-base font-bold text-[var(--text-primary)]">
+                {lang === 'hi' ? 'पीईईओ वार्षिक वेतन वृद्धि आदेश — प्रीव्यू' : 'PEEO Annual Increment Order — Preview'}
+              </h2>
+              <p className="text-xs text-[var(--text-secondary)]">
+                {peeoOffice} · {orderNo} · {effectiveDate} · {totals.eligibleCount}/{computedRows.length} {lang === 'hi' ? 'पात्र' : 'Eligible'} (+₹{totals.totalDiff.toLocaleString('en-IN')})
+              </p>
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={handlePrintHindi}
+                className="inline-flex h-10 items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-4 text-xs font-semibold text-[var(--text-primary)] hover:border-[var(--accent-primary)]"
+              >
+                <Printer className="h-4 w-4" />
+                <span>{lang === 'hi' ? 'प्रिंट / हिंदी PDF' : 'Print Order'}</span>
+              </button>
+              <button
+                type="button"
+                onClick={handleExportPdf}
+                className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-[var(--accent-primary)] px-4 text-xs font-bold text-white hover:opacity-90 dark:text-slate-950"
+              >
+                <FileDown className="h-4 w-4" />
+                <span>{lang === 'hi' ? 'आदेश PDF डाउनलोड' : 'Download Order PDF'}</span>
+              </button>
+            </div>
+          </div>
+
+          <div className="overflow-x-auto rounded-xl border border-[var(--border-subtle)]">
+            <table className="w-full min-w-[780px] border-collapse text-left text-xs">
+              <thead className="bg-[var(--bg-canvas)] text-[var(--text-secondary)]">
+                <tr>
+                  {columns.map((c) => (
+                    <th key={c} className="border-b border-[var(--border-subtle)] px-2.5 py-2 font-bold">
+                      {c}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[var(--border-subtle)]">
+                {tableRows.map((row, idx) => (
+                  <tr key={idx}>
+                    {row.map((val, cIdx) => (
+                      <td key={cIdx} className={`px-2.5 py-2 ${cIdx >= 4 && cIdx <= 7 ? 'font-mono-tabular' : ''}`}>
+                        {val}
+                      </td>
+                    ))}
+                  </tr>
+                ))}
+                <tr className="bg-[var(--bg-canvas)] font-bold">
+                  {summaryRow.map((val, cIdx) => (
+                    <td key={cIdx} className="px-2.5 py-2.5 font-mono-tabular text-[var(--accent-primary)]">
+                      {val}
+                    </td>
+                  ))}
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <StepWizardNavFooter
+            currentStep={step}
+            totalSteps={INC_STEPS.length}
+            onPrev={() => setStep(1)}
+            onNext={() => setStep(2)}
+            lang={lang}
+            prevLabel={lang === 'hi' ? 'स्टाफ सूची संपादित करें' : 'Edit Staff List'}
+          />
+        </section>
+      )}
     </div>
   );
 }

@@ -4,11 +4,13 @@ import {
   Database,
   FileDown,
   FileSpreadsheet,
+  Pin,
   Printer,
   RotateCcw,
   Sparkles,
 } from 'lucide-react';
 import { useSchoolData } from '../context/SchoolDataContext';
+import { useUserPrefs } from '../context/UserPrefsContext';
 import {
   calculateSuggestedFixationPay,
   getNextIncrementPay,
@@ -18,6 +20,13 @@ import {
 } from '../data/rajasthanPayMatrix';
 import type { Language } from '../types/portal';
 import { exportCsvFile, exportTablePdf, printBilingualPdfSheet } from '../utils/pdfExport';
+import { StepWizardBar, StepWizardNavFooter, type WizardStepItem } from './ui/StepWizard';
+
+const FIX_STEPS: WizardStepItem[] = [
+  { id: 'employee', label: { hi: 'कार्मिक व अवधि', en: 'Employee & Window' }, shortLabel: { hi: 'कार्मिक व अवधि', en: 'Employee' } },
+  { id: 'pay', label: { hi: 'आहरित बनाम देय वेतन', en: 'Drawn vs Due Pay' }, shortLabel: { hi: 'वेतन विवरण', en: 'Pay Details' } },
+  { id: 'preview', label: { hi: 'एरियर प्रीव्यू एवं PDF', en: 'Arrear Preview & PDF' }, shortLabel: { hi: 'एरियर प्रीव्यू', en: 'Preview & PDF' } },
+];
 
 interface FixationArrearCalculatorProps {
   lang: Language;
@@ -56,6 +65,9 @@ function formatInrWhole(n: number): string {
 
 export function FixationArrearCalculator({ lang, onBack }: FixationArrearCalculatorProps) {
   const { employees: dbEmployees, schoolProfile } = useSchoolData();
+  const { isPinned, togglePin } = useUserPrefs();
+  const pinned = isPinned('ws:fixation');
+  const [step, setStep] = useState(0);
   const [empName, setEmpName] = useState('Sh. Mukesh Kumar Sharma');
   const [empId, setEmpId] = useState('RJJAI2022114508');
   const [designation, setDesignation] = useState('Teacher Grade III (L-10)');
@@ -402,6 +414,18 @@ export function FixationArrearCalculator({ lang, onBack }: FixationArrearCalcula
         <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
+            onClick={() => togglePin('ws:fixation')}
+            className={`inline-flex h-9 items-center gap-1.5 rounded-xl border px-3 text-xs font-semibold whitespace-nowrap ${
+              pinned
+                ? 'border-amber-300/60 bg-amber-400/20 text-amber-100'
+                : 'border-white/15 bg-white/10 text-white hover:bg-white/20'
+            }`}
+          >
+            <Pin className={`h-3.5 w-3.5 ${pinned ? 'fill-current' : ''}`} />
+            <span>{pinned ? (lang === 'hi' ? 'पिन' : 'Pinned') : lang === 'hi' ? 'पिन करें' : 'Pin'}</span>
+          </button>
+          <button
+            type="button"
             onClick={handleReset}
             title="Reset"
             aria-label="Reset Fixation Inputs"
@@ -438,15 +462,17 @@ export function FixationArrearCalculator({ lang, onBack }: FixationArrearCalcula
         </div>
       </div>
 
-      {/* Two-Column Input & Summary Highlight Layout (Matching Screenshot 1 Aesthetic) */}
-      <div className="mt-6 grid grid-cols-1 gap-5 lg:grid-cols-12">
-        {/* Left Inputs Panel */}
-        <div className="space-y-4 lg:col-span-5">
-          {/* Card 1: Employee & Fixation Period */}
-          <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 shadow-[var(--tile-shadow)]">
+      {/* Unified Step-by-Step Progress Bar */}
+      <div className="mt-4">
+        <StepWizardBar steps={FIX_STEPS} currentStep={step} onStepChange={setStep} lang={lang} />
+      </div>
+
+      {/* STEP 1: Employee & Fixation Window */}
+      {step === 0 && (
+        <div className="mt-4 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 shadow-[var(--tile-shadow)] sm:p-6">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h2 className="text-sm font-bold text-[var(--text-primary)]">
-                {lang === 'hi' ? '1. कार्मिक व स्थिरीकरण अवधि' : '1. Employee & Fixation Window'}
+                {lang === 'hi' ? 'चरण 1: कार्मिक व स्थिरीकरण अवधि' : 'Step 1: Employee & Fixation Window'}
               </h2>
               {dbEmployees.length > 0 && (
                 <div className="flex items-center gap-1.5">
@@ -548,13 +574,24 @@ export function FixationArrearCalculator({ lang, onBack }: FixationArrearCalcula
                 </button>
               ))}
             </div>
-          </div>
 
-          {/* Card 2: Drawn vs Due Pay Fixation */}
-          <div className="rounded-2xl border border-amber-300/60 bg-amber-50/40 p-5 shadow-[var(--tile-shadow)] dark:border-amber-700/40 dark:bg-amber-950/15">
+            <StepWizardNavFooter
+              currentStep={step}
+              totalSteps={FIX_STEPS.length}
+              onPrev={() => setStep(0)}
+              onNext={() => setStep(1)}
+              lang={lang}
+              nextLabel={lang === 'hi' ? 'चरण 2: आहरित व देय वेतन' : 'Step 2: Drawn vs Due Pay'}
+            />
+        </div>
+      )}
+
+      {/* STEP 2: Drawn vs Due Pay Fixation */}
+      {step === 1 && (
+        <div className="mt-4 rounded-2xl border border-amber-300/60 bg-amber-50/40 p-5 shadow-[var(--tile-shadow)] dark:border-amber-700/40 dark:bg-amber-950/15 sm:p-6">
             <div className="flex items-center justify-between gap-2">
               <h2 className="text-sm font-bold text-[var(--text-primary)]">
-                {lang === 'hi' ? '2. आहरित (Drawn) बनाम देय (Due) वेतन' : '2. Drawn vs Due Pay Details'}
+                {lang === 'hi' ? 'चरण 2: आहरित (Drawn) बनाम देय (Due) वेतन' : 'Step 2: Drawn vs Due Pay Details'}
               </h2>
               <button
                 type="button"
@@ -699,11 +736,30 @@ export function FixationArrearCalculator({ lang, onBack }: FixationArrearCalcula
                 />
               </label>
             </div>
-          </div>
-        </div>
 
-        {/* Right KPI & Monthly Breakdown Table */}
-        <div className="space-y-4 lg:col-span-7">
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-300/60 bg-[var(--bg-surface)] px-4 py-3 text-xs">
+              <span className="font-medium text-[var(--text-secondary)]">
+                {lang === 'hi' ? 'अनुमानित शुद्ध नकद एरियर:' : 'Estimated Net Cash Arrear:'}
+              </span>
+              <span className="font-mono-tabular text-base font-extrabold text-[var(--accent-primary)]">
+                +{formatInrWhole(arrearData.totals.netCash)} ({arrearData.rows.length} {lang === 'hi' ? 'माह' : 'months'})
+              </span>
+            </div>
+
+            <StepWizardNavFooter
+              currentStep={step}
+              totalSteps={FIX_STEPS.length}
+              onPrev={() => setStep(0)}
+              onNext={() => setStep(2)}
+              lang={lang}
+              nextLabel={lang === 'hi' ? 'चरण 3: एरियर प्रीव्यू एवं PDF' : 'Step 3: Arrear Preview & PDF'}
+            />
+        </div>
+      )}
+
+      {/* STEP 3: Monthly Breakdown Preview & Export */}
+      {step === 2 && (
+        <div className="mt-4 space-y-4">
           {/* Top KPI Pair */}
           <div className="grid grid-cols-2 gap-4">
             <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 shadow-[var(--tile-shadow)]">
@@ -807,9 +863,18 @@ export function FixationArrearCalculator({ lang, onBack }: FixationArrearCalcula
                 </tbody>
               </table>
             </div>
+
+            <StepWizardNavFooter
+              currentStep={step}
+              totalSteps={FIX_STEPS.length}
+              onPrev={() => setStep(1)}
+              onNext={() => setStep(2)}
+              lang={lang}
+              prevLabel={lang === 'hi' ? 'वेतन विवरण संपादित करें' : 'Edit Pay Details'}
+            />
           </div>
         </div>
-      </div>
+      )}
     </div>
   );
 }

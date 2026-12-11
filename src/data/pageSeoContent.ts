@@ -2363,12 +2363,12 @@ const WORKSPACE_SPECS: Record<WorkspaceToolId, TopicSpec> = {
   },
   'employee-suite': {
     title: {
-      en: '67+ Rajasthan Govt Employee & School Utility Suite — DA 60%→63%, Fixation, Audits & Slabs',
-      hi: '67+ राजस्थान राज्य कर्मचारी एवं विद्यालय यूटिलिटी सूट — DA 60%→63%, स्थिरीकरण, ऑडिट व स्लैब',
+      en: 'Rajasthan Govt Employee & School Utility Suite — DA 60%→63%, Fixation, Audits & Slabs',
+      hi: 'राजस्थान राज्य कर्मचारी एवं विद्यालय यूटिलिटी सूट — DA 60%→63%, स्थिरीकरण, ऑडिट व स्लैब',
     },
     seoDesc: {
-      en: 'Complete 12-section Rajasthan Finance Department & School utility directory with 67 interactive tools: DA 60% to 63% Arrear, Pay Matrix L-1 to L-24, MACP 9/18/27, GA-55 Tax, RGHS/GPF/SI Slabs, Audits, Shivira 2026-27, Krutidev & PDF Suite.',
-      hi: 'राजस्थान वित्त विभाग व विद्यालय हेतु 12 अनुभागों व 67 टूल्स की संपूर्ण डायरेक्टरी: DA 60% से 63% एरियर, पे-मैट्रिक्स L-1 से L-24, MACP 9/18/27, GA-55 टैक्स, RGHS/GPF/SI स्लैब, ऑडिट, शिविरा 2026-27, कृतिदेव व PDF सूट।',
+      en: 'Complete 10-section Rajasthan Finance Department & School utility directory with 40 unique interactive tools: DA 60% to 63% Arrear, Pay Matrix L-1 to L-24, MACP 9/18/27, GA-55 Tax, RGHS/GPF/SI Slabs, Audits, Shivira 2026-27, Krutidev & PDF Suite.',
+      hi: 'राजस्थान वित्त विभाग व विद्यालय हेतु 10 अनुभागों व 40 विशिष्ट टूल्स की संपूर्ण डायरेक्टरी: DA 60% से 63% एरियर, पे-मैट्रिक्स L-1 से L-24, MACP 9/18/27, GA-55 टैक्स, RGHS/GPF/SI स्लैब, ऑडिट, शिविरा 2026-27, कृतिदेव व PDF सूट।',
     },
     schemaType: 'CollectionPage',
     departmentRef: {
@@ -2376,12 +2376,12 @@ const WORKSPACE_SPECS: Record<WorkspaceToolId, TopicSpec> = {
       hi: 'राजस्थान वित्त विभाग (7वां वेतन आयोग / IFMS 3.0 / RSR 1951) एवं शिक्षा विभाग सूट',
     },
     overviewEn: [
-      'The ShalaSahayak 67+ Employee & School Utility Suite brings together all 12 Rajasthan government service categories into one unified, bilingual, client-side workbench. Teachers, PEEOs, DDOs, and ministerial staff can calculate DA 60% to 63% arrears, prepare probation Cell-1 and MACP 9/18/27 pay fixations, generate official HRA/PL Surrender/Relieving orders, and export ready-to-submit Excel (.xlsx), bilingual PDF, and Word (.doc) documents directly from the browser.',
-      'Every statutory table—including Rajasthan 7th CPC Pay Matrix Levels L-1 to L-24, RGHS/GPF/SI/GPA deduction slabs, FY 2026-27 Income Tax New vs Old Regime GA-55 audits, 8th CPC fitment projections (1.92x–2.86x), and the full 12-month Shivira Panchang 2026-27—works locally without uploading private employee payroll data to external servers.',
+      'The ShalaSahayak Employee & School Utility Suite brings together 10 dedicated Rajasthan government service categories into one unified, bilingual, client-side workbench with zero duplicate tools. Teachers, PEEOs, DDOs, and ministerial staff can calculate DA 60% to 63% arrears, prepare probation Cell-1 and MACP 9/18/27 pay fixations, generate official orders, and export ready-to-submit Excel (.xlsx), bilingual PDF, and Word (.doc) documents directly from the browser.',
+      'Every statutory table—including Rajasthan 7th CPC Pay Matrix Levels L-1 to L-24, RGHS/GPF/SI/GPA deduction slabs, FY 2026-27 Income Tax New vs Old Regime GA-55 audits, and the full 12-month Shivira Panchang 2026-27—works locally without uploading private employee payroll data to external servers.',
     ],
     overviewHi: [
-      'शाला सहायक 67+ राज्य कर्मचारी व विद्यालय यूटिलिटी सूट राजस्थान सरकार के सभी 12 सेवा अनुभागों को एक ही द्विभाषी, क्लाइंट-साइड कार्यक्षेत्र में उपलब्ध कराता है। शिक्षक, पीईईओ, डीडीओ व मंत्रालयिक कार्मिक DA 60% से 63% एरियर, प्रोबेशन सेल-1 व MACP 9/18/27 स्थिरीकरण, HRA/PL समर्पण/सेवानिवृत्ति आदेश तथा Excel (.xlsx), PDF व Word (.doc) दस्तावेज़ सीधे ब्राउज़र में तैयार कर सकते हैं।',
-      'राजस्थान 7वां वेतन आयोग पे-मैट्रिक्स L-1 से L-24, RGHS/GPF/SI/GPA कटौती स्लैब, वित्तीय वर्ष 2026-27 आयकर GA-55 ऑडिट, 8वां वेतन आयोग (1.92x–2.86x) व 12 माह का शिविरा पंचांग 2026-27 पूर्णतः ऑफलाइन-सुरक्षित रूप से कार्य करते हैं।',
+      'शाला सहायक राज्य कर्मचारी व विद्यालय यूटिलिटी सूट राजस्थान सरकार के सभी 10 सेवा अनुभागों को एक ही द्विभाषी, क्लाइंट-साइड कार्यक्षेत्र में बिना किसी डुप्लीकेट टूल के उपलब्ध कराता है। शिक्षक, पीईईओ, डीडीओ व मंत्रालयिक कार्मिक DA 60% से 63% एरियर, प्रोबेशन सेल-1 व MACP 9/18/27 स्थिरीकरण, कार्यालय आदेश तथा Excel (.xlsx), PDF व Word (.doc) दस्तावेज़ सीधे ब्राउज़र में तैयार कर सकते हैं।',
+      'राजस्थान 7वां वेतन आयोग पे-मैट्रिक्स L-1 से L-24, RGHS/GPF/SI/GPA कटौती स्लैब, वित्तीय वर्ष 2026-27 आयकर GA-55 ऑडिट व 12 माह का शिविरा पंचांग 2026-27 पूर्णतः ऑफलाइन-सुरक्षित रूप से कार्य करते हैं।',
     ],
     prereqEn: [
       'Keep Employee ID (RJ…), current Basic Pay / Pay Matrix Level (L-1 to L-24), Date of Joining / Confirmation, and GPF/SI/RGHS slab details handy for instant PDF & Excel generation.',
@@ -2391,10 +2391,10 @@ const WORKSPACE_SPECS: Record<WorkspaceToolId, TopicSpec> = {
     ],
     steps: [
       {
-        heading: { en: 'Step 1: Search or Filter Across 12 Service Sections', hi: 'चरण 1: 12 सेवा अनुभागों में खोजें या फ़िल्टर करें' },
+        heading: { en: 'Step 1: Search or Filter Across 10 Service Sections', hi: 'चरण 1: 10 सेवा अनुभागों में खोजें या फ़िल्टर करें' },
         body: {
-          en: 'Use the instant search bar, quick-filter chips (DA 60 to 63%, Pay Fixation, MACP 9-18-27, Excel/PDF/Word, Shivira Panchang), or sticky section tabs to locate any of the 67 utilities immediately.',
-          hi: 'तुरंत खोज बॉक्स, क्विक-फ़िल्टर चिप्स (DA 60 से 63%, वेतन स्थिरीकरण, MACP 9-18-27, Excel/PDF/Word, शिविरा पंचांग) या अनुभाग टैब का उपयोग कर 67 में से कोई भी टूल खोलें।',
+          en: 'Use the instant search bar, quick-filter chips (DA 60 to 63%, Pay Fixation, MACP 9-18-27, Excel/PDF/Word, Shivira Panchang), or sticky section tabs to locate any unique utility immediately.',
+          hi: 'तुरंत खोज बॉक्स, क्विक-फ़िल्टर चिप्स (DA 60 से 63%, वेतन स्थिरीकरण, MACP 9-18-27, Excel/PDF/Word, शिविरा पंचांग) या अनुभाग टैब का उपयोग कर कोई भी विशिष्ट टूल खोलें।',
         },
       },
       {
@@ -2422,10 +2422,10 @@ const WORKSPACE_SPECS: Record<WorkspaceToolId, TopicSpec> = {
     ],
     faqs: [
       {
-        question: { en: 'Are all 67 tools free and available in both Hindi and English?', hi: 'क्या सभी 67 टूल निःशुल्क हैं और हिंदी व अंग्रेज़ी दोनों में काम करते हैं?' },
+        question: { en: 'Are all employee utilities free and available in both Hindi and English?', hi: 'क्या सभी कर्मचारी टूल निःशुल्क हैं और हिंदी व अंग्रेज़ी दोनों में काम करते हैं?' },
         answer: {
-          en: 'Yes. All 67 tools across 12 sections are completely free, run locally in your browser without registration, and switch smoothly between English and Hindi along with bilingual PDF preview.',
-          hi: 'हाँ। 12 अनुभागों के सभी 67 टूल पूर्णतः निःशुल्क हैं, बिना लॉगिन ब्राउज़र में चलते हैं और हिंदी/अंग्रेज़ी PDF प्रिव्यू का समर्थन करते हैं।',
+          en: 'Yes. Every unique tool across all 10 sections is completely free, runs locally in your browser without registration, and switches smoothly between English and Hindi along with bilingual PDF preview.',
+          hi: 'हाँ। सभी 10 अनुभागों के प्रत्येक विशिष्ट टूल पूर्णतः निःशुल्क हैं, बिना लॉगिन ब्राउज़र में चलते हैं और हिंदी/अंग्रेज़ी PDF प्रिव्यू का समर्थन करते हैं।',
         },
       },
       {

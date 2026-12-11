@@ -3,37 +3,37 @@ import {
   ArrowLeft,
   BookOpen,
   Building2,
+  CalendarOff,
   Check,
-  CheckCircle2,
   Database,
   Edit3,
   FileDown,
   FileSpreadsheet,
   FileText,
-  GraduationCap,
   Layers,
   Pencil,
+  Pin,
   Plus,
   Printer,
   RefreshCw,
   RotateCcw,
-  SlidersHorizontal,
   Sparkles,
   Trash2,
   UserCheck,
   Users,
+  Wand2,
   X,
 } from 'lucide-react';
 import { useSchoolData } from '../context/SchoolDataContext';
+import { useUserPrefs } from '../context/UserPrefsContext';
 import type { Language } from '../types/portal';
 import {
   exportCsvFile,
   exportTablePdf,
   printNativeBilingualPdf,
 } from '../utils/pdfExport';
-import { QuickExamSeatingBuilder } from './QuickExamSeatingBuilder';
 import { exportTimetableDocx } from '../utils/timetableDocxExport';
-import { exportTimetableXlsx } from '../utils/xlsxExport';
+import { exportSimpleTableXlsx, exportTimetableXlsx } from '../utils/xlsxExport';
 import {
   ALL_CLASS_META,
   createInitialClassTeachers,
@@ -56,6 +56,11 @@ import {
   type TimetableCell,
   type TimetableRuleConfig,
 } from '../utils/timetableEngine';
+import {
+  StepWizardBar,
+  StepWizardNavFooter,
+  type WizardStepItem,
+} from './ui/StepWizard';
 
 interface TimetableMakerProps {
   lang: Language;
@@ -63,8 +68,24 @@ interface TimetableMakerProps {
   onNavigatePath?: (href: string) => void;
 }
 
-type SetupTab = 'class-teacher' | 'subject-mapping' | 'preferences';
-type OutputViewMode = 'school' | 'class' | 'teacher';
+type OutputViewMode = 'school' | 'class' | 'teacher' | 'substitution';
+
+interface SubstitutionAssignment {
+  id: string;
+  periodIdx: number; // 0..7
+  classId: string;
+  subject: string;
+  substituteTeacherId: string;
+}
+
+interface LeaveSubstitutionPlan {
+  id: string;
+  absentTeacherId: string;
+  fromDate: string;
+  toDate: string;
+  reason: string;
+  assignments: SubstitutionAssignment[];
+}
 
 const WINTER_TIMINGS = [
   '10:00 – 10:40',
@@ -77,37 +98,72 @@ const WINTER_TIMINGS = [
   '03:05 – 03:45',
 ];
 
-const QUICK_SUBJECT_PRESETS: Record<SchoolWing, string[]> = {
-  '1-5': ['Hindi', 'English', 'Maths', 'EVS', 'ORF (Hindi / English)', 'Remedial'],
-  '6-8': ['English', 'Maths', 'Science', 'Hindi', 'Sst', 'Sanskrit', 'ORF (Hindi / English)', 'Remedial'],
-  '9-12': [
-    'English',
-    'Maths',
-    'Science',
-    'Sst',
-    'Hindi',
-    'Sanskrit',
-    'Physics',
-    'Chemistry',
-    'Biology',
-    'Hindi Literature',
-    'Geography',
-    'Political Science',
-    'Economics',
-    'Computer / Phy.Edu / Library',
-  ],
-};
+const INITIAL_SCHOOL_SUBJECTS = [
+  'Hindi',
+  'English',
+  'Maths',
+  'Science',
+  'Sst',
+  'Sanskrit',
+  'EVS',
+  'Physics',
+  'Chemistry',
+  'Biology',
+  'Hindi Literature',
+  'Geography',
+  'Political Science',
+  'Economics',
+  'ORF (Hindi / English)',
+  'Remedial',
+  'Computer / Phy.Edu / Library',
+];
 
-export function TimetableMaker({ lang, onBack, onNavigatePath }: TimetableMakerProps) {
+const TIMETABLE_STEPS: WizardStepItem[] = [
+  {
+    id: 'step-1',
+    label: { hi: 'शिक्षक, कक्षाध्यापक व विषय', en: 'Teachers, Class Teachers & Subjects' },
+    shortLabel: { hi: 'शिक्षक व विषय', en: 'Teachers & Subjects' },
+  },
+  {
+    id: 'step-2',
+    label: { hi: 'विद्यालय नाम व विषय-कक्षा मैपिंग', en: 'School Name & Subject-Class Mapping' },
+    shortLabel: { hi: 'विद्यालय व मैपिंग', en: 'School & Mapping' },
+  },
+  {
+    id: 'step-3',
+    label: { hi: 'अवकाश प्रतिस्थापन', en: 'Leave Substitution' },
+    shortLabel: { hi: 'अवकाश प्रतिस्थापन', en: 'Substitution' },
+    optional: true,
+  },
+  {
+    id: 'step-4',
+    label: { hi: 'प्रीव्यू एवं डाउनलोड', en: 'Preview & Export' },
+    shortLabel: { hi: 'प्रीव्यू', en: 'Preview' },
+  },
+];
+
+function calcInclusiveDays(fromISO: string, toISO: string): number {
+  const s = new Date(`${fromISO}T00:00:00`);
+  const e = new Date(`${toISO}T00:00:00`);
+  if (Number.isNaN(s.getTime()) || Number.isNaN(e.getTime()) || e < s) return 1;
+  return Math.round((e.getTime() - s.getTime()) / 86_400_000) + 1;
+}
+
+export function TimetableMaker({ lang, onBack }: TimetableMakerProps) {
   const isHi = lang === 'hi';
-  const { employees: dbEmployees, schoolProfile } = useSchoolData();
+  const { employees: dbEmployees, schoolProfile, loadSampleData } = useSchoolData();
+  const { isPinned, togglePin } = useUserPrefs();
+  const pinned = isPinned('ws:timetable');
 
-  // School & PEEO Header Info (Displayed prominently above every table, Print, PDF & DOCX)
+  // 4-Step Wizard State (0..3)
+  const [step, setStep] = useState<number>(0);
+
+  // Step 2A: School & PEEO Header Info
   const [schoolName, setSchoolName] = useState(
-    schoolProfile.schoolName || 'Govt. Senior Secondary School, Rajasthan'
+    schoolProfile.schoolName || (isHi ? 'राजकीय उच्च माध्यमिक विद्यालय, राजस्थान' : 'Govt. Senior Secondary School, Rajasthan')
   );
   const [peeoName, setPeeoName] = useState(
-    schoolProfile.peeoName || 'PEEO, Govt. Sr. Sec. School'
+    schoolProfile.peeoName || (isHi ? 'पीईईओ, रा.उ.मा.वि.' : 'PEEO, Govt. Sr. Sec. School')
   );
   const [session, setSession] = useState(schoolProfile.session || '2026-27');
   const [udiseCode, setUdiseCode] = useState(schoolProfile.udiseCode || '');
@@ -115,69 +171,73 @@ export function TimetableMaker({ lang, onBack, onNavigatePath }: TimetableMakerP
     [schoolProfile.block, schoolProfile.district].filter(Boolean).join(', ') || 'Rajasthan Education Dept.'
   );
 
-  // Active School Wings: 1-5, 6-8, 9-12
+  // Step 1: Wings, Teachers, Class Teachers & School Subjects Master
   const [activeWings, setActiveWings] = useState<SchoolWing[]>(['1-5', '6-8', '9-12']);
-
-  // Core Timetable State
   const [teachers, setTeachers] = useState<TeacherRecord[]>(createInitialTeachers);
   const [classTeachers, setClassTeachers] = useState<Record<string, string>>(createInitialClassTeachers);
+  const [schoolSubjects, setSchoolSubjects] = useState<string[]>(INITIAL_SCHOOL_SUBJECTS);
+  const [newSchoolSubjectInput, setNewSchoolSubjectInput] = useState('');
+
+  // Step 2B: Subject-Class-Teacher Mappings & Optional Preferences
   const [mappings, setMappings] = useState<ClassSubjectMapping[]>(createInitialMappings);
   const [preferences, setPreferences] = useState<PeriodPreferenceRule[]>([]);
   const [rules, setRules] = useState<TimetableRuleConfig>(DEFAULT_RULE_CONFIG);
   const [manualOverrides, setManualOverrides] = useState<Record<string, TimetableCell>>({});
   const [seed, setSeed] = useState(0);
 
-  // UI Navigation State
-  const [setupTab, setSetupTab] = useState<SetupTab>('class-teacher');
+  // Step 3: Optional Multi-Day Leave Substitution Plans
+  const todayISO = new Date().toISOString().slice(0, 10);
+  const [leavePlans, setLeavePlans] = useState<LeaveSubstitutionPlan[]>([]);
+  const [leaveTeacherId, setLeaveTeacherId] = useState<string>('');
+  const [leaveFromDate, setLeaveFromDate] = useState<string>(todayISO);
+  const [leaveToDate, setLeaveToDate] = useState<string>(todayISO);
+  const [leaveReason, setLeaveReason] = useState<string>('CL / आकस्मिक अवकाश');
+  const [overlaySubstitutions, setOverlaySubstitutions] = useState<boolean>(true);
+  const [extraSubPlanId, setExtraSubPlanId] = useState<string | null>(null);
+  const [extraSubPeriod, setExtraSubPeriod] = useState<number>(0);
+  const [extraSubClass, setExtraSubClass] = useState<string>('X');
+  const [extraSubSubject, setExtraSubSubject] = useState<string>('Hindi');
+  const [extraSubTeacherId, setExtraSubTeacherId] = useState<string>('');
+
+  // Step 4: Preview Controls
   const [viewMode, setViewMode] = useState<OutputViewMode>('school');
   const [selectedClass, setSelectedClass] = useState<string>('XII');
-  const [selectedTeacherId, setSelectedTeacherId] = useState<string>('t-sk');
   const [mappingClassFilter, setMappingClassFilter] = useState<string>('XII');
   const [showShortCodes, setShowShortCodes] = useState<boolean>(true);
   const [exportingDocx, setExportingDocx] = useState<boolean>(false);
   const [exportingXlsx, setExportingXlsx] = useState<boolean>(false);
 
-  // Add Teacher Form State (with optional Class Teacher & quick Class assignment + feedback!)
+  // Add / Edit Teacher Form State
   const [newTeacherName, setNewTeacherName] = useState('');
   const [newTeacherCode, setNewTeacherCode] = useState('');
   const [newTeacherSubject, setNewTeacherSubject] = useState('');
-  const [newTeacherCTClass, setNewTeacherCTClass] = useState('');
-  const [newTeacherClasses, setNewTeacherClasses] = useState<string[]>([]);
   const [teacherStatusMsg, setTeacherStatusMsg] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
-
-  // Inline Edit Teacher State
   const [editingTeacherId, setEditingTeacherId] = useState<string | null>(null);
   const [editTName, setEditTName] = useState('');
   const [editTCode, setEditTCode] = useState('');
   const [editTSubject, setEditTSubject] = useState('');
 
-  // Add Subject Mapping Form State
+  // Add Mapping Row State (Step 2)
   const [newSubjName, setNewSubjName] = useState('');
   const [newSubjTeacherId, setNewSubjTeacherId] = useState('');
-  const [newSubjSecondTeacherId, setNewSubjSecondTeacherId] = useState('');
-  const [newSubjSecondName, setNewSubjSecondName] = useState('');
-  const [newSubjIsParallel, setNewSubjIsParallel] = useState(false);
   const [newSubjDays, setNewSubjDays] = useState('1-6');
   const [newSubjPeriods, setNewSubjPeriods] = useState(1);
 
-  // Add Preference Form State
+  // Preference Form State (Step 2 optional)
   const [prefTeacherId, setPrefTeacherId] = useState('');
   const [prefMode, setPrefMode] = useState<PeriodPreferenceRule['mode']>('prefer-morning');
   const [prefPeriod, setPrefPeriod] = useState<number>(1);
-  const [prefClassId, setPrefClassId] = useState<string>('');
 
-  // Cell Quick-Edit Modal State
+  // Cell Quick-Edit Modal (Step 4)
   const [editingCell, setEditingCell] = useState<{
     classId: string;
     pIdx: number;
     subject: string;
     daysLabel: string;
     teacherId: string;
-    secondaryTeacherId: string;
-    isParallel: boolean;
   } | null>(null);
 
-  // Generate 8-Period Rajasthan Timetable
+  // Generate Base 8-Period Rajasthan Timetable
   const result = useMemo(
     () =>
       generateSchoolTimetable({
@@ -201,9 +261,60 @@ export function TimetableMaker({ lang, onBack, onNavigatePath }: TimetableMakerP
     ? mappingClassFilter
     : (result.activeClasses[0] ?? 'X');
 
-  const activeTeacher = teachers.find((t) => t.id === selectedTeacherId) ?? teachers[0];
+  const schoolDisplayRows = useMemo(
+    () => getSchoolDisplayRows(result.activeClasses, rules.primaryGroupMode, isHi),
+    [result.activeClasses, rules.primaryGroupMode, isHi]
+  );
 
-  // Toggle Wing Selection
+  // Map substitutions by `${classId}::${pIdx}` for Step 4 Preview overlay
+  const substitutionLookup = useMemo(() => {
+    const map = new Map<
+      string,
+      { absentName: string; absentCode: string; subTeacher: TeacherRecord; days: number }
+    >();
+    for (const plan of leavePlans) {
+      const absent = teachers.find((t) => t.id === plan.absentTeacherId);
+      if (!absent) continue;
+      const days = calcInclusiveDays(plan.fromDate, plan.toDate);
+      for (const a of plan.assignments) {
+        if (!a.substituteTeacherId) continue;
+        const sub = teachers.find((t) => t.id === a.substituteTeacherId);
+        if (!sub) continue;
+        map.set(`${a.classId}::${a.periodIdx}`, {
+          absentName: absent.name,
+          absentCode: absent.shortCode,
+          subTeacher: sub,
+          days,
+        });
+      }
+    }
+    return map;
+  }, [leavePlans, teachers]);
+
+  const totalSubstitutedSlots = useMemo(
+    () =>
+      leavePlans.reduce(
+        (acc, p) => acc + p.assignments.filter((a) => Boolean(a.substituteTeacherId)).length,
+        0
+      ),
+    [leavePlans]
+  );
+
+  const absentTeacherIds = useMemo(
+    () => new Set(leavePlans.map((p) => p.absentTeacherId)),
+    [leavePlans]
+  );
+
+  // Find teachers who are FREE in a given period (0..7) and NOT on leave
+  const getFreeTeachersForPeriod = (periodIdx: number, excludeTeacherId?: string): TeacherRecord[] => {
+    return teachers.filter((t) => {
+      if (t.id === excludeTeacherId || absentTeacherIds.has(t.id)) return false;
+      const slot = result.teacherSchedule[t.id]?.[periodIdx];
+      return !slot;
+    });
+  };
+
+  // --- STEP 1 HANDLERS ---
   const toggleWing = (wing: SchoolWing) => {
     setActiveWings((prev) => {
       if (prev.includes(wing)) {
@@ -213,24 +324,6 @@ export function TimetableMaker({ lang, onBack, onNavigatePath }: TimetableMakerP
     });
   };
 
-  const applyWingPreset = (wings: SchoolWing[], stream?: SeniorStream) => {
-    setActiveWings(wings);
-    const nextStream = stream ?? rules.seniorStream;
-    if (stream) {
-      setRules((prev) => ({ ...prev, seniorStream: stream }));
-    }
-    const firstCls = ALL_CLASS_META.find((c) => {
-      if (!wings.includes(c.wing)) return false;
-      if (c.stream && nextStream !== 'both' && c.stream !== nextStream) return false;
-      return true;
-    })?.id;
-    if (firstCls) {
-      setSelectedClass(firstCls);
-      setMappingClassFilter(firstCls);
-    }
-  };
-
-  // One-click 2-Teacher Primary School (Classes 1-5) clash-free multigrade preset
   const applyTwoTeacherPrimaryPreset = () => {
     const t1: TeacherRecord = {
       id: 'pt-1',
@@ -244,7 +337,6 @@ export function TimetableMaker({ lang, onBack, onNavigatePath }: TimetableMakerP
       shortCode: 'T2',
       primarySubject: 'Maths / English',
     };
-    const nextTeachers = [t1, t2];
     const nextClassTeachers: Record<string, string> = {
       I: 'pt-1',
       II: 'pt-1',
@@ -252,30 +344,28 @@ export function TimetableMaker({ lang, onBack, onNavigatePath }: TimetableMakerP
       IV: 'pt-2',
       V: 'pt-2',
     };
-    const groupA = ['I', 'II'];
-    const groupB = ['III', 'IV', 'V'];
     const planA: Array<{ subj: string; tid: string; p: number; cat: SubjectCategory }> = [
       { subj: 'Hindi', tid: 'pt-1', p: 1, cat: 'medium' },
       { subj: 'Maths', tid: 'pt-2', p: 2, cat: 'hard' },
       { subj: 'English', tid: 'pt-2', p: 3, cat: 'hard' },
-      { subj: 'EVS / Balgeet', tid: 'pt-1', p: 4, cat: 'medium' },
-      { subj: 'ORF (Hindi)', tid: 'pt-1', p: 5, cat: 'orf-remedial' },
-      { subj: 'Maths Practice', tid: 'pt-2', p: 6, cat: 'medium' },
-      { subj: 'English Reading', tid: 'pt-2', p: 7, cat: 'medium' },
-      { subj: 'Remedial / Khel', tid: 'pt-1', p: 8, cat: 'orf-remedial' },
+      { subj: 'EVS', tid: 'pt-1', p: 4, cat: 'medium' },
+      { subj: 'ORF (Hindi / English)', tid: 'pt-1', p: 5, cat: 'orf-remedial' },
+      { subj: 'Maths', tid: 'pt-2', p: 6, cat: 'medium' },
+      { subj: 'English', tid: 'pt-2', p: 7, cat: 'medium' },
+      { subj: 'Remedial', tid: 'pt-1', p: 8, cat: 'orf-remedial' },
     ];
     const planB: Array<{ subj: string; tid: string; p: number; cat: SubjectCategory }> = [
       { subj: 'Maths', tid: 'pt-2', p: 1, cat: 'hard' },
       { subj: 'Hindi', tid: 'pt-1', p: 2, cat: 'medium' },
       { subj: 'EVS', tid: 'pt-1', p: 3, cat: 'medium' },
       { subj: 'English', tid: 'pt-2', p: 4, cat: 'hard' },
-      { subj: 'Maths Workbook', tid: 'pt-2', p: 5, cat: 'medium' },
-      { subj: 'ORF (Hindi/Eng)', tid: 'pt-1', p: 6, cat: 'orf-remedial' },
-      { subj: 'Hindi Writing', tid: 'pt-1', p: 7, cat: 'medium' },
-      { subj: 'Remedial / Activity', tid: 'pt-2', p: 8, cat: 'orf-remedial' },
+      { subj: 'Maths', tid: 'pt-2', p: 5, cat: 'medium' },
+      { subj: 'ORF (Hindi / English)', tid: 'pt-1', p: 6, cat: 'orf-remedial' },
+      { subj: 'Hindi', tid: 'pt-1', p: 7, cat: 'medium' },
+      { subj: 'Remedial', tid: 'pt-2', p: 8, cat: 'orf-remedial' },
     ];
     const nextMappings: ClassSubjectMapping[] = [];
-    groupA.forEach((cls) => {
+    ['I', 'II'].forEach((cls) => {
       planA.forEach((item, idx) => {
         nextMappings.push({
           id: `2t-${cls}-${idx}`,
@@ -289,7 +379,7 @@ export function TimetableMaker({ lang, onBack, onNavigatePath }: TimetableMakerP
         });
       });
     });
-    groupB.forEach((cls) => {
+    ['III', 'IV', 'V'].forEach((cls) => {
       planB.forEach((item, idx) => {
         nextMappings.push({
           id: `2t-${cls}-${idx}`,
@@ -304,48 +394,105 @@ export function TimetableMaker({ lang, onBack, onNavigatePath }: TimetableMakerP
       });
     });
 
-    setSchoolName(
-      schoolProfile.schoolName ||
-        (isHi ? 'राजकीय प्राथमिक विद्यालय (2-शिक्षक प्रारूप)' : 'Govt. Primary School (2-Teacher Format)')
-    );
     setActiveWings(['1-5']);
     setRules((prev) => ({ ...prev, primaryGroupMode: '12_35' }));
-    setTeachers(nextTeachers);
+    setTeachers([t1, t2]);
     setClassTeachers(nextClassTeachers);
     setMappings(nextMappings);
-    setPreferences([]);
+    setLeavePlans([]);
     setManualOverrides({});
     setSelectedClass('I');
     setMappingClassFilter('I');
-    setSelectedTeacherId('pt-1');
-    setViewMode('school');
+    setTeacherStatusMsg({
+      type: 'ok',
+      text: isHi ? '2-शिक्षक प्राथमिक विद्यालय प्रीसेट लोड हुआ।' : 'Loaded 2-Teacher Primary School preset.',
+    });
   };
 
-  // One-click 5-Teacher Upper Primary School (Classes 1-8) preset
   const applyUpperPrimaryPreset = () => {
     setActiveWings(['1-5', '6-8']);
     setRules((prev) => ({ ...prev, primaryGroupMode: '12_35' }));
     setTeachers(createInitialTeachers().slice(0, 6));
     setClassTeachers(createInitialClassTeachers());
     setMappings(createInitialMappings());
+    setLeavePlans([]);
     setManualOverrides({});
     setSelectedClass('VIII');
     setMappingClassFilter('VIII');
-    setViewMode('school');
+    setTeacherStatusMsg({
+      type: 'ok',
+      text: isHi ? 'उच्च प्राथमिक (1–8) प्रीसेट लोड हुआ।' : 'Loaded Upper Primary (1–8) preset.',
+    });
   };
 
-  // Add Teacher (works on Enter or Button click, deduplicates short codes, optionally maps CT & Classes right away!)
+  const handleResetAll = () => {
+    setActiveWings(['1-5', '6-8', '9-12']);
+    setTeachers(createInitialTeachers());
+    setClassTeachers(createInitialClassTeachers());
+    setSchoolSubjects(INITIAL_SCHOOL_SUBJECTS);
+    setMappings(createInitialMappings());
+    setPreferences([]);
+    setRules(DEFAULT_RULE_CONFIG);
+    setLeavePlans([]);
+    setManualOverrides({});
+    setSeed(0);
+    setTeacherStatusMsg(null);
+  };
+
+  const handleImportFromSchoolSettings = () => {
+    if (dbEmployees.length === 0) {
+      loadSampleData();
+      setTeacherStatusMsg({
+        type: 'ok',
+        text: isHi
+          ? 'डेमो स्टाफ विद्यालय सेटिंग में लोड हुआ — अब पुनः "शिक्षक लोड करें" दबाएँ।'
+          : 'Sample staff loaded into School Settings — click Load Teachers again.',
+      });
+      return;
+    }
+    if (schoolProfile.schoolName) setSchoolName(schoolProfile.schoolName);
+    if (schoolProfile.peeoName) setPeeoName(schoolProfile.peeoName);
+    if (schoolProfile.udiseCode) setUdiseCode(schoolProfile.udiseCode);
+    const imported: TeacherRecord[] = dbEmployees.map((emp, idx) => ({
+      id: `db-tr-${emp.id || idx}`,
+      name: emp.name || emp.empId,
+      shortCode: makeShortCode(emp.name || emp.empId),
+      primarySubject: emp.subject || emp.post || 'General',
+      designation: emp.post,
+    }));
+    setTeachers(imported);
+    const nextCT: Record<string, string> = {};
+    result.activeClasses.forEach((cls, idx) => {
+      nextCT[cls] = imported[idx % imported.length].id;
+    });
+    setClassTeachers(nextCT);
+    setMappings((prev) =>
+      prev.map((m, idx) => {
+        const matched = imported.find((t) =>
+          t.primarySubject.toLowerCase().includes(m.subject.toLowerCase().slice(0, 4))
+        );
+        return { ...m, teacherId: (matched ?? imported[idx % imported.length]).id };
+      })
+    );
+    setLeavePlans([]);
+    setTeacherStatusMsg({
+      type: 'ok',
+      text: isHi
+        ? `विद्यालय सेटिंग से ${imported.length} शिक्षक लोड किए गए।`
+        : `Loaded ${imported.length} teachers from School Settings.`,
+    });
+  };
+
   const handleAddTeacherSubmit = (e: FormEvent) => {
     e.preventDefault();
     const trimmed = newTeacherName.trim();
     if (!trimmed) {
       setTeacherStatusMsg({
         type: 'err',
-        text: isHi ? 'कृपया शिक्षक का नाम दर्ज करें।' : 'Please enter the teacher name.',
+        text: isHi ? 'कृपया शिक्षक का नाम लिखें।' : 'Please enter the teacher name.',
       });
       return;
     }
-
     const baseCode = (newTeacherCode.trim() || makeShortCode(trimmed)).toUpperCase().slice(0, 5);
     const existingCodes = new Set(teachers.map((t) => t.shortCode.toUpperCase()));
     let finalCode = baseCode;
@@ -353,109 +500,40 @@ export function TimetableMaker({ lang, onBack, onNavigatePath }: TimetableMakerP
     while (existingCodes.has(finalCode)) {
       finalCode = `${baseCode.slice(0, 3)}${suffix++}`;
     }
-
     const subj = newTeacherSubject.trim() || 'General';
-    const newId = `t-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
     const newRecord: TeacherRecord = {
-      id: newId,
+      id: `t-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
       name: trimmed,
       shortCode: finalCode,
       primarySubject: subj,
     };
-
-    // Insert at top so user sees the newly added teacher immediately
     setTeachers((prev) => [newRecord, ...prev]);
-    setSelectedTeacherId(newId);
-
-    // Optional Class Teacher assignment
-    if (newTeacherCTClass) {
-      handleSetClassTeacher(newTeacherCTClass, newId);
+    if (subj !== 'General' && !schoolSubjects.some((s) => s.toLowerCase() === subj.toLowerCase())) {
+      setSchoolSubjects((prev) => [...prev, subj]);
     }
-
-    // Optional instant subject-class mapping for selected classes
-    const classesToMap = new Set<string>(newTeacherClasses);
-    if (newTeacherCTClass) classesToMap.add(newTeacherCTClass);
-
-    if (classesToMap.size > 0 && newTeacherSubject.trim()) {
-      const targetClasses = new Set<string>();
-      classesToMap.forEach((cls) => {
-        getSyncedPrimaryClasses(cls, rules.primaryGroupMode).forEach((s) => targetClasses.add(s));
-      });
-
-      setMappings((prev) => {
-        const next = [...prev];
-        const subjLower = subj.toLowerCase();
-        targetClasses.forEach((cls) => {
-          const existingIdx = next.findIndex(
-            (m) =>
-              m.classId === cls &&
-              (m.subject.toLowerCase() === subjLower ||
-                m.subject.toLowerCase().includes(subjLower.slice(0, 4)))
-          );
-          if (existingIdx >= 0) {
-            next[existingIdx] = { ...next[existingIdx], teacherId: newId };
-          } else {
-            next.push({
-              id: `map-${Date.now()}-${cls}-${Math.random().toString(36).slice(2, 5)}`,
-              classId: cls,
-              subject: subj,
-              teacherId: newId,
-              daysLabel: '1-6',
-              periodsPerDay: 1,
-              category: inferSubjectCategory(subj, cls),
-              lockedPeriod: null,
-            });
-          }
-        });
-        return next;
-      });
-    }
-
     setTeacherStatusMsg({
       type: 'ok',
-      text: isHi
-        ? `शिक्षक "${trimmed}" (${finalCode}) जोड़ा गया${
-            classesToMap.size > 0 ? ` व ${Array.from(classesToMap).join(', ')} में मैप किया गया` : ''
-          }।`
-        : `Added "${trimmed}" (${finalCode})${
-            classesToMap.size > 0 ? ` and mapped to ${Array.from(classesToMap).join(', ')}` : ''
-          }.`,
+      text: isHi ? `"${trimmed}" (${finalCode}) जोड़ा गया।` : `Added "${trimmed}" (${finalCode}).`,
     });
-
     setNewTeacherName('');
     setNewTeacherCode('');
     setNewTeacherSubject('');
-    setNewTeacherCTClass('');
-    setNewTeacherClasses([]);
-  };
-
-  const startEditTeacher = (t: TeacherRecord) => {
-    setEditingTeacherId(t.id);
-    setEditTName(t.name);
-    setEditTCode(t.shortCode);
-    setEditTSubject(t.primarySubject);
   };
 
   const saveEditTeacher = (id: string) => {
     const trimmed = editTName.trim();
     if (!trimmed) return;
     const code = (editTCode.trim() || makeShortCode(trimmed)).toUpperCase().slice(0, 5);
-    const subj = editTSubject.trim() || 'General';
     setTeachers((prev) =>
       prev.map((t) =>
-        t.id === id ? { ...t, name: trimmed, shortCode: code, primarySubject: subj } : t
+        t.id === id ? { ...t, name: trimmed, shortCode: code, primarySubject: editTSubject.trim() || 'General' } : t
       )
     );
     setEditingTeacherId(null);
-    setTeacherStatusMsg({
-      type: 'ok',
-      text: isHi ? `शिक्षक "${trimmed}" (${code}) अपडेट किया गया।` : `Updated "${trimmed}" (${code}).`,
-    });
   };
 
   const handleDeleteTeacher = (id: string) => {
     if (teachers.length <= 1) return;
-    const removed = teachers.find((t) => t.id === id);
     const fallbackId = teachers.find((t) => t.id !== id)?.id ?? '';
     setTeachers((prev) => prev.filter((t) => t.id !== id));
     setClassTeachers((prev) => {
@@ -472,64 +550,9 @@ export function TimetableMaker({ lang, onBack, onNavigatePath }: TimetableMakerP
         secondaryTeacherId: m.secondaryTeacherId === id ? undefined : m.secondaryTeacherId,
       }))
     );
-    setPreferences((prev) => prev.filter((p) => p.teacherId !== id));
-    if (selectedTeacherId === id && fallbackId) {
-      setSelectedTeacherId(fallbackId);
-    }
-    if (removed) {
-      setTeacherStatusMsg({
-        type: 'ok',
-        text: isHi ? `शिक्षक "${removed.name}" हटाया गया।` : `Removed "${removed.name}".`,
-      });
-    }
+    setLeavePlans((prev) => prev.filter((p) => p.absentTeacherId !== id));
   };
 
-  const handleImportFromLocalDb = () => {
-    if (dbEmployees.length === 0) return;
-    if (schoolProfile.schoolName) setSchoolName(schoolProfile.schoolName);
-    if (schoolProfile.peeoName) setPeeoName(schoolProfile.peeoName);
-    if (schoolProfile.udiseCode) setUdiseCode(schoolProfile.udiseCode);
-    const imported: TeacherRecord[] = dbEmployees.map((emp, idx) => ({
-      id: `db-tr-${emp.id || idx}`,
-      name: emp.name || emp.empId,
-      shortCode: makeShortCode(emp.name || emp.empId),
-      primarySubject: emp.subject || emp.post || 'General',
-      designation: emp.post,
-    }));
-    setTeachers(imported);
-    if (imported[0]) setSelectedTeacherId(imported[0].id);
-
-    const nextCT: Record<string, string> = {};
-    result.activeClasses.forEach((cls, idx) => {
-      nextCT[cls] = imported[idx % imported.length].id;
-    });
-    setClassTeachers(nextCT);
-
-    setMappings((prev) =>
-      prev.map((m, idx) => {
-        const matched = imported.find((t) =>
-          t.primarySubject.toLowerCase().includes(m.subject.toLowerCase().slice(0, 4))
-        );
-        const primary = matched ?? imported[idx % imported.length];
-        const secondary = m.secondaryTeacherId
-          ? imported[(idx + 1) % imported.length].id
-          : undefined;
-        return {
-          ...m,
-          teacherId: primary.id,
-          secondaryTeacherId: secondary,
-        };
-      })
-    );
-    setTeacherStatusMsg({
-      type: 'ok',
-      text: isHi
-        ? `लोकल डेटाबेस से ${imported.length} शिक्षक लोड किए गए।`
-        : `Loaded ${imported.length} staff members from Local DB.`,
-    });
-  };
-
-  // Sync Class Teacher assignment for active primary group mode
   const handleSetClassTeacher = (classId: string, teacherId: string) => {
     const synced = getSyncedPrimaryClasses(classId, rules.primaryGroupMode);
     setClassTeachers((prev) => {
@@ -541,6 +564,26 @@ export function TimetableMaker({ lang, onBack, onNavigatePath }: TimetableMakerP
     });
   };
 
+  const handleAddSchoolSubject = (e: FormEvent) => {
+    e.preventDefault();
+    const clean = newSchoolSubjectInput.trim();
+    if (!clean) return;
+    if (!schoolSubjects.some((s) => s.toLowerCase() === clean.toLowerCase())) {
+      setSchoolSubjects((prev) => [...prev, clean]);
+    }
+    setNewSchoolSubjectInput('');
+  };
+
+  const handleRemoveSchoolSubject = (subj: string) => {
+    setSchoolSubjects((prev) => prev.filter((s) => s !== subj));
+  };
+
+  // --- STEP 2 HANDLERS ---
+  const filteredMappings = useMemo(
+    () => mappings.filter((m) => m.classId === effectiveMappingClass),
+    [mappings, effectiveMappingClass]
+  );
+
   const handleUpdateMapping = (
     mappingId: string,
     patch: Partial<Omit<ClassSubjectMapping, 'id' | 'classId'>>
@@ -549,14 +592,9 @@ export function TimetableMaker({ lang, onBack, onNavigatePath }: TimetableMakerP
       const target = prev.find((m) => m.id === mappingId);
       if (!target) return prev;
       const syncedClasses = getSyncedPrimaryClasses(target.classId, rules.primaryGroupMode);
-
       return prev.map((m) => {
         if (m.id === mappingId) return { ...m, ...patch };
-        if (
-          syncedClasses.length > 1 &&
-          syncedClasses.includes(m.classId) &&
-          m.subject === target.subject
-        ) {
+        if (syncedClasses.length > 1 && syncedClasses.includes(m.classId) && m.subject === target.subject) {
           return { ...m, ...patch };
         }
         return m;
@@ -565,7 +603,7 @@ export function TimetableMaker({ lang, onBack, onNavigatePath }: TimetableMakerP
   };
 
   const handleAddMapping = () => {
-    const subj = newSubjName.trim();
+    const subj = (newSubjName || schoolSubjects[0] || '').trim();
     const tid = newSubjTeacherId || teachers[0]?.id;
     if (!subj || !tid) return;
 
@@ -575,23 +613,13 @@ export function TimetableMaker({ lang, onBack, onNavigatePath }: TimetableMakerP
       classId: cls,
       subject: subj,
       teacherId: tid,
-      secondaryTeacherId: newSubjSecondTeacherId || undefined,
-      secondarySubject: newSubjIsParallel
-        ? newSubjSecondName.trim() ||
-          (cls.includes('Sci') ? 'Biology' : 'Economics')
-        : undefined,
-      isParallel: newSubjIsParallel,
       daysLabel: newSubjDays.trim() || '1-6',
       periodsPerDay: newSubjPeriods,
-      category: newSubjIsParallel ? 'parallel' : inferSubjectCategory(subj, cls),
+      category: inferSubjectCategory(subj, cls),
       lockedPeriod: null,
     }));
-
     setMappings((prev) => [...prev, ...created]);
     setNewSubjName('');
-    setNewSubjSecondName('');
-    setNewSubjSecondTeacherId('');
-    setNewSubjIsParallel(false);
     setNewSubjDays('1-6');
     setNewSubjPeriods(1);
   };
@@ -603,11 +631,7 @@ export function TimetableMaker({ lang, onBack, onNavigatePath }: TimetableMakerP
       const syncedClasses = getSyncedPrimaryClasses(target.classId, rules.primaryGroupMode);
       return prev.filter((m) => {
         if (m.id === mappingId) return false;
-        if (
-          syncedClasses.length > 1 &&
-          syncedClasses.includes(m.classId) &&
-          m.subject === target.subject
-        ) {
+        if (syncedClasses.length > 1 && syncedClasses.includes(m.classId) && m.subject === target.subject) {
           return false;
         }
         return true;
@@ -625,41 +649,135 @@ export function TimetableMaker({ lang, onBack, onNavigatePath }: TimetableMakerP
         teacherId: tid,
         mode: prefMode,
         period: prefMode === 'avoid-period' || prefMode === 'lock-period' ? prefPeriod : undefined,
-        classId: prefClassId || undefined,
       },
     ]);
   };
 
-  const handleDeletePreference = (id: string) => {
-    setPreferences((prev) => prev.filter((p) => p.id !== id));
+  // --- STEP 3 HANDLERS (LEAVE SUBSTITUTION — OPTIONAL) ---
+  const handleAddTeacherOnLeave = (e: FormEvent) => {
+    e.preventDefault();
+    const targetId = leaveTeacherId || teachers.find((t) => !absentTeacherIds.has(t.id))?.id;
+    if (!targetId) return;
+    if (leavePlans.some((p) => p.absentTeacherId === targetId)) return;
+
+    const slots = result.teacherSchedule[targetId] ?? [];
+    const autoAssignments: SubstitutionAssignment[] = [];
+    slots.forEach((slot, pIdx) => {
+      if (!slot) return;
+      const freeTeachers = getFreeTeachersForPeriod(pIdx, targetId);
+      autoAssignments.push({
+        id: `sub-${Date.now()}-${pIdx}`,
+        periodIdx: pIdx,
+        classId: slot.classId,
+        subject: slot.subject,
+        substituteTeacherId: freeTeachers[0]?.id ?? '',
+      });
+    });
+
+    const newPlan: LeaveSubstitutionPlan = {
+      id: `leave-${Date.now()}`,
+      absentTeacherId: targetId,
+      fromDate: leaveFromDate,
+      toDate: leaveToDate < leaveFromDate ? leaveFromDate : leaveToDate,
+      reason: leaveReason,
+      assignments: autoAssignments,
+    };
+    setLeavePlans((prev) => [newPlan, ...prev]);
+    setLeaveTeacherId('');
   };
 
+  const handleUpdateSubAssignment = (
+    planId: string,
+    assignmentId: string,
+    patch: Partial<SubstitutionAssignment>
+  ) => {
+    setLeavePlans((prev) =>
+      prev.map((plan) =>
+        plan.id !== planId
+          ? plan
+          : {
+              ...plan,
+              assignments: plan.assignments.map((a) =>
+                a.id === assignmentId ? { ...a, ...patch } : a
+              ),
+            }
+      )
+    );
+  };
+
+  const handleAutoAssignPlan = (planId: string) => {
+    setLeavePlans((prev) =>
+      prev.map((plan) => {
+        if (plan.id !== planId) return plan;
+        const loadCounter = new Map<string, number>();
+        return {
+          ...plan,
+          assignments: plan.assignments.map((a) => {
+            const free = getFreeTeachersForPeriod(a.periodIdx, plan.absentTeacherId);
+            if (free.length === 0) return a;
+            // Pick the free teacher with the lowest existing + substitution workload
+            const picked = [...free].sort((t1, t2) => {
+              const l1 =
+                (result.teacherSchedule[t1.id]?.filter(Boolean).length ?? 0) +
+                (loadCounter.get(t1.id) ?? 0);
+              const l2 =
+                (result.teacherSchedule[t2.id]?.filter(Boolean).length ?? 0) +
+                (loadCounter.get(t2.id) ?? 0);
+              return l1 - l2;
+            })[0];
+            loadCounter.set(picked.id, (loadCounter.get(picked.id) ?? 0) + 1);
+            return { ...a, substituteTeacherId: picked.id };
+          }),
+        };
+      })
+    );
+  };
+
+  const handleAddManualSubRow = (planId: string) => {
+    const newRow: SubstitutionAssignment = {
+      id: `sub-man-${Date.now()}`,
+      periodIdx: extraSubPeriod,
+      classId: extraSubClass,
+      subject: extraSubSubject,
+      substituteTeacherId: extraSubTeacherId || getFreeTeachersForPeriod(extraSubPeriod)[0]?.id || '',
+    };
+    setLeavePlans((prev) =>
+      prev.map((p) => (p.id === planId ? { ...p, assignments: [...p.assignments, newRow] } : p))
+    );
+    setExtraSubPlanId(null);
+  };
+
+  const handleDeleteSubRow = (planId: string, assignmentId: string) => {
+    setLeavePlans((prev) =>
+      prev.map((p) =>
+        p.id === planId
+          ? { ...p, assignments: p.assignments.filter((a) => a.id !== assignmentId) }
+          : p
+      )
+    );
+  };
+
+  const handleRemoveLeavePlan = (planId: string) => {
+    setLeavePlans((prev) => prev.filter((p) => p.id !== planId));
+  };
+
+  // --- STEP 4 HANDLERS (PREVIEW & EXPORT) ---
   const handleSaveCellOverride = () => {
     if (!editingCell) return;
     const t1 = teachers.find((t) => t.id === editingCell.teacherId);
-    const t2 = editingCell.secondaryTeacherId
-      ? teachers.find((t) => t.id === editingCell.secondaryTeacherId)
-      : undefined;
     if (!t1) return;
-
     const newCell: TimetableCell = {
       mappingId: `manual-${editingCell.classId}-${editingCell.pIdx}`,
       subject: editingCell.subject.trim() || 'Subject',
       teacherId: t1.id,
       teacherName: t1.name,
       teacherCode: t1.shortCode,
-      secondaryTeacherId: t2?.id,
-      secondaryTeacherName: t2?.name,
-      secondaryTeacherCode: t2?.shortCode,
-      isParallel: editingCell.isParallel && Boolean(t2),
+      isParallel: false,
       isClassTeacherSlot: editingCell.pIdx === 0 && classTeachers[editingCell.classId] === t1.id,
       daysLabel: editingCell.daysLabel.trim() || '1-6',
-      category: editingCell.isParallel
-        ? 'parallel'
-        : inferSubjectCategory(editingCell.subject, editingCell.classId),
+      category: inferSubjectCategory(editingCell.subject, editingCell.classId),
       isManualOverride: true,
     };
-
     const targets = getSyncedPrimaryClasses(editingCell.classId, rules.primaryGroupMode);
     setManualOverrides((prev) => {
       const next = { ...prev };
@@ -670,35 +788,6 @@ export function TimetableMaker({ lang, onBack, onNavigatePath }: TimetableMakerP
     });
     setEditingCell(null);
   };
-
-  const handleClearCellOverride = (classId: string, pIdx: number) => {
-    const targets = getSyncedPrimaryClasses(classId, rules.primaryGroupMode);
-    setManualOverrides((prev) => {
-      const next = { ...prev };
-      targets.forEach((cls) => {
-        delete next[`${cls}::${pIdx}`];
-      });
-      return next;
-    });
-    setEditingCell(null);
-  };
-
-  const handleResetAll = () => {
-    setActiveWings(['1-5', '6-8', '9-12']);
-    setTeachers(createInitialTeachers());
-    setClassTeachers(createInitialClassTeachers());
-    setMappings(createInitialMappings());
-    setPreferences([]);
-    setRules(DEFAULT_RULE_CONFIG);
-    setManualOverrides({});
-    setSeed(0);
-    setTeacherStatusMsg(null);
-  };
-
-  const schoolDisplayRows = useMemo(
-    () => getSchoolDisplayRows(result.activeClasses, rules.primaryGroupMode, isHi),
-    [result.activeClasses, rules.primaryGroupMode, isHi]
-  );
 
   const formatCellTeacher = (cell: TimetableCell) => {
     if (showShortCodes) {
@@ -711,14 +800,48 @@ export function TimetableMaker({ lang, onBack, onNavigatePath }: TimetableMakerP
       : cell.teacherName;
   };
 
-  // Build PDF / Print / CSV payload (with School Name + PEEO Name above, NO Rule Tag, NO Pre-Recess!)
+  const buildSubstitutionExportRows = () => {
+    const rows: string[][] = [];
+    leavePlans.forEach((plan) => {
+      const absent = teachers.find((t) => t.id === plan.absentTeacherId);
+      const days = calcInclusiveDays(plan.fromDate, plan.toDate);
+      plan.assignments.forEach((a) => {
+        const sub = teachers.find((t) => t.id === a.substituteTeacherId);
+        rows.push([
+          absent ? `${absent.name} (${absent.shortCode})` : '—',
+          `${plan.fromDate} → ${plan.toDate} (${days}d)`,
+          `P${a.periodIdx + 1} (${rules.periodTimings[a.periodIdx] || ''})`,
+          a.classId,
+          a.subject,
+          sub ? `${sub.name} (${sub.shortCode})` : isHi ? 'अनिर्धारित' : 'Unassigned',
+          '',
+        ]);
+      });
+    });
+    return rows;
+  };
+
   const buildExportPayload = () => {
     const legendNote = `${isHi ? 'शिक्षक कोड' : 'Staff Codes'}: ${teachers
       .map((t) => `${t.shortCode}=${t.name}`)
       .join(' | ')}`;
-    const peeoSegment = peeoName.trim()
-      ? ` · ${isHi ? 'पीईईओ' : 'PEEO'}: ${peeoName.trim()}`
-      : '';
+    const peeoSegment = peeoName.trim() ? ` · ${isHi ? 'पीईईओ' : 'PEEO'}: ${peeoName.trim()}` : '';
+
+    if (viewMode === 'substitution') {
+      return {
+        title: schoolName,
+        subtitle: isHi
+          ? `अवकाश प्रतिस्थापन (वैकल्पिक शिक्षण व्यवस्था) आदेश${peeoSegment} · सत्र ${session}`
+          : `Leave Substitution Arrangement Order${peeoSegment} · Session ${session}`,
+        columns: isHi
+          ? ['अवकाश पर शिक्षक', 'अवधि (दिवस)', 'कालांश', 'कक्षा', 'विषय', 'वैकल्पिक शिक्षक', 'हस्ताक्षर']
+          : ['Teacher on Leave', 'Leave Period', 'Period', 'Class', 'Subject', 'Substitute Teacher', 'Sign'],
+        rows: buildSubstitutionExportRows(),
+        notes: [isHi ? 'नोट: संबंधित वैकल्पिक शिक्षक निर्धारित कालांश में शिक्षण कार्य सुनिश्चित करें।' : 'Note: Assigned substitute teachers are requested to engage the classes as scheduled.'],
+        orientation: 'landscape' as const,
+        fileName: `leave-substitution-order-${session}.pdf`,
+      };
+    }
 
     if (viewMode === 'school') {
       const columns = [
@@ -727,9 +850,14 @@ export function TimetableMaker({ lang, onBack, onNavigatePath }: TimetableMakerP
       ];
       const rows = schoolDisplayRows.map(({ label, classId }) => [
         label,
-        ...(result.grid[classId] ?? []).map((cell) =>
-          cell ? `${cell.subject}\n${cell.daysLabel}\n${formatCellTeacher(cell)}` : '—'
-        ),
+        ...(result.grid[classId] ?? []).map((cell, pIdx) => {
+          if (!cell) return '—';
+          const sub = overlaySubstitutions ? substitutionLookup.get(`${classId}::${pIdx}`) : undefined;
+          const teacherDisplay = sub
+            ? `${showShortCodes ? sub.subTeacher.shortCode : sub.subTeacher.name} (Sub)`
+            : formatCellTeacher(cell);
+          return `${cell.subject}\n${cell.daysLabel}\n${teacherDisplay}`;
+        }),
       ]);
       return {
         title: schoolName,
@@ -753,17 +881,22 @@ export function TimetableMaker({ lang, onBack, onNavigatePath }: TimetableMakerP
         isHi ? 'दिवस' : 'Days',
         isHi ? 'शिक्षक' : 'Teacher',
       ];
-      const rows = (result.grid[effectiveSelectedClass] ?? []).map((cell, idx) => [
-        `P${idx + 1}`,
-        rules.periodTimings[idx] ?? '—',
-        cell ? cell.subject : 'Free',
-        cell ? cell.daysLabel : '—',
-        cell
-          ? cell.secondaryTeacherName
-            ? `${cell.teacherName} (${cell.teacherCode}) / ${cell.secondaryTeacherName} (${cell.secondaryTeacherCode})`
-            : `${cell.teacherName} (${cell.teacherCode})`
-          : '—',
-      ]);
+      const rows = (result.grid[effectiveSelectedClass] ?? []).map((cell, idx) => {
+        const sub = overlaySubstitutions
+          ? substitutionLookup.get(`${effectiveSelectedClass}::${idx}`)
+          : undefined;
+        return [
+          `P${idx + 1}`,
+          rules.periodTimings[idx] ?? '—',
+          cell ? cell.subject : 'Free',
+          cell ? cell.daysLabel : '—',
+          sub
+            ? `${sub.subTeacher.name} (${isHi ? 'प्रतिस्थापन' : 'Sub'})`
+            : cell
+              ? `${cell.teacherName} (${cell.teacherCode})`
+              : '—',
+        ];
+      });
       return {
         title: schoolName,
         subtitle: isHi
@@ -777,7 +910,6 @@ export function TimetableMaker({ lang, onBack, onNavigatePath }: TimetableMakerP
       };
     }
 
-    // Teacher-Wise Master Table
     const ctByTeacher = new Map<string, string[]>();
     Object.entries(classTeachers).forEach(([cls, tid]) => {
       if (!tid || !result.activeClasses.includes(cls)) return;
@@ -785,7 +917,6 @@ export function TimetableMaker({ lang, onBack, onNavigatePath }: TimetableMakerP
       arr.push(cls);
       ctByTeacher.set(tid, arr);
     });
-
     const columns = [
       isHi ? 'शिक्षक (कोड)' : 'Teacher (Code)',
       isHi ? 'कक्षाध्यापक' : 'Class Tr',
@@ -805,8 +936,8 @@ export function TimetableMaker({ lang, onBack, onNavigatePath }: TimetableMakerP
     return {
       title: schoolName,
       subtitle: isHi
-        ? `शिक्षक-वार समय-सारणी एवं कार्यभार (8 कालांश)${peeoSegment} · सत्र ${session}`
-        : `Teacher-Wise Master Schedule (8 Periods)${peeoSegment} · Session ${session}`,
+        ? `शिक्षक-वार समय-सारणी एवं कार्यभार${peeoSegment} · सत्र ${session}`
+        : `Teacher-Wise Master Schedule${peeoSegment} · Session ${session}`,
       columns,
       rows,
       notes: [legendNote],
@@ -816,11 +947,10 @@ export function TimetableMaker({ lang, onBack, onNavigatePath }: TimetableMakerP
   };
 
   const buildMetaRows = () => [
-    { label: isHi ? 'विद्यालय का नाम' : 'School Name', value: schoolName },
-    ...(peeoName.trim() ? [{ label: isHi ? 'पीईईओ (PEEO)' : 'PEEO Name', value: peeoName.trim() }] : []),
+    { label: isHi ? 'विद्यालय' : 'School', value: schoolName },
+    ...(peeoName.trim() ? [{ label: isHi ? 'पीईईओ' : 'PEEO', value: peeoName.trim() }] : []),
     { label: isHi ? 'सत्र' : 'Session', value: session },
     ...(udiseCode.trim() ? [{ label: 'UDISE', value: udiseCode.trim() }] : []),
-    ...(blockDistrict.trim() ? [{ label: isHi ? 'ब्लॉक / जिला' : 'Block / District', value: blockDistrict.trim() }] : []),
   ];
 
   const handleExportPdf = () => {
@@ -841,7 +971,6 @@ export function TimetableMaker({ lang, onBack, onNavigatePath }: TimetableMakerP
     });
   };
 
-  // Direct Native Print (prints crisp A4 sheet immediately without blank-iframe issues!)
   const handlePrintSheet = () => {
     const payload = buildExportPayload();
     printNativeBilingualPdf(
@@ -859,6 +988,41 @@ export function TimetableMaker({ lang, onBack, onNavigatePath }: TimetableMakerP
       },
       lang
     );
+  };
+
+  const handleExportXlsx = async (mode: 'school' | 'class' | 'teacher' | 'all' | 'substitution') => {
+    setExportingXlsx(true);
+    try {
+      if (mode === 'substitution') {
+        const payload = buildExportPayload();
+        exportSimpleTableXlsx({
+          sheetName: 'Substitution',
+          title: payload.title,
+          subtitle: payload.subtitle,
+          columns: payload.columns,
+          rows: payload.rows,
+          fileName: payload.fileName.replace('.pdf', '.xlsx'),
+        });
+      } else {
+        await exportTimetableXlsx({
+          schoolName,
+          peeoName,
+          session,
+          udiseCode,
+          blockDistrict,
+          mode,
+          selectedClass: effectiveSelectedClass,
+          showShortCodes,
+          lang,
+          teachers,
+          classTeachers,
+          result,
+          rules,
+        });
+      }
+    } finally {
+      setExportingXlsx(false);
+    }
   };
 
   const handleExportDocx = async (mode: 'school' | 'class' | 'teacher' | 'all') => {
@@ -893,994 +1057,586 @@ export function TimetableMaker({ lang, onBack, onNavigatePath }: TimetableMakerP
     );
   };
 
-  const handleExportXlsx = async (mode: 'school' | 'class' | 'teacher' | 'all') => {
-    setExportingXlsx(true);
-    try {
-      await exportTimetableXlsx({
-        schoolName,
-        peeoName,
-        session,
-        udiseCode,
-        blockDistrict,
-        mode,
-        selectedClass: effectiveSelectedClass,
-        showShortCodes,
-        lang,
-        teachers,
-        classTeachers,
-        result,
-        rules,
-      });
-    } finally {
-      setExportingXlsx(false);
-    }
-  };
-
-  const filteredMappings = useMemo(
-    () => mappings.filter((m) => m.classId === effectiveMappingClass),
-    [mappings, effectiveMappingClass]
-  );
-
-  const currentMappingWing: SchoolWing =
-    ALL_CLASS_META.find((c) => c.id === effectiveMappingClass)?.wing ?? '9-12';
-
-  const cellCategoryStyle = (cell: TimetableCell) => {
-    if (cell.isClassTeacherSlot) {
-      return 'bg-emerald-50/90 dark:bg-emerald-950/35 border-l-2 border-l-emerald-500';
-    }
-    if (cell.isParallel) {
-      return 'bg-sky-50/90 dark:bg-sky-950/35 border-l-2 border-l-sky-500';
-    }
-    if (cell.category === 'orf-remedial') {
-      return 'bg-amber-50/80 dark:bg-amber-950/30 border-l-2 border-l-amber-500';
-    }
-    if (cell.category === 'hard') {
-      return 'bg-teal-50/60 dark:bg-teal-950/25';
-    }
-    return '';
-  };
-
   return (
-    <div className="mx-auto w-full max-w-[1440px] px-4 py-6 sm:px-7 sm:py-8 lg:px-10">
-      {/* Top Return Breadcrumb */}
-      <button
-        type="button"
-        onClick={onBack}
-        className="mb-4 inline-flex items-center gap-1.5 text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--accent-primary)]"
-      >
-        <ArrowLeft className="h-3.5 w-3.5" />
-        {isHi ? 'वापस जाएँ' : 'Back to Hub'}
-      </button>
-
-      {/* Dark Emerald-to-Navy Header Banner */}
-      <div className="desk-banner flex flex-col justify-between gap-4 rounded-2xl px-5 py-5 shadow-sm lg:flex-row lg:items-center lg:px-7">
-        <div>
-          <div className="flex flex-wrap items-center gap-2">
-            <h1 className="text-lg font-bold tracking-tight text-[var(--banner-title)] sm:text-xl">
-              {isHi
-                ? 'राजस्थान विद्यालय 8-कालांश समय-सारणी मेकर'
-                : 'Rajasthan School 8-Period Timetable Maker'}
+    <div className="mx-auto w-full max-w-[1440px] px-4 py-5 sm:px-7 sm:py-6 lg:px-10">
+      {/* Compact Header Strip */}
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+        <div className="flex min-w-0 items-center gap-3">
+          <button
+            type="button"
+            onClick={onBack}
+            aria-label={isHi ? 'वापस' : 'Back'}
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:border-[var(--accent-primary)] hover:text-[var(--accent-primary)]"
+          >
+            <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+          </button>
+          <div className="min-w-0">
+            <h1 className="truncate text-base font-bold tracking-tight text-[var(--text-primary)] sm:text-xl">
+              {isHi ? 'विद्यालय समय-सारणी मेकर' : 'School Timetable Maker'}
             </h1>
-            <span className="rounded-md border border-white/20 bg-white/10 px-2 py-0.5 font-mono-tabular text-[11px] font-semibold text-white">
-              PDF + XLSX + DOCX + PRINT
-            </span>
-          </div>
-          <p className="mt-1 text-xs text-[var(--banner-subtitle)] sm:text-sm">
-            {isHi
-              ? '1. कक्षाध्यापक मैपिंग · 2. विषय-कक्षा-शिक्षक मैपिंग · 3. कालांश वरीयता · 1–5 (1/2-3/4-5), 6–8, 9–10 व 11–12 (कला / विज्ञान)'
-              : '1. Class Teacher Mapping · 2. Subject & Class Mapping · 3. Period Preferences · 1–5 (1/2-3/4-5), 6–8, 9–10 & 11–12 (Arts / Science)'}
-          </p>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2">
-          <button
-            type="button"
-            onClick={() => setSeed((s) => s + 1)}
-            title={isHi ? 'नया कॉम्बिनेशन बनाएँ' : 'Auto Re-Generate'}
-            className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-white/15 bg-white/10 px-3 text-xs font-semibold text-white hover:bg-white/20"
-          >
-            <RefreshCw className="h-3.5 w-3.5" />
-            <span>{isHi ? 'पुनः बनाएँ' : 'Auto'}</span>
-          </button>
-          <button
-            type="button"
-            onClick={handleResetAll}
-            title={isHi ? 'डिफ़ॉल्ट रीसेट' : 'Reset Default Rules'}
-            aria-label="Reset Timetable"
-            className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-white/15 bg-white/10 text-white hover:bg-white/20"
-          >
-            <RotateCcw className="h-3.5 w-3.5" />
-          </button>
-          <button
-            type="button"
-            onClick={handleExportCsv}
-            title={isHi ? 'CSV डाउनलोड करें' : 'Export CSV'}
-            aria-label="Export CSV"
-            className="inline-flex h-9 items-center justify-center rounded-xl border border-white/15 bg-white/10 px-2.5 text-[11px] font-bold text-white hover:bg-white/20"
-          >
-            CSV
-          </button>
-          <button
-            type="button"
-            disabled={exportingXlsx}
-            onClick={() => void handleExportXlsx(viewMode)}
-            title={
-              isHi
-                ? 'वर्तमान समय-सारणी मैट्रिक्स Excel (.xlsx) में डाउनलोड करें'
-                : 'Download current timetable matrix as Excel (.xlsx)'
-            }
-            className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-emerald-300/45 bg-emerald-500/25 px-3 text-xs font-bold text-white transition-colors hover:bg-emerald-500/35 disabled:opacity-50"
-          >
-            <FileSpreadsheet className="h-4 w-4" />
-            <span>{exportingXlsx ? '...' : 'XLSX'}</span>
-          </button>
-          <button
-            type="button"
-            disabled={exportingXlsx}
-            onClick={() => void handleExportXlsx('all')}
-            title={
-              isHi
-                ? 'संपूर्ण Excel वर्कबुक (मास्टर + शिक्षक + कक्षा + खाली शिक्षक .xlsx)'
-                : 'Download Complete Multi-Sheet Excel Workbook (Master + Teacher + Class + Free Staff .xlsx)'
-            }
-            className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-emerald-200/30 bg-emerald-400/15 px-3 text-xs font-bold text-white transition-colors hover:bg-emerald-400/25 disabled:opacity-50"
-          >
-            <Layers className="h-3.5 w-3.5" />
-            <span>{isHi ? 'ऑल XLSX' : 'All XLSX'}</span>
-          </button>
-          <button
-            type="button"
-            onClick={handlePrintSheet}
-            title={isHi ? 'सीधा प्रिंट करें (A4)' : 'Direct Print (A4)'}
-            className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-white/20 bg-white/12 px-3 text-xs font-bold text-white hover:bg-white/20"
-          >
-            <Printer className="h-4 w-4" />
-            <span>{isHi ? 'प्रिंट' : 'Print'}</span>
-          </button>
-          <button
-            type="button"
-            disabled={exportingDocx}
-            onClick={() => handleExportDocx(viewMode)}
-            className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-sky-300/40 bg-sky-400/20 px-3.5 text-xs font-bold text-white transition-colors hover:bg-sky-400/30 disabled:opacity-50"
-          >
-            <FileText className="h-4 w-4" />
-            <span>{isHi ? 'DOCX' : 'DOCX'}</span>
-          </button>
-          <button
-            type="button"
-            disabled={exportingDocx}
-            onClick={() => handleExportDocx('all')}
-            title={isHi ? 'विद्यालय + कक्षा + शिक्षक संपूर्ण DOCX' : 'Download Complete School + Class + Teacher Pack (.docx)'}
-            className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-white/20 bg-white/12 px-3 text-xs font-bold text-white transition-colors hover:bg-white/20 disabled:opacity-50"
-          >
-            <Layers className="h-3.5 w-3.5" />
-            <span>{isHi ? 'ऑल DOCX' : 'All DOCX'}</span>
-          </button>
-          <button
-            type="button"
-            onClick={handleExportPdf}
-            className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-[var(--banner-title)] px-4 text-xs font-bold text-slate-950 transition-opacity hover:opacity-90"
-          >
-            <FileDown className="h-4 w-4" />
-            <span>PDF</span>
-          </button>
-        </div>
-      </div>
-
-      {/* Featured Snippet Direct Answer Box + 1-Click 2-Teacher Primary / Upper Primary / Full Sr. Sec. Presets */}
-      <section
-        aria-label={isHi ? 'त्वरित समय-सारणी प्रीसेट' : 'Quick Timetable Presets'}
-        className="mt-4 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-3.5"
-      >
-        <p className="text-xs leading-relaxed text-[var(--text-secondary)]">
-          <strong className="text-[var(--text-primary)]">
-            {isHi
-              ? 'विद्यालय समय-सारणी (कक्षा-वार, शिक्षक-वार व 2-शिक्षक प्राथमिक PDF): '
-              : 'Class-Wise, Teacher-Wise & 2-Teacher Primary School Time Table PDF: '}
-          </strong>
-          {isHi
-            ? 'राजस्थान प्राथमिक (1–5), उच्च प्राथमिक (1–8) व उच्च माध्यमिक (1–12) विद्यालयों के लिए बिना क्लैश वाली 8-कालांश समय-सारणी बनाएँ और एक क्लिक में A4 PDF, Word (DOCX) व प्रिंट शीट डाउनलोड करें।'
-            : 'Generate clash-free 8-period Rajasthan school timetables for 2-Teacher Primary (Classes 1–5 multigrade I–II & III–V), Upper Primary (1–8), and Senior Secondary (1–12), then download Class-Wise and Teacher-Wise PDF or DOCX instantly.'}
-        </p>
-
-        <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-[var(--border-subtle)] pt-3">
-          <span className="text-[11px] font-bold uppercase tracking-wide text-[var(--text-muted)]">
-            {isHi ? '1-क्लिक तैयार टेम्पलेट:' : '1-Click Ready Presets:'}
-          </span>
-          <button
-            type="button"
-            onClick={applyTwoTeacherPrimaryPreset}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--accent-primary)] px-3 py-1.5 text-xs font-bold text-white transition-opacity hover:opacity-90 dark:text-slate-950"
-          >
-            <Users className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>
+            <p className="truncate text-xs text-[var(--text-muted)]">
               {isHi
-                ? '2-शिक्षक प्राथमिक विद्यालय (कक्षा 1–5)'
-                : '2-Teacher Primary School (Classes 1–5)'}
-            </span>
-          </button>
+                ? '4 सरल चरण: शिक्षक व विषय → विद्यालय व मैपिंग → अवकाश प्रतिस्थापन → प्रीव्यू व PDF/XLSX'
+                : '4 simple steps: Teachers & Subjects → School & Mapping → Leave Substitution → Preview & Export'}
+            </p>
+          </div>
+        </div>
+
+        <div className="flex items-center gap-2">
           <button
             type="button"
-            onClick={applyUpperPrimaryPreset}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 py-1.5 text-xs font-semibold text-[var(--text-primary)] hover:border-[var(--accent-primary)] hover:text-[var(--accent-primary)]"
-          >
-            <span>{isHi ? 'उच्च प्राथमिक (कक्षा 1–8)' : 'Upper Primary (Classes 1–8)'}</span>
-          </button>
-          <button
-            type="button"
-            onClick={handleResetAll}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 py-1.5 text-xs font-semibold text-[var(--text-primary)] hover:border-[var(--accent-primary)] hover:text-[var(--accent-primary)]"
-          >
-            <span>{isHi ? 'पूर्ण उ.मा.वि. (कक्षा 1–12)' : 'Full Sr. Sec. (Classes 1–12)'}</span>
-          </button>
-        </div>
-      </section>
-
-      {/* School Name, PEEO Name, UDISE, Wings, 11-12 Stream & 1-5 Grouping Controls */}
-      <section className="mt-5 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 shadow-[var(--tile-shadow)] sm:p-5">
-        <div className="grid grid-cols-1 gap-3 md:grid-cols-12">
-          <div className="md:col-span-4">
-            <label className="mb-1 block text-[11px] font-bold uppercase tracking-wide text-[var(--text-muted)]">
-              {isHi ? 'विद्यालय का नाम (शीर्षक में प्रदर्शित)' : 'School Name (Header Above Table)'}
-            </label>
-            <input
-              type="text"
-              value={schoolName}
-              onChange={(e) => setSchoolName(e.target.value)}
-              placeholder="Govt. Senior Secondary School, ..."
-              className="h-10 w-full rounded-xl border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3.5 text-sm font-bold text-[var(--text-primary)] focus:border-[var(--accent-primary)] focus:outline-none"
-            />
-          </div>
-          <div className="md:col-span-3">
-            <label className="mb-1 block text-[11px] font-bold uppercase tracking-wide text-[var(--text-muted)]">
-              {isHi ? 'पीईईओ का नाम (PEEO Header)' : 'PEEO Name (Shown in Header)'}
-            </label>
-            <input
-              type="text"
-              value={peeoName}
-              onChange={(e) => setPeeoName(e.target.value)}
-              placeholder={isHi ? 'पीईईओ का नाम दर्ज करें' : 'Enter PEEO Name'}
-              className="h-10 w-full rounded-xl border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3 text-xs font-semibold text-[var(--text-primary)] focus:border-[var(--accent-primary)] focus:outline-none"
-            />
-          </div>
-          <div className="md:col-span-1">
-            <label className="mb-1 block text-[11px] font-bold uppercase tracking-wide text-[var(--text-muted)]">
-              {isHi ? 'सत्र' : 'Session'}
-            </label>
-            <input
-              type="text"
-              value={session}
-              onChange={(e) => setSession(e.target.value)}
-              className="h-10 w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2.5 font-mono-tabular text-xs font-semibold text-[var(--text-primary)]"
-            />
-          </div>
-          <div className="md:col-span-2">
-            <label className="mb-1 block text-[11px] font-bold uppercase tracking-wide text-[var(--text-muted)]">
-              UDISE
-            </label>
-            <input
-              type="text"
-              value={udiseCode}
-              onChange={(e) => setUdiseCode(e.target.value)}
-              placeholder="08..."
-              className="h-10 w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 font-mono-tabular text-xs text-[var(--text-primary)]"
-            />
-          </div>
-          <div className="md:col-span-2">
-            <label className="mb-1 block text-[11px] font-bold uppercase tracking-wide text-[var(--text-muted)]">
-              {isHi ? 'ब्लॉक / जिला' : 'Block / District'}
-            </label>
-            <input
-              type="text"
-              value={blockDistrict}
-              onChange={(e) => setBlockDistrict(e.target.value)}
-              placeholder="Block, District"
-              className="h-10 w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 text-xs text-[var(--text-primary)]"
-            />
-          </div>
-        </div>
-
-        {/* School Wings + 11-12 Stream (Arts / Science / Both) + 1-5 Grouping (1 / 2-3 / 4-5) */}
-        <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border-subtle)] pt-3.5">
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="text-xs font-bold text-[var(--text-secondary)]">
-              {isHi ? 'विद्यालय स्तर:' : 'Wings:'}
-            </span>
-            {(
-              [
-                { id: '1-5' as SchoolWing, en: '1–5', hi: '1–5' },
-                { id: '6-8' as SchoolWing, en: '6–8', hi: '6–8' },
-                { id: '9-12' as SchoolWing, en: '9–12', hi: '9–12' },
-              ]
-            ).map((w) => {
-              const on = activeWings.includes(w.id);
-              return (
-                <button
-                  key={w.id}
-                  type="button"
-                  onClick={() => toggleWing(w.id)}
-                  className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-1.5 text-xs font-bold transition-colors ${
-                    on
-                      ? 'border-[var(--accent-primary)] bg-[var(--accent-primary)] text-white dark:text-slate-950'
-                      : 'border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-[var(--text-secondary)] hover:border-[var(--accent-primary)]'
-                  }`}
-                >
-                  <CheckCircle2 className={`h-3.5 w-3.5 ${on ? 'opacity-100' : 'opacity-35'}`} />
-                  {isHi ? w.hi : w.en}
-                </button>
-              );
-            })}
-            <button
-              type="button"
-              onClick={() => applyWingPreset(['1-5', '6-8', '9-12'])}
-              className="rounded-md border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2 py-1 text-[11px] font-semibold text-[var(--text-secondary)] hover:border-[var(--accent-primary)]"
-            >
-              {isHi ? 'सभी (1–12)' : 'All (1–12)'}
-            </button>
-          </div>
-
-          {/* 11-12 Stream Switcher: Arts / Science / Both */}
-          {activeWings.includes('9-12') && (
-            <div className="flex flex-wrap items-center gap-1.5">
-              <span className="text-xs font-bold text-[var(--text-secondary)]">
-                {isHi ? '11–12 संकाय:' : '11–12 Stream:'}
-              </span>
-              {(
-                [
-                  { id: 'arts' as SeniorStream, en: 'Arts', hi: 'कला (Arts)' },
-                  { id: 'science' as SeniorStream, en: 'Science', hi: 'विज्ञान (Science)' },
-                  { id: 'both' as SeniorStream, en: 'Arts + Science', hi: 'कला + विज्ञान' },
-                ]
-              ).map((st) => {
-                const active = rules.seniorStream === st.id;
-                return (
-                  <button
-                    key={st.id}
-                    type="button"
-                    onClick={() => applyWingPreset(activeWings, st.id)}
-                    className={`rounded-lg border px-2.5 py-1 text-xs font-bold transition-colors ${
-                      active
-                        ? 'border-sky-600 bg-sky-600 text-white'
-                        : 'border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-[var(--text-secondary)] hover:border-sky-500'
-                    }`}
-                  >
-                    {isHi ? st.hi : st.en}
-                  </button>
-                );
-              })}
-            </div>
-          )}
-
-          {/* 1-5 Primary Grouping Mode: 1 / 2-3 / 4-5 | 1-2 & 3-5 | Separate */}
-          {activeWings.includes('1-5') && (
-            <div className="flex flex-wrap items-center gap-1.5">
-              <span className="text-xs font-bold text-[var(--text-secondary)]">
-                {isHi ? '1–5 समूह:' : '1–5 Group:'}
-              </span>
-              {(
-                [
-                  { id: '1_23_45' as PrimaryGroupMode, label: '1 / 2–3 / 4–5' },
-                  { id: '12_35' as PrimaryGroupMode, label: '1–2 / 3–5' },
-                  { id: 'individual' as PrimaryGroupMode, label: '1,2,3,4,5' },
-                ]
-              ).map((gm) => {
-                const active = rules.primaryGroupMode === gm.id;
-                return (
-                  <button
-                    key={gm.id}
-                    type="button"
-                    onClick={() =>
-                      setRules((prev) => ({ ...prev, primaryGroupMode: gm.id }))
-                    }
-                    className={`rounded-lg border px-2.5 py-1 font-mono-tabular text-[11px] font-bold transition-colors ${
-                      active
-                        ? 'border-amber-600 bg-amber-500 text-slate-950'
-                        : 'border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-[var(--text-secondary)] hover:border-amber-500'
-                    }`}
-                  >
-                    {gm.label}
-                  </button>
-                );
-              })}
-            </div>
-          )}
-        </div>
-      </section>
-
-      {/* Rule Compliance KPI Strip */}
-      <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
-        <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3.5 shadow-[var(--tile-shadow)]">
-          <p className="text-[11px] font-medium text-[var(--text-muted)]">
-            {isHi ? 'प्रथम कालांश कक्षाध्यापक' : 'Class Teacher P1'}
-          </p>
-          <p className="mt-1 flex items-center gap-1.5 font-mono-tabular text-lg font-bold text-emerald-600 dark:text-emerald-400">
-            <CheckCircle2 className="h-4 w-4" />
-            {result.stats.classTeacherP1Matched}/{result.stats.classTeacherP1Total}
-          </p>
-        </div>
-        <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3.5 shadow-[var(--tile-shadow)]">
-          <p className="text-[11px] font-medium text-[var(--text-muted)]">
-            {isHi ? 'कठिन विषय प्रथम वरीयता' : 'Hard Subjects Early'}
-          </p>
-          <p className="mt-1 font-mono-tabular text-lg font-bold text-[var(--accent-primary)]">
-            {result.stats.hardPreRecessPct}%
-          </p>
-        </div>
-        <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3.5 shadow-[var(--tile-shadow)]">
-          <p className="text-[11px] font-medium text-[var(--text-muted)]">
-            {rules.seniorStream === 'science'
-              ? isHi
-                ? 'Maths / Biology समानांतर'
-                : 'Maths / Bio Parallel'
-              : isHi
-                ? 'समानांतर (Pol/Eco · Math/Bio)'
-                : 'Parallel Electives (11–12)'}
-          </p>
-          <p className="mt-1 font-mono-tabular text-lg font-bold text-sky-600 dark:text-sky-400">
-            {result.stats.parallelSynced}{' '}
-            <span className="text-xs font-normal text-[var(--text-muted)]">
-              {isHi ? 'कालांश' : 'slots'}
-            </span>
-          </p>
-        </div>
-        <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3.5 shadow-[var(--tile-shadow)]">
-          <p className="text-[11px] font-medium text-[var(--text-muted)]">
-            {isHi ? 'ORF व Remedial (P7–P8)' : 'ORF & Remedial (P7–P8)'}
-          </p>
-          <p className="mt-1 font-mono-tabular text-lg font-bold text-amber-600 dark:text-amber-400">
-            {result.stats.orfRemedialInLastTwoPct}%
-          </p>
-        </div>
-        <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3.5 shadow-[var(--tile-shadow)]">
-          <p className="text-[11px] font-medium text-[var(--text-muted)]">
-            {isHi ? 'शिक्षक टकराव (Clash)' : 'Teacher Clashes'}
-          </p>
-          <p
-            className={`mt-1 font-mono-tabular text-lg font-bold ${
-              result.stats.clashes === 0
-                ? 'text-emerald-600 dark:text-emerald-400'
-                : 'text-rose-600 dark:text-rose-400'
+            onClick={() => togglePin('ws:timetable')}
+            className={`inline-flex h-9 items-center gap-1.5 rounded-xl border px-3 text-xs font-semibold whitespace-nowrap transition-colors ${
+              pinned
+                ? 'border-[var(--accent-primary)] bg-[var(--accent-primary)]/12 text-[var(--accent-primary)]'
+                : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:border-[var(--accent-primary)]'
             }`}
           >
-            {result.stats.clashes}
-          </p>
-        </div>
-      </div>
-
-      {/* ================================================================= */}
-      {/* 3-COMPONENT CONFIGURATION STUDIO                                  */}
-      {/* ================================================================= */}
-      <section className="mt-6 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 shadow-[var(--tile-shadow)] sm:p-5">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-subtle)] pb-4">
-          <div className="flex flex-wrap items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-1">
-            {(
-              [
-                {
-                  id: 'class-teacher' as SetupTab,
-                  icon: UserCheck,
-                  en: '1. Class Teacher Mapping',
-                  hi: '1. कक्षाध्यापक मैपिंग',
-                },
-                {
-                  id: 'subject-mapping' as SetupTab,
-                  icon: BookOpen,
-                  en: '2. Subject & Class Mapping',
-                  hi: '2. विषय एवं कक्षा मैपिंग',
-                },
-                {
-                  id: 'preferences' as SetupTab,
-                  icon: SlidersHorizontal,
-                  en: '3. Period Preferences',
-                  hi: '3. कालांश वरीयता व नियम',
-                },
-              ]
-            ).map((tab) => {
-              const Icon = tab.icon;
-              const active = setupTab === tab.id;
-              return (
-                <button
-                  key={tab.id}
-                  type="button"
-                  onClick={() => setSetupTab(tab.id)}
-                  className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-bold whitespace-nowrap transition-colors ${
-                    active
-                      ? 'bg-[var(--accent-primary)] text-white dark:text-slate-950'
-                      : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
-                  }`}
-                >
-                  <Icon className="h-3.5 w-3.5" />
-                  <span>{isHi ? tab.hi : tab.en}</span>
-                </button>
-              );
-            })}
-          </div>
+            <Pin className={`h-3.5 w-3.5 ${pinned ? 'fill-current' : ''}`} aria-hidden="true" />
+            <span>{pinned ? (isHi ? 'पिन किया गया' : 'Pinned') : isHi ? 'पिन करें' : 'Pin'}</span>
+          </button>
 
           <button
             type="button"
-            onClick={handleImportFromLocalDb}
-            disabled={dbEmployees.length === 0}
-            className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-emerald-500/40 bg-emerald-50 px-3 text-xs font-semibold text-emerald-800 hover:bg-emerald-100 disabled:opacity-45 dark:bg-emerald-950/40 dark:text-emerald-300"
+            onClick={handleResetAll}
+            title={isHi ? 'रीसेट करें' : 'Reset'}
+            className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 text-xs font-semibold text-[var(--text-secondary)] hover:border-[var(--accent-primary)] hover:text-[var(--text-primary)]"
           >
-            <Database className="h-3.5 w-3.5" />
-            <span>
-              {isHi
-                ? `लोकल डेटाबेस से स्टाफ लोड (${dbEmployees.length})`
-                : `Load Staff from DB (${dbEmployees.length})`}
-            </span>
+            <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+            <span className="hidden sm:inline">{isHi ? 'रीसेट' : 'Reset'}</span>
           </button>
         </div>
+      </div>
 
-        {/* TAB 1: CLASS TEACHER MAPPING + IMPROVED ADD / EDIT / DELETE TEACHER */}
-        {setupTab === 'class-teacher' && (
-          <div className="mt-4 grid grid-cols-1 gap-5 lg:grid-cols-12">
-            {/* Left: Add, Edit & Delete Teachers */}
-            <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-4 lg:col-span-5">
-              <h2 className="text-xs font-bold uppercase tracking-wide text-[var(--text-secondary)]">
-                {isHi
-                  ? `शिक्षक जोड़ें / एडिट / हटाएँ (${teachers.length})`
-                  : `Add / Edit / Delete Teachers (${teachers.length})`}
+      {/* UNIFIED 4-STEP WIZARD BAR */}
+      <StepWizardBar
+        steps={TIMETABLE_STEPS}
+        currentStep={step}
+        onStepChange={setStep}
+        lang={lang}
+      />
+
+      {/* ================================================================= */}
+      {/* STEP 1: Add/Load Teacher, Class Teacher Mapping, Add School Subjects */}
+      {/* ================================================================= */}
+      {step === 0 && (
+        <section className="mt-4 space-y-5">
+          {/* Quick Presets & Load from School Settings */}
+          <div className="flex flex-wrap items-center justify-between gap-2.5 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-3 shadow-[var(--tile-shadow)]">
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={handleImportFromSchoolSettings}
+                className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-[var(--accent-primary)] px-3.5 text-xs font-bold text-white whitespace-nowrap hover:opacity-90 dark:text-slate-950"
+              >
+                <Database className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>
+                  {dbEmployees.length > 0
+                    ? isHi
+                      ? `विद्यालय सेटिंग से शिक्षक लोड करें (${dbEmployees.length})`
+                      : `Load Teachers from School Settings (${dbEmployees.length})`
+                    : isHi
+                      ? 'डेमो शिक्षक लोड करें'
+                      : 'Load Sample Teachers'}
+                </span>
+              </button>
+
+              <button
+                type="button"
+                onClick={applyTwoTeacherPrimaryPreset}
+                className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 text-xs font-semibold text-[var(--text-primary)] whitespace-nowrap hover:border-[var(--accent-primary)] hover:text-[var(--accent-primary)]"
+              >
+                <Users className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>{isHi ? '2-शिक्षक प्राथमिक (1–5)' : '2-Teacher Primary (1–5)'}</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={applyUpperPrimaryPreset}
+                className="inline-flex h-9 items-center rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 text-xs font-semibold text-[var(--text-primary)] whitespace-nowrap hover:border-[var(--accent-primary)] hover:text-[var(--accent-primary)]"
+              >
+                {isHi ? 'उच्च प्राथमिक (1–8)' : 'Upper Primary (1–8)'}
+              </button>
+            </div>
+
+            {/* Active School Wings */}
+            <div className="flex items-center gap-1.5">
+              <span className="text-xs font-semibold text-[var(--text-muted)]">
+                {isHi ? 'कक्षा वर्ग:' : 'Wings:'}
+              </span>
+              {(['1-5', '6-8', '9-12'] as SchoolWing[]).map((w) => {
+                const active = activeWings.includes(w);
+                return (
+                  <button
+                    key={w}
+                    type="button"
+                    onClick={() => toggleWing(w)}
+                    className={`h-8 rounded-lg px-2.5 font-mono-tabular text-xs font-bold transition-colors ${
+                      active
+                        ? 'bg-[var(--accent-primary)] text-white dark:text-slate-950'
+                        : 'border border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-[var(--text-secondary)]'
+                    }`}
+                  >
+                    {w}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {teacherStatusMsg && (
+            <div
+              role="status"
+              className={`rounded-xl border px-3.5 py-2 text-xs font-semibold ${
+                teacherStatusMsg.type === 'ok'
+                  ? 'border-emerald-200 bg-emerald-50 text-emerald-800 dark:border-emerald-800/60 dark:bg-emerald-950/50 dark:text-emerald-200'
+                  : 'border-rose-200 bg-rose-50 text-rose-800 dark:border-rose-800/60 dark:bg-rose-950/50 dark:text-rose-200'
+              }`}
+            >
+              {teacherStatusMsg.text}
+            </div>
+          )}
+
+          <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
+            {/* 1A. Add / Manage Teachers */}
+            <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 shadow-[var(--tile-shadow)] lg:col-span-6">
+              <h2 className="flex items-center gap-2 text-sm font-bold text-[var(--text-primary)]">
+                <Users className="h-4 w-4 text-[var(--accent-primary)]" aria-hidden="true" />
+                <span>
+                  {isHi ? '1A. शिक्षक जोड़ें / संपादित करें' : '1A. Add / Load Teachers'} ({teachers.length})
+                </span>
               </h2>
 
-              <form onSubmit={handleAddTeacherSubmit} className="mt-3 space-y-2.5">
-                <div className="grid grid-cols-1 gap-2 sm:grid-cols-12">
-                  <input
-                    type="text"
-                    value={newTeacherName}
-                    onChange={(e) => {
-                      setNewTeacherName(e.target.value);
-                      if (teacherStatusMsg?.type === 'err') setTeacherStatusMsg(null);
-                    }}
-                    placeholder={isHi ? 'शिक्षक का नाम * (जैसे Sh. Ramesh)' : 'Teacher Name * (e.g. Sh. Ramesh)'}
-                    className="h-9 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3 text-xs font-medium text-[var(--text-primary)] focus:border-[var(--accent-primary)] focus:outline-none sm:col-span-6"
-                  />
-                  <input
-                    type="text"
-                    value={newTeacherCode}
-                    onChange={(e) => setNewTeacherCode(e.target.value.toUpperCase())}
-                    placeholder={newTeacherName ? makeShortCode(newTeacherName) : 'Code'}
-                    maxLength={5}
-                    className="h-9 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 font-mono-tabular text-xs uppercase text-[var(--text-primary)] sm:col-span-3"
-                  />
-                  <input
-                    type="text"
-                    value={newTeacherSubject}
-                    onChange={(e) => setNewTeacherSubject(e.target.value)}
-                    placeholder={isHi ? 'विषय (Maths/Phy)' : 'Subject (Maths/Phy)'}
-                    className="h-9 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 text-xs text-[var(--text-primary)] sm:col-span-3"
-                  />
-                </div>
-
-                {/* Optional Immediate Class Teacher & Class Assignment right when adding! */}
-                <div className="grid grid-cols-1 gap-2 sm:grid-cols-12">
-                  <select
-                    value={newTeacherCTClass}
-                    onChange={(e) => setNewTeacherCTClass(e.target.value)}
-                    aria-label="Class Teacher Of"
-                    className="h-8 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2 text-xs text-[var(--text-primary)] sm:col-span-5"
-                  >
-                    <option value="">
-                      {isHi ? 'कक्षाध्यापक (वैकल्पिक)' : 'Class Teacher (Optional)'}
+              <form onSubmit={handleAddTeacherSubmit} className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-12">
+                <input
+                  type="text"
+                  value={newTeacherName}
+                  onChange={(e) => setNewTeacherName(e.target.value)}
+                  placeholder={isHi ? 'शिक्षक का नाम' : 'Teacher Name'}
+                  className="h-9 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 text-xs text-[var(--text-primary)] focus:border-[var(--accent-primary)] focus:outline-none sm:col-span-5"
+                />
+                <input
+                  type="text"
+                  value={newTeacherCode}
+                  onChange={(e) => setNewTeacherCode(e.target.value)}
+                  placeholder={isHi ? 'कोड (उदा. RK)' : 'Code (e.g. RK)'}
+                  maxLength={5}
+                  className="h-9 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2.5 font-mono-tabular text-xs uppercase text-[var(--text-primary)] focus:border-[var(--accent-primary)] focus:outline-none sm:col-span-2"
+                />
+                <select
+                  value={newTeacherSubject}
+                  onChange={(e) => setNewTeacherSubject(e.target.value)}
+                  aria-label={isHi ? 'मुख्य विषय' : 'Primary Subject'}
+                  className="h-9 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2.5 text-xs text-[var(--text-primary)] focus:border-[var(--accent-primary)] focus:outline-none sm:col-span-3"
+                >
+                  <option value="">{isHi ? 'मुख्य विषय चुनें' : 'Primary Subject'}</option>
+                  {schoolSubjects.map((s) => (
+                    <option key={s} value={s}>
+                      {s}
                     </option>
-                    {result.activeClasses.map((cls) => (
-                      <option key={cls} value={cls}>
-                        CT: {cls}
-                      </option>
-                    ))}
-                  </select>
-                  <div className="flex flex-wrap items-center gap-1 sm:col-span-7">
-                    <span className="text-[10px] font-semibold text-[var(--text-muted)]">
-                      {isHi ? 'कक्षाएँ:' : 'Map Classes:'}
-                    </span>
-                    {result.activeClasses.map((cls) => {
-                      const picked = newTeacherClasses.includes(cls);
-                      return (
-                        <button
-                          key={cls}
-                          type="button"
-                          onClick={() =>
-                            setNewTeacherClasses((prev) =>
-                              prev.includes(cls)
-                                ? prev.filter((c) => c !== cls)
-                                : [...prev, cls]
-                            )
-                          }
-                          className={`rounded border px-1.5 py-0.5 font-mono-tabular text-[10px] font-bold transition-colors ${
-                            picked
-                              ? 'border-[var(--accent-primary)] bg-[var(--accent-primary)] text-white dark:text-slate-950'
-                              : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)]'
-                          }`}
-                        >
-                          {cls}
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-
+                  ))}
+                </select>
                 <button
                   type="submit"
-                  className="inline-flex h-9 w-full items-center justify-center gap-1.5 rounded-lg bg-[var(--accent-primary)] text-xs font-bold text-white transition-opacity hover:opacity-90 dark:text-slate-950"
+                  className="inline-flex h-9 items-center justify-center gap-1 rounded-xl bg-[var(--accent-primary)] px-3 text-xs font-bold text-white hover:opacity-90 dark:text-slate-950 sm:col-span-2"
                 >
-                  <Plus className="h-4 w-4" />
-                  <span>{isHi ? 'नया शिक्षक जोड़ें' : 'Add Teacher'}</span>
+                  <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>{isHi ? 'जोड़ें' : 'Add'}</span>
                 </button>
               </form>
 
-              {teacherStatusMsg && (
-                <div
-                  className={`mt-2.5 flex items-center justify-between gap-2 rounded-lg px-3 py-1.5 text-xs font-semibold ${
-                    teacherStatusMsg.type === 'ok'
-                      ? 'border border-emerald-300 bg-emerald-50 text-emerald-800 dark:border-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-200'
-                      : 'border border-rose-300 bg-rose-50 text-rose-800 dark:border-rose-800 dark:bg-rose-950/50 dark:text-rose-200'
-                  }`}
-                >
-                  <span>{teacherStatusMsg.text}</span>
-                  <button
-                    type="button"
-                    onClick={() => setTeacherStatusMsg(null)}
-                    aria-label="Dismiss"
-                    className="opacity-70 hover:opacity-100"
-                  >
-                    <X className="h-3.5 w-3.5" />
-                  </button>
-                </div>
-              )}
-
-              {/* Active Teachers List with Inline Edit & Delete */}
-              <div className="mt-3 max-h-[290px] space-y-1.5 overflow-y-auto pr-1">
+              <div className="mt-3 max-h-[300px] divide-y divide-[var(--border-subtle)] overflow-y-auto rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)]">
                 {teachers.map((t) => {
                   const isEditing = editingTeacherId === t.id;
-                  if (isEditing) {
-                    return (
-                      <div
-                        key={t.id}
-                        className="space-y-1.5 rounded-lg border border-[var(--accent-primary)] bg-[var(--bg-surface)] p-2.5 text-xs"
-                      >
-                        <div className="grid grid-cols-12 gap-1.5">
+                  return (
+                    <div key={t.id} className="flex items-center justify-between gap-2 px-3 py-2 text-xs">
+                      {isEditing ? (
+                        <div className="flex flex-1 flex-wrap items-center gap-1.5">
                           <input
                             type="text"
                             value={editTName}
                             onChange={(e) => setEditTName(e.target.value)}
-                            className="col-span-6 h-7 rounded border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2 text-xs"
+                            className="h-7 flex-1 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2 text-xs"
                           />
                           <input
                             type="text"
                             value={editTCode}
-                            onChange={(e) => setEditTCode(e.target.value.toUpperCase())}
+                            onChange={(e) => setEditTCode(e.target.value)}
                             maxLength={5}
-                            className="col-span-2 h-7 rounded border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-1.5 font-mono-tabular text-xs uppercase"
+                            className="h-7 w-14 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2 font-mono-tabular text-xs uppercase"
                           />
                           <input
                             type="text"
                             value={editTSubject}
                             onChange={(e) => setEditTSubject(e.target.value)}
-                            className="col-span-4 h-7 rounded border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2 text-xs"
+                            className="h-7 w-28 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2 text-xs"
                           />
-                        </div>
-                        <div className="flex justify-end gap-1.5">
-                          <button
-                            type="button"
-                            onClick={() => setEditingTeacherId(null)}
-                            className="rounded border border-[var(--border-subtle)] px-2 py-0.5 text-[11px]"
-                          >
-                            {isHi ? 'रद्द' : 'Cancel'}
-                          </button>
                           <button
                             type="button"
                             onClick={() => saveEditTeacher(t.id)}
-                            className="inline-flex items-center gap-1 rounded bg-[var(--accent-primary)] px-2.5 py-0.5 text-[11px] font-bold text-white dark:text-slate-950"
+                            className="flex h-7 w-7 items-center justify-center rounded-lg bg-emerald-600 text-white"
                           >
-                            <Check className="h-3 w-3" />
-                            {isHi ? 'सेव' : 'Save'}
+                            <Check className="h-3.5 w-3.5" />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setEditingTeacherId(null)}
+                            className="flex h-7 w-7 items-center justify-center rounded-lg border border-[var(--border-subtle)] text-[var(--text-muted)]"
+                          >
+                            <X className="h-3.5 w-3.5" />
                           </button>
                         </div>
-                      </div>
-                    );
-                  }
-
-                  return (
-                    <div
-                      key={t.id}
-                      className="flex items-center justify-between gap-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-2 text-xs"
-                    >
-                      <div className="min-w-0">
-                        <span className="mr-2 inline-block rounded bg-[var(--accent-primary-soft)] px-1.5 py-0.5 font-mono-tabular text-[11px] font-bold text-[var(--accent-primary)]">
-                          {t.shortCode}
-                        </span>
-                        <span className="font-semibold text-[var(--text-primary)]">{t.name}</span>
-                        <span className="ml-1.5 text-[11px] text-[var(--text-muted)]">
-                          · {t.primarySubject}
-                        </span>
-                      </div>
-                      <div className="flex shrink-0 items-center gap-1">
-                        <button
-                          type="button"
-                          onClick={() => startEditTeacher(t)}
-                          title={isHi ? 'एडिट करें' : 'Edit Teacher'}
-                          aria-label={`Edit ${t.name}`}
-                          className="inline-flex h-7 w-7 items-center justify-center rounded-md text-[var(--text-muted)] hover:bg-[var(--bg-subtle)] hover:text-[var(--accent-primary)]"
-                        >
-                          <Pencil className="h-3.5 w-3.5" />
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => handleDeleteTeacher(t.id)}
-                          disabled={teachers.length <= 1}
-                          title={isHi ? 'शिक्षक हटाएँ' : 'Delete Teacher'}
-                          aria-label={`Delete ${t.name}`}
-                          className="inline-flex h-7 w-7 items-center justify-center rounded-md text-[var(--text-muted)] hover:bg-rose-50 hover:text-rose-600 disabled:opacity-35 dark:hover:bg-rose-950/40"
-                        >
-                          <Trash2 className="h-3.5 w-3.5" />
-                        </button>
-                      </div>
+                      ) : (
+                        <>
+                          <div className="min-w-0 flex-1">
+                            <span className="font-mono-tabular font-bold text-[var(--accent-primary)]">
+                              {t.shortCode}
+                            </span>
+                            <span className="mx-1.5 text-[var(--text-muted)]">·</span>
+                            <span className="font-semibold text-[var(--text-primary)]">{t.name}</span>
+                            <span className="ml-1.5 text-[11px] text-[var(--text-muted)]">
+                              ({t.primarySubject})
+                            </span>
+                          </div>
+                          <div className="flex shrink-0 items-center gap-1">
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setEditingTeacherId(t.id);
+                                setEditTName(t.name);
+                                setEditTCode(t.shortCode);
+                                setEditTSubject(t.primarySubject);
+                              }}
+                              aria-label="Edit teacher"
+                              className="flex h-7 w-7 items-center justify-center rounded-lg text-[var(--text-muted)] hover:bg-[var(--bg-surface)] hover:text-[var(--accent-primary)]"
+                            >
+                              <Pencil className="h-3.5 w-3.5" />
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => handleDeleteTeacher(t.id)}
+                              disabled={teachers.length <= 1}
+                              aria-label="Delete teacher"
+                              className="flex h-7 w-7 items-center justify-center rounded-lg text-[var(--text-muted)] hover:bg-rose-50 hover:text-rose-600 disabled:opacity-30 dark:hover:bg-rose-950/40"
+                            >
+                              <Trash2 className="h-3.5 w-3.5" />
+                            </button>
+                          </div>
+                        </>
+                      )}
                     </div>
                   );
                 })}
               </div>
             </div>
 
-            {/* Right: Class Teacher Mapping Grid (Period 1 Lock) */}
-            <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-4 lg:col-span-7">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <h2 className="text-xs font-bold uppercase tracking-wide text-[var(--text-secondary)]">
-                  {isHi
-                    ? 'कक्षाध्यापक मैपिंग — प्रत्येक कक्षा का प्रथम कालांश (P1)'
-                    : 'Class Teacher Mapping — Guaranteed Period 1 (First Lecture)'}
-                </h2>
-                <span className="rounded-md bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300">
-                  {isHi ? 'P1 स्वतः लॉक' : 'Auto P1 Lock'}
-                </span>
-              </div>
-
-              <div className="mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-2 xl:grid-cols-3">
-                {result.activeClasses.map((cls) => {
-                  const synced = getSyncedPrimaryClasses(cls, rules.primaryGroupMode);
-                  const syncBadge =
-                    synced.length > 1
-                      ? `${synced[0]}–${synced[synced.length - 1]}`
-                      : null;
-                  return (
-                    <div
-                      key={cls}
-                      className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3"
-                    >
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="text-xs font-extrabold text-[var(--text-primary)]">
-                          {isHi ? `कक्षा ${cls}` : `Class ${cls}`}
-                        </span>
-                        {syncBadge && (
-                          <span className="rounded bg-amber-50 px-1.5 py-0.5 font-mono-tabular text-[10px] font-semibold text-amber-700 dark:bg-amber-950/40 dark:text-amber-300">
-                            {syncBadge} {isHi ? 'समान' : 'Same'}
-                          </span>
-                        )}
-                      </div>
+            {/* 1B. Class Teacher Mapping & 1C. Add Subject in School */}
+            <div className="space-y-5 lg:col-span-6">
+              {/* 1B: Class Teacher Mapping */}
+              <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 shadow-[var(--tile-shadow)]">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <h2 className="flex items-center gap-2 text-sm font-bold text-[var(--text-primary)]">
+                    <UserCheck className="h-4 w-4 text-[var(--accent-primary)]" aria-hidden="true" />
+                    <span>{isHi ? '1B. कक्षाध्यापक मैपिंग (P1 लॉक)' : '1B. Class Teacher Mapping'}</span>
+                  </h2>
+                  <div className="flex items-center gap-2 text-xs">
+                    {activeWings.includes('1-5') && (
                       <select
-                        value={classTeachers[cls] || ''}
-                        onChange={(e) => handleSetClassTeacher(cls, e.target.value)}
-                        aria-label={`Class Teacher for ${cls}`}
-                        className="mt-2 h-8 w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2 text-xs font-medium text-[var(--text-primary)]"
+                        value={rules.primaryGroupMode}
+                        onChange={(e) =>
+                          setRules((prev) => ({
+                            ...prev,
+                            primaryGroupMode: e.target.value as PrimaryGroupMode,
+                          }))
+                        }
+                        aria-label={isHi ? 'प्राथमिक समूह' : 'Primary group'}
+                        className="h-8 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2 text-[11px] font-semibold text-[var(--text-primary)]"
+                      >
+                        <option value="1_23_45">{isHi ? 'कक्षा 1, 2-3, 4-5' : '1, 2-3, 4-5'}</option>
+                        <option value="12_35">{isHi ? 'कक्षा 1-2, 3-5' : '1-2, 3-5'}</option>
+                        <option value="individual">{isHi ? '1–5 अलग-अलग' : '1–5 Separate'}</option>
+                      </select>
+                    )}
+                    {activeWings.includes('9-12') && (
+                      <select
+                        value={rules.seniorStream}
+                        onChange={(e) =>
+                          setRules((prev) => ({
+                            ...prev,
+                            seniorStream: e.target.value as SeniorStream,
+                          }))
+                        }
+                        aria-label={isHi ? 'संकाय' : '11-12 Stream'}
+                        className="h-8 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2 text-[11px] font-semibold text-[var(--text-primary)]"
+                      >
+                        <option value="both">{isHi ? 'कला + विज्ञान' : 'Arts + Science'}</option>
+                        <option value="arts">{isHi ? 'केवल कला' : 'Arts Only'}</option>
+                        <option value="science">{isHi ? 'केवल विज्ञान' : 'Science Only'}</option>
+                      </select>
+                    )}
+                  </div>
+                </div>
+
+                <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
+                  {schoolDisplayRows.map(({ label, classId }) => (
+                    <div
+                      key={classId}
+                      className="flex items-center justify-between gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 py-2"
+                    >
+                      <span className="shrink-0 text-xs font-bold text-[var(--text-primary)]">
+                        {label}
+                      </span>
+                      <select
+                        value={classTeachers[classId] || ''}
+                        onChange={(e) => handleSetClassTeacher(classId, e.target.value)}
+                        aria-label={`Class teacher for ${label}`}
+                        className="h-8 min-w-0 flex-1 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2 text-xs text-[var(--text-primary)]"
                       >
                         <option value="">{isHi ? '— चुनें —' : '— Select —'}</option>
                         {teachers.map((t) => (
                           <option key={t.id} value={t.id}>
-                            {t.shortCode} · {t.name}
+                            {t.shortCode} — {t.name}
                           </option>
                         ))}
                       </select>
                     </div>
-                  );
-                })}
+                  ))}
+                </div>
+              </div>
+
+              {/* 1C: Add Subject in School */}
+              <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 shadow-[var(--tile-shadow)]">
+                <h2 className="flex items-center gap-2 text-sm font-bold text-[var(--text-primary)]">
+                  <BookOpen className="h-4 w-4 text-[var(--accent-primary)]" aria-hidden="true" />
+                  <span>
+                    {isHi ? '1C. विद्यालय में विषय जोड़ें' : '1C. Add Subject in School'} ({schoolSubjects.length})
+                  </span>
+                </h2>
+
+                <form onSubmit={handleAddSchoolSubject} className="mt-3 flex items-center gap-2">
+                  <input
+                    type="text"
+                    value={newSchoolSubjectInput}
+                    onChange={(e) => setNewSchoolSubjectInput(e.target.value)}
+                    placeholder={
+                      isHi
+                        ? 'नया विषय लिखें (उदा. कंप्यूटर, चित्रकला, उर्दू, संगीत)...'
+                        : 'Add school subject (e.g. Computer, Drawing, Urdu, Music)...'
+                    }
+                    className="h-9 flex-1 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 text-xs text-[var(--text-primary)] focus:border-[var(--accent-primary)] focus:outline-none"
+                  />
+                  <button
+                    type="submit"
+                    className="inline-flex h-9 shrink-0 items-center gap-1 rounded-xl bg-[var(--accent-primary)] px-3.5 text-xs font-bold text-white hover:opacity-90 dark:text-slate-950"
+                  >
+                    <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>{isHi ? 'विषय जोड़ें' : 'Add Subject'}</span>
+                  </button>
+                </form>
+
+                <div className="mt-3 flex flex-wrap gap-1.5">
+                  {schoolSubjects.map((subj) => (
+                    <span
+                      key={subj}
+                      className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2.5 py-1 text-xs font-medium text-[var(--text-primary)]"
+                    >
+                      <span>{subj}</span>
+                      <button
+                        type="button"
+                        onClick={() => handleRemoveSchoolSubject(subj)}
+                        aria-label={`Remove ${subj}`}
+                        className="text-[var(--text-muted)] hover:text-rose-600"
+                      >
+                        <X className="h-3 w-3" />
+                      </button>
+                    </span>
+                  ))}
+                </div>
               </div>
             </div>
           </div>
-        )}
 
-        {/* TAB 2: SUBJECT AND CLASS MAPPING WITH TEACHER */}
-        {setupTab === 'subject-mapping' && (
-          <div className="mt-4 space-y-4">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <div className="flex flex-wrap items-center gap-1.5">
-                {result.activeClasses.map((cls) => {
-                  const active = cls === effectiveMappingClass;
-                  return (
-                    <button
-                      key={cls}
-                      type="button"
-                      onClick={() => setMappingClassFilter(cls)}
-                      className={`rounded-lg border px-3 py-1.5 font-mono-tabular text-xs font-bold transition-colors ${
-                        active
-                          ? 'border-[var(--accent-primary)] bg-[var(--accent-primary)] text-white dark:text-slate-950'
-                          : 'border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-[var(--text-secondary)] hover:border-[var(--accent-primary)]'
-                      }`}
-                    >
-                      {cls}
-                    </button>
-                  );
-                })}
-              </div>
+          <StepWizardNavFooter
+            currentStep={step}
+            totalSteps={TIMETABLE_STEPS.length}
+            onPrev={() => setStep((s) => Math.max(0, s - 1))}
+            onNext={() => setStep(1)}
+            lang={lang}
+          />
+        </section>
+      )}
 
-              <div className="text-xs font-medium text-[var(--text-muted)]">
-                {['XI', 'XII'].includes(effectiveMappingClass) && (
-                  <span className="rounded-md bg-sky-50 px-2.5 py-1 font-semibold text-sky-700 dark:bg-sky-950/50 dark:text-sky-300">
-                    {isHi
-                      ? 'कला संकाय: राजनीति विज्ञान / अर्थशास्त्र समानांतर + अंतिम कालांश वैकल्पिक (1/सप्ताह)'
-                      : 'Arts Stream: Political Science / Economics Parallel + Optional P8 (1/wk)'}
-                  </span>
-                )}
-                {['XI-Sci', 'XII-Sci'].includes(effectiveMappingClass) && (
-                  <span className="rounded-md bg-sky-50 px-2.5 py-1 font-semibold text-sky-700 dark:bg-sky-950/50 dark:text-sky-300">
-                    {isHi
-                      ? 'विज्ञान संकाय: Physics, Chemistry + Maths / Biology समानांतर + अंतिम कालांश वैकल्पिक'
-                      : 'Science Stream: Physics, Chemistry + Maths / Biology Parallel + Optional P8'}
-                  </span>
-                )}
-                {['IX', 'X'].includes(effectiveMappingClass) && (
-                  <span className="rounded-md bg-emerald-50 px-2.5 py-1 font-semibold text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300">
-                    {isHi
-                      ? 'कक्षा 9–10 अंतिम कालांश (P8): Computer / Physical Education / Library'
-                      : 'Class 9–10 Last Period (P8): Computer / Physical Education / Library'}
-                  </span>
-                )}
+      {/* ================================================================= */}
+      {/* STEP 2: School Name & Teacher Mapping (Subject ↔ Class)           */}
+      {/* ================================================================= */}
+      {step === 1 && (
+        <section className="mt-4 space-y-5">
+          {/* 2A: School Name & Session Details */}
+          <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 shadow-[var(--tile-shadow)] sm:p-5">
+            <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+              <h2 className="flex items-center gap-2 text-sm font-bold text-[var(--text-primary)]">
+                <Building2 className="h-4 w-4 text-[var(--accent-primary)]" aria-hidden="true" />
+                <span>{isHi ? '2A. विद्यालय का नाम एवं समय-सारणी विवरण' : '2A. School Name & Details'}</span>
+              </h2>
+              <div className="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => setRules((prev) => ({ ...prev, periodTimings: DEFAULT_PERIOD_TIMINGS }))}
+                  className="h-7 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2.5 text-[11px] font-semibold text-[var(--text-secondary)] hover:border-[var(--accent-primary)] hover:text-[var(--accent-primary)]"
+                >
+                  {isHi ? 'ग्रीष्मकालीन (7:30)' : 'Summer (7:30)'}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setRules((prev) => ({ ...prev, periodTimings: WINTER_TIMINGS }))}
+                  className="h-7 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2.5 text-[11px] font-semibold text-[var(--text-secondary)] hover:border-[var(--accent-primary)] hover:text-[var(--accent-primary)]"
+                >
+                  {isHi ? 'शीतकालीन (10:00)' : 'Winter (10:00)'}
+                </button>
               </div>
             </div>
 
-            <div className="overflow-x-auto rounded-xl border border-[var(--border-subtle)]">
-              <table className="w-full min-w-[820px] border-collapse text-left text-xs">
-                <thead>
-                  <tr className="bg-[var(--bg-subtle)] text-[var(--text-secondary)]">
-                    <th className="border-b border-[var(--border-subtle)] px-3 py-2.5">
-                      {isHi ? 'विषय' : 'Subject'}
-                    </th>
-                    <th className="border-b border-[var(--border-subtle)] px-3 py-2.5">
-                      {isHi ? 'प्रमुख शिक्षक' : 'Primary Teacher'}
-                    </th>
-                    <th className="border-b border-[var(--border-subtle)] px-3 py-2.5">
-                      {isHi ? 'समानांतर / द्वितीय शिक्षक' : 'Parallel / 2nd Teacher'}
-                    </th>
-                    <th className="border-b border-[var(--border-subtle)] px-2.5 py-2.5">
-                      {isHi ? 'दिवस' : 'Days'}
-                    </th>
-                    <th className="border-b border-[var(--border-subtle)] px-2.5 py-2.5 text-center">
-                      {isHi ? 'कालांश/दिन' : 'Per Day'}
-                    </th>
-                    <th className="border-b border-[var(--border-subtle)] px-2.5 py-2.5">
-                      {isHi ? 'वरीयता' : 'Priority'}
-                    </th>
-                    <th className="border-b border-[var(--border-subtle)] px-2.5 py-2.5">
-                      {isHi ? 'लॉक कालांश' : 'Lock Slot'}
-                    </th>
-                    <th className="border-b border-[var(--border-subtle)] px-2.5 py-2.5 text-right">
-                      {isHi ? 'हटाएँ' : 'Del'}
-                    </th>
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-12">
+              <label className="block lg:col-span-4">
+                <span className="text-xs font-semibold text-[var(--text-secondary)]">
+                  {isHi ? 'विद्यालय का नाम *' : 'School Name *'}
+                </span>
+                <input
+                  type="text"
+                  value={schoolName}
+                  onChange={(e) => setSchoolName(e.target.value)}
+                  className="mt-1 h-10 w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 text-sm font-semibold text-[var(--text-primary)] focus:border-[var(--accent-primary)] focus:outline-none"
+                />
+              </label>
+
+              <label className="block lg:col-span-3">
+                <span className="text-xs font-semibold text-[var(--text-secondary)]">
+                  {isHi ? 'पीईईओ / प्रधानाचार्य' : 'PEEO / Principal'}
+                </span>
+                <input
+                  type="text"
+                  value={peeoName}
+                  onChange={(e) => setPeeoName(e.target.value)}
+                  className="mt-1 h-10 w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 text-xs font-medium text-[var(--text-primary)] focus:border-[var(--accent-primary)] focus:outline-none"
+                />
+              </label>
+
+              <label className="block lg:col-span-2">
+                <span className="text-xs font-semibold text-[var(--text-secondary)]">
+                  {isHi ? 'सत्र' : 'Session'}
+                </span>
+                <input
+                  type="text"
+                  value={session}
+                  onChange={(e) => setSession(e.target.value)}
+                  className="mt-1 h-10 w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 font-mono-tabular text-xs font-semibold text-[var(--text-primary)]"
+                />
+              </label>
+
+              <label className="block lg:col-span-3">
+                <span className="text-xs font-semibold text-[var(--text-secondary)]">
+                  {isHi ? 'UDISE / ब्लॉक-जिला' : 'UDISE / Block-District'}
+                </span>
+                <input
+                  type="text"
+                  value={udiseCode || blockDistrict}
+                  onChange={(e) => setUdiseCode(e.target.value)}
+                  placeholder="08xxxxxxxxx"
+                  className="mt-1 h-10 w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 font-mono-tabular text-xs text-[var(--text-primary)]"
+                />
+              </label>
+            </div>
+          </div>
+
+          {/* 2B: Teacher Mapping — Subject & Class */}
+          <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 shadow-[var(--tile-shadow)] sm:p-5">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-subtle)] pb-3">
+              <h2 className="flex items-center gap-2 text-sm font-bold text-[var(--text-primary)]">
+                <Layers className="h-4 w-4 text-[var(--accent-primary)]" aria-hidden="true" />
+                <span>{isHi ? '2B. शिक्षक मैपिंग — विषय एवं कक्षा' : '2B. Teacher Mapping — Subject & Class'}</span>
+              </h2>
+              <span className="font-mono-tabular text-xs text-[var(--text-muted)]">
+                {isHi ? `कक्षा ${effectiveMappingClass}` : `Class ${effectiveMappingClass}`} · {filteredMappings.length}{' '}
+                {isHi ? 'विषय' : 'Subjects'}
+              </span>
+            </div>
+
+            {/* Class Selector Strip */}
+            <div className="no-scrollbar mt-3 flex items-center gap-1.5 overflow-x-auto pb-1">
+              {result.activeClasses.map((cls) => (
+                <button
+                  key={cls}
+                  type="button"
+                  onClick={() => setMappingClassFilter(cls)}
+                  className={`h-8 rounded-xl px-3 font-mono-tabular text-xs font-bold whitespace-nowrap shrink-0 transition-colors ${
+                    effectiveMappingClass === cls
+                      ? 'bg-[var(--accent-primary)] text-white dark:text-slate-950'
+                      : 'border border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                  }`}
+                >
+                  {cls}
+                </button>
+              ))}
+            </div>
+
+            {/* Existing Subject -> Teacher rows for selected class */}
+            <div className="mt-3 overflow-x-auto rounded-xl border border-[var(--border-subtle)]">
+              <table className="w-full min-w-[560px] text-left text-xs">
+                <thead className="border-b border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-[var(--text-muted)]">
+                  <tr>
+                    <th className="px-3 py-2 font-semibold">{isHi ? 'विषय' : 'Subject'}</th>
+                    <th className="px-3 py-2 font-semibold">{isHi ? 'शिक्षक' : 'Assigned Teacher'}</th>
+                    <th className="px-3 py-2 font-semibold">{isHi ? 'दिवस' : 'Days'}</th>
+                    <th className="px-3 py-2 font-semibold">{isHi ? 'कालांश/दिन' : 'Periods/Day'}</th>
+                    <th className="px-3 py-2 text-right font-semibold">{isHi ? 'हटाएँ' : 'Remove'}</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[var(--border-subtle)] bg-[var(--bg-surface)]">
+                <tbody className="divide-y divide-[var(--border-subtle)]">
                   {filteredMappings.map((m) => (
-                    <tr key={m.id} className="hover:bg-[var(--bg-subtle)]/35">
-                      <td className="px-3 py-2">
-                        <input
-                          type="text"
-                          value={m.subject}
-                          onChange={(e) => handleUpdateMapping(m.id, { subject: e.target.value })}
-                          className="h-8 w-full min-w-[140px] rounded-md border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2 text-xs font-semibold text-[var(--text-primary)]"
-                        />
-                        {m.isParallel && (
-                          <div className="mt-1 flex items-center gap-1">
-                            <span className="rounded bg-sky-100 px-1.5 py-0.5 text-[10px] font-bold text-sky-800 dark:bg-sky-950 dark:text-sky-300">
-                              Parallel /
-                            </span>
-                            <input
-                              type="text"
-                              value={m.secondarySubject || ''}
-                              onChange={(e) =>
-                                handleUpdateMapping(m.id, { secondarySubject: e.target.value })
-                              }
-                              placeholder={effectiveMappingClass.includes('Sci') ? 'Biology' : 'Economics'}
-                              className="h-6 flex-1 rounded border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-1.5 text-[11px]"
-                            />
-                          </div>
-                        )}
+                    <tr key={m.id} className="hover:bg-[var(--bg-canvas)]/60">
+                      <td className="px-3 py-2 font-semibold text-[var(--text-primary)]">
+                        {m.subject}
+                        {m.secondarySubject ? ` / ${m.secondarySubject}` : ''}
                       </td>
                       <td className="px-3 py-2">
                         <select
                           value={m.teacherId}
                           onChange={(e) => handleUpdateMapping(m.id, { teacherId: e.target.value })}
-                          className="h-8 w-full min-w-[155px] rounded-md border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2 text-xs"
+                          className="h-8 w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2 text-xs text-[var(--text-primary)]"
                         >
                           {teachers.map((t) => (
                             <option key={t.id} value={t.id}>
-                              {t.shortCode} · {t.name}
+                              {t.shortCode} — {t.name}
                             </option>
                           ))}
                         </select>
                       </td>
                       <td className="px-3 py-2">
-                        <select
-                          value={m.secondaryTeacherId || ''}
-                          onChange={(e) =>
-                            handleUpdateMapping(m.id, {
-                              secondaryTeacherId: e.target.value || undefined,
-                            })
-                          }
-                          className="h-8 w-full min-w-[140px] rounded-md border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2 text-xs"
-                        >
-                          <option value="">— None —</option>
-                          {teachers.map((t) => (
-                            <option key={t.id} value={t.id}>
-                              {t.shortCode} · {t.name}
-                            </option>
-                          ))}
-                        </select>
-                      </td>
-                      <td className="px-2.5 py-2">
                         <input
                           type="text"
                           value={m.daysLabel}
                           onChange={(e) => handleUpdateMapping(m.id, { daysLabel: e.target.value })}
-                          className="h-8 w-24 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2 font-mono-tabular text-xs"
+                          className="h-8 w-20 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2 font-mono-tabular text-xs"
                         />
                       </td>
-                      <td className="px-2.5 py-2 text-center">
+                      <td className="px-3 py-2">
                         <select
                           value={m.periodsPerDay}
                           onChange={(e) =>
-                            handleUpdateMapping(m.id, { periodsPerDay: Number(e.target.value) })
+                            handleUpdateMapping(m.id, { periodsPerDay: Number(e.target.value) || 1 })
                           }
-                          className="h-8 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2 font-mono-tabular text-xs"
+                          className="h-8 w-16 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2 font-mono-tabular text-xs"
                         >
                           <option value={1}>1</option>
                           <option value={2}>2</option>
-                          <option value={3}>3</option>
                         </select>
                       </td>
-                      <td className="px-2.5 py-2">
-                        <select
-                          value={m.category}
-                          onChange={(e) => {
-                            const cat = e.target.value as SubjectCategory;
-                            handleUpdateMapping(m.id, {
-                              category: cat,
-                              isParallel: cat === 'parallel',
-                              secondarySubject:
-                                cat === 'parallel'
-                                  ? m.secondarySubject ||
-                                    (effectiveMappingClass.includes('Sci') ? 'Biology' : 'Economics')
-                                  : m.secondarySubject,
-                            });
-                          }}
-                          className="h-8 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2 text-xs"
-                        >
-                          <option value="hard">Hard (First)</option>
-                          <option value="parallel">Parallel (11–12)</option>
-                          <option value="orf-remedial">ORF / Remedial (P7–P8)</option>
-                          <option value="medium">Medium</option>
-                          <option value="light">Light / Last Period</option>
-                        </select>
-                      </td>
-                      <td className="px-2.5 py-2">
-                        <select
-                          value={m.lockedPeriod ?? ''}
-                          onChange={(e) =>
-                            handleUpdateMapping(m.id, {
-                              lockedPeriod: e.target.value ? Number(e.target.value) : null,
-                            })
-                          }
-                          className="h-8 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2 font-mono-tabular text-xs"
-                        >
-                          <option value="">Auto</option>
-                          {[1, 2, 3, 4, 5, 6, 7, 8].map((p) => (
-                            <option key={p} value={p}>
-                              P{p}
-                            </option>
-                          ))}
-                        </select>
-                      </td>
-                      <td className="px-2.5 py-2 text-right">
+                      <td className="px-3 py-2 text-right">
                         <button
                           type="button"
                           onClick={() => handleDeleteMapping(m.id)}
-                          aria-label={`Delete ${m.subject}`}
-                          className="inline-flex h-7 w-7 items-center justify-center rounded-md text-[var(--text-muted)] hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-950/40"
+                          aria-label="Delete mapping"
+                          className="inline-flex h-7 w-7 items-center justify-center rounded-lg text-[var(--text-muted)] hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-950/40"
                         >
                           <Trash2 className="h-3.5 w-3.5" />
                         </button>
@@ -1891,870 +1647,977 @@ export function TimetableMaker({ lang, onBack, onNavigatePath }: TimetableMakerP
               </table>
             </div>
 
-            {/* Quick Add Subject Row */}
-            <div className="rounded-xl border border-dashed border-[var(--border-strong)] bg-[var(--bg-canvas)] p-3.5">
-              <div className="mb-2 flex flex-wrap items-center gap-1.5">
-                <span className="text-[11px] font-bold text-[var(--text-secondary)]">
-                  {isHi
-                    ? `कक्षा ${effectiveMappingClass} में नया विषय जोड़ें:`
-                    : `Add Subject to Class ${effectiveMappingClass}:`}
-                </span>
-                {QUICK_SUBJECT_PRESETS[currentMappingWing].map((subj) => (
-                  <button
-                    key={subj}
-                    type="button"
-                    onClick={() => {
-                      setNewSubjName(subj);
-                      if (subj === 'Political Science' && ['XI', 'XII'].includes(effectiveMappingClass)) {
-                        setNewSubjIsParallel(true);
-                        setNewSubjSecondName('Economics');
-                      } else if (subj === 'Maths' && ['XI-Sci', 'XII-Sci'].includes(effectiveMappingClass)) {
-                        setNewSubjIsParallel(true);
-                        setNewSubjSecondName('Biology');
-                      }
-                    }}
-                    className="rounded border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2 py-0.5 text-[10px] font-medium text-[var(--text-secondary)] hover:border-[var(--accent-primary)] hover:text-[var(--accent-primary)]"
-                  >
-                    + {subj}
-                  </button>
+            {/* Add New Subject-Teacher Mapping to Selected Class */}
+            <div className="mt-3 grid grid-cols-1 gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-3 sm:grid-cols-12">
+              <select
+                value={newSubjName}
+                onChange={(e) => setNewSubjName(e.target.value)}
+                aria-label={isHi ? 'विषय चुनें' : 'Select Subject'}
+                className="h-9 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 text-xs text-[var(--text-primary)] sm:col-span-4"
+              >
+                <option value="">{isHi ? '— विषय चुनें —' : '— Select Subject —'}</option>
+                {schoolSubjects.map((s) => (
+                  <option key={s} value={s}>
+                    {s}
+                  </option>
                 ))}
-              </div>
-              <div className="grid grid-cols-1 gap-2 sm:grid-cols-12">
-                <input
-                  type="text"
-                  value={newSubjName}
-                  onChange={(e) => setNewSubjName(e.target.value)}
-                  placeholder={isHi ? 'विषय का नाम' : 'Subject Name'}
-                  className="h-9 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 text-xs sm:col-span-3"
-                />
+              </select>
+
+              <select
+                value={newSubjTeacherId}
+                onChange={(e) => setNewSubjTeacherId(e.target.value)}
+                aria-label={isHi ? 'शिक्षक चुनें' : 'Select Teacher'}
+                className="h-9 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 text-xs text-[var(--text-primary)] sm:col-span-4"
+              >
+                <option value="">{isHi ? '— शिक्षक चुनें —' : '— Select Teacher —'}</option>
+                {teachers.map((t) => (
+                  <option key={t.id} value={t.id}>
+                    {t.shortCode} — {t.name}
+                  </option>
+                ))}
+              </select>
+
+              <input
+                type="text"
+                value={newSubjDays}
+                onChange={(e) => setNewSubjDays(e.target.value)}
+                placeholder="1-6"
+                className="h-9 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 font-mono-tabular text-xs sm:col-span-2"
+              />
+
+              <button
+                type="button"
+                onClick={handleAddMapping}
+                className="inline-flex h-9 items-center justify-center gap-1 rounded-xl bg-[var(--accent-primary)] px-3 text-xs font-bold text-white hover:opacity-90 dark:text-slate-950 sm:col-span-2"
+              >
+                <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>{isHi ? 'जोड़ें' : 'Add'}</span>
+              </button>
+            </div>
+
+            {/* Optional Collapsible Period Preferences */}
+            <details className="mt-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3.5 py-2.5">
+              <summary className="cursor-pointer text-xs font-semibold text-[var(--text-secondary)]">
+                {isHi
+                  ? `वैकल्पिक: शिक्षक कालांश वरीयता (${preferences.length})`
+                  : `Optional: Teacher Period Preferences (${preferences.length})`}
+              </summary>
+              <div className="mt-2.5 flex flex-wrap items-center gap-2">
                 <select
-                  value={newSubjTeacherId || teachers[0]?.id || ''}
-                  onChange={(e) => setNewSubjTeacherId(e.target.value)}
-                  className="h-9 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2 text-xs sm:col-span-3"
+                  value={prefTeacherId}
+                  onChange={(e) => setPrefTeacherId(e.target.value)}
+                  className="h-8 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2 text-xs"
                 >
                   {teachers.map((t) => (
                     <option key={t.id} value={t.id}>
-                      {t.shortCode} · {t.name}
+                      {t.shortCode} — {t.name}
                     </option>
                   ))}
                 </select>
-                <input
-                  type="text"
-                  value={newSubjDays}
-                  onChange={(e) => setNewSubjDays(e.target.value)}
-                  placeholder="1-6"
-                  className="h-9 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2 font-mono-tabular text-xs sm:col-span-1"
-                />
                 <select
-                  value={newSubjPeriods}
-                  onChange={(e) => setNewSubjPeriods(Number(e.target.value))}
-                  className="h-9 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2 text-xs sm:col-span-1"
+                  value={prefMode}
+                  onChange={(e) => setPrefMode(e.target.value as PeriodPreferenceRule['mode'])}
+                  className="h-8 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2 text-xs"
                 >
-                  <option value={1}>1x</option>
-                  <option value={2}>2x</option>
+                  <option value="prefer-morning">{isHi ? 'सुबह के कालांश (1-4)' : 'Prefer Morning (1-4)'}</option>
+                  <option value="prefer-afternoon">{isHi ? 'मध्यांतर बाद (5-8)' : 'Prefer Afternoon (5-8)'}</option>
+                  <option value="avoid-period">{isHi ? 'इस कालांश से बचें' : 'Avoid Period'}</option>
+                  <option value="lock-period">{isHi ? 'कालांश लॉक करें' : 'Lock Period'}</option>
                 </select>
-                <label className="flex items-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 text-[11px] font-semibold sm:col-span-2">
-                  <input
-                    type="checkbox"
-                    checked={newSubjIsParallel}
-                    onChange={(e) => setNewSubjIsParallel(e.target.checked)}
-                  />
-                  <span>{isHi ? 'समानांतर' : 'Parallel'}</span>
-                </label>
-                <button
-                  type="button"
-                  onClick={handleAddMapping}
-                  className="inline-flex h-9 items-center justify-center gap-1 rounded-lg bg-[var(--accent-primary)] px-3 text-xs font-bold text-white hover:opacity-90 dark:text-slate-950 sm:col-span-2"
-                >
-                  <Plus className="h-3.5 w-3.5" />
-                  <span>{isHi ? 'जोड़ें' : 'Add'}</span>
-                </button>
-              </div>
-              {newSubjIsParallel && (
-                <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2">
-                  <input
-                    type="text"
-                    value={newSubjSecondName}
-                    onChange={(e) => setNewSubjSecondName(e.target.value)}
-                    placeholder={
-                      effectiveMappingClass.includes('Sci')
-                        ? 'Parallel Subject (e.g. Biology)'
-                        : 'Parallel Subject (e.g. Economics)'
-                    }
-                    className="h-8 rounded-lg border border-sky-300 bg-[var(--bg-surface)] px-2.5 text-xs"
-                  />
+                {(prefMode === 'avoid-period' || prefMode === 'lock-period') && (
                   <select
-                    value={newSubjSecondTeacherId}
-                    onChange={(e) => setNewSubjSecondTeacherId(e.target.value)}
-                    className="h-8 rounded-lg border border-sky-300 bg-[var(--bg-surface)] px-2 text-xs"
+                    value={prefPeriod}
+                    onChange={(e) => setPrefPeriod(Number(e.target.value))}
+                    className="h-8 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2 font-mono-tabular text-xs"
                   >
-                    <option value="">
-                      {isHi ? 'द्वितीय समानांतर शिक्षक चुनें' : 'Select 2nd Parallel Teacher'}
-                    </option>
-                    {teachers.map((t) => (
-                      <option key={t.id} value={t.id}>
-                        {t.shortCode} · {t.name}
+                    {[1, 2, 3, 4, 5, 6, 7, 8].map((p) => (
+                      <option key={p} value={p}>
+                        P{p}
                       </option>
                     ))}
                   </select>
-                </div>
-              )}
-            </div>
-          </div>
-        )}
-
-        {/* TAB 3: PERIOD PREFERENCES & RAJASTHAN RULES */}
-        {setupTab === 'preferences' && (
-          <div className="mt-4 grid grid-cols-1 gap-5 lg:grid-cols-12">
-            <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-4 lg:col-span-6">
-              <h2 className="text-xs font-bold uppercase tracking-wide text-[var(--text-secondary)]">
-                {isHi ? 'राजस्थान राजकीय समय-सारणी नियम (8 कालांश)' : 'Rajasthan Govt 8-Period Rules'}
-              </h2>
-              <div className="mt-3 space-y-2.5 text-xs">
-                {(
-                  [
-                    {
-                      key: 'classTeacherFirstPeriod' as const,
-                      en: 'First Lecture (Period 1) = Class Teacher',
-                      hi: 'प्रथम कालांश (P1) = कक्षाध्यापक अनिवार्य',
-                    },
-                    {
-                      key: 'hardSubjectsFirst' as const,
-                      en: 'Hard Subjects First (English, Maths, Science / Physics, Chemistry)',
-                      hi: 'कठिन विषय प्रथम वरीयता (अंग्रेज़ी, गणित, विज्ञान / भौतिकी, रसायन)',
-                    },
-                    {
-                      key: 'parallelElectives11to12' as const,
-                      en: 'Class 11–12 Parallel Electives (Pol.Sci / Eco in Arts · Maths / Bio in Science)',
-                      hi: 'कक्षा 11–12 समानांतर विषय (कला: राजनीति/अर्थशास्त्र · विज्ञान: गणित/जीवविज्ञान)',
-                    },
-                    {
-                      key: 'optionalLastPeriod9to12' as const,
-                      en: 'Class 9–12 Last Period (P8): Computer / Phy.Edu / Library (Optional 1/wk for 11–12)',
-                      hi: 'कक्षा 9–12 अंतिम कालांश (P8): Computer / Phy.Edu / Library (11–12 हेतु वैकल्पिक 1/सप्ताह)',
-                    },
-                    {
-                      key: 'orfRemedialLastTwo' as const,
-                      en: 'Class 1–5 & 6–8: Last 2 Periods (P7–P8) for ORF (Hindi/Eng) & Remedial',
-                      hi: 'कक्षा 1–5 व 6–8: अंतिम 2 कालांश (P7–P8) ORF व Remedial हेतु',
-                    },
-                  ]
-                ).map((item) => (
-                  <label
-                    key={item.key}
-                    className="flex cursor-pointer items-center justify-between gap-3 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-2.5"
-                  >
-                    <span className="font-semibold text-[var(--text-primary)]">
-                      {isHi ? item.hi : item.en}
-                    </span>
-                    <input
-                      type="checkbox"
-                      checked={rules[item.key]}
-                      onChange={(e) =>
-                        setRules((prev) => ({ ...prev, [item.key]: e.target.checked }))
-                      }
-                      className="h-4 w-4 accent-[var(--accent-primary)]"
-                    />
-                  </label>
-                ))}
-
-                <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-2.5">
-                  <span className="font-semibold text-[var(--text-primary)]">
-                    {isHi ? 'शिविरा समय प्रीसेट:' : 'Shivira Timing Preset:'}
-                  </span>
-                  <div className="flex items-center gap-2">
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setRules((prev) => ({ ...prev, periodTimings: [...DEFAULT_PERIOD_TIMINGS] }))
-                      }
-                      className="rounded-md border border-[var(--border-subtle)] px-2.5 py-1 text-[11px] font-semibold hover:border-[var(--accent-primary)]"
-                    >
-                      {isHi ? 'ग्रीष्म 7:45' : 'Summer 7:45'}
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setRules((prev) => ({ ...prev, periodTimings: [...WINTER_TIMINGS] }))
-                      }
-                      className="rounded-md border border-[var(--border-subtle)] px-2.5 py-1 text-[11px] font-semibold hover:border-[var(--accent-primary)]"
-                    >
-                      {isHi ? 'शीत 10:00' : 'Winter 10:00'}
-                    </button>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <div className="space-y-4 lg:col-span-6">
-              <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-4">
-                <h2 className="text-xs font-bold uppercase tracking-wide text-[var(--text-secondary)]">
-                  {isHi ? 'शिक्षक कालांश वरीयता जोड़ें' : 'Custom Teacher Period Preferences'}
-                </h2>
-
-                <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-12">
-                  <select
-                    value={prefTeacherId || teachers[0]?.id || ''}
-                    onChange={(e) => setPrefTeacherId(e.target.value)}
-                    className="h-9 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2 text-xs sm:col-span-4"
-                  >
-                    {teachers.map((t) => (
-                      <option key={t.id} value={t.id}>
-                        {t.shortCode} · {t.name}
-                      </option>
-                    ))}
-                  </select>
-                  <select
-                    value={prefMode}
-                    onChange={(e) =>
-                      setPrefMode(e.target.value as PeriodPreferenceRule['mode'])
-                    }
-                    className="h-9 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2 text-xs sm:col-span-4"
-                  >
-                    <option value="prefer-morning">Prefer Morning (P1–P4)</option>
-                    <option value="prefer-afternoon">Prefer Afternoon (P5–P8)</option>
-                    <option value="lock-period">Prefer Specific Period</option>
-                    <option value="avoid-period">Avoid Period (Free)</option>
-                  </select>
-                  {(prefMode === 'avoid-period' || prefMode === 'lock-period') && (
-                    <select
-                      value={prefPeriod}
-                      onChange={(e) => setPrefPeriod(Number(e.target.value))}
-                      className="h-9 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2 font-mono-tabular text-xs sm:col-span-2"
-                    >
-                      {[1, 2, 3, 4, 5, 6, 7, 8].map((p) => (
-                        <option key={p} value={p}>
-                          P{p}
-                        </option>
-                      ))}
-                    </select>
-                  )}
-                  <select
-                    value={prefClassId}
-                    onChange={(e) => setPrefClassId(e.target.value)}
-                    className="h-9 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2 text-xs sm:col-span-2"
-                  >
-                    <option value="">All Cls</option>
-                    {result.activeClasses.map((cls) => (
-                      <option key={cls} value={cls}>
-                        {cls}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-
+                )}
                 <button
                   type="button"
                   onClick={handleAddPreference}
-                  className="mt-2.5 inline-flex h-8 items-center gap-1.5 rounded-lg bg-[var(--accent-primary)] px-3.5 text-xs font-bold text-white hover:opacity-90 dark:text-slate-950"
+                  className="h-8 rounded-lg bg-[var(--accent-primary)] px-3 text-xs font-bold text-white dark:text-slate-950"
                 >
-                  <Plus className="h-3.5 w-3.5" />
-                  <span>{isHi ? 'वरीयता जोड़ें' : 'Add Preference Rule'}</span>
+                  + {isHi ? 'जोड़ें' : 'Add'}
                 </button>
-
-                {preferences.length > 0 && (
-                  <div className="mt-3 space-y-1.5">
-                    {preferences.map((p) => {
-                      const tr = teachers.find((t) => t.id === p.teacherId);
-                      return (
-                        <div
-                          key={p.id}
-                          className="flex items-center justify-between rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-1.5 text-xs"
+              </div>
+              {preferences.length > 0 && (
+                <div className="mt-2 flex flex-wrap gap-1.5">
+                  {preferences.map((p) => {
+                    const tr = teachers.find((t) => t.id === p.teacherId);
+                    return (
+                      <span
+                        key={p.id}
+                        className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2 py-0.5 text-[11px]"
+                      >
+                        <strong>{tr?.shortCode}</strong>: {p.mode}
+                        {p.period ? ` P${p.period}` : ''}
+                        <button
+                          type="button"
+                          onClick={() => setPreferences((prev) => prev.filter((x) => x.id !== p.id))}
+                          className="text-rose-500"
                         >
-                          <span>
-                            <strong className="text-[var(--accent-primary)]">
-                              {tr?.shortCode} ({tr?.name})
-                            </strong>{' '}
-                            → {p.mode.replace('-', ' ')}
-                            {p.period ? ` P${p.period}` : ''}
-                            {p.classId ? ` [${p.classId}]` : ''}
-                          </span>
+                          <X className="h-3 w-3" />
+                        </button>
+                      </span>
+                    );
+                  })}
+                </div>
+              )}
+            </details>
+          </div>
+
+          <StepWizardNavFooter
+            currentStep={step}
+            totalSteps={TIMETABLE_STEPS.length}
+            onPrev={() => setStep(0)}
+            onNext={() => setStep(2)}
+            lang={lang}
+          />
+        </section>
+      )}
+
+      {/* ================================================================= */}
+      {/* STEP 3: Leave Substitution (Optional)                             */}
+      {/* ================================================================= */}
+      {step === 2 && (
+        <section className="mt-4 space-y-5">
+          <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 shadow-[var(--tile-shadow)] sm:p-5">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-subtle)] pb-3">
+              <div>
+                <h2 className="flex items-center gap-2 text-sm font-bold text-[var(--text-primary)] sm:text-base">
+                  <CalendarOff className="h-4 w-4 text-[var(--accent-heritage)]" aria-hidden="true" />
+                  <span>
+                    {isHi
+                      ? 'अवकाश प्रतिस्थापन व्यवस्था (वैकल्पिक)'
+                      : 'Teacher Leave Substitution (Optional)'}
+                  </span>
+                </h2>
+                <p className="mt-0.5 text-xs text-[var(--text-muted)]">
+                  {isHi
+                    ? 'यदि कोई शिक्षक कई दिनों के अवकाश पर है तो उसे जोड़ें — उसकी सभी कक्षाएँ स्वतः दिखेंगी और आप खाली शिक्षक आवंटित कर सकते हैं।'
+                    : 'If any teacher is on leave for multiple days, add them here — all their scheduled classes load automatically so you can assign substitute teachers.'}
+                </p>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setStep(3)}
+                className="inline-flex h-9 items-center rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3.5 text-xs font-semibold text-[var(--text-primary)] whitespace-nowrap hover:border-[var(--accent-primary)] hover:text-[var(--accent-primary)]"
+              >
+                {isHi ? 'छोड़ें व प्रीव्यू देखें →' : 'Skip to Preview →'}
+              </button>
+            </div>
+
+            {/* Add Teacher on Leave Form */}
+            <form
+              onSubmit={handleAddTeacherOnLeave}
+              className="mt-4 grid grid-cols-1 gap-2.5 sm:grid-cols-12"
+            >
+              <label className="block sm:col-span-4">
+                <span className="text-[11px] font-semibold text-[var(--text-secondary)]">
+                  {isHi ? 'अवकाश पर शिक्षक' : 'Teacher on Leave'}
+                </span>
+                <select
+                  value={leaveTeacherId}
+                  onChange={(e) => setLeaveTeacherId(e.target.value)}
+                  className="mt-1 h-9 w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2.5 text-xs text-[var(--text-primary)]"
+                >
+                  <option value="">{isHi ? '— शिक्षक चुनें —' : '— Select Teacher —'}</option>
+                  {teachers
+                    .filter((t) => !absentTeacherIds.has(t.id))
+                    .map((t) => {
+                      const clsCount = result.teacherSchedule[t.id]?.filter(Boolean).length ?? 0;
+                      return (
+                        <option key={t.id} value={t.id}>
+                          {t.shortCode} — {t.name} ({clsCount} {isHi ? 'कालांश' : 'periods'})
+                        </option>
+                      );
+                    })}
+                </select>
+              </label>
+
+              <label className="block sm:col-span-2">
+                <span className="text-[11px] font-semibold text-[var(--text-secondary)]">
+                  {isHi ? 'दिनांक से' : 'From Date'}
+                </span>
+                <input
+                  type="date"
+                  value={leaveFromDate}
+                  onChange={(e) => setLeaveFromDate(e.target.value)}
+                  className="mt-1 h-9 w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2.5 font-mono-tabular text-xs text-[var(--text-primary)]"
+                />
+              </label>
+
+              <label className="block sm:col-span-2">
+                <span className="text-[11px] font-semibold text-[var(--text-secondary)]">
+                  {isHi ? 'दिनांक तक' : 'To Date'}
+                </span>
+                <input
+                  type="date"
+                  value={leaveToDate}
+                  min={leaveFromDate}
+                  onChange={(e) => setLeaveToDate(e.target.value)}
+                  className="mt-1 h-9 w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2.5 font-mono-tabular text-xs text-[var(--text-primary)]"
+                />
+              </label>
+
+              <label className="block sm:col-span-2">
+                <span className="text-[11px] font-semibold text-[var(--text-secondary)]">
+                  {isHi ? 'अवकाश प्रकार' : 'Leave Type'}
+                </span>
+                <select
+                  value={leaveReason}
+                  onChange={(e) => setLeaveReason(e.target.value)}
+                  className="mt-1 h-9 w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2 text-xs text-[var(--text-primary)]"
+                >
+                  <option value="CL / आकस्मिक अवकाश">{isHi ? 'CL (आकस्मिक)' : 'Casual Leave (CL)'}</option>
+                  <option value="PL / उपार्जित अवकाश">{isHi ? 'PL (उपार्जित)' : 'Privilege Leave (PL)'}</option>
+                  <option value="Medical / चिकित्सा अवकाश">{isHi ? 'चिकित्सा (Medical)' : 'Medical Leave'}</option>
+                  <option value="Training / Duty">{isHi ? 'प्रशिक्षण / ड्यूटी' : 'Training / Duty'}</option>
+                </select>
+              </label>
+
+              <div className="flex items-end sm:col-span-2">
+                <button
+                  type="submit"
+                  className="inline-flex h-9 w-full items-center justify-center gap-1.5 rounded-xl bg-[var(--accent-primary)] px-3 text-xs font-bold text-white hover:opacity-90 dark:text-slate-950"
+                >
+                  <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>{isHi ? 'जोड़ें' : 'Add Leave'}</span>
+                </button>
+              </div>
+            </form>
+
+            {/* Active Leave Plans & Period-by-Period Substitute Assignment */}
+            {leavePlans.length === 0 ? (
+              <div className="mt-5 rounded-xl border border-dashed border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-4 py-8 text-center">
+                <p className="text-xs font-semibold text-[var(--text-secondary)]">
+                  {isHi
+                    ? 'अभी कोई शिक्षक अवकाश पर नहीं जोड़ा गया है (यह चरण वैकल्पिक है)।'
+                    : 'No teacher on leave added yet (this step is optional).'}
+                </p>
+                <p className="mt-1 text-[11px] text-[var(--text-muted)]">
+                  {isHi
+                    ? 'ऊपर से अवकाश पर शिक्षक चुनें या सीधे "प्रीव्यू देखें" पर जाएँ।'
+                    : 'Select a teacher on leave above or proceed directly to Preview.'}
+                </p>
+              </div>
+            ) : (
+              <div className="mt-5 space-y-4">
+                {leavePlans.map((plan) => {
+                  const absent = teachers.find((t) => t.id === plan.absentTeacherId);
+                  const days = calcInclusiveDays(plan.fromDate, plan.toDate);
+                  return (
+                    <div
+                      key={plan.id}
+                      className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-3.5"
+                    >
+                      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-subtle)] pb-2.5">
+                        <div className="min-w-0">
+                          <h3 className="text-xs font-bold text-[var(--text-primary)] sm:text-sm">
+                            {absent?.name} ({absent?.shortCode})
+                            <span className="ml-2 font-mono-tabular text-[11px] font-semibold text-[var(--accent-heritage)]">
+                              {plan.fromDate} → {plan.toDate} ({days} {isHi ? 'दिन' : 'days'})
+                            </span>
+                          </h3>
+                          <p className="text-[11px] text-[var(--text-muted)]">
+                            {plan.reason} · {plan.assignments.length} {isHi ? 'कक्षाएँ प्रभावित' : 'classes affected'}
+                          </p>
+                        </div>
+
+                        <div className="flex flex-wrap items-center gap-1.5">
                           <button
                             type="button"
-                            onClick={() => handleDeletePreference(p.id)}
-                            className="text-[var(--text-muted)] hover:text-rose-600"
+                            onClick={() => handleAutoAssignPlan(plan.id)}
+                            className="inline-flex h-8 items-center gap-1 rounded-lg bg-[var(--accent-primary)] px-2.5 text-[11px] font-bold text-white hover:opacity-90 dark:text-slate-950"
+                          >
+                            <Wand2 className="h-3.5 w-3.5" aria-hidden="true" />
+                            <span>{isHi ? 'खाली शिक्षक स्वतः चुनें' : 'Auto-Assign Free Staff'}</span>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setExtraSubPlanId((prev) => (prev === plan.id ? null : plan.id))
+                            }
+                            className="inline-flex h-8 items-center gap-1 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 text-[11px] font-semibold text-[var(--text-primary)]"
+                          >
+                            <Plus className="h-3 w-3" />
+                            <span>{isHi ? 'अतिरिक्त कक्षा' : 'Add Class'}</span>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleRemoveLeavePlan(plan.id)}
+                            aria-label="Remove leave plan"
+                            className="flex h-8 w-8 items-center justify-center rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40"
                           >
                             <Trash2 className="h-3.5 w-3.5" />
                           </button>
                         </div>
-                      );
-                    })}
-                  </div>
-                )}
-              </div>
+                      </div>
 
-              <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-4">
-                <h3 className="text-xs font-bold uppercase tracking-wide text-[var(--text-secondary)]">
-                  {isHi ? '8 कालांश समय-सारणी समय (एडिटेबल)' : '8 Period Timings (Editable)'}
-                </h3>
-                <div className="mt-2.5 grid grid-cols-2 gap-2 sm:grid-cols-4">
-                  {rules.periodTimings.map((timeStr, idx) => (
-                    <div key={idx}>
-                      <label className="block font-mono-tabular text-[10px] font-bold text-[var(--text-muted)]">
-                        P{idx + 1}
-                      </label>
-                      <input
-                        type="text"
-                        value={timeStr}
-                        onChange={(e) => {
-                          const next = [...rules.periodTimings];
-                          next[idx] = e.target.value;
-                          setRules((prev) => ({ ...prev, periodTimings: next }));
-                        }}
-                        className="mt-0.5 h-8 w-full rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2 font-mono-tabular text-[11px]"
-                      />
+                      {/* Table of this absent teacher's classes & assigned substitute teachers */}
+                      <div className="mt-3 overflow-x-auto">
+                        <table className="w-full min-w-[520px] text-left text-xs">
+                          <thead className="text-[11px] text-[var(--text-muted)]">
+                            <tr>
+                              <th className="pb-2 pr-2 font-semibold">{isHi ? 'कालांश' : 'Period'}</th>
+                              <th className="pb-2 pr-2 font-semibold">{isHi ? 'कक्षा' : 'Class'}</th>
+                              <th className="pb-2 pr-2 font-semibold">{isHi ? 'विषय' : 'Subject'}</th>
+                              <th className="pb-2 pr-2 font-semibold">
+                                {isHi ? 'कौन-सा शिक्षक कक्षा लेगा (प्रतिस्थापन)' : 'Substitute Teacher Taking Class'}
+                              </th>
+                              <th className="pb-2 text-right font-semibold">{isHi ? 'हटाएँ' : 'Remove'}</th>
+                            </tr>
+                          </thead>
+                          <tbody className="divide-y divide-[var(--border-subtle)]">
+                            {plan.assignments.map((a) => {
+                              const freeList = getFreeTeachersForPeriod(a.periodIdx, plan.absentTeacherId);
+                              const freeIds = new Set(freeList.map((f) => f.id));
+                              return (
+                                <tr key={a.id}>
+                                  <td className="py-2 pr-2 font-mono-tabular font-bold text-[var(--accent-primary)]">
+                                    P{a.periodIdx + 1}
+                                  </td>
+                                  <td className="py-2 pr-2 font-semibold text-[var(--text-primary)]">
+                                    {a.classId}
+                                  </td>
+                                  <td className="py-2 pr-2 text-[var(--text-secondary)]">{a.subject}</td>
+                                  <td className="py-2 pr-2">
+                                    <select
+                                      value={a.substituteTeacherId}
+                                      onChange={(e) =>
+                                        handleUpdateSubAssignment(plan.id, a.id, {
+                                          substituteTeacherId: e.target.value,
+                                        })
+                                      }
+                                      className="h-8 w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2 text-xs text-[var(--text-primary)]"
+                                    >
+                                      <option value="">
+                                        {isHi ? '— वैकल्पिक शिक्षक चुनें —' : '— Select Substitute —'}
+                                      </option>
+                                      {teachers
+                                        .filter((t) => t.id !== plan.absentTeacherId && !absentTeacherIds.has(t.id))
+                                        .sort((t1, t2) => Number(freeIds.has(t2.id)) - Number(freeIds.has(t1.id)))
+                                        .map((t) => (
+                                          <option key={t.id} value={t.id}>
+                                            {freeIds.has(t.id) ? '★ ' : ''}
+                                            {t.shortCode} — {t.name}{' '}
+                                            {freeIds.has(t.id)
+                                              ? isHi
+                                                ? '(खाली)'
+                                                : '(Free)'
+                                              : isHi
+                                                ? '(व्यस्त)'
+                                                : '(Busy)'}
+                                          </option>
+                                        ))}
+                                    </select>
+                                  </td>
+                                  <td className="py-2 text-right">
+                                    <button
+                                      type="button"
+                                      onClick={() => handleDeleteSubRow(plan.id, a.id)}
+                                      className="inline-flex h-7 w-7 items-center justify-center rounded-lg text-[var(--text-muted)] hover:text-rose-600"
+                                    >
+                                      <X className="h-3.5 w-3.5" />
+                                    </button>
+                                  </td>
+                                </tr>
+                              );
+                            })}
+                          </tbody>
+                        </table>
+                      </div>
+
+                      {/* Optional Manual Add Extra Class/Period Row */}
+                      {extraSubPlanId === plan.id && (
+                        <div className="mt-3 grid grid-cols-1 gap-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-2.5 sm:grid-cols-12">
+                          <select
+                            value={extraSubPeriod}
+                            onChange={(e) => setExtraSubPeriod(Number(e.target.value))}
+                            className="h-8 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2 font-mono-tabular text-xs sm:col-span-2"
+                          >
+                            {[0, 1, 2, 3, 4, 5, 6, 7].map((i) => (
+                              <option key={i} value={i}>
+                                P{i + 1}
+                              </option>
+                            ))}
+                          </select>
+                          <select
+                            value={extraSubClass}
+                            onChange={(e) => setExtraSubClass(e.target.value)}
+                            className="h-8 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2 text-xs sm:col-span-2"
+                          >
+                            {result.activeClasses.map((c) => (
+                              <option key={c} value={c}>
+                                {c}
+                              </option>
+                            ))}
+                          </select>
+                          <select
+                            value={extraSubSubject}
+                            onChange={(e) => setExtraSubSubject(e.target.value)}
+                            className="h-8 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2 text-xs sm:col-span-3"
+                          >
+                            {schoolSubjects.map((s) => (
+                              <option key={s} value={s}>
+                                {s}
+                              </option>
+                            ))}
+                          </select>
+                          <select
+                            value={extraSubTeacherId}
+                            onChange={(e) => setExtraSubTeacherId(e.target.value)}
+                            className="h-8 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2 text-xs sm:col-span-3"
+                          >
+                            <option value="">{isHi ? 'स्वतः चुनें' : 'Auto Free'}</option>
+                            {teachers
+                              .filter((t) => t.id !== plan.absentTeacherId)
+                              .map((t) => (
+                                <option key={t.id} value={t.id}>
+                                  {t.shortCode} — {t.name}
+                                </option>
+                              ))}
+                          </select>
+                          <button
+                            type="button"
+                            onClick={() => handleAddManualSubRow(plan.id)}
+                            className="h-8 rounded-lg bg-[var(--accent-primary)] px-2 text-xs font-bold text-white dark:text-slate-950 sm:col-span-2"
+                          >
+                            {isHi ? 'जोड़ें' : 'Add'}
+                          </button>
+                        </div>
+                      )}
                     </div>
-                  ))}
-                </div>
+                  );
+                })}
               </div>
-            </div>
+            )}
           </div>
-        )}
-      </section>
+
+          <StepWizardNavFooter
+            currentStep={step}
+            totalSteps={TIMETABLE_STEPS.length}
+            onPrev={() => setStep(1)}
+            onNext={() => setStep(3)}
+            lang={lang}
+          />
+        </section>
+      )}
 
       {/* ================================================================= */}
-      {/* GENERATED TIMETABLE OUTPUT (SCHOOL-WISE / CLASS-WISE / TEACHER)   */}
+      {/* STEP 4: PREVIEW & EXPORT (Master / Class / Teacher / Substitution) */}
       {/* ================================================================= */}
-      <section className="mt-6 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 shadow-[var(--tile-shadow)] sm:p-6">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-subtle)] pb-4">
-          <div className="flex items-center gap-1 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-1">
-            {(
-              [
-                { id: 'school' as OutputViewMode, icon: Building2, en: 'School-Wise (All)', hi: 'विद्यालय वार (सभी)' },
-                { id: 'class' as OutputViewMode, icon: GraduationCap, en: 'Class-Wise', hi: 'कक्षा वार' },
-                { id: 'teacher' as OutputViewMode, icon: Users, en: 'Teacher-Wise', hi: 'शिक्षक वार' },
-              ]
-            ).map((tab) => {
-              const Icon = tab.icon;
-              const active = viewMode === tab.id;
-              return (
+      {step === 3 && (
+        <section className="mt-4 space-y-4">
+          {/* Preview Action & View Switcher Toolbar */}
+          <div className="flex flex-col gap-3 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3.5 shadow-[var(--tile-shadow)] lg:flex-row lg:items-center lg:justify-between">
+            {/* View Tabs */}
+            <div className="no-scrollbar flex items-center gap-1.5 overflow-x-auto">
+              {(
+                [
+                  { id: 'school', hi: 'विद्यालय मास्टर', en: 'School Master' },
+                  { id: 'class', hi: 'कक्षा-वार', en: 'Class-Wise' },
+                  { id: 'teacher', hi: 'शिक्षक-वार', en: 'Teacher-Wise' },
+                  {
+                    id: 'substitution',
+                    hi: `अवकाश प्रतिस्थापन (${totalSubstitutedSlots})`,
+                    en: `Substitution (${totalSubstitutedSlots})`,
+                  },
+                ] as const
+              ).map((tab) => (
                 <button
                   key={tab.id}
                   type="button"
                   onClick={() => setViewMode(tab.id)}
-                  className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold whitespace-nowrap transition-colors ${
-                    active
+                  className={`h-9 rounded-xl px-3 text-xs font-bold whitespace-nowrap shrink-0 transition-colors ${
+                    viewMode === tab.id
                       ? 'bg-[var(--accent-primary)] text-white dark:text-slate-950'
-                      : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                      : 'border border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
                   }`}
                 >
-                  <Icon className="h-3.5 w-3.5" />
-                  <span>{isHi ? tab.hi : tab.en}</span>
+                  {isHi ? tab.hi : tab.en}
                 </button>
-              );
-            })}
-          </div>
+              ))}
+            </div>
 
-          <div className="flex flex-wrap items-center gap-2">
-            {viewMode === 'school' && (
+            {/* Export Controls */}
+            <div className="flex flex-wrap items-center gap-1.5">
               <button
                 type="button"
-                onClick={() => setShowShortCodes((v) => !v)}
-                className="h-8 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2.5 text-xs font-semibold text-[var(--text-secondary)] hover:border-[var(--accent-primary)]"
+                onClick={() => setSeed((s) => s + 1)}
+                className="inline-flex h-9 items-center gap-1 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2.5 text-xs font-semibold text-[var(--text-primary)] hover:border-[var(--accent-primary)]"
               >
-                {showShortCodes
-                  ? isHi
-                    ? 'कोड: SK / DK'
-                    : 'Show: Short Codes'
-                  : isHi
-                    ? 'पूरा नाम'
-                    : 'Show: Full Names'}
+                <RefreshCw className="h-3.5 w-3.5" />
+                <span>{isHi ? 'पुनः क्रम' : 'Shuffle'}</span>
               </button>
-            )}
 
-            {viewMode === 'class' && (
-              <select
-                value={effectiveSelectedClass}
-                onChange={(e) => setSelectedClass(e.target.value)}
-                aria-label="Select Class"
-                className="h-9 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 text-xs font-bold text-[var(--text-primary)]"
+              <button
+                type="button"
+                disabled={exportingXlsx}
+                onClick={() => void handleExportXlsx(viewMode === 'substitution' ? 'substitution' : viewMode)}
+                className="inline-flex h-9 items-center gap-1 rounded-xl bg-emerald-700 px-3 text-xs font-bold text-white hover:opacity-90 disabled:opacity-50"
               >
-                {result.activeClasses.map((cls) => (
-                  <option key={cls} value={cls}>
-                    {isHi ? `कक्षा ${cls}` : `Class ${cls}`}
-                  </option>
-                ))}
-              </select>
-            )}
+                <FileSpreadsheet className="h-3.5 w-3.5" />
+                <span>XLSX</span>
+              </button>
 
-            {viewMode === 'teacher' && (
-              <select
-                value={activeTeacher?.id || ''}
-                onChange={(e) => setSelectedTeacherId(e.target.value)}
-                aria-label="Select Teacher"
-                className="h-9 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 text-xs font-bold text-[var(--text-primary)]"
+              {viewMode !== 'substitution' && (
+                <>
+                  <button
+                    type="button"
+                    disabled={exportingXlsx}
+                    onClick={() => void handleExportXlsx('all')}
+                    className="inline-flex h-9 items-center gap-1 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2.5 text-xs font-semibold text-[var(--text-primary)] hover:border-[var(--accent-primary)]"
+                  >
+                    <Layers className="h-3.5 w-3.5" />
+                    <span>{isHi ? 'ऑल XLSX' : 'All XLSX'}</span>
+                  </button>
+                  <button
+                    type="button"
+                    disabled={exportingDocx}
+                    onClick={() => void handleExportDocx(viewMode)}
+                    className="inline-flex h-9 items-center gap-1 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2.5 text-xs font-semibold text-[var(--text-primary)] hover:border-[var(--accent-primary)]"
+                  >
+                    <FileText className="h-3.5 w-3.5" />
+                    <span>DOCX</span>
+                  </button>
+                </>
+              )}
+
+              <button
+                type="button"
+                onClick={handleExportCsv}
+                className="inline-flex h-9 items-center rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2.5 text-xs font-semibold text-[var(--text-primary)]"
               >
-                {teachers.map((t) => (
-                  <option key={t.id} value={t.id}>
-                    {t.shortCode} · {t.name} ({t.primarySubject})
-                  </option>
-                ))}
-              </select>
-            )}
+                CSV
+              </button>
+
+              <button
+                type="button"
+                onClick={handlePrintSheet}
+                className="inline-flex h-9 items-center gap-1 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 text-xs font-bold text-[var(--text-primary)] hover:border-[var(--accent-primary)]"
+              >
+                <Printer className="h-3.5 w-3.5" />
+                <span>{isHi ? 'प्रिंट' : 'Print'}</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={handleExportPdf}
+                className="inline-flex h-9 items-center gap-1 rounded-xl bg-[var(--accent-primary)] px-3.5 text-xs font-bold text-white hover:opacity-90 dark:text-slate-950"
+              >
+                <FileDown className="h-3.5 w-3.5" />
+                <span>PDF</span>
+              </button>
+            </div>
           </div>
-        </div>
 
-        {/* OFFICIAL SCHOOL NAME + PEEO NAME HEADER ABOVE TIMETABLE */}
-        <div className="mt-4 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-4 py-3.5 text-center">
-          <h2 className="text-base font-extrabold uppercase tracking-wide text-[var(--text-primary)] sm:text-lg">
-            {schoolName}
-          </h2>
-          {peeoName.trim() && (
-            <p className="mt-0.5 text-xs font-bold text-[var(--accent-primary)]">
-              {isHi ? 'पीईईओ (PEEO): ' : 'PEEO: '}
-              {peeoName}
-            </p>
-          )}
-          <p className="mt-0.5 text-xs font-semibold text-[var(--text-secondary)]">
-            {viewMode === 'school'
-              ? isHi
-                ? `विद्यालय मास्टर समय-सारणी (8 कालांश) · सत्र ${session}`
-                : `SCHOOL MASTER TIME TABLE (8 PERIODS) · SESSION ${session}`
-              : viewMode === 'class'
-                ? isHi
-                  ? `कक्षा-वार समय-सारणी — कक्षा ${effectiveSelectedClass} · सत्र ${session}`
-                  : `CLASS-WISE TIME TABLE — CLASS ${effectiveSelectedClass} · SESSION ${session}`
-                : isHi
-                  ? `शिक्षक-वार समय-सारणी एवं कार्यभार · सत्र ${session}`
-                  : `TEACHER-WISE TIME TABLE & WORKLOAD · SESSION ${session}`}
-          </p>
-          {(udiseCode || blockDistrict) && (
-            <p className="mt-0.5 font-mono-tabular text-[11px] text-[var(--text-muted)]">
-              {[udiseCode ? `UDISE: ${udiseCode}` : '', blockDistrict].filter(Boolean).join('  |  ')}
-            </p>
-          )}
-        </div>
-
-        {/* 1. SCHOOL-WISE MASTER TABLE (No Pre-Recess labels, clean 1..8 periods) */}
-        {viewMode === 'school' && (
-          <div className="mt-4 space-y-4">
-            <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-[var(--text-muted)]">
-              <div className="flex flex-wrap items-center gap-3">
-                <span className="inline-flex items-center gap-1">
-                  <span className="h-2.5 w-2.5 rounded-xs bg-emerald-500" />
-                  {isHi ? 'कक्षाध्यापक (P1)' : 'Class Teacher (P1)'}
-                </span>
-                <span className="inline-flex items-center gap-1">
-                  <span className="h-2.5 w-2.5 rounded-xs bg-teal-500" />
-                  {isHi ? 'कठिन विषय' : 'Hard Subject'}
-                </span>
-                <span className="inline-flex items-center gap-1">
-                  <span className="h-2.5 w-2.5 rounded-xs bg-sky-500" />
-                  {isHi ? 'समानांतर (11–12)' : 'Parallel (11–12)'}
-                </span>
-                <span className="inline-flex items-center gap-1">
-                  <span className="h-2.5 w-2.5 rounded-xs bg-amber-500" />
-                  {isHi ? 'ORF / Remedial (P7–P8)' : 'ORF / Remedial (P7–P8)'}
-                </span>
+          {/* Printable Preview Sheet Card */}
+          <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 shadow-[var(--tile-shadow)] sm:p-5">
+            {/* Official School Header inside Preview */}
+            <div className="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-subtle)] pb-3">
+              <div>
+                <h2 className="text-base font-bold text-[var(--text-primary)] sm:text-lg">
+                  {schoolName}
+                </h2>
+                <p className="text-xs text-[var(--text-muted)]">
+                  {peeoName} · {isHi ? 'सत्र' : 'Session'} {session}
+                  {udiseCode ? ` · UDISE: ${udiseCode}` : ''}
+                </p>
               </div>
-              <span className="inline-flex items-center gap-1 font-medium text-[var(--accent-primary)]">
-                <Edit3 className="h-3 w-3" />
-                {isHi ? 'किसी भी सेल पर क्लिक कर एडिट करें' : 'Click any cell to edit manually'}
-              </span>
+
+              <div className="flex flex-wrap items-center gap-3 text-xs">
+                <span className="font-mono-tabular font-semibold text-emerald-700 dark:text-emerald-300">
+                  {isHi ? 'क्लैश' : 'Clashes'}: {result.stats.clashes}
+                </span>
+                <label className="inline-flex cursor-pointer items-center gap-1.5 text-xs text-[var(--text-secondary)]">
+                  <input
+                    type="checkbox"
+                    checked={showShortCodes}
+                    onChange={(e) => setShowShortCodes(e.target.checked)}
+                    className="accent-[var(--accent-primary)]"
+                  />
+                  <span>{isHi ? 'शॉर्ट कोड' : 'Short Codes'}</span>
+                </label>
+                {leavePlans.length > 0 && viewMode !== 'substitution' && (
+                  <label className="inline-flex cursor-pointer items-center gap-1.5 text-xs font-semibold text-[var(--accent-heritage)]">
+                    <input
+                      type="checkbox"
+                      checked={overlaySubstitutions}
+                      onChange={(e) => setOverlaySubstitutions(e.target.checked)}
+                      className="accent-[var(--accent-primary)]"
+                    />
+                    <span>{isHi ? 'प्रतिस्थापन दिखाएँ' : 'Show Substitutions'}</span>
+                  </label>
+                )}
+              </div>
             </div>
 
-            <div className="overflow-x-auto rounded-xl border border-[var(--border-strong)]">
-              <table className="w-full min-w-[920px] border-collapse text-center text-xs">
-                <thead>
-                  <tr className="bg-[#0b453c] text-white">
-                    <th className="w-24 border border-white/20 px-2.5 py-3 text-xs font-bold">
-                      {isHi ? 'कक्षा \\ कालांश' : 'CLASS \\ PERIOD'}
-                    </th>
-                    {Array.from({ length: 8 }, (_, idx) => (
-                      <th
-                        key={idx}
-                        className="border border-white/20 px-2 py-2.5 font-mono-tabular"
-                      >
-                        <div className="text-sm font-extrabold">{idx + 1}</div>
-                        <div className="text-[10px] font-normal text-emerald-100/90">
-                          {rules.periodTimings[idx]}
-                        </div>
+            {/* VIEW 1: SCHOOL MASTER TABLE */}
+            {viewMode === 'school' && (
+              <div className="overflow-x-auto">
+                <table className="w-full min-w-[820px] border-collapse text-xs">
+                  <thead>
+                    <tr className="border-b border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-[var(--text-secondary)]">
+                      <th className="border border-[var(--border-subtle)] px-2.5 py-2 text-left font-bold">
+                        {isHi ? 'कक्षा \\ कालांश' : 'CLASS \\ PERIOD'}
                       </th>
-                    ))}
-                  </tr>
-                </thead>
-                <tbody>
-                  {schoolDisplayRows.map(({ label, classId, badge }) => (
-                    <tr key={label} className="hover:bg-[var(--bg-subtle)]/30">
-                      <td className="border border-[var(--border-subtle)] bg-[var(--bg-subtle)]/70 px-2.5 py-2.5 font-mono-tabular text-sm font-extrabold text-[var(--text-primary)] whitespace-nowrap">
-                        {label}
-                        {badge && (
-                          <span className="mt-0.5 block text-[9px] font-semibold uppercase tracking-wide text-[var(--accent-primary)]">
-                            {badge}
-                          </span>
-                        )}
-                      </td>
-                      {(result.grid[classId] ?? []).map((cell, pIdx) => (
-                        <td
-                          key={pIdx}
-                          onClick={() =>
-                            setEditingCell({
-                              classId,
-                              pIdx,
-                              subject: cell?.subject ?? '',
-                              daysLabel: cell?.daysLabel ?? '1-6',
-                              teacherId: cell?.teacherId ?? teachers[0]?.id ?? '',
-                              secondaryTeacherId: cell?.secondaryTeacherId ?? '',
-                              isParallel: Boolean(cell?.isParallel),
-                            })
-                          }
-                          title={
-                            cell
-                              ? `${cell.subject} (${cell.daysLabel}) — ${cell.teacherName}${
-                                  cell.secondaryTeacherName ? ` / ${cell.secondaryTeacherName}` : ''
-                                } (Click to edit)`
-                              : 'Click to assign period'
-                          }
-                          className={`cursor-pointer border border-[var(--border-subtle)] px-2 py-2 align-middle transition-colors hover:ring-2 hover:ring-inset hover:ring-[var(--accent-primary)] ${
-                            cell ? cellCategoryStyle(cell) : ''
-                          }`}
+                      {Array.from({ length: 8 }, (_, idx) => (
+                        <th
+                          key={idx}
+                          className="border border-[var(--border-subtle)] px-2 py-2 text-center font-bold"
                         >
-                          {cell ? (
-                            <div className="space-y-0.5 leading-tight">
-                              <p className="text-[11px] font-bold text-[var(--text-primary)]">
-                                {cell.subject}
-                              </p>
-                              <p className="font-mono-tabular text-[10px] text-[var(--text-muted)]">
-                                {cell.daysLabel}
-                              </p>
-                              <p className="font-mono-tabular text-[11px] font-extrabold text-[var(--accent-primary)]">
-                                {formatCellTeacher(cell)}
-                              </p>
-                            </div>
-                          ) : (
-                            <span className="text-[11px] text-[var(--text-muted)]">—</span>
-                          )}
-                        </td>
+                          <div className="font-mono-tabular">P{idx + 1}</div>
+                          <div className="font-mono-tabular text-[10px] font-normal text-[var(--text-muted)]">
+                            {rules.periodTimings[idx]}
+                          </div>
+                        </th>
                       ))}
                     </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-
-            {/* Staff Short Code Legend */}
-            <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-4 py-3">
-              <p className="mb-1.5 text-[11px] font-bold uppercase tracking-wide text-[var(--text-secondary)]">
-                {isHi ? 'शिक्षक संक्षिप्त कोड सूची (Legend)' : 'Teacher Short-Code Legend'}
-              </p>
-              <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-[var(--text-primary)]">
-                {teachers.map((t) => (
-                  <span key={t.id}>
-                    <strong className="font-mono-tabular text-[var(--accent-primary)]">
-                      {t.shortCode}
-                    </strong>{' '}
-                    = {t.name}
+                  </thead>
+                  <tbody>
+                    {schoolDisplayRows.map(({ label, classId }) => (
+                      <tr key={classId} className="hover:bg-[var(--bg-canvas)]/40">
+                        <td className="border border-[var(--border-subtle)] bg-[var(--bg-canvas)]/60 px-2.5 py-2 font-bold text-[var(--text-primary)] whitespace-nowrap">
+                          {label}
+                        </td>
+                        {(result.grid[classId] ?? []).map((cell, pIdx) => {
+                          const sub = overlaySubstitutions
+                            ? substitutionLookup.get(`${classId}::${pIdx}`)
+                            : undefined;
+                          return (
+                            <td
+                              key={pIdx}
+                              onClick={() =>
+                                setEditingCell({
+                                  classId,
+                                  pIdx,
+                                  subject: cell?.subject ?? schoolSubjects[0] ?? 'Hindi',
+                                  daysLabel: cell?.daysLabel ?? '1-6',
+                                  teacherId: cell?.teacherId ?? teachers[0]?.id ?? '',
+                                })
+                              }
+                              title={isHi ? 'संपादित करने के लिए क्लिक करें' : 'Click to edit cell'}
+                              className={`cursor-pointer border border-[var(--border-subtle)] px-2 py-2 text-center transition-colors hover:bg-[var(--accent-primary)]/10 ${
+                                sub ? 'bg-amber-50/80 dark:bg-amber-950/35' : ''
+                              }`}
+                            >
+                              {cell ? (
+                                <div className="space-y-0.5">
+                                  <div className="font-semibold text-[var(--text-primary)]">
+                                    {cell.subject}
+                                  </div>
+                                  <div className="font-mono-tabular text-[10px] text-[var(--text-muted)]">
+                                    {cell.daysLabel}
+                                  </div>
+                                  {sub ? (
+                                    <div className="font-mono-tabular text-[11px] font-bold text-amber-800 dark:text-amber-300">
+                                      {showShortCodes ? sub.subTeacher.shortCode : sub.subTeacher.name}{' '}
+                                      <span className="text-[9px] font-normal">
+                                        ({isHi ? 'प्र.' : 'Sub'})
+                                      </span>
+                                    </div>
+                                  ) : (
+                                    <div className="font-mono-tabular text-[11px] font-bold text-[var(--accent-primary)]">
+                                      {formatCellTeacher(cell)}
+                                    </div>
+                                  )}
+                                </div>
+                              ) : (
+                                <span className="text-[var(--text-muted)]">—</span>
+                              )}
+                            </td>
+                          );
+                        })}
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+                <p className="mt-2.5 flex items-center gap-1.5 text-[11px] text-[var(--text-muted)]">
+                  <Edit3 className="h-3 w-3" aria-hidden="true" />
+                  <span>
+                    {isHi
+                      ? 'किसी भी कालांश को बदलने के लिए उस सेल पर क्लिक करें।'
+                      : 'Click any cell in the matrix to manually adjust subject or teacher.'}
                   </span>
-                ))}
+                </p>
               </div>
-            </div>
-          </div>
-        )}
+            )}
 
-        {/* 2. CLASS-WISE VIEW (Clean — Rule Tag & Pre-Recess Removed!) */}
-        {viewMode === 'class' && (
-          <div className="mt-4 overflow-x-auto rounded-xl border border-[var(--border-subtle)]">
-            <table className="w-full border-collapse text-left text-xs">
-              <thead>
-                <tr className="bg-[#0b453c] text-white">
-                  <th className="border border-white/15 px-3 py-2.5">{isHi ? 'कालांश' : 'Period'}</th>
-                  <th className="border border-white/15 px-3 py-2.5">{isHi ? 'समय' : 'Timing'}</th>
-                  <th className="border border-white/15 px-3 py-2.5">{isHi ? 'विषय' : 'Subject'}</th>
-                  <th className="border border-white/15 px-3 py-2.5">{isHi ? 'दिवस' : 'Days'}</th>
-                  <th className="border border-white/15 px-3 py-2.5">{isHi ? 'शिक्षक' : 'Teacher'}</th>
-                </tr>
-              </thead>
-              <tbody>
-                {(result.grid[effectiveSelectedClass] ?? []).map((cell, idx) => (
-                  <tr key={idx} className="hover:bg-[var(--bg-subtle)]/40">
-                    <td className="border border-[var(--border-subtle)] px-3 py-2.5 font-mono-tabular font-bold">
-                      P{idx + 1}
-                    </td>
-                    <td className="border border-[var(--border-subtle)] px-3 py-2.5 font-mono-tabular text-[var(--text-muted)]">
-                      {rules.periodTimings[idx] ?? '—'}
-                    </td>
-                    <td className="border border-[var(--border-subtle)] px-3 py-2.5 font-bold text-[var(--text-primary)]">
-                      {cell ? cell.subject : 'Free / Library'}
-                    </td>
-                    <td className="border border-[var(--border-subtle)] px-3 py-2.5 font-mono-tabular text-[var(--text-muted)]">
-                      {cell ? cell.daysLabel : '—'}
-                    </td>
-                    <td className="border border-[var(--border-subtle)] px-3 py-2.5 text-[var(--text-primary)]">
-                      {cell
-                        ? cell.secondaryTeacherName
-                          ? `${cell.teacherName} (${cell.teacherCode}) / ${cell.secondaryTeacherName} (${cell.secondaryTeacherCode})`
-                          : `${cell.teacherName} (${cell.teacherCode})`
-                        : '—'}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
-
-        {/* 3. TEACHER-WISE VIEW */}
-        {viewMode === 'teacher' && (
-          <div className="mt-4 space-y-5">
-            {activeTeacher && (
-              <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-4">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <p className="text-sm font-bold text-[var(--text-primary)]">
-                    <span className="mr-2 rounded bg-[var(--accent-primary)] px-2 py-0.5 font-mono-tabular text-xs text-white dark:text-slate-950">
-                      {activeTeacher.shortCode}
-                    </span>
-                    {activeTeacher.name} · {activeTeacher.primarySubject}
-                  </p>
-                  <span className="font-mono-tabular text-xs font-bold text-[var(--accent-primary)]">
-                    {isHi ? 'कुल कालांश:' : 'Load:'}{' '}
-                    {(result.teacherSchedule[activeTeacher.id] ?? []).filter(Boolean).length}/8
-                  </span>
-                </div>
-                <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-8">
-                  {(result.teacherSchedule[activeTeacher.id] ?? []).map((slot, idx) => (
-                    <div
-                      key={idx}
-                      className={`rounded-lg border p-2.5 text-center text-xs ${
-                        slot
-                          ? slot.isClassTeacherSlot
-                            ? 'border-emerald-400 bg-emerald-50/70 dark:bg-emerald-950/35'
-                            : 'border-[var(--border-strong)] bg-[var(--bg-surface)]'
-                          : 'border-dashed border-[var(--border-subtle)] opacity-65'
+            {/* VIEW 2: CLASS-WISE SHEET */}
+            {viewMode === 'class' && (
+              <div>
+                <div className="no-scrollbar mb-3 flex items-center gap-1.5 overflow-x-auto">
+                  {result.activeClasses.map((cls) => (
+                    <button
+                      key={cls}
+                      type="button"
+                      onClick={() => setSelectedClass(cls)}
+                      className={`h-8 rounded-lg px-3 font-mono-tabular text-xs font-bold whitespace-nowrap ${
+                        effectiveSelectedClass === cls
+                          ? 'bg-[var(--accent-primary)] text-white dark:text-slate-950'
+                          : 'border border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-[var(--text-secondary)]'
                       }`}
                     >
-                      <p className="font-mono-tabular text-[11px] font-bold text-[var(--text-muted)]">
-                        P{idx + 1}
-                      </p>
-                      <p className="mt-1 font-mono-tabular text-sm font-extrabold text-[var(--text-primary)]">
-                        {slot ? slot.classId : 'Free'}
-                      </p>
-                      {slot && (
-                        <p className="mt-0.5 truncate text-[10px] font-semibold text-[var(--accent-primary)]">
-                          {slot.subject}
-                        </p>
-                      )}
-                    </div>
+                      {cls}
+                    </button>
                   ))}
+                </div>
+
+                <div className="overflow-x-auto">
+                  <table className="w-full min-w-[540px] border-collapse text-xs">
+                    <thead>
+                      <tr className="bg-[var(--bg-canvas)] text-[var(--text-secondary)]">
+                        <th className="border border-[var(--border-subtle)] px-3 py-2 text-left">{isHi ? 'कालांश' : 'Period'}</th>
+                        <th className="border border-[var(--border-subtle)] px-3 py-2 text-left">{isHi ? 'समय' : 'Timing'}</th>
+                        <th className="border border-[var(--border-subtle)] px-3 py-2 text-left">{isHi ? 'विषय' : 'Subject'}</th>
+                        <th className="border border-[var(--border-subtle)] px-3 py-2 text-left">{isHi ? 'दिवस' : 'Days'}</th>
+                        <th className="border border-[var(--border-subtle)] px-3 py-2 text-left">{isHi ? 'शिक्षक' : 'Teacher'}</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {(result.grid[effectiveSelectedClass] ?? []).map((cell, idx) => {
+                        const sub = overlaySubstitutions
+                          ? substitutionLookup.get(`${effectiveSelectedClass}::${idx}`)
+                          : undefined;
+                        return (
+                          <tr key={idx}>
+                            <td className="border border-[var(--border-subtle)] px-3 py-2 font-mono-tabular font-bold">
+                              P{idx + 1}
+                            </td>
+                            <td className="border border-[var(--border-subtle)] px-3 py-2 font-mono-tabular text-[var(--text-muted)]">
+                              {rules.periodTimings[idx]}
+                            </td>
+                            <td className="border border-[var(--border-subtle)] px-3 py-2 font-semibold">
+                              {cell?.subject ?? 'Free'}
+                            </td>
+                            <td className="border border-[var(--border-subtle)] px-3 py-2 font-mono-tabular">
+                              {cell?.daysLabel ?? '—'}
+                            </td>
+                            <td className="border border-[var(--border-subtle)] px-3 py-2 font-semibold text-[var(--accent-primary)]">
+                              {sub
+                                ? `${sub.subTeacher.name} (${isHi ? 'प्रतिस्थापन' : 'Substitute'})`
+                                : cell
+                                  ? `${cell.teacherName} (${cell.teacherCode})`
+                                  : '—'}
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
                 </div>
               </div>
             )}
 
-            <div className="overflow-x-auto rounded-xl border border-[var(--border-subtle)]">
-              <table className="w-full min-w-[840px] border-collapse text-left text-xs">
-                <thead>
-                  <tr className="bg-[#0b453c] text-white">
-                    <th className="border border-white/15 px-3 py-2.5">
-                      {isHi ? 'शिक्षक (कोड)' : 'Teacher (Code)'}
-                    </th>
-                    {Array.from({ length: 8 }, (_, idx) => (
-                      <th
-                        key={idx}
-                        className="border border-white/15 px-2 py-2.5 text-center font-mono-tabular"
-                      >
-                        P{idx + 1}
-                      </th>
-                    ))}
-                    <th className="border border-white/15 px-2.5 py-2.5 text-center">
-                      {isHi ? 'भार' : 'Load'}
-                    </th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {teachers.map((t) => {
-                    const row = result.teacherSchedule[t.id] ?? [];
-                    const load = row.filter(Boolean).length;
-                    return (
-                      <tr key={t.id} className="hover:bg-[var(--bg-subtle)]/40">
-                        <td className="border border-[var(--border-subtle)] px-3 py-2">
-                          <span className="mr-1.5 font-mono-tabular font-bold text-[var(--accent-primary)]">
-                            {t.shortCode}
-                          </span>
-                          <span className="font-semibold text-[var(--text-primary)]">{t.name}</span>
-                          <span className="block text-[10px] text-[var(--text-muted)]">
-                            {t.primarySubject}
-                          </span>
-                        </td>
-                        {row.map((slot, idx) => (
-                          <td
-                            key={idx}
-                            className={`border border-[var(--border-subtle)] px-2 py-2 text-center text-[11px] ${
-                              slot?.isClassTeacherSlot ? 'bg-emerald-50/70 dark:bg-emerald-950/30' : ''
-                            }`}
-                          >
-                            {slot ? (
-                              <>
-                                <span className="block font-mono-tabular font-extrabold text-[var(--text-primary)]">
-                                  {slot.classId}
-                                </span>
-                                <span className="block truncate text-[10px] text-[var(--accent-primary)]">
-                                  {slot.subject}
-                                </span>
-                              </>
-                            ) : (
-                              <span className="text-[var(--text-muted)]">Free</span>
+            {/* VIEW 3: TEACHER-WISE WORKLOAD */}
+            {viewMode === 'teacher' && (
+              <div className="overflow-x-auto">
+                <table className="w-full min-w-[780px] border-collapse text-xs">
+                  <thead>
+                    <tr className="bg-[var(--bg-canvas)] text-[var(--text-secondary)]">
+                      <th className="border border-[var(--border-subtle)] px-3 py-2 text-left">{isHi ? 'शिक्षक' : 'Teacher'}</th>
+                      {Array.from({ length: 8 }, (_, i) => (
+                        <th key={i} className="border border-[var(--border-subtle)] px-2 py-2 text-center font-mono-tabular">
+                          P{i + 1}
+                        </th>
+                      ))}
+                      <th className="border border-[var(--border-subtle)] px-2.5 py-2 text-center">{isHi ? 'भार' : 'Load'}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {teachers.map((t) => {
+                      const slots = result.teacherSchedule[t.id] ?? [];
+                      const load = slots.filter(Boolean).length;
+                      const isOnLeave = absentTeacherIds.has(t.id);
+                      return (
+                        <tr key={t.id} className={isOnLeave ? 'bg-amber-50/50 dark:bg-amber-950/20' : ''}>
+                          <td className="border border-[var(--border-subtle)] px-3 py-2 font-semibold whitespace-nowrap">
+                            <span className="font-mono-tabular text-[var(--accent-primary)]">{t.shortCode}</span> · {t.name}
+                            {isOnLeave && (
+                              <span className="ml-1.5 text-[10px] font-bold text-amber-700 dark:text-amber-300">
+                                ({isHi ? 'अवकाश' : 'Leave'})
+                              </span>
                             )}
                           </td>
+                          {slots.map((s, idx) => (
+                            <td key={idx} className="border border-[var(--border-subtle)] px-2 py-2 text-center">
+                              {s ? (
+                                <div>
+                                  <div className="font-mono-tabular font-bold">{s.classId}</div>
+                                  <div className="truncate text-[10px] text-[var(--text-muted)]">{s.subject}</div>
+                                </div>
+                              ) : (
+                                <span className="text-[var(--text-muted)]">—</span>
+                              )}
+                            </td>
+                          ))}
+                          <td className="border border-[var(--border-subtle)] px-2.5 py-2 text-center font-mono-tabular font-bold">
+                            {load}/8
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            )}
+
+            {/* VIEW 4: LEAVE SUBSTITUTION ORDER PREVIEW */}
+            {viewMode === 'substitution' && (
+              <div>
+                {leavePlans.length === 0 ? (
+                  <div className="rounded-xl border border-dashed border-[var(--border-subtle)] bg-[var(--bg-canvas)] py-8 text-center">
+                    <p className="text-xs text-[var(--text-muted)]">
+                      {isHi
+                        ? 'कोई अवकाश प्रतिस्थापन नहीं जोड़ा गया है।'
+                        : 'No leave substitutions configured yet.'}
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => setStep(2)}
+                      className="mt-3 inline-flex h-8 items-center gap-1 rounded-lg bg-[var(--accent-primary)] px-3 text-xs font-bold text-white dark:text-slate-950"
+                    >
+                      <Sparkles className="h-3.5 w-3.5" />
+                      <span>{isHi ? 'चरण 3 में अवकाश प्रतिस्थापन जोड़ें' : 'Add Leave Substitution in Step 3'}</span>
+                    </button>
+                  </div>
+                ) : (
+                  <div className="overflow-x-auto">
+                    <table className="w-full min-w-[640px] border-collapse text-xs">
+                      <thead>
+                        <tr className="bg-[var(--bg-canvas)] text-[var(--text-secondary)]">
+                          <th className="border border-[var(--border-subtle)] px-3 py-2 text-left">{isHi ? 'अवकाश पर शिक्षक' : 'Teacher on Leave'}</th>
+                          <th className="border border-[var(--border-subtle)] px-3 py-2 text-left">{isHi ? 'अवधि' : 'Leave Dates'}</th>
+                          <th className="border border-[var(--border-subtle)] px-3 py-2 text-center">{isHi ? 'कालांश' : 'Period'}</th>
+                          <th className="border border-[var(--border-subtle)] px-3 py-2 text-center">{isHi ? 'कक्षा' : 'Class'}</th>
+                          <th className="border border-[var(--border-subtle)] px-3 py-2 text-left">{isHi ? 'विषय' : 'Subject'}</th>
+                          <th className="border border-[var(--border-subtle)] px-3 py-2 text-left">{isHi ? 'वैकल्पिक शिक्षक' : 'Substitute Teacher'}</th>
+                          <th className="border border-[var(--border-subtle)] px-3 py-2 text-center">{isHi ? 'हस्ताक्षर' : 'Sign'}</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {buildSubstitutionExportRows().map((row, idx) => (
+                          <tr key={idx}>
+                            <td className="border border-[var(--border-subtle)] px-3 py-2 font-semibold">{row[0]}</td>
+                            <td className="border border-[var(--border-subtle)] px-3 py-2 font-mono-tabular">{row[1]}</td>
+                            <td className="border border-[var(--border-subtle)] px-3 py-2 text-center font-mono-tabular font-bold">{row[2]}</td>
+                            <td className="border border-[var(--border-subtle)] px-3 py-2 text-center font-bold">{row[3]}</td>
+                            <td className="border border-[var(--border-subtle)] px-3 py-2">{row[4]}</td>
+                            <td className="border border-[var(--border-subtle)] px-3 py-2 font-semibold text-[var(--accent-primary)]">{row[5]}</td>
+                            <td className="border border-[var(--border-subtle)] px-3 py-2 text-center text-[var(--text-muted)]">______</td>
+                          </tr>
                         ))}
-                        <td className="border border-[var(--border-subtle)] px-2.5 py-2 text-center font-mono-tabular font-bold text-[var(--accent-primary)]">
-                          {load}/8
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
+                      </tbody>
+                    </table>
+                  </div>
+                )}
+              </div>
+            )}
           </div>
-        )}
 
-        {result.unplaced.length > 0 && (
-          <div className="mt-4 rounded-xl border border-amber-300 bg-amber-50/80 p-3 text-xs text-amber-900 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-200">
-            <p className="flex items-center gap-1.5 font-bold">
-              <Sparkles className="h-4 w-4" />
-              {isHi
-                ? `${result.unplaced.length} कालांश शिक्षक की व्यस्तता के कारण समायोजित नहीं हो सके — कृपया अतिरिक्त शिक्षक मैप करें या Auto बटन दबाएँ:`
-                : `${result.unplaced.length} slot(s) could not be placed because the assigned teacher has no free period left — map another teacher or click Auto:`}
-            </p>
-            <p className="mt-1">
-              {result.unplaced.map((u) => `${u.classId}: ${u.subject} (${u.teacherName})`).join(' · ')}
-            </p>
-          </div>
-        )}
-      </section>
+          <StepWizardNavFooter
+            currentStep={step}
+            totalSteps={TIMETABLE_STEPS.length}
+            onPrev={() => setStep(2)}
+            onNext={() => setStep(3)}
+            lang={lang}
+          />
+        </section>
+      )}
 
-      {/* Inline Cell Quick-Edit Modal */}
+      {/* Quick Cell Edit Modal (Step 4) */}
       {editingCell && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 p-4 backdrop-blur-xs"
-        >
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4">
           <div className="w-full max-w-md rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 shadow-2xl">
             <div className="flex items-center justify-between border-b border-[var(--border-subtle)] pb-3">
               <h3 className="text-sm font-bold text-[var(--text-primary)]">
                 {isHi
-                  ? `कालांश एडिट करें — कक्षा ${editingCell.classId} · P${editingCell.pIdx + 1}`
-                  : `Edit Cell — Class ${editingCell.classId} · Period ${editingCell.pIdx + 1}`}
+                  ? `कालांश संपादित करें — कक्षा ${editingCell.classId} (P${editingCell.pIdx + 1})`
+                  : `Edit Slot — Class ${editingCell.classId} (P${editingCell.pIdx + 1})`}
               </h3>
               <button
                 type="button"
                 onClick={() => setEditingCell(null)}
-                className="rounded-lg p-1 text-[var(--text-muted)] hover:bg-[var(--bg-subtle)]"
+                className="text-[var(--text-muted)] hover:text-[var(--text-primary)]"
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
 
-            <div className="mt-4 space-y-3 text-xs">
-              <div>
-                <label className="mb-1 block font-semibold text-[var(--text-secondary)]">
+            <div className="mt-4 space-y-3">
+              <label className="block">
+                <span className="text-xs font-semibold text-[var(--text-secondary)]">
                   {isHi ? 'विषय' : 'Subject'}
-                </label>
-                <input
-                  type="text"
+                </span>
+                <select
                   value={editingCell.subject}
                   onChange={(e) => setEditingCell({ ...editingCell, subject: e.target.value })}
-                  className="h-9 w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3"
-                />
-              </div>
-              <div className="grid grid-cols-2 gap-2">
-                <div>
-                  <label className="mb-1 block font-semibold text-[var(--text-secondary)]">
-                    {isHi ? 'दिवस (जैसे 1-6)' : 'Days (e.g. 1-6)'}
-                  </label>
-                  <input
-                    type="text"
-                    value={editingCell.daysLabel}
-                    onChange={(e) => setEditingCell({ ...editingCell, daysLabel: e.target.value })}
-                    className="h-9 w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 font-mono-tabular"
-                  />
-                </div>
-                <div className="flex items-end pb-1">
-                  <label className="flex items-center gap-2 font-semibold text-[var(--text-primary)]">
-                    <input
-                      type="checkbox"
-                      checked={editingCell.isParallel}
-                      onChange={(e) =>
-                        setEditingCell({ ...editingCell, isParallel: e.target.checked })
-                      }
-                    />
-                    <span>{isHi ? 'समानांतर विषय' : 'Parallel Subject'}</span>
-                  </label>
-                </div>
-              </div>
-              <div>
-                <label className="mb-1 block font-semibold text-[var(--text-secondary)]">
-                  {isHi ? 'प्रमुख शिक्षक' : 'Primary Teacher'}
-                </label>
+                  className="mt-1 h-9 w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 text-xs"
+                >
+                  {schoolSubjects.map((s) => (
+                    <option key={s} value={s}>
+                      {s}
+                    </option>
+                  ))}
+                </select>
+              </label>
+
+              <label className="block">
+                <span className="text-xs font-semibold text-[var(--text-secondary)]">
+                  {isHi ? 'शिक्षक' : 'Teacher'}
+                </span>
                 <select
                   value={editingCell.teacherId}
                   onChange={(e) => setEditingCell({ ...editingCell, teacherId: e.target.value })}
-                  className="h-9 w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2.5"
+                  className="mt-1 h-9 w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 text-xs"
                 >
                   {teachers.map((t) => (
                     <option key={t.id} value={t.id}>
-                      {t.shortCode} · {t.name}
+                      {t.shortCode} — {t.name}
                     </option>
                   ))}
                 </select>
-              </div>
-              <div>
-                <label className="mb-1 block font-semibold text-[var(--text-secondary)]">
-                  {isHi ? 'द्वितीय शिक्षक (वैकल्पिक / समानांतर)' : 'Secondary Teacher (Optional / Parallel)'}
-                </label>
-                <select
-                  value={editingCell.secondaryTeacherId}
-                  onChange={(e) =>
-                    setEditingCell({ ...editingCell, secondaryTeacherId: e.target.value })
-                  }
-                  className="h-9 w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2.5"
-                >
-                  <option value="">— None —</option>
-                  {teachers.map((t) => (
-                    <option key={t.id} value={t.id}>
-                      {t.shortCode} · {t.name}
-                    </option>
-                  ))}
-                </select>
-              </div>
+              </label>
+
+              <label className="block">
+                <span className="text-xs font-semibold text-[var(--text-secondary)]">
+                  {isHi ? 'दिवस' : 'Days'}
+                </span>
+                <input
+                  type="text"
+                  value={editingCell.daysLabel}
+                  onChange={(e) => setEditingCell({ ...editingCell, daysLabel: e.target.value })}
+                  className="mt-1 h-9 w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 font-mono-tabular text-xs"
+                />
+              </label>
             </div>
 
-            <div className="mt-5 flex items-center justify-between gap-2">
+            <div className="mt-5 flex justify-end gap-2">
               <button
                 type="button"
-                onClick={() => handleClearCellOverride(editingCell.classId, editingCell.pIdx)}
-                className="rounded-lg border border-[var(--border-subtle)] px-3 py-2 text-xs font-semibold text-[var(--text-secondary)] hover:text-rose-600"
+                onClick={() => setEditingCell(null)}
+                className="h-9 rounded-xl border border-[var(--border-subtle)] px-4 text-xs font-semibold"
               >
-                {isHi ? 'ऑटो रीसेट' : 'Reset Auto'}
+                {isHi ? 'रद्द करें' : 'Cancel'}
               </button>
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => setEditingCell(null)}
-                  className="rounded-lg border border-[var(--border-subtle)] px-3 py-2 text-xs font-semibold text-[var(--text-secondary)]"
-                >
-                  {isHi ? 'रद्द करें' : 'Cancel'}
-                </button>
-                <button
-                  type="button"
-                  onClick={handleSaveCellOverride}
-                  className="rounded-lg bg-[var(--accent-primary)] px-4 py-2 text-xs font-bold text-white dark:text-slate-950"
-                >
-                  {isHi ? 'सेव करें' : 'Save Cell'}
-                </button>
-              </div>
+              <button
+                type="button"
+                onClick={handleSaveCellOverride}
+                className="h-9 rounded-xl bg-[var(--accent-primary)] px-4 text-xs font-bold text-white dark:text-slate-950"
+              >
+                {isHi ? 'सहेजें' : 'Save'}
+              </button>
             </div>
           </div>
         </div>
       )}
-
-      {/* Blueprint B: Interactive Exam Seating Plan Grid Builder + MDM / MACP / 9-18-27 Download Hub */}
-      <QuickExamSeatingBuilder
-        lang={lang}
-        schoolName={schoolName}
-        session={session}
-        onNavigatePath={onNavigatePath}
-      />
     </div>
   );
 }

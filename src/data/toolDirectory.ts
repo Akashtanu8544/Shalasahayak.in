@@ -148,6 +148,12 @@ export const OFFICIAL_GOVT_PORTALS: OfficialPortalIconItem[] = [
 
 export type UnifiedToolKind = 'workspace' | 'suite' | 'calculator';
 
+export type ToolCategoryId =
+  | Exclude<SubdomainId, 'main'>
+  | 'formats-hub'
+  | 'calculators-hub'
+  | 'data-hub';
+
 export interface UnifiedToolItem {
   key: string;
   kind: UnifiedToolKind;
@@ -157,6 +163,9 @@ export interface UnifiedToolItem {
   shortTitle: BilingualText;
   icon: TileIconKey;
   tone: TileTone;
+  /** Strictly ONE unique owning category across the entire site (zero cross-category duplicates) */
+  primaryCategory: ToolCategoryId;
+  /** Only populated when primaryCategory is a SubdomainId; empty for formats-hub, calculators-hub, data-hub */
   desks: SubdomainId[];
   isFormat?: boolean;
   isCalculator?: boolean;
@@ -164,102 +173,57 @@ export interface UnifiedToolItem {
   keywords: string[];
 }
 
+function makeDesks(category: ToolCategoryId): SubdomainId[] {
+  if (category === 'formats-hub' || category === 'calculators-hub' || category === 'data-hub') {
+    return [];
+  }
+  return [category];
+}
+
 const CORE_WORKSPACES: UnifiedToolItem[] = [
+  // --- SCHOOL SETTING (Standalone) ---
   {
-    key: 'ws:ddo-budget-tracker',
+    key: 'ws:data-hub',
     kind: 'workspace',
-    targetId: 'ddo-budget-tracker',
-    href: getWorkspaceHref('ddo-budget-tracker'),
-    title: { en: 'DDO Budget & Grant Tracker', hi: 'डीडीओ बजट एवं व्यय ट्रैकर' },
-    shortTitle: { en: 'DDO Budget', hi: 'डीडीओ बजट' },
-    icon: 'wallet',
-    tone: 'emerald',
-    desks: ['office', 'peeo'],
-    isCalculator: true,
-    isTrending: true,
-    keywords: ['ddo', 'budget', 'allotment', '2202', 'sna', 'expenditure', 'बजट', 'आवंटन'],
+    targetId: 'data-hub',
+    href: getWorkspaceHref('data-hub'),
+    title: { en: 'School Settings & Staff/Student Data', hi: 'विद्यालय सेटिंग एवं स्टाफ/छात्र डेटा' },
+    shortTitle: { en: 'School Setting', hi: 'विद्यालय सेटिंग' },
+    icon: 'database',
+    tone: 'teal',
+    primaryCategory: 'data-hub',
+    desks: makeDesks('data-hub'),
+    keywords: ['school setting', 'employee', 'student', 'excel', 'csv', 'विद्यालय सेटिंग', 'डेटाबेस'],
   },
+
+  // --- PEEO / PRINCIPAL (Unique Administrative & Scheduling Tools) ---
   {
     key: 'ws:timetable',
     kind: 'workspace',
     targetId: 'timetable',
     href: getWorkspaceHref('timetable'),
-    title: { en: 'School Timetable Maker', hi: 'विद्यालय समय-सारणी मेकर' },
+    title: { en: 'School Timetable Maker (4-Step)', hi: 'विद्यालय समय-सारणी मेकर (4-चरण)' },
     shortTitle: { en: 'Timetable', hi: 'समय-सारणी' },
     icon: 'table',
     tone: 'sky',
-    desks: ['peeo', 'teacher', 'tools'],
+    primaryCategory: 'peeo',
+    desks: makeDesks('peeo'),
     isTrending: true,
-    keywords: ['timetable', 'period', 'schedule', 'xlsx', 'समय-सारणी', 'कालांश'],
+    keywords: ['timetable', 'period', 'schedule', 'substitution', 'xlsx', 'समय-सारणी', 'कालांश'],
   },
   {
     key: 'ws:increment',
     kind: 'workspace',
     targetId: 'increment',
     href: getWorkspaceHref('increment'),
-    title: { en: 'Annual Increment Order (1 July)', hi: 'वार्षिक वेतन वृद्धि आदेश' },
-    shortTitle: { en: 'Increment Order', hi: 'वेतन वृद्धि' },
+    title: { en: 'PEEO Batch Annual Increment Order (1 July)', hi: 'पीईईओ सामूहिक वेतन वृद्धि आदेश (1 जुलाई)' },
+    shortTitle: { en: 'Increment Order', hi: 'वेतन वृद्धि आदेश' },
     icon: 'trending-up',
     tone: 'emerald',
-    desks: ['peeo', 'office'],
-    isFormat: true,
+    primaryCategory: 'peeo',
+    desks: makeDesks('peeo'),
     isTrending: true,
-    keywords: ['increment', 'july', 'peeo', 'order', 'वेतन वृद्धि', 'इंक्रीमेंट'],
-  },
-  {
-    key: 'ws:work-incharge',
-    kind: 'workspace',
-    targetId: 'work-incharge',
-    href: getWorkspaceHref('work-incharge'),
-    title: { en: 'Work Incharge Maker (Shivira)', hi: 'कार्य प्रभारी मेकर (शिविरा)' },
-    shortTitle: { en: 'Work Incharge', hi: 'कार्य प्रभारी' },
-    icon: 'briefcase',
-    tone: 'teal',
-    desks: ['peeo', 'incharge', 'shivira'],
-    isFormat: true,
-    isTrending: true,
-    keywords: ['work incharge', 'charge', 'shivira', 'कार्य प्रभारी', 'कार्य विभाजन'],
-  },
-  {
-    key: 'ws:eighth-cpc',
-    kind: 'workspace',
-    targetId: 'eighth-cpc',
-    href: getWorkspaceHref('eighth-cpc'),
-    title: { en: '8th Pay Commission Calculator', hi: '8वां वेतन आयोग कैलकुलेटर' },
-    shortTitle: { en: '8th Pay Calc', hi: '8वां वेतन' },
-    icon: 'sparkles',
-    tone: 'orange',
-    desks: ['teacher', 'office'],
-    isCalculator: true,
-    isTrending: true,
-    keywords: ['8th cpc', '8th pay', 'fitment', 'salary', '8वां वेतन'],
-  },
-  {
-    key: 'ws:fixation',
-    kind: 'workspace',
-    targetId: 'fixation',
-    href: getWorkspaceHref('fixation'),
-    title: { en: 'Fixation & Arrear Calculator', hi: 'स्थिरीकरण व एरियर कैलकुलेटर' },
-    shortTitle: { en: 'Arrear Fixation', hi: 'एरियर शीट' },
-    icon: 'file-spreadsheet',
-    tone: 'amber',
-    desks: ['teacher', 'office'],
-    isCalculator: true,
-    isTrending: true,
-    keywords: ['fixation', 'arrear', 'due drawn', 'acp', 'स्थिरीकरण', 'एरियर'],
-  },
-  {
-    key: 'ws:da-orders-ifms',
-    kind: 'workspace',
-    targetId: 'da-orders-ifms',
-    href: getWorkspaceHref('da-orders-ifms'),
-    title: { en: 'DA Orders (60→63%) & IFMS Slip', hi: 'DA आदेश (60→63%) व IFMS स्लिप' },
-    shortTitle: { en: 'DA & IFMS Slip', hi: 'DA व IFMS' },
-    icon: 'landmark',
-    tone: 'indigo',
-    desks: ['office', 'teacher'],
-    isCalculator: true,
-    keywords: ['da', 'ifms', 'salary slip', 'paymanager', 'महंगाई भत्ता'],
+    keywords: ['increment', 'july', 'peeo', 'order', 'batch', 'वेतन वृद्धि', 'इंक्रीमेंट'],
   },
   {
     key: 'ws:class-teacher-order',
@@ -270,8 +234,8 @@ const CORE_WORKSPACES: UnifiedToolItem[] = [
     shortTitle: { en: 'Class Teacher', hi: 'कक्षाध्यापक आदेश' },
     icon: 'users',
     tone: 'indigo',
-    desks: ['peeo'],
-    isFormat: true,
+    primaryCategory: 'peeo',
+    desks: makeDesks('peeo'),
     keywords: ['class teacher', 'order', 'peeo', 'कक्षाध्यापक'],
   },
   {
@@ -283,10 +247,41 @@ const CORE_WORKSPACES: UnifiedToolItem[] = [
     shortTitle: { en: 'Data Verify', hi: 'डेटा सत्यापन' },
     icon: 'shield',
     tone: 'amber',
-    desks: ['peeo'],
-    isFormat: true,
+    primaryCategory: 'peeo',
+    desks: makeDesks('peeo'),
     keywords: ['verification', 'peeo', 'school data', 'सत्यापन'],
   },
+
+  // --- OFFICE / DDO (Unique Budget, Treasury & DA Circular Tools) ---
+  {
+    key: 'ws:ddo-budget-tracker',
+    kind: 'workspace',
+    targetId: 'ddo-budget-tracker',
+    href: getWorkspaceHref('ddo-budget-tracker'),
+    title: { en: 'DDO Budget & Grant Tracker (2202/SNA)', hi: 'डीडीओ बजट एवं व्यय ट्रैकर (2202/SNA)' },
+    shortTitle: { en: 'DDO Budget', hi: 'डीडीओ बजट' },
+    icon: 'wallet',
+    tone: 'emerald',
+    primaryCategory: 'office',
+    desks: makeDesks('office'),
+    isTrending: true,
+    keywords: ['ddo', 'budget', 'allotment', '2202', 'sna', 'expenditure', 'बजट', 'आवंटन'],
+  },
+  {
+    key: 'ws:da-orders-ifms',
+    kind: 'workspace',
+    targetId: 'da-orders-ifms',
+    href: getWorkspaceHref('da-orders-ifms'),
+    title: { en: 'DA Orders Archive & IFMS 3.0 Slip Guide', hi: 'DA आदेश संग्रह व IFMS 3.0 पे-स्लिप गाइड' },
+    shortTitle: { en: 'DA & IFMS Slip', hi: 'DA आदेश व स्लिप' },
+    icon: 'landmark',
+    tone: 'indigo',
+    primaryCategory: 'office',
+    desks: makeDesks('office'),
+    keywords: ['da', 'ifms', 'salary slip', 'paymanager', 'fd order', 'महंगाई भत्ता'],
+  },
+
+  // --- TEACHER (Unique Classroom & Service Kit Tools) ---
   {
     key: 'ws:lesson-plan',
     kind: 'workspace',
@@ -296,8 +291,8 @@ const CORE_WORKSPACES: UnifiedToolItem[] = [
     shortTitle: { en: 'Lesson Plan', hi: 'पाठ योजना' },
     icon: 'book',
     tone: 'emerald',
-    desks: ['teacher'],
-    isFormat: true,
+    primaryCategory: 'teacher',
+    desks: makeDesks('teacher'),
     keywords: ['lesson plan', '5e', 'diary', 'पाठ योजना'],
   },
   {
@@ -305,49 +300,53 @@ const CORE_WORKSPACES: UnifiedToolItem[] = [
     kind: 'workspace',
     targetId: 'fixation-form',
     href: getWorkspaceHref('fixation-form'),
-    title: { en: 'Pay Fixation Form Maker', hi: 'वेतन स्थिरीकरण प्रपत्र मेकर' },
+    title: { en: 'Pay Fixation Proforma Maker (DPC/ACP)', hi: 'वेतन स्थिरीकरण प्रपत्र मेकर (DPC/ACP)' },
     shortTitle: { en: 'Fixation Form', hi: 'फ़िक्सेशन फॉर्म' },
     icon: 'file-check',
     tone: 'indigo',
-    desks: ['teacher', 'office'],
-    isFormat: true,
-    keywords: ['fixation form', 'probation', 'acp', 'फ़िक्सेशन प्रपत्र'],
+    primaryCategory: 'teacher',
+    desks: makeDesks('teacher'),
+    keywords: ['fixation form', 'probation', 'acp', 'dpc', 'फ़िक्सेशन प्रपत्र'],
   },
   {
     key: 'ws:service-forms-kit',
     kind: 'workspace',
     targetId: 'service-forms-kit',
     href: getWorkspaceHref('service-forms-kit'),
-    title: { en: 'MACP & 9-18-27 Selection Grade Kit', hi: 'MACP व 9-18-27 चयनित वेतनमान किट' },
-    shortTitle: { en: '9-18-27 / MACP', hi: '9-18-27 किट' },
+    title: { en: '9-18-27 Selection Grade Hindi Proforma & Option Checker', hi: '9-18-27 चयनित वेतनमान हिंदी प्रपत्र व विकल्प जाँच' },
+    shortTitle: { en: '9-18-27 Kit', hi: '9-18-27 किट' },
     icon: 'file-check',
     tone: 'amber',
-    desks: ['teacher', 'peeo'],
-    isFormat: true,
-    keywords: ['macp', '9 18 27', 'selection grade', 'चयनित वेतनमान'],
+    primaryCategory: 'teacher',
+    desks: makeDesks('teacher'),
+    keywords: ['macp', '9 18 27', 'selection grade', 'option loss', 'चयनित वेतनमान'],
   },
+
+  // --- EXAM (Unique Exam Seating & Invigilator Duty Tools) ---
   {
     key: 'ws:exam-board-seating',
     kind: 'workspace',
     targetId: 'exam-board-seating',
     href: getWorkspaceHref('exam-board-seating'),
-    title: { en: 'Board Exam Zig-Zag Seating', hi: 'बोर्ड परीक्षा बैठक व्यवस्था' },
+    title: { en: 'Board Exam Zig-Zag Seating Plan', hi: 'बोर्ड परीक्षा ज़िग-ज़ैग बैठक व्यवस्था' },
     shortTitle: { en: 'Board Seating', hi: 'बोर्ड बैठक' },
     icon: 'table',
     tone: 'rose',
-    desks: ['peeo', 'exam', 'incharge'],
-    keywords: ['board', 'seating', 'rbse', 'exam', 'बोर्ड बैठक'],
+    primaryCategory: 'exam',
+    desks: makeDesks('exam'),
+    keywords: ['board', 'seating', 'rbse', 'exam', 'zig-zag', 'बोर्ड बैठक'],
   },
   {
     key: 'ws:exam-local-seating',
     kind: 'workspace',
     targetId: 'exam-local-seating',
     href: getWorkspaceHref('exam-local-seating'),
-    title: { en: 'Local Exam Seating Plan', hi: 'स्थानीय परीक्षा बैठक व्यवस्था' },
+    title: { en: 'Local Exam Shared-Bench Seating Plan', hi: 'स्थानीय परीक्षा संयुक्त बेंच बैठक व्यवस्था' },
     shortTitle: { en: 'Local Seating', hi: 'स्थानीय बैठक' },
     icon: 'users',
     tone: 'sky',
-    desks: ['peeo', 'exam', 'incharge'],
+    primaryCategory: 'exam',
+    desks: makeDesks('exam'),
     keywords: ['local exam', 'seating', 'bench', 'स्थानीय परीक्षा'],
   },
   {
@@ -355,24 +354,27 @@ const CORE_WORKSPACES: UnifiedToolItem[] = [
     kind: 'workspace',
     targetId: 'exam-duty-roster',
     href: getWorkspaceHref('exam-duty-roster'),
-    title: { en: 'Exam Duty Roster Maker (XLSX)', hi: 'परीक्षा वीक्षक ड्यूटी रोस्टर' },
+    title: { en: 'Exam Invigilator Duty Roster Maker (XLSX)', hi: 'परीक्षा वीक्षक ड्यूटी रोस्टर मेकर (XLSX)' },
     shortTitle: { en: 'Duty Roster', hi: 'ड्यूटी रोस्टर' },
     icon: 'file-check',
     tone: 'emerald',
-    desks: ['peeo', 'exam', 'incharge'],
-    isFormat: true,
+    primaryCategory: 'exam',
+    desks: makeDesks('exam'),
     keywords: ['duty roster', 'invigilator', 'xlsx', 'ड्यूटी रोस्टर'],
   },
+
+  // --- SHIVIRA (Unique Academic Calendar & Holiday Tools) ---
   {
     key: 'ws:shivira-holidays',
     kind: 'workspace',
     targetId: 'shivira-holidays',
     href: getWorkspaceHref('shivira-holidays'),
-    title: { en: 'Shivira Annual Holidays + Sundays', hi: 'शिविरा वार्षिक अवकाश सूची' },
+    title: { en: 'Shivira Annual Holidays + Sundays PDF', hi: 'शिविरा वार्षिक अवकाश सूची (रविवार सहित)' },
     shortTitle: { en: 'Holidays PDF', hi: 'वार्षिक अवकाश' },
     icon: 'calendar',
     tone: 'sky',
-    desks: ['shivira', 'peeo', 'teacher'],
+    primaryCategory: 'shivira',
+    desks: makeDesks('shivira'),
     keywords: ['shivira', 'holidays', 'sundays', 'अवकाश', 'शिविरा'],
   },
   {
@@ -380,23 +382,97 @@ const CORE_WORKSPACES: UnifiedToolItem[] = [
     kind: 'workspace',
     targetId: 'shivira-activities',
     href: getWorkspaceHref('shivira-activities'),
-    title: { en: 'Shivira Monthly Activities & No-Bag-Day', hi: 'शिविरा मासिक गतिविधियाँ' },
+    title: { en: 'Shivira Monthly Activities & No-Bag-Day', hi: 'शिविरा मासिक गतिविधियाँ व नो-बैग-डे' },
     shortTitle: { en: 'No-Bag-Day', hi: 'मासिक गतिविधियाँ' },
     icon: 'sparkles',
     tone: 'amber',
-    desks: ['shivira', 'incharge', 'teacher'],
+    primaryCategory: 'shivira',
+    desks: makeDesks('shivira'),
     keywords: ['shivira', 'no bag day', 'activities', 'नो-बैग-डे'],
   },
+
+  // --- INCHARGE (Unique School Scheme & Charge Tools) ---
+  {
+    key: 'ws:work-incharge',
+    kind: 'workspace',
+    targetId: 'work-incharge',
+    href: getWorkspaceHref('work-incharge'),
+    title: { en: 'Work Incharge Maker (Shivira Charge Master)', hi: 'कार्य प्रभारी मेकर (शिविरा प्रभार मास्टर)' },
+    shortTitle: { en: 'Work Incharge', hi: 'कार्य प्रभारी' },
+    icon: 'briefcase',
+    tone: 'teal',
+    primaryCategory: 'incharge',
+    desks: makeDesks('incharge'),
+    isTrending: true,
+    keywords: ['work incharge', 'charge', 'shivira', 'कार्य प्रभारी', 'कार्य विभाजन'],
+  },
+  {
+    key: 'ws:incharge-lado',
+    kind: 'workspace',
+    targetId: 'incharge-lado',
+    href: getWorkspaceHref('incharge-lado'),
+    title: { en: 'Lado Protsahan & Scholarship Helper', hi: 'लाडो प्रोत्साहन व छात्रवृत्ति सहायक' },
+    shortTitle: { en: 'Lado / Scholar', hi: 'लाडो छात्रवृत्ति' },
+    icon: 'award',
+    tone: 'rose',
+    primaryCategory: 'incharge',
+    desks: makeDesks('incharge'),
+    keywords: ['lado', 'scholarship', 'girls', 'लाडो', 'छात्रवृत्ति'],
+  },
+  {
+    key: 'ws:incharge-ftb',
+    kind: 'workspace',
+    targetId: 'incharge-ftb',
+    href: getWorkspaceHref('incharge-ftb'),
+    title: { en: 'FTB / Library Demand Register', hi: 'निःशुल्क पाठ्यपुस्तक (FTB) व पुस्तकालय रजिस्टर' },
+    shortTitle: { en: 'FTB / Library', hi: 'FTB / पुस्तकालय' },
+    icon: 'book',
+    tone: 'amber',
+    primaryCategory: 'incharge',
+    desks: makeDesks('incharge'),
+    keywords: ['ftb', 'textbook', 'library', 'पाठ्यपुस्तक'],
+  },
+  {
+    key: 'ws:incharge-udise',
+    kind: 'workspace',
+    targetId: 'incharge-udise',
+    href: getWorkspaceHref('incharge-udise'),
+    title: { en: 'UDISE+ PEN & Transport Distance Audit', hi: 'UDISE+ PEN व ट्रांसपोर्ट दूरी पात्रता जाँच' },
+    shortTitle: { en: 'UDISE+ / PEN', hi: 'UDISE+ जांच' },
+    icon: 'bus',
+    tone: 'teal',
+    primaryCategory: 'incharge',
+    desks: makeDesks('incharge'),
+    keywords: ['udise', 'pen', 'apaar', 'transport', 'यू-डाइस'],
+  },
+
+  // --- MDM (Unique MDM Cook & Register Hub) ---
+  {
+    key: 'ws:mdm-shaladarpan-hub',
+    kind: 'workspace',
+    targetId: 'mdm-shaladarpan-hub',
+    href: getWorkspaceHref('mdm-shaladarpan-hub'),
+    title: { en: 'MDM Cook Honorarium & In-Charge Register Hub', hi: 'MDM कुक मानदेय आदेश व प्रभारी रजिस्टर हब' },
+    shortTitle: { en: 'MDM Cook Hub', hi: 'MDM कुक मानदेय' },
+    icon: 'utensils',
+    tone: 'teal',
+    primaryCategory: 'mdm',
+    desks: makeDesks('mdm'),
+    keywords: ['mdm', 'cook', 'honorarium', 'register', 'कुक मानदेय'],
+  },
+
+  // --- TOOLS (Unique ShalaDarpan Automation Helpers) ---
   {
     key: 'ws:sd-ict',
     kind: 'workspace',
     targetId: 'sd-ict',
     href: getWorkspaceHref('sd-ict'),
-    title: { en: 'ShalaDarpan Smart ICT Auto', hi: 'शालादर्पण स्मार्ट ICT ऑटो' },
+    title: { en: 'ShalaDarpan Smart ICT Lab Auto', hi: 'शालादर्पण स्मार्ट ICT लैब ऑटो' },
     shortTitle: { en: 'Smart ICT', hi: 'स्मार्ट ICT' },
     icon: 'cpu',
     tone: 'indigo',
-    desks: ['tools', 'incharge'],
+    primaryCategory: 'tools',
+    desks: makeDesks('tools'),
     keywords: ['ict', 'shaladarpan', 'smart class', 'स्मार्ट ict'],
   },
   {
@@ -404,11 +480,12 @@ const CORE_WORKSPACES: UnifiedToolItem[] = [
     kind: 'workspace',
     targetId: 'sd-attendance',
     href: getWorkspaceHref('sd-attendance'),
-    title: { en: 'SD Staff Attendance Auto', hi: 'स्टाफ उपस्थिति ऑटो' },
+    title: { en: 'SD Staff Attendance Auto Helper', hi: 'शालादर्पण स्टाफ उपस्थिति ऑटो' },
     shortTitle: { en: 'Staff Attendance', hi: 'स्टाफ उपस्थिति' },
     icon: 'users',
     tone: 'emerald',
-    desks: ['tools', 'peeo'],
+    primaryCategory: 'tools',
+    desks: makeDesks('tools'),
     keywords: ['attendance', 'shaladarpan', 'staff', 'उपस्थिति'],
   },
   {
@@ -416,11 +493,12 @@ const CORE_WORKSPACES: UnifiedToolItem[] = [
     kind: 'workspace',
     targetId: 'sd-marks',
     href: getWorkspaceHref('sd-marks'),
-    title: { en: 'SD Exam Marks Auto Update', hi: 'शालादर्पण अंक अपडेट टूल' },
+    title: { en: 'SD Exam Marks Auto Update Tool', hi: 'शालादर्पण परीक्षा अंक ऑटो अपडेट' },
     shortTitle: { en: 'Marks Update', hi: 'अंक अपडेट' },
     icon: 'file-spreadsheet',
     tone: 'amber',
-    desks: ['tools', 'exam', 'teacher'],
+    primaryCategory: 'tools',
+    desks: makeDesks('tools'),
     keywords: ['marks', 'result', 'shaladarpan', 'अंक'],
   },
   {
@@ -428,13 +506,16 @@ const CORE_WORKSPACES: UnifiedToolItem[] = [
     kind: 'workspace',
     targetId: 'sd-admission',
     href: getWorkspaceHref('sd-admission'),
-    title: { en: 'SD New Admission Auto Filler', hi: 'नया प्रवेश ऑटो फ़िलर' },
+    title: { en: 'SD New Admission Auto Filler', hi: 'शालादर्पण नया प्रवेश ऑटो फ़िलर' },
     shortTitle: { en: 'Admission Auto', hi: 'प्रवेश ऑटो' },
     icon: 'database',
     tone: 'sky',
-    desks: ['tools', 'incharge'],
+    primaryCategory: 'tools',
+    desks: makeDesks('tools'),
     keywords: ['admission', 'sr register', 'shaladarpan', 'प्रवेश'],
   },
+
+  // --- USEFUL TOOLS (Unique Everyday School Stationery Makers) ---
   {
     key: 'ws:invitation-maker',
     kind: 'workspace',
@@ -444,8 +525,8 @@ const CORE_WORKSPACES: UnifiedToolItem[] = [
     shortTitle: { en: 'Invitation Card', hi: 'निमंत्रण पत्र' },
     icon: 'mail',
     tone: 'rose',
-    desks: ['tools', 'useful', 'peeo'],
-    isFormat: true,
+    primaryCategory: 'useful',
+    desks: makeDesks('useful'),
     keywords: ['invitation', 'card', 'annual day', 'निमंत्रण'],
   },
   {
@@ -453,113 +534,67 @@ const CORE_WORKSPACES: UnifiedToolItem[] = [
     kind: 'workspace',
     targetId: 'application-maker',
     href: getWorkspaceHref('application-maker'),
-    title: { en: 'Official Application Maker', hi: 'आधिकारिक प्रार्थना-पत्र मेकर' },
+    title: { en: 'Official Application & Letter Maker', hi: 'आधिकारिक प्रार्थना-पत्र मेकर' },
     shortTitle: { en: 'Applications', hi: 'प्रार्थना-पत्र' },
     icon: 'file-check',
     tone: 'emerald',
-    desks: ['tools', 'useful', 'teacher', 'office'],
-    isFormat: true,
+    primaryCategory: 'useful',
+    desks: makeDesks('useful'),
     keywords: ['application', 'cl', 'pl', 'noc', 'joining', 'प्रार्थना-पत्र'],
   },
+
+  // --- CALCULATORS HUB (Dedicated Rich Calculator Workspaces — Exclusive to Calculators) ---
   {
-    key: 'ws:incharge-lado',
+    key: 'ws:eighth-cpc',
     kind: 'workspace',
-    targetId: 'incharge-lado',
-    href: getWorkspaceHref('incharge-lado'),
-    title: { en: 'Lado / Scholarship Auto Helper', hi: 'लाडो / छात्रवृत्ति सहायक' },
-    shortTitle: { en: 'Lado / Scholar', hi: 'लाडो छात्रवृत्ति' },
-    icon: 'award',
-    tone: 'rose',
-    desks: ['incharge'],
-    keywords: ['lado', 'scholarship', 'girls', 'लाडो', 'छात्रवृत्ति'],
+    targetId: 'eighth-cpc',
+    href: getWorkspaceHref('eighth-cpc'),
+    title: { en: '8th Pay Commission Salary Calculator', hi: '8वां वेतन आयोग वेतन कैलकुलेटर' },
+    shortTitle: { en: '8th Pay Calc', hi: '8वां वेतन' },
+    icon: 'sparkles',
+    tone: 'orange',
+    primaryCategory: 'calculators-hub',
+    desks: makeDesks('calculators-hub'),
+    isCalculator: true,
+    isTrending: true,
+    keywords: ['8th cpc', '8th pay', 'fitment', 'salary', 'pension', '8वां वेतन'],
   },
   {
-    key: 'ws:incharge-ftb',
+    key: 'ws:fixation',
     kind: 'workspace',
-    targetId: 'incharge-ftb',
-    href: getWorkspaceHref('incharge-ftb'),
-    title: { en: 'FTB / Library Demand Register', hi: 'निःशुल्क पाठ्यपुस्तक (FTB) रजिस्टर' },
-    shortTitle: { en: 'FTB / Library', hi: 'FTB / पुस्तकालय' },
-    icon: 'book',
+    targetId: 'fixation',
+    href: getWorkspaceHref('fixation'),
+    title: { en: 'Multi-Month Fixation & Arrear Calculator', hi: 'बहु-मासिक स्थिरीकरण व एरियर कैलकुलेटर' },
+    shortTitle: { en: 'Arrear Fixation', hi: 'एरियर शीट' },
+    icon: 'file-spreadsheet',
     tone: 'amber',
-    desks: ['incharge'],
-    isFormat: true,
-    keywords: ['ftb', 'textbook', 'library', 'पाठ्यपुस्तक'],
-  },
-  {
-    key: 'ws:incharge-udise',
-    kind: 'workspace',
-    targetId: 'incharge-udise',
-    href: getWorkspaceHref('incharge-udise'),
-    title: { en: 'UDISE+ PEN & Transport Eligibility', hi: 'UDISE+ PEN व ट्रांसपोर्ट पात्रता' },
-    shortTitle: { en: 'UDISE+ / PEN', hi: 'UDISE+ जांच' },
-    icon: 'bus',
-    tone: 'teal',
-    desks: ['incharge', 'tools'],
-    keywords: ['udise', 'pen', 'apaar', 'transport', 'यू-डाइस'],
-  },
-  {
-    key: 'ws:mdm-shaladarpan-hub',
-    kind: 'workspace',
-    targetId: 'mdm-shaladarpan-hub',
-    href: getWorkspaceHref('mdm-shaladarpan-hub'),
-    title: { en: 'MDM Cook Honorarium & Staff Hub', hi: 'MDM कुक मानदेय व प्रभारी हब' },
-    shortTitle: { en: 'MDM Cook Hub', hi: 'MDM मानदेय' },
-    icon: 'utensils',
-    tone: 'teal',
-    desks: ['mdm', 'incharge', 'peeo'],
-    isFormat: true,
-    keywords: ['mdm', 'cook', 'honorarium', 'कुक मानदेय'],
-  },
-  {
-    key: 'ws:data-hub',
-    kind: 'workspace',
-    targetId: 'data-hub',
-    href: getWorkspaceHref('data-hub'),
-    title: { en: 'School Settings & Staff/Student Data', hi: 'विद्यालय सेटिंग एवं स्टाफ/छात्र डेटा' },
-    shortTitle: { en: 'School Setting', hi: 'विद्यालय सेटिंग' },
-    icon: 'database',
-    tone: 'teal',
-    desks: ['peeo', 'office', 'tools', 'useful'],
-    keywords: ['school setting', 'employee', 'student', 'excel', 'csv', 'विद्यालय सेटिंग', 'डेटाबेस'],
+    primaryCategory: 'calculators-hub',
+    desks: makeDesks('calculators-hub'),
+    isCalculator: true,
+    isTrending: true,
+    keywords: ['fixation', 'arrear', 'due drawn', 'multi month', 'acp', 'स्थिरीकरण', 'एरियर'],
   },
 ];
 
-// All 19 Separate Official Rajasthan Government PDF Form Tools
-const OFFICIAL_FORM_UNIFIED: UnifiedToolItem[] = OFFICIAL_FORM_CATALOG.map((entry) => {
-  const desks: SubdomainId[] = [entry.parentSubdomain];
-  if (entry.id === 'form-hindi-increment' || entry.id === 'form-acp-macp-fixation' || entry.id === 'form-hra-sanction' || entry.id === 'form-leave-sanction') {
-    if (!desks.includes('office')) desks.push('office');
-  }
-  if (entry.id === 'form-pl-retirement' || entry.id === 'form-pl-surrender' || entry.id === 'form-surrender-arrear') {
-    if (!desks.includes('peeo')) desks.push('peeo');
-  }
-  if (entry.id === 'form-sr-5-6-7') {
-    if (!desks.includes('peeo')) desks.push('peeo');
-    if (!desks.includes('incharge')) desks.push('incharge');
-  }
-  if (entry.id === 'form-transport-voucher') {
-    if (!desks.includes('peeo')) desks.push('peeo');
-    if (!desks.includes('office')) desks.push('office');
-  }
-  return {
-    key: `ws:${entry.id}`,
-    kind: 'workspace',
-    targetId: entry.id,
-    href: getWorkspaceHref(entry.id),
-    title: entry.title,
-    shortTitle: entry.shortTitle,
-    icon: entry.icon,
-    tone: entry.tone,
-    desks,
-    isFormat: true,
-    isCalculator: entry.id === 'form-surrender-arrear' || entry.id === 'form-acp-macp-fixation' || entry.id === 'form-pl-retirement',
-    isTrending: entry.id === 'form-macp-option' || entry.id === 'form-transport-voucher',
-    keywords: [entry.statutoryRef, entry.referencePdfLabel, ...entry.keywords],
-  };
-});
+// All 19 Separate Official Rajasthan Government PDF Form Tools — EXCLUSIVE to Formats Hub
+const OFFICIAL_FORM_UNIFIED: UnifiedToolItem[] = OFFICIAL_FORM_CATALOG.map((entry) => ({
+  key: `ws:${entry.id}`,
+  kind: 'workspace',
+  targetId: entry.id,
+  href: getWorkspaceHref(entry.id),
+  title: entry.title,
+  shortTitle: entry.shortTitle,
+  icon: entry.icon,
+  tone: entry.tone,
+  primaryCategory: 'formats-hub',
+  desks: [],
+  isFormat: true,
+  isCalculator: false,
+  isTrending: entry.id === 'form-macp-option' || entry.id === 'form-transport-voucher',
+  keywords: [entry.statutoryRef, entry.referencePdfLabel, ...entry.keywords],
+}));
 
-// All 4 Built-In Calculators
+// All 4 Built-In Calculators — EXCLUSIVE to Calculators Hub
 const CALCULATOR_UNIFIED: UnifiedToolItem[] = CALCULATORS.map((calc) => ({
   key: `calc:${calc.id}`,
   kind: 'calculator',
@@ -569,15 +604,17 @@ const CALCULATOR_UNIFIED: UnifiedToolItem[] = CALCULATORS.map((calc) => ({
   shortTitle: calc.shortName,
   icon: calc.icon,
   tone: calc.tone,
-  desks: calc.id === 'mdm' ? ['mdm', 'incharge'] : calc.id === 'exam-grade' ? ['exam', 'teacher'] : ['teacher', 'office'],
+  primaryCategory: 'calculators-hub',
+  desks: [],
   isCalculator: true,
+  isFormat: false,
   isTrending: calc.id === 'mdm' || calc.id === 'salary',
   keywords: calc.keywords,
 }));
 
 function inferSuiteIconAndTone(sectionId: string, format: string): { icon: TileIconKey; tone: TileTone } {
-  if (sectionId === 'arrear' || sectionId === 'increment') return { icon: 'trending-up', tone: 'amber' };
-  if (sectionId === 'fixation' || sectionId === 'salary-ref') return { icon: 'calculator', tone: 'indigo' };
+  if (sectionId === 'arrear') return { icon: 'trending-up', tone: 'amber' };
+  if (sectionId === 'fixation') return { icon: 'calculator', tone: 'indigo' };
   if (sectionId === 'audit' || sectionId === 'deductions') return { icon: 'shield', tone: 'indigo' };
   if (sectionId === 'school') return { icon: 'school', tone: 'emerald' };
   if (sectionId === 'shivira') return { icon: 'calendar', tone: 'amber' };
@@ -589,25 +626,22 @@ function inferSuiteIconAndTone(sectionId: string, format: string): { icon: TileI
   return { icon: 'calculator', tone: 'teal' };
 }
 
-// All 67 Employee & School Utility Suite Tools
+/**
+ * Strictly disjoint primary category assignment for every unique Suite Tool:
+ * - sectionId === 'documents' -> 'formats-hub' (XLSX / PDF / DOCX office packs)
+ * - format === 'CALC' -> 'calculators-hub' (DA Arrear, Master DA, GA-55 Tax, Probation Calc, MACP Calc, RSR Leave Calc)
+ * - All remaining unique tools -> their single owning SubdomainId (peeo, office, teacher, exam, shivira, tools, blogs)
+ */
+function resolveSuitePrimaryCategory(tool: (typeof SUITE_TOOLS)[number]): ToolCategoryId {
+  if (tool.sectionId === 'documents') return 'formats-hub';
+  if (tool.format === 'CALC') return 'calculators-hub';
+  return getSuiteToolSubdomain(tool);
+}
+
+// All 40 Deduplicated Unique Employee & School Suite Tools
 const SUITE_UNIFIED: UnifiedToolItem[] = SUITE_TOOLS.map((tool) => {
-  const desk = getSuiteToolSubdomain(tool);
+  const primaryCategory = resolveSuitePrimaryCategory(tool);
   const { icon, tone } = inferSuiteIconAndTone(tool.sectionId, tool.format);
-  const isCalc =
-    tool.sectionId === 'arrear' ||
-    tool.sectionId === 'fixation' ||
-    tool.sectionId === 'deductions' ||
-    tool.sectionId === 'audit' ||
-    tool.format === 'CALC' ||
-    tool.slug.includes('calculator') ||
-    tool.slug.includes('tax');
-  const isFmt =
-    tool.sectionId === 'orders' ||
-    tool.sectionId === 'documents' ||
-    tool.format === 'ORDER' ||
-    tool.format === 'DOCX' ||
-    tool.format === 'PDF' ||
-    tool.format === 'XLSX';
   const shortEn = tool.title.en.length > 26 ? `${tool.title.en.slice(0, 24).trim()}…` : tool.title.en;
   const shortHi = tool.title.hi.length > 26 ? `${tool.title.hi.slice(0, 24).trim()}…` : tool.title.hi;
 
@@ -620,9 +654,10 @@ const SUITE_UNIFIED: UnifiedToolItem[] = SUITE_TOOLS.map((tool) => {
     shortTitle: { en: shortEn, hi: shortHi },
     icon,
     tone,
-    desks: [desk],
-    isFormat: isFmt,
-    isCalculator: isCalc,
+    primaryCategory,
+    desks: makeDesks(primaryCategory),
+    isFormat: primaryCategory === 'formats-hub',
+    isCalculator: primaryCategory === 'calculators-hub',
     isTrending: tool.slug === 'da-arrear-calculator-60-to-63' || tool.slug === 'salary-audit-ga-55',
     keywords: [tool.format, tool.slug, ...tool.keywords],
   };
@@ -665,55 +700,40 @@ export const DEFAULT_POPULAR_TOOL_KEYS: string[] = [
   'calc:mdm',
 ];
 
+/** Returns strictly ONLY the unique tools owned by this desk (zero cross-category overlap) */
 export function getToolsForDesk(deskId: SubdomainId): UnifiedToolItem[] {
   if (deskId === 'main') return ALL_UNIFIED_TOOLS;
-  return ALL_UNIFIED_TOOLS.filter((t) => t.desks.includes(deskId));
+  return ALL_UNIFIED_TOOLS.filter((t) => t.primaryCategory === deskId);
 }
 
+/** Returns strictly ONLY the unique official formats & templates owned by Formats Hub */
 export function getFormatTools(): UnifiedToolItem[] {
-  // Prioritize the 19 official Rajasthan Govt PDF forms first, then core format makers, then suite templates
-  const seen = new Set<string>();
-  const ordered = [
-    ...OFFICIAL_FORM_UNIFIED,
-    ...CORE_WORKSPACES.filter((t) => t.isFormat),
-    ...SUITE_UNIFIED.filter((t) => t.isFormat),
-  ];
-  return ordered.filter((t) => {
-    if (seen.has(t.key)) return false;
-    seen.add(t.key);
-    return true;
-  });
+  return ALL_UNIFIED_TOOLS.filter((t) => t.primaryCategory === 'formats-hub');
 }
 
+/** Returns strictly ONLY the unique calculators owned by Calculators Hub */
 export function getCalculatorTools(): UnifiedToolItem[] {
-  const seen = new Set<string>();
-  const ordered = [
-    ...CALCULATOR_UNIFIED,
-    ...CORE_WORKSPACES.filter((t) => t.isCalculator),
-    ...SUITE_UNIFIED.filter((t) => t.isCalculator),
-    ...OFFICIAL_FORM_UNIFIED.filter((t) => t.isCalculator),
-  ];
-  return ordered.filter((t) => {
-    if (seen.has(t.key)) return false;
-    seen.add(t.key);
-    return true;
-  });
+  return ALL_UNIFIED_TOOLS.filter((t) => t.primaryCategory === 'calculators-hub');
 }
 
-const NEIGHBOR_DESKS: Record<SubdomainId, SubdomainId[]> = {
-  main: ['peeo', 'office', 'teacher', 'incharge', 'shivira', 'tools'],
-  peeo: ['office', 'teacher', 'incharge', 'shivira', 'exam'],
-  office: ['peeo', 'teacher', 'incharge', 'tools'],
-  teacher: ['office', 'peeo', 'shivira', 'exam', 'mdm'],
-  exam: ['peeo', 'teacher', 'shivira', 'incharge'],
-  shivira: ['peeo', 'incharge', 'teacher', 'exam'],
-  tools: ['peeo', 'office', 'incharge', 'teacher'],
-  useful: ['teacher', 'peeo', 'office', 'tools'],
-  incharge: ['peeo', 'mdm', 'shivira', 'office'],
-  mdm: ['incharge', 'peeo', 'office', 'shivira'],
-  blogs: ['teacher', 'peeo', 'office', 'shivira'],
-  videos: ['tools', 'office', 'peeo', 'teacher'],
+const NEIGHBOR_DESKS: Record<SubdomainId, ToolCategoryId[]> = {
+  main: ['peeo', 'office', 'teacher', 'incharge', 'shivira', 'tools', 'formats-hub', 'calculators-hub'],
+  peeo: ['office', 'teacher', 'incharge', 'exam', 'formats-hub', 'calculators-hub'],
+  office: ['peeo', 'teacher', 'formats-hub', 'calculators-hub', 'incharge', 'tools'],
+  teacher: ['calculators-hub', 'formats-hub', 'peeo', 'office', 'shivira', 'exam'],
+  exam: ['peeo', 'calculators-hub', 'teacher', 'shivira', 'incharge', 'tools'],
+  shivira: ['peeo', 'incharge', 'teacher', 'exam', 'formats-hub', 'calculators-hub'],
+  tools: ['peeo', 'office', 'incharge', 'useful', 'formats-hub', 'calculators-hub'],
+  useful: ['tools', 'teacher', 'peeo', 'office', 'formats-hub', 'calculators-hub'],
+  incharge: ['peeo', 'mdm', 'shivira', 'office', 'formats-hub', 'calculators-hub'],
+  mdm: ['incharge', 'calculators-hub', 'peeo', 'office', 'formats-hub', 'shivira'],
+  blogs: ['teacher', 'peeo', 'office', 'calculators-hub', 'formats-hub', 'shivira'],
+  videos: ['tools', 'office', 'peeo', 'teacher', 'calculators-hub', 'formats-hub'],
 };
+
+function getToolsForCategory(cat: ToolCategoryId): UnifiedToolItem[] {
+  return ALL_UNIFIED_TOOLS.filter((t) => t.primaryCategory === cat);
+}
 
 export function getRelatedToolsFromOtherDesks(
   currentDeskId: SubdomainId,
@@ -724,9 +744,9 @@ export function getRelatedToolsFromOtherDesks(
   const picks: UnifiedToolItem[] = [];
   const seen = new Set<string>();
 
-  for (const desk of neighbors) {
-    const deskTools = getToolsForDesk(desk);
-    for (const tool of deskTools) {
+  for (const cat of neighbors) {
+    const catTools = getToolsForCategory(cat);
+    for (const tool of catTools) {
       if (ownKeys.has(tool.key) || seen.has(tool.key)) continue;
       seen.add(tool.key);
       picks.push(tool);
@@ -734,7 +754,6 @@ export function getRelatedToolsFromOtherDesks(
       break;
     }
   }
-  // Fill remaining slots from trending/popular tools not in current desk
   for (const tool of [...TRENDING_TOOLS, ...CORE_WORKSPACES]) {
     if (ownKeys.has(tool.key) || seen.has(tool.key)) continue;
     seen.add(tool.key);

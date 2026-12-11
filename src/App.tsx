@@ -6,6 +6,7 @@ import { PageSeoContentSection } from './components/PageSeoContentSection';
 import { PdfPreviewModal } from './components/PdfPreviewModal';
 import { ScrollProgressBar } from './components/ScrollProgressBar';
 import { SubdomainNav } from './components/SubdomainNav';
+import { UniformToolPatternBar } from './components/ui/StepWizard';
 import { SchoolDataProvider } from './context/SchoolDataContext';
 import { UserPrefsProvider, useUserPrefs } from './context/UserPrefsContext';
 import { CIRCULARS, GUIDES } from './data/circularsAndGuides';
@@ -189,9 +190,14 @@ function AppShell() {
   const [theme, setTheme] = useState<ThemeMode>(readInitialTheme);
   const [route, setRoute] = useState<AppRoute>(readInitialRoute);
   const [urlSearchQuery, setUrlSearchQuery] = useState<string>(readQueryParamQ);
+  const [inlineToolStep, setInlineToolStep] = useState(0);
   const { recordToolUse } = useUserPrefs();
 
   const activeSubdomainId = getParentSubdomainId(route);
+
+  useEffect(() => {
+    setInlineToolStep(0);
+  }, [route]);
 
   const navigateToRoute = useCallback(
     (nextRoute: AppRoute) => {
@@ -233,15 +239,17 @@ function AppShell() {
     [navigateToRoute]
   );
 
-  // Normalize legacy .html address bar path to canonical extensionless URL without reload
+  // Normalize legacy .html or deduplicated /utility/* address bar paths to canonical URL without reload
   useEffect(() => {
     if (typeof window === 'undefined') return;
-    if (route.kind !== 'not-found' && /\.html$/i.test(window.location.pathname)) {
+    if (route.kind !== 'not-found') {
       const canonicalPath = getRoutePath(route);
-      try {
-        window.history.replaceState({ route }, '', `${canonicalPath}${window.location.search}`);
-      } catch {
-        // Ignore history restrictions
+      if (window.location.pathname !== canonicalPath) {
+        try {
+          window.history.replaceState({ route }, '', `${canonicalPath}${window.location.search}`);
+        } catch {
+          // Ignore history restrictions
+        }
       }
     }
   }, [route]);
@@ -749,8 +757,50 @@ function AppShell() {
             onOpenGuide={handleOpenGuide}
           />
         );
-      case 'workspace':
-        return renderWorkspace(route.id);
+      case 'workspace': {
+        const hasOwnWizard =
+          route.id === 'timetable' ||
+          route.id === 'increment' ||
+          route.id === 'fixation' ||
+          route.id === 'ddo-budget-tracker' ||
+          route.id === 'formats-hub' ||
+          route.id === 'calculators-hub' ||
+          route.id === 'suggestions-hub' ||
+          route.id === 'blogs-hub' ||
+          route.id === 'videos-hub' ||
+          route.id === 'employee-suite' ||
+          route.id.startsWith('form-');
+
+        if (hasOwnWizard) {
+          return renderWorkspace(route.id);
+        }
+
+        return (
+          <>
+            <UniformToolPatternBar
+              toolKey={`ws:${route.id}`}
+              lang={lang}
+              activeStepIndex={inlineToolStep}
+              onStepClick={(idx) => {
+                setInlineToolStep(idx);
+                if (typeof window !== 'undefined') {
+                  const mainEl = document.getElementById('main-content');
+                  if (mainEl) {
+                    const topOffset =
+                      idx === 0
+                        ? 0
+                        : idx === 1
+                          ? Math.min(360, mainEl.scrollHeight * 0.25)
+                          : Math.min(820, mainEl.scrollHeight * 0.55);
+                    window.scrollTo({ top: topOffset, behavior: 'smooth' });
+                  }
+                }
+              }}
+            />
+            {renderWorkspace(route.id)}
+          </>
+        );
+      }
       case 'suite-tool':
         return (
           <EmployeeUtilitySuite
