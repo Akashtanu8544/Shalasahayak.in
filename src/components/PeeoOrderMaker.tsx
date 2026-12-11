@@ -5,6 +5,7 @@ import {
   Database,
   FileCheck2,
   FileDown,
+  FileSpreadsheet,
   Plus,
   Printer,
   ShieldCheck,
@@ -14,6 +15,7 @@ import {
 import { useSchoolData } from '../context/SchoolDataContext';
 import type { Language } from '../types/portal';
 import { exportCsvFile, exportTablePdf, printBilingualPdfSheet } from '../utils/pdfExport';
+import { exportSimpleTableXlsx } from '../utils/xlsxExport';
 
 interface PeeoOrderMakerProps {
   lang: Language;
@@ -374,6 +376,55 @@ export function PeeoOrderMaker({
               <FileDown className="h-4 w-4" />
               <span>PDF</span>
             </button>
+            {activeTab === 'class-teacher' && (
+              <button
+                type="button"
+                onClick={() =>
+                  void exportSimpleTableXlsx({
+                    title:
+                      lang === 'en'
+                        ? 'CLASS TEACHER ASSIGNMENT ORDER'
+                        : 'कक्षाध्यापक नियुक्ति आदेश',
+                    subtitle: [schoolName, peeoOffice].filter(Boolean).join(' • '),
+                    metaLine: [
+                      orderNo ? `Order No: ${orderNo}` : '',
+                      orderDate ? `Date: ${orderDate}` : '',
+                      session ? `Session: ${session}` : '',
+                    ]
+                      .filter(Boolean)
+                      .join('  |  '),
+                    sheetName: 'Class Teacher Order',
+                    columns: [
+                      '#',
+                      'Emp ID',
+                      lang === 'en' ? 'Teacher Name' : 'शिक्षक का नाम',
+                      lang === 'en' ? 'Post' : 'पद',
+                      lang === 'en' ? 'Subject' : 'विषय',
+                      lang === 'en' ? 'Class' : 'कक्षा',
+                      lang === 'en' ? 'Section' : 'वर्ग',
+                      lang === 'en' ? 'Room No.' : 'कक्ष',
+                      lang === 'en' ? 'Remarks' : 'टिप्पणी',
+                    ],
+                    rows: assignments.map((a, idx) => [
+                      idx + 1,
+                      a.empId,
+                      a.teacherName,
+                      a.post,
+                      a.subject,
+                      a.className,
+                      a.section,
+                      a.roomNo,
+                      a.remarks,
+                    ]),
+                    fileName: `class-teacher-order-${session || '2026-27'}.xlsx`,
+                  })
+                }
+                className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-300/45 bg-emerald-500/25 px-3 py-2 text-xs font-bold text-white hover:bg-emerald-500/35"
+              >
+                <FileSpreadsheet className="h-4 w-4" />
+                <span>XLSX</span>
+              </button>
+            )}
             <button
               type="button"
               onClick={() =>
@@ -495,28 +546,77 @@ export function PeeoOrderMaker({
                 <span>{lang === 'en' ? 'Add Class Row' : 'कक्षा जोड़ें'}</span>
               </button>
             </div>
-            <button
-              type="button"
-              onClick={() =>
-                exportCsvFile(
-                  ['EmpID', 'Teacher', 'Post', 'Subject', 'Class', 'Section', 'Room', 'Remarks'],
-                  assignments.map((a) => [
-                    a.empId,
-                    a.teacherName,
-                    a.post,
-                    a.subject,
-                    a.className,
-                    a.section,
-                    a.roomNo,
-                    a.remarks,
-                  ]),
-                  'class-teacher-order.csv'
-                )
-              }
-              className="rounded-xl border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200"
-            >
-              CSV
-            </button>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() =>
+                  void exportSimpleTableXlsx({
+                    title:
+                      lang === 'en'
+                        ? 'CLASS TEACHER ASSIGNMENT ORDER'
+                        : 'कक्षाध्यापक नियुक्ति आदेश',
+                    subtitle: [schoolName, peeoOffice].filter(Boolean).join(' • '),
+                    metaLine: [
+                      orderNo ? `Order No: ${orderNo}` : '',
+                      orderDate ? `Date: ${orderDate}` : '',
+                      session ? `Session: ${session}` : '',
+                    ]
+                      .filter(Boolean)
+                      .join('  |  '),
+                    sheetName: 'Class Teacher Order',
+                    columns: [
+                      '#',
+                      'Emp ID',
+                      'Teacher',
+                      'Post',
+                      'Subject',
+                      'Class',
+                      'Section',
+                      'Room',
+                      'Remarks',
+                    ],
+                    rows: assignments.map((a, idx) => [
+                      idx + 1,
+                      a.empId,
+                      a.teacherName,
+                      a.post,
+                      a.subject,
+                      a.className,
+                      a.section,
+                      a.roomNo,
+                      a.remarks,
+                    ]),
+                    fileName: `class-teacher-order-${session || '2026-27'}.xlsx`,
+                  })
+                }
+                className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-300 bg-emerald-50 px-3 py-2 text-xs font-bold text-emerald-800 hover:bg-emerald-100 dark:border-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300"
+              >
+                <FileSpreadsheet className="h-3.5 w-3.5" />
+                <span>XLSX</span>
+              </button>
+              <button
+                type="button"
+                onClick={() =>
+                  exportCsvFile(
+                    ['EmpID', 'Teacher', 'Post', 'Subject', 'Class', 'Section', 'Room', 'Remarks'],
+                    assignments.map((a) => [
+                      a.empId,
+                      a.teacherName,
+                      a.post,
+                      a.subject,
+                      a.className,
+                      a.section,
+                      a.roomNo,
+                      a.remarks,
+                    ]),
+                    'class-teacher-order.csv'
+                  )
+                }
+                className="rounded-xl border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200"
+              >
+                CSV
+              </button>
+            </div>
           </div>
 
           <div className="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800">

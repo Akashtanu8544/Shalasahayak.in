@@ -7,6 +7,7 @@ import {
   Database,
   Download,
   FileDown,
+  FileSpreadsheet,
   FileText,
   FolderOpen,
   Pencil,
@@ -51,6 +52,7 @@ import {
   type WorkChargeItem,
 } from '../utils/workInchargeData';
 import { exportWorkInchargeDocx } from '../utils/workInchargeDocxExport';
+import { exportWorkInchargeXlsx } from '../utils/xlsxExport';
 
 interface WorkInchargeMakerProps {
   lang: Language;
@@ -199,6 +201,7 @@ export function WorkInchargeMaker({
   const [selectedShiviraMonth, setSelectedShiviraMonth] = useState<number>(7); // July session start
   const [feedback, setFeedback] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
   const [exportingDocx, setExportingDocx] = useState(false);
+  const [exportingXlsx, setExportingXlsx] = useState(false);
 
   // Local Saved Sessions & JSON Import/Export
   const jsonInputRef = useRef<HTMLInputElement>(null);
@@ -1006,6 +1009,31 @@ export function WorkInchargeMaker({
     }
   };
 
+  const handleExportXlsx = async () => {
+    setExportingXlsx(true);
+    try {
+      await exportWorkInchargeXlsx({
+        lang,
+        schoolName,
+        peeoName,
+        udiseCode,
+        blockDistrict,
+        session,
+        orderNo,
+        orderDate,
+        allocations,
+        staffWorkload,
+      });
+      showToast(
+        isHi
+          ? `एक्सेल स्प्रेडशीट (.xlsx — कार्य आदेश + स्टाफ़ रोस्टर + शिविरा मैट्रिक्स) डाउनलोड हुई।`
+          : `Downloaded 3-sheet Excel workbook (.xlsx: Work Order + Staff Duty Roster + Shivira Matrix).`
+      );
+    } finally {
+      setExportingXlsx(false);
+    }
+  };
+
   const handleExportCsv = () => {
     exportCsvFile(
       [
@@ -1061,8 +1089,8 @@ export function WorkInchargeMaker({
               </div>
               <p className="mt-0.5 text-xs text-emerald-100/90">
                 {isHi
-                  ? 'डेटा हब से स्टाफ़ नाम लोड करें या मैनुअल जोड़ें · शिविरा पंचांग अनुसार प्रभार मैप करें · नए प्रभार जोड़ें · PDF/DOCX/Print'
-                  : 'Load staff from Local Data Hub or add names manually · Map charges per Shivira Calendar · Add custom charges · Print, PDF & DOCX'}
+                  ? 'डेटा हब से स्टाफ़ नाम लोड करें या मैनुअल जोड़ें · शिविरा पंचांग अनुसार प्रभार मैप करें · नए प्रभार जोड़ें · PDF/XLSX/DOCX/Print'
+                  : 'Load staff from Local Data Hub or add names manually · Map charges per Shivira Calendar · Add custom charges · Print, PDF, XLSX & DOCX'}
               </p>
             </div>
           </div>
@@ -1125,6 +1153,20 @@ export function WorkInchargeMaker({
             >
               <FileDown className="h-4 w-4" />
               <span>PDF</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => void handleExportXlsx()}
+              disabled={exportingXlsx}
+              title={
+                isHi
+                  ? '3-शीट Excel स्प्रेडशीट डाउनलोड करें (आदेश + स्टाफ़ रोस्टर + शिविरा मैट्रिक्स)'
+                  : 'Download 3-sheet Excel workbook (.xlsx: Order + Staff Duty Roster + Shivira Matrix)'
+              }
+              className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-xl border border-emerald-300/45 bg-emerald-500/25 px-3 py-2 text-xs font-bold text-white transition hover:bg-emerald-500/35 disabled:opacity-60"
+            >
+              <FileSpreadsheet className="h-4 w-4" />
+              <span>{exportingXlsx ? '...' : 'XLSX'}</span>
             </button>
             <button
               type="button"
@@ -1723,6 +1765,15 @@ export function WorkInchargeMaker({
                 </button>
                 <button
                   type="button"
+                  disabled={exportingXlsx}
+                  onClick={() => void handleExportXlsx()}
+                  className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg border border-emerald-300 bg-emerald-50 px-2.5 py-1.5 text-xs font-bold text-emerald-800 transition hover:bg-emerald-100 disabled:opacity-60 dark:border-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300"
+                >
+                  <FileSpreadsheet className="h-3.5 w-3.5" />
+                  <span>{exportingXlsx ? '...' : 'XLSX'}</span>
+                </button>
+                <button
+                  type="button"
                   onClick={handleExportCsv}
                   className="inline-flex items-center gap-1 whitespace-nowrap rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
                 >
@@ -1952,14 +2003,25 @@ export function WorkInchargeMaker({
                   : 'Verify primary and co-incharge distribution per staff member. PDF, DOCX, and Print buttons above export this Staff-Wise sheet directly.'}
               </p>
             </div>
-            <button
-              type="button"
-              onClick={handleAutoDistribute}
-              className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg bg-[#065F46] px-3 py-1.5 text-xs font-bold text-white transition hover:bg-[#064E3B]"
-            >
-              <Wand2 className="h-3.5 w-3.5 text-[#f6c445]" />
-              <span>{isHi ? 'रिक्त प्रभार स्वतः संतुलित करें' : 'Balance Unassigned Charges'}</span>
-            </button>
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                disabled={exportingXlsx}
+                onClick={() => void handleExportXlsx()}
+                className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg border border-emerald-300 bg-emerald-50 px-3 py-1.5 text-xs font-bold text-emerald-800 transition hover:bg-emerald-100 disabled:opacity-60 dark:border-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300"
+              >
+                <FileSpreadsheet className="h-3.5 w-3.5" />
+                <span>{isHi ? 'स्टाफ़ रोस्टर XLSX' : 'Download Roster XLSX'}</span>
+              </button>
+              <button
+                type="button"
+                onClick={handleAutoDistribute}
+                className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg bg-[#065F46] px-3 py-1.5 text-xs font-bold text-white transition hover:bg-[#064E3B]"
+              >
+                <Wand2 className="h-3.5 w-3.5 text-[#f6c445]" />
+                <span>{isHi ? 'रिक्त प्रभार स्वतः संतुलित करें' : 'Balance Unassigned Charges'}</span>
+              </button>
+            </div>
           </div>
 
           <div className="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800">

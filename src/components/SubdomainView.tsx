@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import {
   ArrowLeft,
+  BookOpen,
   ChevronRight,
   FileDown,
   Layers,
@@ -8,13 +9,15 @@ import {
   Sparkles,
   X,
 } from 'lucide-react';
+import { useUserPrefs } from '../context/UserPrefsContext';
 import { CIRCULARS, GUIDES } from '../data/circularsAndGuides';
+import { formatDateLocalized } from '../data/i18n';
+import { SUBDOMAINS } from '../data/subdomains';
 import {
-  getSuiteSectionById,
-  getSuiteToolsBySubdomain,
-  type SuiteFormatBadge,
-} from '../data/employeeSuiteCatalog';
-import { formatDateLocalized, UI_COPY } from '../data/i18n';
+  getRelatedToolsFromOtherDesks,
+  getToolsForDesk,
+  type UnifiedToolItem,
+} from '../data/toolDirectory';
 import type {
   CalculatorId,
   CircularItem,
@@ -22,6 +25,8 @@ import type {
   Language,
   SubdomainConfig,
   SubdomainId,
+  TileIconKey,
+  TileTone,
   WorkspaceToolId,
 } from '../types/portal';
 import { exportTablePdf } from '../utils/pdfExport';
@@ -29,12 +34,12 @@ import {
   getCalculatorHref,
   getCircularHref,
   getGuideHref,
-  getSuiteToolHref,
+  getSubdomainHref,
   getWorkspaceHref,
   isPlainLeftClick,
 } from '../utils/routes';
 import { IconTile } from './IconTile';
-import { Card, ToolCard } from './ui/Card';
+import { PinnedToolsStrip } from './PinnedToolsStrip';
 
 interface SubdomainViewProps {
   subdomain: SubdomainConfig;
@@ -47,6 +52,19 @@ interface SubdomainViewProps {
   onOpenGuide: (item: GuideItem) => void;
 }
 
+interface DeskDisplayTile {
+  id: string;
+  pinKey?: string;
+  label: string;
+  ariaLabel: string;
+  icon: TileIconKey;
+  tone: TileTone;
+  href?: string;
+  external?: boolean;
+  keywords: string[];
+  onClick?: () => void;
+}
+
 export function SubdomainView({
   subdomain,
   lang,
@@ -57,372 +75,422 @@ export function SubdomainView({
   onOpenCircular,
   onOpenGuide,
 }: SubdomainViewProps) {
-  const copy = UI_COPY[lang];
   const isHi = lang === 'hi';
-  const scopedCirculars = CIRCULARS.filter((c) => c.subdomainId === subdomain.id);
-  const scopedGuides = GUIDES.filter((g) => g.subdomainId === subdomain.id);
-  const suiteTools = useMemo(
-    () => getSuiteToolsBySubdomain(subdomain.id),
+  const { isPinned, togglePin } = useUserPrefs();
+  const [searchQuery, setSearchQuery] = useState('');
+
+  const openUnifiedTool = (tool: UnifiedToolItem) => {
+    if (tool.kind === 'workspace') {
+      onOpenWorkspace(tool.targetId as WorkspaceToolId);
+    } else if (tool.kind === 'suite') {
+      onOpenSuiteTool(tool.targetId);
+    } else {
+      onOpenCalculator(tool.targetId as CalculatorId);
+    }
+  };
+
+  // Unified list of ALL tools belonging to this desk (core workspaces + 19 official forms + calculators + 67 suite + desk external/guide workflows)
+  const allDeskTiles = useMemo<DeskDisplayTile[]>(() => {
+    const unified = getToolsForDesk(subdomain.id);
+    const seenHref = new Set<string>();
+    const list: DeskDisplayTile[] = [];
+
+    for (const tool of unified) {
+      seenHref.add(tool.href);
+      list.push({
+        id: tool.key,
+        pinKey: tool.key,
+        label: tool.shortTitle[lang],
+        ariaLabel: tool.title[lang],
+        icon: tool.icon,
+        tone: tool.tone,
+        href: tool.href,
+        keywords: [tool.title.en, tool.title.hi, tool.shortTitle.en, tool.shortTitle.hi, ...tool.keywords],
+        onClick: () => openUnifiedTool(tool),
+      });
+    }
+
+    // Include any additional desk-specific workflows (e.g., external portals, blogs-hub, videos-hub, direct guides) not already present
+    for (const wf of subdomain.workflows) {
+      let href: string | undefined;
+      let pinKey: string | undefined;
+      if (wf.actionType === 'external') {
+        href = wf.targetUrl;
+      } else if (wf.actionType === 'workspace') {
+        href = getWorkspaceHref(wf.targetId as WorkspaceToolId);
+        pinKey = `ws:${wf.targetId}`;
+      } else if (wf.actionType === 'calculator') {
+        href = getCalculatorHref(wf.targetId as CalculatorId);
+        pinKey = `calc:${wf.targetId}`;
+      } else if (wf.actionType === 'guide') {
+        const g = GUIDES.find((item) => item.id === wf.targetId);
+        href = g ? getGuideHref(g.slug) : undefined;
+      }
+
+      if (href && seenHref.has(href)) continue;
+      if (href) seenHref.add(href);
+
+      list.push({
+        id: `wf-${wf.id}`,
+        pinKey,
+        label: wf.title[lang],
+        ariaLabel: `${wf.title[lang]} — ${wf.description[lang]}`,
+        icon: wf.icon,
+        tone: wf.tone,
+        href,
+        external: wf.actionType === 'external',
+        keywords: [wf.title.en, wf.title.hi, wf.description.en, wf.description.hi],
+        onClick:
+          wf.actionType === 'external'
+            ? undefined
+            : () => {
+                if (wf.actionType === 'workspace') {
+                  onOpenWorkspace(wf.targetId as WorkspaceToolId);
+                } else if (wf.actionType === 'calculator') {
+                  onOpenCalculator(wf.targetId as CalculatorId);
+                } else if (wf.actionType === 'guide') {
+                  const g = GUIDES.find((item) => item.id === wf.targetId);
+                  if (g) onOpenGuide(g);
+                }
+              },
+      });
+    }
+
+    return list;
+  }, [lang, onOpenCalculator, onOpenGuide, onOpenWorkspace, subdomain]);
+
+  const filteredDeskTiles = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    if (!q) return allDeskTiles;
+    return allDeskTiles.filter((tile) =>
+      tile.keywords.some((k) => k.toLowerCase().includes(q))
+    );
+  }, [allDeskTiles, searchQuery]);
+
+  // Related tools from OTHER desks (always displayed below)
+  const relatedOtherTools = useMemo(
+    () => getRelatedToolsFromOtherDesks(subdomain.id, 6),
     [subdomain.id]
   );
 
-  const [toolSearch, setToolSearch] = useState('');
-  const [formatFilter, setFormatFilter] = useState<'ALL' | SuiteFormatBadge>('ALL');
+  const otherDesks = useMemo(
+    () =>
+      SUBDOMAINS.filter(
+        (s) =>
+          s.id !== 'main' &&
+          s.id !== subdomain.id &&
+          ['peeo', 'office', 'teacher', 'shivira', 'incharge', 'tools', 'blogs', 'videos'].includes(
+            s.id
+          )
+      ),
+    [subdomain.id]
+  );
 
-  const availableFormats = useMemo(() => {
-    const set = new Set<SuiteFormatBadge>();
-    suiteTools.forEach((t) => set.add(t.format));
-    return Array.from(set);
-  }, [suiteTools]);
+  const scopedCirculars = useMemo(
+    () => CIRCULARS.filter((c) => c.subdomainId === subdomain.id),
+    [subdomain.id]
+  );
 
-  const filteredSuiteTools = useMemo(() => {
-    const q = toolSearch.trim().toLowerCase();
-    return suiteTools.filter((tool) => {
-      if (formatFilter !== 'ALL' && tool.format !== formatFilter) return false;
-      if (!q) return true;
-      return [
-        tool.title.en,
-        tool.title.hi,
-        tool.description.en,
-        tool.description.hi,
-        tool.format,
-        ...tool.keywords,
-      ].some((field) => field.toLowerCase().includes(q));
-    });
-  }, [suiteTools, formatFilter, toolSearch]);
-
-  const getWorkflowHref = (wf: SubdomainConfig['workflows'][number]): string | undefined => {
-    if (wf.actionType === 'external') return wf.targetUrl;
-    if (wf.actionType === 'workspace') return getWorkspaceHref(wf.targetId as WorkspaceToolId);
-    if (wf.actionType === 'calculator') return getCalculatorHref(wf.targetId as CalculatorId);
-    if (wf.actionType === 'guide') {
-      const foundGuide = GUIDES.find((g) => g.id === wf.targetId);
-      return foundGuide ? getGuideHref(foundGuide.slug) : undefined;
-    }
-    return undefined;
-  };
-
-  const handleWorkflowClick = (wf: SubdomainConfig['workflows'][number]) => {
-    if (wf.actionType === 'workspace') {
-      onOpenWorkspace(wf.targetId as WorkspaceToolId);
-    } else if (wf.actionType === 'calculator') {
-      onOpenCalculator(wf.targetId as CalculatorId);
-    } else if (wf.actionType === 'guide') {
-      const foundGuide = GUIDES.find((g) => g.id === wf.targetId);
-      if (foundGuide) onOpenGuide(foundGuide);
-    }
-  };
+  const scopedGuides = useMemo(
+    () =>
+      subdomain.id === 'blogs'
+        ? GUIDES
+        : GUIDES.filter((g) => g.subdomainId === subdomain.id),
+    [subdomain.id]
+  );
 
   const handleExportDeskPdf = () => {
     exportTablePdf({
       lang,
-      title: `${subdomain.title[lang]} — ${isHi ? 'त्वरित संदर्भ सूची' : 'Quick Reference Sheet'}`,
-      subtitle: `${subdomain.host} | ${subdomain.audience[lang]}`,
-      columns: isHi ? ['टूल / उपयोगिता', 'प्रकार', 'विवरण'] : ['Tool / Workflow', 'Type', 'Summary'],
-      rows: [
-        ...subdomain.workflows.map((w) => [
-          w.title[lang],
-          w.actionType.toUpperCase(),
-          w.description[lang],
-        ]),
-        ...suiteTools.map((t) => [t.title[lang], t.format, t.description[lang]]),
-        ...scopedCirculars.map((c) => [c.title[lang], `CIRCULAR (${c.orderNo})`, c.dateISO]),
-      ],
+      title: `${subdomain.title[lang]} — ${isHi ? 'टूल्स सूची' : 'Tools Directory'}`,
+      subtitle: `${subdomain.host} | ${allDeskTiles.length} ${isHi ? 'टूल्स' : 'Tools'}`,
+      columns: isHi ? ['टूल / उपयोगिता', 'लिंक'] : ['Tool / Utility', 'URL'],
+      rows: allDeskTiles.map((t) => [t.ariaLabel, t.href ?? subdomain.host]),
       signatures: [],
       orientation: 'portrait',
-      fileName: `${subdomain.id}-desk-summary.pdf`,
+      fileName: `${subdomain.id}-tools-list.pdf`,
     });
   };
 
   return (
-    <div className="mx-auto w-full max-w-[1440px] px-4 pt-6 sm:px-7 sm:pt-8 lg:px-10">
-      {/* Compact Crawlable Breadcrumb */}
-      <nav aria-label="Breadcrumb" className="mb-4 flex flex-wrap items-center gap-2 text-xs text-[var(--text-muted)]">
-        <a
-          href="/"
-          onClick={(e) => {
-            if (isPlainLeftClick(e)) {
-              e.preventDefault();
-              onSelectSubdomain('main');
-            }
-          }}
-          className="inline-flex items-center gap-1 font-medium text-[var(--text-secondary)] hover:text-[var(--accent-primary)] hover:underline"
-        >
-          <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
-          {copy.backToMainHub}
-        </a>
-        <span aria-hidden="true">/</span>
-        <span className="font-medium text-[var(--text-primary)]">{subdomain.navLabel[lang]}</span>
-        <span aria-hidden="true">·</span>
-        <span className="font-mono-tabular text-[var(--accent-heritage)]">{subdomain.host}</span>
-      </nav>
-
-      {/* Signature Dark Emerald-to-Navy Subdomain Banner with PDF Export */}
-      <section aria-labelledby="subdomain-heading">
-        <div className="desk-banner flex flex-col justify-between gap-3 rounded-2xl px-5 py-5 shadow-sm sm:flex-row sm:items-center sm:px-7 sm:py-6">
-          <div>
-            <h1
-              id="subdomain-heading"
-              className="text-lg font-bold tracking-tight text-[var(--banner-title)] sm:text-xl"
+    <div className="mx-auto w-full max-w-[1440px] px-4 pt-5 sm:px-7 sm:pt-6 lg:px-10">
+      {/* 1. Compact Desk Header + Integrated Desk Search */}
+      <section aria-labelledby="subdomain-heading" className="mb-4">
+        <div className="desk-banner flex flex-col gap-3 rounded-2xl px-4 py-4 shadow-sm sm:flex-row sm:items-center sm:justify-between sm:px-6">
+          <div className="flex min-w-0 items-center gap-3">
+            <a
+              href="/"
+              onClick={(e) => {
+                if (isPlainLeftClick(e)) {
+                  e.preventDefault();
+                  onSelectSubdomain('main');
+                }
+              }}
+              aria-label={isHi ? 'मुख्य पृष्ठ' : 'Back to Home'}
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-white/20 bg-white/10 text-white transition-colors hover:bg-white/20"
             >
-              {subdomain.title[lang]}
-            </h1>
-            <p className="mt-1 text-xs leading-relaxed text-[var(--banner-subtitle)] sm:text-sm">
-              {subdomain.tagline[lang]}
-            </p>
-            <p className="mt-2 font-mono-tabular text-[11px] text-emerald-100/80">
-              {subdomain.workflows.length} {isHi ? 'प्रमुख कार्यक्षेत्र' : 'Core Workspaces'}
-              {suiteTools.length > 0 && (
-                <>
-                  {' · '}
-                  {suiteTools.length}{' '}
-                  {isHi ? 'श्रेणीबद्ध यूटिलिटी टूल्स' : 'Categorized Utility Tools'}
-                </>
-              )}
-              {' · '}
-              {subdomain.host}
-            </p>
-          </div>
-          <button
-            type="button"
-            onClick={handleExportDeskPdf}
-            title={isHi ? 'डेस्क PDF डाउनलोड करें' : 'Export Desk PDF'}
-            aria-label="Export Desk PDF"
-            className="inline-flex h-9 shrink-0 items-center gap-1.5 self-start whitespace-nowrap rounded-xl bg-[var(--banner-title)] px-3.5 text-xs font-bold text-slate-950 hover:opacity-90 sm:self-center"
-          >
-            <FileDown className="h-4 w-4" aria-hidden="true" />
-            PDF
-          </button>
-        </div>
-      </section>
-
-      {/* Primary Square Icon-Tile Grid (Core Desk Workspaces) */}
-      <section aria-label={subdomain.title[lang]} className="mt-6">
-        <div className="grid grid-cols-2 gap-3.5 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4">
-          {subdomain.workflows.map((wf) => (
-            <IconTile
-              key={wf.id}
-              label={wf.title[lang]}
-              icon={wf.icon}
-              tone={wf.tone}
-              href={getWorkflowHref(wf)}
-              external={wf.actionType === 'external'}
-              ariaLabel={`${wf.title[lang]} — ${wf.description[lang]}`}
-              onClick={wf.actionType === 'external' ? undefined : () => handleWorkflowClick(wf)}
-            />
-          ))}
-        </div>
-      </section>
-
-      {/* Extracted & Categorized Suite Tools for this Subdomain Desk */}
-      {suiteTools.length > 0 && (
-        <section aria-labelledby="subdomain-suite-tools-heading" className="mt-7">
-          <Card padding="md" variant="default">
-            <div className="flex flex-col gap-3 border-b border-[var(--border-subtle)] pb-4 sm:flex-row sm:items-center sm:justify-between">
-              <div className="min-w-0">
-                <h2
-                  id="subdomain-suite-tools-heading"
-                  className="flex items-center gap-2 text-sm font-bold text-[var(--text-primary)] sm:text-base"
+              <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+            </a>
+            <div className="min-w-0">
+              <div className="flex items-center gap-2">
+                <h1
+                  id="subdomain-heading"
+                  className="truncate text-base font-bold tracking-tight text-[var(--banner-title)] sm:text-xl"
                 >
-                  <Layers className="h-4 w-4 text-[var(--accent-primary)]" aria-hidden="true" />
-                  <span>
-                    {isHi
-                      ? `${subdomain.navLabel.hi} — वर्गीकृत यूटिलिटी टूल्स`
-                      : `${subdomain.navLabel.en} — Categorized Utility Tools`}
-                  </span>
-                  <span className="font-mono-tabular text-xs font-semibold text-[var(--text-muted)]">
-                    ({filteredSuiteTools.length}/{suiteTools.length})
-                  </span>
-                </h2>
-                <p className="mt-0.5 text-xs text-[var(--text-secondary)]">
-                  {isHi
-                    ? '67-टूल कर्मचारी व विद्यालय सूट से इस श्रेणी हेतु चयनित सभी इंटरैक्टिव कैलकुलेटर, आदेश, ऑडिट एवं टेम्पलेट।'
-                    : 'All interactive calculators, office orders, audits, templates, and guides extracted from the 67-tool suite for this desk.'}
-                </p>
+                  {subdomain.navLabel[lang]}
+                </h1>
+                <span className="shrink-0 rounded-md bg-white/15 px-2 py-0.5 font-mono-tabular text-[11px] font-bold text-white">
+                  {allDeskTiles.length} {isHi ? 'टूल्स' : 'Tools'}
+                </span>
               </div>
+              <p className="mt-0.5 truncate text-xs text-[var(--banner-subtitle)]/90">
+                {subdomain.title[lang]}
+              </p>
+            </div>
+          </div>
 
-              {/* Search within this desk's tools */}
-              {suiteTools.length > 3 && (
-                <div className="relative w-full sm:w-64">
-                  <Search
-                    aria-hidden="true"
-                    className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[var(--text-muted)]"
-                  />
-                  <input
-                    type="search"
-                    value={toolSearch}
-                    onChange={(e) => setToolSearch(e.target.value)}
-                    placeholder={isHi ? 'इस डेस्क में खोजें...' : 'Filter tools in this desk...'}
-                    className="h-9 w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] pl-8 pr-8 text-xs text-[var(--text-primary)] focus:border-[var(--accent-primary)] focus:outline-none"
-                  />
-                  {toolSearch && (
-                    <button
-                      type="button"
-                      onClick={() => setToolSearch('')}
-                      aria-label={isHi ? 'साफ़ करें' : 'Clear search'}
-                      className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-0.5 text-[var(--text-muted)] hover:text-[var(--text-primary)]"
-                    >
-                      <X className="h-3.5 w-3.5" />
-                    </button>
-                  )}
-                </div>
+          <div className="flex items-center gap-2">
+            {/* Desk Search Input */}
+            <div className="relative flex-1 sm:w-64">
+              <Search
+                aria-hidden="true"
+                className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-emerald-100/80"
+              />
+              <input
+                type="search"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder={
+                  isHi
+                    ? `${subdomain.navLabel.hi} टूल्स खोजें...`
+                    : `Search ${subdomain.navLabel.en} tools...`
+                }
+                aria-label={
+                  isHi
+                    ? `${subdomain.navLabel.hi} में खोजें`
+                    : `Search ${subdomain.navLabel.en} tools`
+                }
+                className="h-9 w-full rounded-xl border border-white/20 bg-white/10 pl-9 pr-8 text-xs font-medium text-white placeholder:text-emerald-100/75 focus:border-[var(--banner-title)] focus:bg-white/15 focus:outline-none"
+              />
+              {searchQuery && (
+                <button
+                  type="button"
+                  onClick={() => setSearchQuery('')}
+                  aria-label={isHi ? 'साफ़ करें' : 'Clear'}
+                  className="absolute right-2 top-1/2 -translate-y-1/2 text-emerald-100 hover:text-white"
+                >
+                  <X className="h-3.5 w-3.5" />
+                </button>
               )}
             </div>
 
-            {/* Format Filter Bar (shown when desk has multiple formats) */}
-            {availableFormats.length > 1 && (
-              <div className="no-scrollbar mt-3 flex items-center gap-1.5 overflow-x-auto pb-1">
-                <button
-                  type="button"
-                  onClick={() => setFormatFilter('ALL')}
-                  className={`rounded-lg px-2.5 py-1 text-xs font-semibold whitespace-nowrap shrink-0 transition-colors ${
-                    formatFilter === 'ALL'
-                      ? 'bg-[var(--accent-primary)] text-white dark:text-slate-950'
-                      : 'border border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
-                  }`}
-                >
-                  {isHi ? 'सभी' : 'All'} ({suiteTools.length})
-                </button>
-                {availableFormats.map((fmt) => {
-                  const count = suiteTools.filter((t) => t.format === fmt).length;
-                  const active = formatFilter === fmt;
-                  return (
-                    <button
-                      key={fmt}
-                      type="button"
-                      onClick={() => setFormatFilter(fmt)}
-                      className={`rounded-lg px-2.5 py-1 font-mono-tabular text-xs font-semibold whitespace-nowrap shrink-0 transition-colors ${
-                        active
-                          ? 'bg-[var(--accent-primary)] text-white dark:text-slate-950'
-                          : 'border border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
-                      }`}
-                    >
-                      {fmt} ({count})
-                    </button>
-                  );
-                })}
-              </div>
-            )}
+            <button
+              type="button"
+              onClick={handleExportDeskPdf}
+              title={isHi ? 'सूची PDF' : 'Export PDF'}
+              aria-label="Export Desk PDF"
+              className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-xl bg-[var(--banner-title)] px-3 text-xs font-bold text-slate-950 hover:opacity-90"
+            >
+              <FileDown className="h-3.5 w-3.5" aria-hidden="true" />
+              <span className="hidden sm:inline">PDF</span>
+            </button>
+          </div>
+        </div>
+      </section>
 
-            {/* Shared Modular ToolCard Grid */}
-            {filteredSuiteTools.length === 0 ? (
-              <p className="py-8 text-center text-xs text-[var(--text-muted)]">
-                {isHi
-                  ? 'इस खोज से मेल खाने वाला कोई टूल नहीं मिला।'
-                  : 'No tools matched your filter in this desk.'}
-              </p>
-            ) : (
-              <div className="mt-4 grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
-                {filteredSuiteTools.map((tool) => {
-                  const section = getSuiteSectionById(tool.sectionId);
-                  return (
-                    <ToolCard
-                      key={tool.id}
-                      title={tool.title[lang]}
-                      description={tool.description[lang]}
-                      href={getSuiteToolHref(tool.slug)}
-                      onSelect={() => onOpenSuiteTool(tool.slug)}
-                      formatLabel={tool.format}
-                      highlightRank={tool.topRank ? `#${tool.topRank} TOP` : undefined}
-                      metaText={section.shortLabel[lang]}
-                      actionLabel={isHi ? 'खोलें' : 'Open'}
-                      icon={<Sparkles className="h-4 w-4" aria-hidden="true" />}
-                    />
-                  );
-                })}
-              </div>
-            )}
-          </Card>
+      {/* 2. Favourite / Pinned Tools Strip */}
+      <div className="mb-5">
+        <PinnedToolsStrip lang={lang} onOpenTool={openUnifiedTool} maxItems={6} />
+      </div>
+
+      {/* 3. ALL RELATED TOOLS FOR THIS DESK (Icon-First Grid with 1-Click Pin) */}
+      <section aria-labelledby="desk-all-tools-heading">
+        <div className="mb-3 flex items-center justify-between gap-2">
+          <h2
+            id="desk-all-tools-heading"
+            className="flex items-center gap-1.5 text-xs font-bold tracking-wide text-[var(--text-secondary)]"
+          >
+            <Layers className="h-3.5 w-3.5 text-[var(--accent-primary)]" aria-hidden="true" />
+            <span>
+              {isHi
+                ? `${subdomain.navLabel.hi} — सभी संबंधित टूल्स`
+                : `All ${subdomain.navLabel.en} Tools`}
+            </span>
+            <span className="font-mono-tabular text-[var(--text-muted)]">
+              ({filteredDeskTiles.length})
+            </span>
+          </h2>
+          {searchQuery && (
+            <button
+              type="button"
+              onClick={() => setSearchQuery('')}
+              className="text-xs font-semibold text-[var(--accent-primary)] hover:underline"
+            >
+              {isHi ? 'फ़िल्टर हटाएँ' : 'Reset'}
+            </button>
+          )}
+        </div>
+
+        {filteredDeskTiles.length === 0 ? (
+          <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] py-10 text-center text-sm text-[var(--text-muted)]">
+            {isHi ? 'इस खोज के लिए कोई टूल नहीं मिला।' : 'No tools matched your search.'}
+          </div>
+        ) : (
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
+            {filteredDeskTiles.map((tile) => (
+              <IconTile
+                key={tile.id}
+                label={tile.label}
+                icon={tile.icon}
+                tone={tile.tone}
+                href={tile.href}
+                external={tile.external}
+                compact
+                ariaLabel={tile.ariaLabel}
+                pinned={tile.pinKey ? isPinned(tile.pinKey) : false}
+                onTogglePin={tile.pinKey ? () => togglePin(tile.pinKey!) : undefined}
+                pinAriaLabel={
+                  tile.pinKey && isPinned(tile.pinKey)
+                    ? isHi
+                      ? 'अनपिन करें'
+                      : 'Unpin'
+                    : isHi
+                      ? 'पिन करें'
+                      : 'Pin'
+                }
+                onClick={tile.onClick}
+              />
+            ))}
+          </div>
+        )}
+      </section>
+
+      {/* 4. Compact Guides & Circulars for this Desk (Only rendered when non-empty) */}
+      {(scopedGuides.length > 0 || scopedCirculars.length > 0) && (
+        <section aria-labelledby="desk-reading-heading" className="mt-7">
+          <h2
+            id="desk-reading-heading"
+            className="mb-3 flex items-center gap-1.5 text-xs font-bold tracking-wide text-[var(--text-secondary)]"
+          >
+            <BookOpen className="h-3.5 w-3.5 text-[var(--accent-heritage)]" aria-hidden="true" />
+            <span>
+              {subdomain.id === 'blogs'
+                ? isHi
+                  ? 'सभी ब्लॉग एवं मार्गदर्शिकाएँ'
+                  : 'All Blogs & Guides'
+                : isHi
+                  ? 'संबंधित गाइड एवं परिपत्र'
+                  : 'Related Guides & Circulars'}
+            </span>
+          </h2>
+
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+            {scopedGuides.map((guide) => (
+              <a
+                key={guide.id}
+                href={getGuideHref(guide.slug)}
+                onClick={(e) => {
+                  if (isPlainLeftClick(e)) {
+                    e.preventDefault();
+                    onOpenGuide(guide);
+                  }
+                }}
+                className="group flex items-center justify-between gap-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3.5 py-2.5 transition-colors hover:border-[var(--accent-primary)]"
+              >
+                <span className="truncate text-xs font-semibold text-[var(--text-primary)] group-hover:text-[var(--accent-primary)] sm:text-[13px]">
+                  {guide.title[lang]}
+                </span>
+                <span className="flex shrink-0 items-center gap-1 font-mono-tabular text-[11px] text-[var(--text-muted)]">
+                  <span>
+                    {guide.readMinutes} {isHi ? 'मिनट' : 'min'}
+                  </span>
+                  <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
+                </span>
+              </a>
+            ))}
+            {scopedCirculars.map((circ) => (
+              <a
+                key={circ.id}
+                href={getCircularHref(circ.id)}
+                onClick={(e) => {
+                  if (isPlainLeftClick(e)) {
+                    e.preventDefault();
+                    onOpenCircular(circ);
+                  }
+                }}
+                className="group flex items-center justify-between gap-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3.5 py-2.5 transition-colors hover:border-[var(--accent-primary)]"
+              >
+                <span className="truncate text-xs font-semibold text-[var(--text-primary)] group-hover:text-[var(--accent-primary)] sm:text-[13px]">
+                  {circ.title[lang]}
+                </span>
+                <span className="flex shrink-0 items-center gap-1 font-mono-tabular text-[11px] text-[var(--text-muted)]">
+                  <span>{formatDateLocalized(circ.dateISO, lang)}</span>
+                  <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
+                </span>
+              </a>
+            ))}
+          </div>
         </section>
       )}
 
-      {/* Compact Related Circulars & Guides */}
-      <section className="mt-7 grid grid-cols-1 gap-5 lg:grid-cols-12">
-        <div className="lg:col-span-6">
-          <Card padding="none" className="overflow-hidden">
-            <div className="border-b border-[var(--border-subtle)] px-5 py-3">
-              <h2 className="text-xs font-semibold text-[var(--text-muted)]">
-                {copy.relevantCircularsHeading}
-              </h2>
-            </div>
-            <div className="divide-y divide-[var(--border-subtle)]">
-              {scopedCirculars.length === 0 ? (
-                <p className="px-5 py-5 text-xs text-[var(--text-muted)]">
-                  {copy.noSubdomainItems}
-                </p>
-              ) : (
-                scopedCirculars.map((circ) => (
-                  <article key={circ.id}>
-                    <a
-                      href={getCircularHref(circ.id)}
-                      onClick={(e) => {
-                        if (isPlainLeftClick(e)) {
-                          e.preventDefault();
-                          onOpenCircular(circ);
-                        }
-                      }}
-                      className="group flex w-full items-center justify-between gap-3 px-5 py-3.5 text-left transition-colors duration-150 hover:bg-[var(--bg-subtle)]/60"
-                    >
-                      <div className="min-w-0">
-                        <p className="truncate text-sm font-medium text-[var(--text-primary)] group-hover:text-[var(--accent-primary)]">
-                          {circ.title[lang]}
-                        </p>
-                        <p className="mt-0.5 font-mono-tabular text-xs text-[var(--text-muted)]">
-                          {formatDateLocalized(circ.dateISO, lang)} · {circ.orderNo}
-                        </p>
-                      </div>
-                      <ChevronRight className="h-4 w-4 shrink-0 text-[var(--text-muted)] group-hover:text-[var(--accent-primary)]" />
-                    </a>
-                  </article>
-                ))
-              )}
-            </div>
-          </Card>
-        </div>
+      {/* 5. RELATED TOOLS FROM OTHER DESKS */}
+      {relatedOtherTools.length > 0 && (
+        <section aria-labelledby="related-other-tools-heading" className="mt-7">
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+            <h2
+              id="related-other-tools-heading"
+              className="flex items-center gap-1.5 text-xs font-bold tracking-wide text-[var(--text-secondary)]"
+            >
+              <Sparkles className="h-3.5 w-3.5 text-[var(--accent-primary)]" aria-hidden="true" />
+              <span>{isHi ? 'अन्य विभागों के संबंधित टूल्स' : 'Related Tools from Other Desks'}</span>
+            </h2>
 
-        <div className="lg:col-span-6">
-          <Card padding="none" className="overflow-hidden">
-            <div className="border-b border-[var(--border-subtle)] px-5 py-3">
-              <h2 className="text-xs font-semibold text-[var(--text-muted)]">
-                {copy.relevantGuidesHeading}
-              </h2>
+            <div className="no-scrollbar flex items-center gap-1.5 overflow-x-auto">
+              {otherDesks.slice(0, 5).map((desk) => (
+                <a
+                  key={desk.id}
+                  href={getSubdomainHref(desk.id)}
+                  onClick={(e) => {
+                    if (isPlainLeftClick(e)) {
+                      e.preventDefault();
+                      onSelectSubdomain(desk.id);
+                    }
+                  }}
+                  className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-1 text-[11px] font-semibold text-[var(--text-secondary)] whitespace-nowrap shrink-0 transition-colors hover:border-[var(--accent-primary)] hover:text-[var(--accent-primary)]"
+                >
+                  {desk.navLabel[lang]}
+                </a>
+              ))}
             </div>
-            <div className="divide-y divide-[var(--border-subtle)]">
-              {scopedGuides.length === 0 ? (
-                <p className="px-5 py-5 text-xs text-[var(--text-muted)]">
-                  {copy.noSubdomainItems}
-                </p>
-              ) : (
-                scopedGuides.map((guide) => (
-                  <article key={guide.id}>
-                    <a
-                      href={getGuideHref(guide.slug)}
-                      onClick={(e) => {
-                        if (isPlainLeftClick(e)) {
-                          e.preventDefault();
-                          onOpenGuide(guide);
-                        }
-                      }}
-                      className="group flex w-full items-center justify-between gap-3 px-5 py-3.5 text-left transition-colors duration-150 hover:bg-[var(--bg-subtle)]/60"
-                    >
-                      <div className="min-w-0">
-                        <p className="truncate text-sm font-medium text-[var(--text-primary)] group-hover:text-[var(--accent-primary)]">
-                          {guide.title[lang]}
-                        </p>
-                        <p className="mt-0.5 text-xs text-[var(--text-muted)] tabular-nums">
-                          {guide.readMinutes} {copy.minReadUnit} · {copy.updatedLabel}{' '}
-                          {formatDateLocalized(guide.updatedISO, lang)}
-                        </p>
-                      </div>
-                      <ChevronRight className="h-4 w-4 shrink-0 text-[var(--text-muted)] group-hover:text-[var(--accent-primary)]" />
-                    </a>
-                  </article>
-                ))
-              )}
-            </div>
-          </Card>
-        </div>
-      </section>
+          </div>
+
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+            {relatedOtherTools.map((tool) => (
+              <IconTile
+                key={tool.key}
+                label={tool.shortTitle[lang]}
+                icon={tool.icon}
+                tone={tool.tone}
+                href={tool.href}
+                compact
+                ariaLabel={tool.title[lang]}
+                pinned={isPinned(tool.key)}
+                onTogglePin={() => togglePin(tool.key)}
+                pinAriaLabel={
+                  isPinned(tool.key)
+                    ? isHi
+                      ? 'अनपिन करें'
+                      : 'Unpin'
+                    : isHi
+                      ? 'पिन करें'
+                      : 'Pin'
+                }
+                onClick={() => openUnifiedTool(tool)}
+              />
+            ))}
+          </div>
+        </section>
+      )}
     </div>
   );
 }

@@ -17,8 +17,11 @@ import {
   GraduationCap,
   Landmark,
   Mail,
+  MessageSquare,
   Percent,
+  Pin,
   School,
+  Settings,
   ShieldCheck,
   Sparkles,
   Table2,
@@ -93,7 +96,7 @@ const TONE_STYLES: Record<
   },
 };
 
-function renderTileIcon(icon: TileIconKey, className: string) {
+export function renderTileIcon(icon: TileIconKey, className: string) {
   switch (icon) {
     case 'school':
       return <School className={className} />;
@@ -151,6 +154,10 @@ function renderTileIcon(icon: TileIconKey, className: string) {
       return <Bus className={className} />;
     case 'cpu':
       return <Cpu className={className} />;
+    case 'settings':
+      return <Settings className={className} />;
+    case 'message-square':
+      return <MessageSquare className={className} />;
   }
 }
 
@@ -163,6 +170,9 @@ interface IconTileProps {
   external?: boolean;
   compact?: boolean;
   ariaLabel?: string;
+  pinned?: boolean;
+  onTogglePin?: () => void;
+  pinAriaLabel?: string;
   onClick?: () => void;
 }
 
@@ -179,6 +189,9 @@ export function IconTile({
   external,
   compact = false,
   ariaLabel,
+  pinned = false,
+  onTogglePin,
+  pinAriaLabel,
   onClick,
 }: IconTileProps) {
   const styles = TONE_STYLES[tone];
@@ -188,35 +201,26 @@ export function IconTile({
       {/* Subtle Tone-Matched Hover Gradient Transition Layer */}
       <span
         aria-hidden="true"
-        className={`pointer-events-none absolute inset-0 -z-10 bg-gradient-to-br opacity-0 transition-opacity duration-300 ease-out group-hover:opacity-100 group-focus-visible:opacity-100 ${styles.hoverGradient}`}
+        className={`pointer-events-none absolute inset-0 -z-10 bg-gradient-to-br opacity-0 transition-opacity duration-200 ease-out group-hover:opacity-100 group-focus-visible:opacity-100 ${styles.hoverGradient}`}
       />
 
-      {/* Subtle Top-Right Micro Indicator */}
-      <span
-        aria-hidden="true"
-        className="pointer-events-none absolute right-3 top-3 text-[var(--text-muted)]/45 transition-all duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-[var(--accent-primary)] group-hover:opacity-100"
-      >
-        {external ? (
+      {/* Top-Right Indicator (External arrow only when no pin button is shown) */}
+      {!onTogglePin && external && (
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute right-2.5 top-2.5 text-[var(--text-muted)]/55 transition-transform duration-150 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-[var(--accent-primary)]"
+        >
           <ArrowUpRight className="h-3.5 w-3.5" />
-        ) : (
-          <svg width="10" height="12" viewBox="0 0 10 12" fill="currentColor">
-            <circle cx="2.5" cy="2" r="1" />
-            <circle cx="7.5" cy="2" r="1" />
-            <circle cx="2.5" cy="6" r="1" />
-            <circle cx="7.5" cy="6" r="1" />
-            <circle cx="2.5" cy="10" r="1" />
-            <circle cx="7.5" cy="10" r="1" />
-          </svg>
-        )}
-      </span>
+        </span>
+      )}
 
       {/* Centered Soft-Halo Squircle Icon */}
       <span
         aria-hidden="true"
-        className={`flex items-center justify-center rounded-2xl p-2 transition-all duration-300 ease-out group-hover:-translate-y-0.5 group-hover:scale-105 ${styles.halo}`}
+        className={`flex items-center justify-center rounded-2xl p-1.5 transition-transform duration-200 ease-out group-hover:-translate-y-0.5 group-hover:scale-105 ${styles.halo}`}
       >
         <span
-          className={`flex items-center justify-center rounded-xl transition-shadow duration-300 group-hover:shadow-md ${
+          className={`flex items-center justify-center rounded-xl transition-shadow duration-200 group-hover:shadow-sm ${
             compact ? 'h-9 w-9' : 'h-11 w-11'
           } ${styles.iconBox}`}
         >
@@ -226,54 +230,70 @@ export function IconTile({
 
       {/* Concise Centered Label */}
       <span
-        className={`mt-3 block max-w-full px-1 text-center font-semibold leading-snug text-[var(--text-primary)] transition-colors duration-200 group-hover:text-[var(--accent-primary)] ${
-          compact ? 'text-[13px]' : 'text-[13.5px] sm:text-sm'
+        className={`mt-2.5 block max-w-full px-1 text-center font-semibold leading-snug text-[var(--text-primary)] transition-colors duration-150 group-hover:text-[var(--accent-primary)] ${
+          compact ? 'line-clamp-2 text-[12px]' : 'line-clamp-2 text-[13px] sm:text-[13.5px]'
         }`}
       >
         {label}
       </span>
 
       {sublabel && (
-        <span className="mt-1 block max-w-full truncate px-1 text-center font-mono-tabular text-[11px] text-[var(--text-muted)]">
+        <span className="mt-0.5 block max-w-full truncate px-1 text-center text-[10.5px] text-[var(--text-muted)]">
           {sublabel}
         </span>
       )}
     </>
   );
 
-  const sharedClasses = `icon-tile group relative flex w-full flex-col items-center justify-center px-4 text-center ${
+  const sharedClasses = `icon-tile group relative flex w-full flex-col items-center justify-center px-3 text-center ${
     styles.hoverBorder
-  } ${compact ? 'min-h-[124px] py-4 sm:min-h-[134px]' : 'min-h-[148px] py-6 sm:min-h-[172px]'}`;
+  } ${compact ? 'min-h-[108px] py-3.5 sm:min-h-[116px]' : 'min-h-[126px] py-4 sm:min-h-[138px]'}`;
 
-  if (href) {
-    return (
-      <a
-        href={href}
-        target={external ? '_blank' : undefined}
-        rel={external ? 'noopener noreferrer' : undefined}
-        aria-label={ariaLabel ?? label}
-        onClick={(e) => {
-          if (
-            !external &&
-            onClick &&
-            e.button === 0 &&
-            !e.metaKey &&
-            !e.ctrlKey &&
-            !e.shiftKey &&
-            !e.altKey
-          ) {
-            e.preventDefault();
-            onClick();
-          }
-        }}
-        className={sharedClasses}
-      >
-        {innerContent}
-      </a>
-    );
-  }
+  const pinButton = onTogglePin ? (
+    <button
+      type="button"
+      onClick={(e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        onTogglePin();
+      }}
+      aria-label={pinAriaLabel ?? (pinned ? 'Unpin tool' : 'Pin tool')}
+      title={pinAriaLabel ?? (pinned ? 'Unpin' : 'Pin')}
+      className={`absolute right-2 top-2 z-10 flex h-7 w-7 items-center justify-center rounded-lg transition-all duration-150 ${
+        pinned
+          ? 'bg-[var(--accent-primary)] text-white shadow-xs dark:text-slate-950'
+          : 'bg-[var(--bg-canvas)]/80 text-[var(--text-muted)] opacity-75 hover:bg-[var(--accent-primary-soft)] hover:text-[var(--accent-primary)] hover:opacity-100 sm:opacity-0 sm:group-hover/tile:opacity-100 sm:focus-visible:opacity-100'
+      }`}
+    >
+      <Pin className={`h-3.5 w-3.5 ${pinned ? 'fill-current' : ''}`} aria-hidden="true" />
+    </button>
+  ) : null;
 
-  return (
+  const core = href ? (
+    <a
+      href={href}
+      target={external ? '_blank' : undefined}
+      rel={external ? 'noopener noreferrer' : undefined}
+      aria-label={ariaLabel ?? label}
+      onClick={(e) => {
+        if (
+          !external &&
+          onClick &&
+          e.button === 0 &&
+          !e.metaKey &&
+          !e.ctrlKey &&
+          !e.shiftKey &&
+          !e.altKey
+        ) {
+          e.preventDefault();
+          onClick();
+        }
+      }}
+      className={sharedClasses}
+    >
+      {innerContent}
+    </a>
+  ) : (
     <button
       type="button"
       onClick={onClick}
@@ -282,5 +302,14 @@ export function IconTile({
     >
       {innerContent}
     </button>
+  );
+
+  if (!pinButton) return core;
+
+  return (
+    <div className="group/tile relative">
+      {core}
+      {pinButton}
+    </div>
   );
 }

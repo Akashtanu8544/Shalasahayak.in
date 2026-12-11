@@ -1,8 +1,9 @@
 import { useMemo, useState } from 'react';
-import { ArrowRight, FileDown, Grid3X3, Printer } from 'lucide-react';
+import { ArrowRight, FileDown, FileSpreadsheet, Grid3X3, Printer } from 'lucide-react';
 import type { Language } from '../types/portal';
 import { exportTablePdf, printNativeBilingualPdf } from '../utils/pdfExport';
 import { isPlainLeftClick } from '../utils/routes';
+import { exportSimpleTableXlsx } from '../utils/xlsxExport';
 
 interface QuickExamSeatingBuilderProps {
   lang: Language;
@@ -106,6 +107,19 @@ export function QuickExamSeatingBuilder({
     printNativeBilingualPdf(buildPdfPayload(), lang);
   };
 
+  const handleDownloadXlsx = () => {
+    const payload = buildPdfPayload();
+    void exportSimpleTableXlsx({
+      title: payload.title,
+      subtitle: payload.subtitle,
+      metaLine: payload.metaRows.map((m) => `${m.label}: ${m.value}`).join('  |  '),
+      sheetName: roomNo || 'Seating Plan',
+      columns: payload.columns,
+      rows: payload.rows,
+      fileName: `exam-seating-plan-${roomNo.toLowerCase().replace(/\s+/g, '-')}.xlsx`,
+    });
+  };
+
   return (
     <section
       aria-label={isHi ? 'त्वरित परीक्षा बैठक व्यवस्था एवं डाउनलोड हब' : 'Quick Exam Seating Plan Builder & Teacher Forms Hub'}
@@ -137,6 +151,14 @@ export function QuickExamSeatingBuilder({
           >
             <Printer className="h-3.5 w-3.5" aria-hidden="true" />
             <span>{isHi ? 'प्रिंट' : 'Print'}</span>
+          </button>
+          <button
+            type="button"
+            onClick={handleDownloadXlsx}
+            className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-emerald-500/40 bg-emerald-500/10 px-3 text-xs font-bold text-emerald-700 hover:bg-emerald-500/20 dark:text-emerald-300"
+          >
+            <FileSpreadsheet className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>XLSX</span>
           </button>
           <button
             type="button"

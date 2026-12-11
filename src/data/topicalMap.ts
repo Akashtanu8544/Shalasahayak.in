@@ -1,4 +1,5 @@
 import { CIRCULARS, GUIDES } from './circularsAndGuides';
+import { OFFICIAL_FORM_CATALOG } from '../utils/officialFormPrint';
 import { COMPARISON_PAGES, getComparisonBySlug } from './comparisons';
 import {
   getSuiteToolBySlug,
@@ -712,6 +713,29 @@ const WORKSPACE_TO_PILLAR: Record<WorkspaceToolId, { pillar: PillarSlug; subClus
   'da-orders-ifms': { pillar: 'ifms-ddo-salary-audit-accounts', subClusterId: 'salary-audits' },
   'service-forms-kit': { pillar: 'rajasthan-7th-8th-cpc-salary-arrear', subClusterId: 'fixation-cpc' },
   'mdm-shaladarpan-hub': { pillar: 'student-welfare-mdm-schemes-rsr-rules', subClusterId: 'mdm-poshan' },
+  'ddo-budget-tracker': { pillar: 'ifms-ddo-salary-audit-accounts', subClusterId: 'salary-audits' },
+  'form-pl-retirement': { pillar: 'ifms-ddo-salary-audit-accounts', subClusterId: 'salary-audits' },
+  'form-pl-surrender': { pillar: 'ifms-ddo-salary-audit-accounts', subClusterId: 'salary-audits' },
+  'form-surrender-arrear': { pillar: 'rajasthan-7th-8th-cpc-salary-arrear', subClusterId: 'arrear-calcs' },
+  'form-acp-macp-fixation': { pillar: 'peeo-principal-school-administration', subClusterId: 'office-orders' },
+  'form-hindi-increment': { pillar: 'peeo-principal-school-administration', subClusterId: 'office-orders' },
+  'form-hra-sanction': { pillar: 'peeo-principal-school-administration', subClusterId: 'office-orders' },
+  'form-first-bill-checklist': { pillar: 'ifms-ddo-salary-audit-accounts', subClusterId: 'salary-audits' },
+  'form-children-declaration': { pillar: 'student-welfare-mdm-schemes-rsr-rules', subClusterId: 'rsr-scheme-guides' },
+  'form-medical-gazetted': { pillar: 'student-welfare-mdm-schemes-rsr-rules', subClusterId: 'rsr-scheme-guides' },
+  'form-divyang-conveyance': { pillar: 'rajasthan-7th-8th-cpc-salary-arrear', subClusterId: 'slabs-guides' },
+  'form-macp-option': { pillar: 'rajasthan-7th-8th-cpc-salary-arrear', subClusterId: 'fixation-cpc' },
+  'form-ccl-account': { pillar: 'student-welfare-mdm-schemes-rsr-rules', subClusterId: 'rsr-scheme-guides' },
+  'form-ccl-application': { pillar: 'student-welfare-mdm-schemes-rsr-rules', subClusterId: 'rsr-scheme-guides' },
+  'form-leave-sanction': { pillar: 'peeo-principal-school-administration', subClusterId: 'office-orders' },
+  'form-life-certificate': { pillar: 'student-welfare-mdm-schemes-rsr-rules', subClusterId: 'rsr-scheme-guides' },
+  'form-ga-141': { pillar: 'ifms-ddo-salary-audit-accounts', subClusterId: 'salary-audits' },
+  'form-ga-90-absentee': { pillar: 'ifms-ddo-salary-audit-accounts', subClusterId: 'salary-audits' },
+  'form-sr-5-6-7': { pillar: 'ifms-ddo-salary-audit-accounts', subClusterId: 'salary-audits' },
+  'form-transport-voucher': { pillar: 'student-welfare-mdm-schemes-rsr-rules', subClusterId: 'student-schemes' },
+  'formats-hub': { pillar: 'ifms-ddo-salary-audit-accounts', subClusterId: 'ddo-templates' },
+  'calculators-hub': { pillar: 'rajasthan-7th-8th-cpc-salary-arrear', subClusterId: 'arrear-calcs' },
+  'suggestions-hub': { pillar: 'shaladarpan-udise-digital-school-tools', subClusterId: 'letters-videos' },
 };
 
 const CALCULATOR_TO_PILLAR: Record<CalculatorId, { pillar: PillarSlug; subClusterId: string }> = {
@@ -856,6 +880,28 @@ const WORKSPACE_LABELS: Record<WorkspaceToolId, { title: BilingualText; descript
     title: { en: 'MDM Cook Salary 2026 Order, In-Charge Register & Shala Darpan Staff Hub', hi: 'मिड डे मील कुक मानदेय 2026 आदेश, प्रभारी रजिस्टर व शाला दर्पण स्टाफ़ हब' },
     description: { en: '2026 MDM Cook-cum-Helper honorarium PDF generator, MDM In-charge duties & Shala Darpan Staff Window guide.', hi: '2026 मिड डे मील कुक मानदेय PDF, प्रभारी का नाम/पंजिका व शाला दर्पण स्टाफ़ लॉगिन मार्गदर्शिका।' },
   },
+  'ddo-budget-tracker': {
+    title: { en: 'DDO Budget Allotment & Expenditure Tracker (Rajasthan 2202/SNA)', hi: 'डीडीओ बजट आवंटन एवं व्यय ट्रैकर (राजस्थान 2202/SNA)' },
+    description: { en: 'Track Rajasthan 2202 Education, Salary, DA, HRA, CSG, MDM & Transport Voucher allotments, bill vouchers & remaining grants with XLSX/PDF export.', hi: 'राजस्थान शिक्षा विभाग 2202, वेतन, DA, HRA, CSG, MDM व ट्रांसपोर्ट वाउचर बजट आवंटन, बिल व्यय व शेष ग्रांट ट्रैकर (XLSX/PDF)।' },
+  },
+  'formats-hub': {
+    title: { en: 'All Official Formats & Printable Orders Hub', hi: 'समस्त आधिकारिक राजकीय फ़ॉर्मेट्स एवं आदेश' },
+    description: { en: 'All 19 automated Rajasthan Govt PDF proformas, office orders, fixation forms, and DOCX/XLSX templates in icon mode.', hi: 'राजस्थान सरकार के सभी 19 स्वचालित PDF प्रपत्र, कार्यालय आदेश व टेम्पलेट्स एक स्थान पर।' },
+  },
+  'calculators-hub': {
+    title: { en: 'All Rajasthan Education & Salary Calculators Hub', hi: 'समस्त वेतन, एरियर एवं विद्यालय कैलकुलेटर' },
+    description: { en: '7th & 8th CPC Salary, DA 60→63% Arrear, MDM PM POSHAN, Age/Retirement, Exam Grade & DDO Budget calculators.', hi: '7वां व 8वां वेतन आयोग, DA 60→63% एरियर, MDM, आयु/सेवानिवृत्ति, ग्रेड व डीडीओ बजट कैलकुलेटर।' },
+  },
+  'suggestions-hub': {
+    title: { en: 'Teacher Suggestions, Feedback & Tool Requests', hi: 'शिक्षक सुझाव, प्रतिक्रिया एवं नए टूल अनुरोध' },
+    description: { en: 'Share suggestions, request new Rajasthan Education formats or calculators, and connect with fellow school staff.', hi: 'नए प्रपत्र या टूल का सुझाव दें और राजस्थान शिक्षा समुदाय के साथ अपने विचार साझा करें।' },
+  },
+  ...(Object.fromEntries(
+    OFFICIAL_FORM_CATALOG.map((entry) => [
+      entry.id,
+      { title: entry.title, description: entry.description },
+    ])
+  ) as Record<Exclude<WorkspaceToolId, 'data-hub' | 'timetable' | 'increment' | 'fixation' | 'class-teacher-order' | 'school-verification' | 'lesson-plan' | 'fixation-form' | 'eighth-cpc' | 'exam-board-seating' | 'exam-local-seating' | 'exam-duty-roster' | 'shivira-holidays' | 'shivira-activities' | 'sd-ict' | 'sd-attendance' | 'sd-marks' | 'sd-admission' | 'invitation-maker' | 'application-maker' | 'incharge-lado' | 'incharge-ftb' | 'incharge-udise' | 'work-incharge' | 'blogs-hub' | 'videos-hub' | 'employee-suite' | 'da-orders-ifms' | 'service-forms-kit' | 'mdm-shaladarpan-hub' | 'ddo-budget-tracker' | 'formats-hub' | 'calculators-hub' | 'suggestions-hub'>, { title: BilingualText; description: BilingualText }>),
 };
 
 function mapSuiteToolToPillar(toolId: string): { pillar: PillarSlug; subClusterId: string } {

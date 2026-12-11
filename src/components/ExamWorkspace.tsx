@@ -4,6 +4,7 @@ import {
   ClipboardCheck,
   Database,
   FileDown,
+  FileSpreadsheet,
   Grid2x2,
   LayoutGrid,
   Printer,
@@ -12,6 +13,11 @@ import {
 import { useSchoolData } from '../context/SchoolDataContext';
 import type { Language } from '../types/portal';
 import { exportCsvFile, exportTablePdf, printBilingualPdfSheet } from '../utils/pdfExport';
+import {
+  exportBoardSeatingXlsx,
+  exportExamDutyRosterXlsx,
+  exportLocalSeatingXlsx,
+} from '../utils/xlsxExport';
 
 interface ExamWorkspaceProps {
   lang: Language;
@@ -30,6 +36,7 @@ export function ExamWorkspace({
 }: ExamWorkspaceProps) {
   const { schoolProfile, employees, students } = useSchoolData();
   const [activeTab, setActiveTab] = useState<ExamTab>(initialTab);
+  const [exportingXlsx, setExportingXlsx] = useState(false);
 
   // Common Exam Header
   const [examTitle, setExamTitle] = useState('RBSE / Annual Examination 2026-27');
@@ -282,6 +289,45 @@ export function ExamWorkspace({
     else exportTablePdf({ ...payload, fileName: 'exam-duty-roster.pdf' });
   };
 
+  const exportCurrentXlsx = async () => {
+    setExportingXlsx(true);
+    try {
+      if (activeTab === 'board-seating') {
+        await exportBoardSeatingXlsx({
+          lang,
+          examTitle,
+          schoolName,
+          centerCode,
+          boardCols,
+          rooms: boardRooms,
+        });
+        return;
+      }
+      if (activeTab === 'local-seating') {
+        await exportLocalSeatingXlsx({
+          lang,
+          examTitle,
+          schoolName,
+          classA,
+          classB,
+          rooms: localSeatingRooms,
+        });
+        return;
+      }
+      await exportExamDutyRosterXlsx({
+        lang,
+        examTitle,
+        schoolName,
+        centerCode,
+        examShift,
+        dutyRooms,
+        dutySchedule,
+      });
+    } finally {
+      setExportingXlsx(false);
+    }
+  };
+
   return (
     <div className="mx-auto w-full max-w-[1440px] space-y-5 px-4 py-6 sm:px-7 lg:px-10">
       {/* Banner */}
@@ -325,6 +371,20 @@ export function ExamWorkspace({
             >
               <FileDown className="h-4 w-4" />
               <span>PDF</span>
+            </button>
+            <button
+              type="button"
+              disabled={exportingXlsx}
+              onClick={() => void exportCurrentXlsx()}
+              title={
+                lang === 'en'
+                  ? 'Download spreadsheet workbook (.xlsx)'
+                  : 'एक्सेल स्प्रेडशीट (.xlsx) डाउनलोड करें'
+              }
+              className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-300/45 bg-emerald-500/25 px-3 py-2 text-xs font-bold text-white hover:bg-emerald-500/35 disabled:opacity-50"
+            >
+              <FileSpreadsheet className="h-4 w-4" />
+              <span>{exportingXlsx ? '...' : 'XLSX'}</span>
             </button>
             <button
               type="button"
@@ -650,19 +710,30 @@ export function ExamWorkspace({
                 ? `${employees.length} Local DB staff auto-rotated across shifts`
                 : 'Using placeholder staff (Import Employees in Data Hub to use real names)'}
             </span>
-            <button
-              type="button"
-              onClick={() =>
-                exportCsvFile(
-                  ['Date', ...Array.from({ length: dutyRooms }, (_, i) => `Room ${i + 1}`), 'Reliever'],
-                  dutySchedule.map((d) => [d.date, ...d.rooms, d.reliever]),
-                  'exam-duty-roster.csv'
-                )
-              }
-              className="rounded-lg border border-slate-200 px-2.5 py-1 font-semibold hover:bg-slate-50 dark:border-slate-700"
-            >
-              CSV
-            </button>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                disabled={exportingXlsx}
+                onClick={() => void exportCurrentXlsx()}
+                className="inline-flex items-center gap-1.5 rounded-lg bg-[#065F46] px-3 py-1.5 text-xs font-bold text-white transition hover:bg-[#064E3B] disabled:opacity-50"
+              >
+                <FileSpreadsheet className="h-3.5 w-3.5 text-[#f6c445]" />
+                <span>{lang === 'en' ? 'Export XLSX' : 'XLSX डाउनलोड'}</span>
+              </button>
+              <button
+                type="button"
+                onClick={() =>
+                  exportCsvFile(
+                    ['Date', ...Array.from({ length: dutyRooms }, (_, i) => `Room ${i + 1}`), 'Reliever'],
+                    dutySchedule.map((d) => [d.date, ...d.rooms, d.reliever]),
+                    'exam-duty-roster.csv'
+                  )
+                }
+                className="rounded-lg border border-slate-200 px-2.5 py-1.5 font-semibold hover:bg-slate-50 dark:border-slate-700"
+              >
+                CSV
+              </button>
+            </div>
           </div>
 
           <div className="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800">

@@ -33,6 +33,7 @@ import {
 } from '../utils/pdfExport';
 import { QuickExamSeatingBuilder } from './QuickExamSeatingBuilder';
 import { exportTimetableDocx } from '../utils/timetableDocxExport';
+import { exportTimetableXlsx } from '../utils/xlsxExport';
 import {
   ALL_CLASS_META,
   createInitialClassTeachers,
@@ -134,6 +135,7 @@ export function TimetableMaker({ lang, onBack, onNavigatePath }: TimetableMakerP
   const [mappingClassFilter, setMappingClassFilter] = useState<string>('XII');
   const [showShortCodes, setShowShortCodes] = useState<boolean>(true);
   const [exportingDocx, setExportingDocx] = useState<boolean>(false);
+  const [exportingXlsx, setExportingXlsx] = useState<boolean>(false);
 
   // Add Teacher Form State (with optional Class Teacher & quick Class assignment + feedback!)
   const [newTeacherName, setNewTeacherName] = useState('');
@@ -891,6 +893,29 @@ export function TimetableMaker({ lang, onBack, onNavigatePath }: TimetableMakerP
     );
   };
 
+  const handleExportXlsx = async (mode: 'school' | 'class' | 'teacher' | 'all') => {
+    setExportingXlsx(true);
+    try {
+      await exportTimetableXlsx({
+        schoolName,
+        peeoName,
+        session,
+        udiseCode,
+        blockDistrict,
+        mode,
+        selectedClass: effectiveSelectedClass,
+        showShortCodes,
+        lang,
+        teachers,
+        classTeachers,
+        result,
+        rules,
+      });
+    } finally {
+      setExportingXlsx(false);
+    }
+  };
+
   const filteredMappings = useMemo(
     () => mappings.filter((m) => m.classId === effectiveMappingClass),
     [mappings, effectiveMappingClass]
@@ -937,7 +962,7 @@ export function TimetableMaker({ lang, onBack, onNavigatePath }: TimetableMakerP
                 : 'Rajasthan School 8-Period Timetable Maker'}
             </h1>
             <span className="rounded-md border border-white/20 bg-white/10 px-2 py-0.5 font-mono-tabular text-[11px] font-semibold text-white">
-              PDF + DOCX + PRINT
+              PDF + XLSX + DOCX + PRINT
             </span>
           </div>
           <p className="mt-1 text-xs text-[var(--banner-subtitle)] sm:text-sm">
@@ -969,17 +994,45 @@ export function TimetableMaker({ lang, onBack, onNavigatePath }: TimetableMakerP
           <button
             type="button"
             onClick={handleExportCsv}
-            title="Export CSV"
+            title={isHi ? 'CSV डाउनलोड करें' : 'Export CSV'}
             aria-label="Export CSV"
-            className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-white/15 bg-white/10 text-white hover:bg-white/20"
+            className="inline-flex h-9 items-center justify-center rounded-xl border border-white/15 bg-white/10 px-2.5 text-[11px] font-bold text-white hover:bg-white/20"
+          >
+            CSV
+          </button>
+          <button
+            type="button"
+            disabled={exportingXlsx}
+            onClick={() => void handleExportXlsx(viewMode)}
+            title={
+              isHi
+                ? 'वर्तमान समय-सारणी मैट्रिक्स Excel (.xlsx) में डाउनलोड करें'
+                : 'Download current timetable matrix as Excel (.xlsx)'
+            }
+            className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-emerald-300/45 bg-emerald-500/25 px-3 text-xs font-bold text-white transition-colors hover:bg-emerald-500/35 disabled:opacity-50"
           >
             <FileSpreadsheet className="h-4 w-4" />
+            <span>{exportingXlsx ? '...' : 'XLSX'}</span>
+          </button>
+          <button
+            type="button"
+            disabled={exportingXlsx}
+            onClick={() => void handleExportXlsx('all')}
+            title={
+              isHi
+                ? 'संपूर्ण Excel वर्कबुक (मास्टर + शिक्षक + कक्षा + खाली शिक्षक .xlsx)'
+                : 'Download Complete Multi-Sheet Excel Workbook (Master + Teacher + Class + Free Staff .xlsx)'
+            }
+            className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-emerald-200/30 bg-emerald-400/15 px-3 text-xs font-bold text-white transition-colors hover:bg-emerald-400/25 disabled:opacity-50"
+          >
+            <Layers className="h-3.5 w-3.5" />
+            <span>{isHi ? 'ऑल XLSX' : 'All XLSX'}</span>
           </button>
           <button
             type="button"
             onClick={handlePrintSheet}
             title={isHi ? 'सीधा प्रिंट करें (A4)' : 'Direct Print (A4)'}
-            className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-emerald-300/45 bg-emerald-500/25 px-3 text-xs font-bold text-white hover:bg-emerald-500/35"
+            className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-white/20 bg-white/12 px-3 text-xs font-bold text-white hover:bg-white/20"
           >
             <Printer className="h-4 w-4" />
             <span>{isHi ? 'प्रिंट' : 'Print'}</span>

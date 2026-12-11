@@ -30,8 +30,10 @@ import {
   getSuiteToolHref,
   getTopicalMapHref,
   getWorkspaceHref,
+  WORKSPACE_PARENT_SUBDOMAIN,
   type AppRoute,
 } from '../utils/routes';
+import { OFFICIAL_FORM_CATALOG, type OfficialFormCatalogEntry } from '../utils/officialFormPrint';
 
 export interface PageFaqItem {
   question: BilingualText;
@@ -2825,7 +2827,359 @@ const WORKSPACE_SPECS: Record<WorkspaceToolId, TopicSpec> = {
       { label: { en: 'Local School Data Hub', hi: 'लोकल डेटाबेस हब' }, href: getWorkspaceHref('data-hub'), tag: { en: 'Data', hi: 'डेटा' } },
     ],
   },
+  'ddo-budget-tracker': {
+    title: {
+      en: 'DDO Budget Allotment & Expenditure Tracker',
+      hi: 'डीडीओ बजट आवंटन एवं व्यय ट्रैकर (राजस्थान)',
+    },
+    seoDesc: {
+      en: 'Track Rajasthan 2202 Education, Salary, DA, HRA, Composite School Grant, MDM & Transport Voucher budget heads, bill vouchers and remaining grants with XLSX & PDF.',
+      hi: 'राजस्थान 2202 शिक्षा, वेतन, DA, HRA, कम्पोजिट स्कूल ग्रांट, MDM व ट्रांसपोर्ट वाउचर बजट आवंटन, बिल व्यय व शेष ग्रांट ट्रैक करें और XLSX/PDF डाउनलोड करें।',
+    },
+    schemaType: 'WebApplication',
+    departmentRef: {
+      en: 'Rajasthan Finance Dept & Directorate of Secondary/Elementary Education — DDO Budget Control Register (2202 / SNA-SPARSH)',
+      hi: 'राजस्थान वित्त विभाग एवं शिक्षा निदेशालय बीकानेर — डीडीओ बजट नियंत्रण पंजिका (2202 / SNA-SPARSH)',
+    },
+    overviewEn: [
+      'Drawing & Disbursing Officers (DDOs), School Principals, and PEEOs in Rajasthan manage multiple parallel grants throughout the financial year—including Major Head 2202 (Salary, DA, HRA, Medical, Office Expenses, Maintenance) on IFMS 3.0 as well as Samagra Shiksha Composite School Grant (CSG), PM POSHAN (MDM), Transport Voucher, and Scholarship allotments via SNA-SPARSH.',
+      'The ShalaSahayak DDO Budget Allotment & Expenditure Tracker replaces error-prone manual cashbooks with a live head-wise Budget Control Register. Monitor Original & Revised Allotments, log bill/TV vouchers, spot low-balance (<15%) or overspent heads instantly, and export a 2-sheet Excel (.xlsx) workbook or official Landscape Control Register PDF for treasury reconciliation and audit.',
+    ],
+    overviewHi: [
+      'राजस्थान के आहरण एवं वितरण अधिकारी (DDO), प्रधानाचार्य एवं पीईईओ पूरे वित्तीय वर्ष में अनेक बजट मदों—जैसे IFMS 3.0 पर मुख्य शीर्ष 2202 (वेतन, DA, HRA, चिकित्सा, कार्यालय व्यय, रखरखाव) तथा SNA-SPARSH पर समग्र शिक्षा कम्पोजिट स्कूल ग्रांट (CSG), पीएम पोषण (MDM), ट्रांसपोर्ट वाउचर व छात्रवृत्ति—का संचालन करते हैं।',
+      'शाला सहायक डीडीओ बजट आवंटन एवं व्यय ट्रैकर आपको मद-वार डिजिटल बजट नियंत्रण पंजिका उपलब्ध कराता है। मूल व संशोधित आवंटन अपडेट करें, बिल/टीवी वाउचर दर्ज करें, कम शेष (<15%) या अधिक व्यय की चेतावनी तुरंत देखें तथा कोषागार मिलान व ऑडिट हेतु 2-शीट Excel (.xlsx) व लैंडस्केप PDF डाउनलोड करें।',
+    ],
+    prereqEn: [
+      'Latest IFMS 3.0 / Treasury Budget Allotment sanction order (Major Head 2202 Object Heads 01, 03, 04, 05, 06, 11, 13, 27) and SNA-SPARSH limit limits.',
+      'DDO Code, Treasury Name, School/Office Name, and monthly passed bill voucher / TV numbers.',
+    ],
+    prereqHi: [
+      'नवीनतम IFMS 3.0 / कोषागार बजट आवंटन आदेश (मुख्य शीर्ष 2202 ऑब्जेक्ट हेड 01, 03, 04, 05, 06, 11, 13, 27) एवं SNA-SPARSH लिमिट।',
+      'डीडीओ कोड, कोषागार का नाम, विद्यालय/कार्यालय विवरण तथा पारित बिल वाउचर / टीवी क्रमांक।',
+    ],
+    steps: [
+      {
+        heading: { en: 'Step 1: Select Financial Year & Verify DDO Header', hi: 'चरण 1: वित्तीय वर्ष चुनें व डीडीओ विवरण सत्यापित करें' },
+        body: {
+          en: 'Choose the active Rajasthan Financial Year (e.g., 2026-27) and enter your School/PEEO Name, DDO Code, and Treasury Name.',
+          hi: 'सक्रिय राजस्थान वित्तीय वर्ष (जैसे 2026-27) चुनें तथा विद्यालय/पीईईओ का नाम, डीडीओ कोड व कोषागार का नाम दर्ज करें।',
+        },
+      },
+      {
+        heading: { en: 'Step 2: Update Original & Revised Budget Allotments', hi: 'चरण 2: मूल व संशोधित बजट आवंटन अपडेट करें' },
+        body: {
+          en: 'Edit any pre-loaded 2202 / SNA budget head inline or add a custom budget head for special state/district grants.',
+          hi: 'पहले से जुड़े 12 राजस्थान 2202/SNA बजट मदों में मूल या संशोधित आवंटन राशि दर्ज करें या नया कस्टम मद जोड़ें।',
+        },
+      },
+      {
+        heading: { en: 'Step 3: Log Bill Vouchers & Monitor Utilization %', hi: 'चरण 3: बिल वाउचर दर्ज करें व उपयोग प्रतिशत जांचें' },
+        body: {
+          en: 'Record each IFMS 3.0, SNA-SPARSH, or PD bill with Bill/TV No., Date, Payee, and Amount to update remaining balances and low-balance warnings in real time.',
+          hi: 'प्रत्येक IFMS 3.0, SNA-SPARSH या PD बिल को बिल/टीवी क्रमांक, दिनांक, भुगतान प्राप्तकर्ता व राशि सहित दर्ज करें—शेष बजट स्वतः अपडेट होगा।',
+        },
+      },
+      {
+        heading: { en: 'Step 4: Export Multi-Sheet XLSX, Landscape Register or JSON Backup', hi: 'चरण 4: Excel (.xlsx), लैंडस्केप पंजिका या JSON बैकअप डाउनलोड करें' },
+        body: {
+          en: 'Download a ready-to-submit 2-sheet Excel workbook (Head Summary + Bill Ledger), print the official A4 Landscape Control Register, or save a JSON backup locally.',
+          hi: '2-शीट Excel (.xlsx) वर्कबुक (बजट सारांश + बिल लेजर), आधिकारिक A4 लैंडस्केप नियंत्रण पंजिका प्रिंट या JSON बैकअप एक क्लिक में सहेजें।',
+        },
+      },
+    ],
+    rulesEn: [
+      'Under Rajasthan GF&AR rules, every DDO must reconcile head-wise expenditure against Treasury / IFMS 3.0 monthly accounts before 15th of the following month.',
+      'All budget figures and vouchers are saved locally in your browser (localStorage)—no sensitive financial data leaves your computer.',
+    ],
+    rulesHi: [
+      'राजस्थान GF&AR नियमों के अनुसार प्रत्येक डीडीओ को प्रतिमाह कोषागार / IFMS 3.0 लेखा से मद-वार व्यय का मिलान करना अनिवार्य है।',
+      'समस्त बजट आंकड़े व वाउचर आपके ब्राउज़र में लोकल सुरक्षित रहते हैं—कोई भी वित्तीय डेटा सर्वर पर नहीं भेजा जाता।',
+    ],
+    faqs: [
+      {
+        question: { en: 'Which Rajasthan Education budget heads are pre-loaded in this tracker?', hi: 'इस ट्रैकर में राजस्थान शिक्षा विभाग के कौन-कौन से बजट मद पहले से जुड़े हैं?' },
+        answer: {
+          en: 'It includes 12 standard heads: 2202-02-109-01-01 Object Heads 01 (Pay), 03 (DA), 04 (HRA), 05 (Medical), 06 (Office Expenses), 11 (Travel/TA), 13 (Water/Electricity/Telephone), 27 (Building Maintenance), plus Samagra Shiksha CSG, PM POSHAN (MDM), Transport Voucher, and Scholarship Grant (2202-80-107).',
+          hi: 'इसमें 12 प्रमुख मद शामिल हैं: 2202-02-109-01-01 ऑब्जेक्ट हेड 01 (वेतन), 03 (DA), 04 (HRA), 05 (चिकित्सा), 06 (कार्यालय व्यय), 11 (यात्रा भत्ता), 13 (जल/विद्युत/दूरभाष), 27 (भवन रखरखाव) तथा समग्र शिक्षा CSG, पीएम पोषण (MDM), ट्रांसपोर्ट वाउचर व छात्रवृत्ति।',
+        },
+      },
+      {
+        question: { en: 'Can I export both the Budget Summary and Bill Ledger to Excel (.xlsx)?', hi: 'क्या मैं बजट सारांश और बिल लेजर दोनों को Excel (.xlsx) में डाउनलोड कर सकता हूँ?' },
+        answer: {
+          en: 'Yes. Clicking Export XLSX downloads a multi-sheet SheetJS Excel workbook with Sheet 1 containing the Head-wise Allotment & Balance Summary and Sheet 2 containing the complete Bill/Voucher Ledger.',
+          hi: 'हाँ। Export XLSX पर क्लिक करते ही 2-शीट Excel (.xlsx) फ़ाइल डाउनलोड होती है—शीट 1 में मद-वार आवंटन/शेष सारांश और शीट 2 में संपूर्ण बिल वाउचर लेजर होता है।',
+        },
+      },
+    ],
+    related: [
+      { label: { en: 'GA-141 Continuous Service Certificate', hi: 'GA-141 निरंतर एवं अर्हकारी सेवा प्रमाण-पत्र' }, href: getWorkspaceHref('form-ga-141'), tag: { en: 'DDO Form', hi: 'डीडीओ फॉर्म' } },
+      { label: { en: 'New Joinee First Salary Bill Checklist', hi: 'प्रथम वेतन बिल 24-बिंदु चेकलिस्ट' }, href: getWorkspaceHref('form-first-bill-checklist'), tag: { en: 'Checklist', hi: 'चेकलिस्ट' } },
+      { label: { en: 'SR-5, SR-6 & SR-7 Store Condemnation Pack', hi: 'SR-5, SR-6 व SR-7 नाकारा सामान पंजिका' }, href: getWorkspaceHref('form-sr-5-6-7'), tag: { en: 'GF&AR', hi: 'GF&AR' } },
+      { label: { en: 'IFMS 3.0 DA Orders & Salary Slip Hub', hi: 'IFMS 3.0 DA आदेश व वेतन पर्ची हब' }, href: getWorkspaceHref('da-orders-ifms'), tag: { en: 'IFMS', hi: 'IFMS' } },
+    ],
+  },
+  'formats-hub': {
+    title: {
+      en: 'Official Rajasthan Govt Formats & Printable Orders',
+      hi: 'समस्त राजकीय प्रपत्र, फ़ॉर्मेट्स एवं आदेश',
+    },
+    seoDesc: {
+      en: 'Browse all 19 automated Rajasthan Government PDF formats, PL/MACP/HRA/Increment office orders, GA-141, GA-90, SR-5/6/7 and Transport Voucher forms.',
+      hi: 'राजस्थान सरकार के सभी 19 स्वचालित PDF प्रपत्र, PL/MACP/HRA/वेतन वृद्धि आदेश, GA-141, GA-90, SR-5/6/7 व ट्रांसपोर्ट वाउचर फॉर्म।',
+    },
+    schemaType: 'CollectionPage',
+    departmentRef: {
+      en: 'Rajasthan Education & Finance Department Official Forms Directory',
+      hi: 'राजस्थान शिक्षा एवं वित्त विभाग आधिकारिक प्रपत्र निर्देशिका',
+    },
+    overviewEn: [
+      'Access every automated Rajasthan Government school office format and statutory proforma in one icon-first hub—covering PL Retirement/Surrender, ACP/MACP Fixation, Hindi Increment, HRA Sanction, CCL, GA-141, GA-90, SR-5/6/7, and Transport Voucher packs.',
+    ],
+    overviewHi: [
+      'राजस्थान राजकीय विद्यालयों के सभी आधिकारिक प्रपत्र व कार्यालय आदेश एक स्थान पर आइकॉन मोड में उपलब्ध हैं—PL सेवानिवृत्ति/समर्पण, ACP/MACP, हिंदी वेतन वृद्धि, HRA, CCL, GA-141, GA-90, SR-5/6/7 व ट्रांसपोर्ट वाउचर सहित।',
+    ],
+    prereqEn: ['Optionally load staff & student records once in School Settings for 1-click auto-fill.'],
+    prereqHi: ['1-क्लिक ऑटो-फ़िल के लिए विद्यालय सेटिंग में स्टाफ व विद्यार्थी डेटा एक बार जोड़ें।'],
+    steps: [
+      {
+        heading: { en: 'Search or pick any official format icon', hi: 'कोई भी आधिकारिक प्रपत्र आइकॉन चुनें या खोजें' },
+        body: { en: 'Filter by category or type form names like GA-90, CCL, MACP, or SR-5 to jump directly.', hi: 'श्रेणी चुनें या GA-90, CCL, MACP, SR-5 टाइप कर सीधे प्रपत्र खोलें।' },
+      },
+      {
+        heading: { en: 'Print exact A4 PDF or export Excel (.xlsx)', hi: 'सटीक A4 PDF प्रिंट या Excel (.xlsx) डाउनलोड करें' },
+        body: { en: 'Every format generates clean bilingual A4 printouts ready for signature and seal.', hi: 'प्रत्येक प्रपत्र हस्ताक्षर व मोहर हेतु स्वच्छ A4 PDF में तैयार होता है।' },
+      },
+    ],
+    rulesEn: ['All formats follow Rajasthan RSR, RPS-2017, GF&AR, and Samagra Shiksha guidelines.'],
+    rulesHi: ['सभी प्रपत्र राजस्थान RSR, RPS-2017, GF&AR व समग्र शिक्षा निर्देशों के अनुरूप हैं।'],
+    faqs: [
+      {
+        question: { en: 'Are all Rajasthan Government PDF formats free to fill and print?', hi: 'क्या सभी राजकीय प्रपत्र भरना व PDF प्रिंट करना निःशुल्क है?' },
+        answer: { en: 'Yes, every official form tool works 100% free inside your browser without login.', hi: 'हाँ, सभी आधिकारिक फॉर्म टूल्स बिना लॉगिन आपके ब्राउज़र में 100% निःशुल्क चलते हैं।' },
+      },
+    ],
+    related: [
+      { label: { en: 'DDO Budget Tracker', hi: 'डीडीओ बजट ट्रैकर' }, href: getWorkspaceHref('ddo-budget-tracker'), tag: { en: 'DDO', hi: 'डीडीओ' } },
+      { label: { en: 'All Calculators', hi: 'सभी कैलकुलेटर' }, href: getWorkspaceHref('calculators-hub'), tag: { en: 'Calc', hi: 'गणना' } },
+    ],
+  },
+  'calculators-hub': {
+    title: {
+      en: 'Rajasthan Salary, Arrear, MDM & School Calculators',
+      hi: 'राजस्थान वेतन, एरियर, MDM एवं विद्यालय कैलकुलेटर',
+    },
+    seoDesc: {
+      en: 'All Rajasthan Education calculators in one icon hub: 7th & 8th CPC Salary, DA 60→63% Arrear, Fixation, MDM PM POSHAN, Age/Retirement, Exam Grade & DDO Budget.',
+      hi: 'राजस्थान शिक्षा विभाग के सभी कैलकुलेटर एक स्थान पर: 7वां व 8वां वेतन, DA 60→63% एरियर, स्थिरीकरण, MDM, आयु/सेवानिवृत्ति व डीडीओ बजट।',
+    },
+    schemaType: 'CollectionPage',
+    departmentRef: {
+      en: 'Rajasthan 7th/8th CPC, RSR & PM POSHAN Calculators Directory',
+      hi: 'राजस्थान 7th/8th CPC, RSR एवं पीएम पोषण कैलकुलेटर हब',
+    },
+    overviewEn: [
+      'Fast, accurate Rajasthan teacher and DDO calculators running 100% locally in your browser—from DA 60%→63% arrear sheets and 8th Pay Commission projections to MDM cooking cost, RSR retirement date, and RBSE grades.',
+    ],
+    overviewHi: [
+      'राजस्थान के शिक्षकों व डीडीओ हेतु सटीक और तेज़ कैलकुलेटर—DA 60%→63% एरियर, 8वां वेतन आयोग, MDM पोषाहार राशि, 60 वर्ष सेवानिवृत्ति तिथि व परीक्षा ग्रेड।',
+    ],
+    prereqEn: ['Keep your Basic Pay / Pay Matrix Level or student count ready for instant results.'],
+    prereqHi: ['त्वरित गणना के लिए अपना मूल वेतन / पे-मैट्रिक्स लेवल या छात्र संख्या तैयार रखें।'],
+    steps: [
+      {
+        heading: { en: 'Select a calculator icon or search by keyword', hi: 'कैलकुलेटर आइकॉन चुनें या खोजें' },
+        body: { en: 'Pin your frequently used calculators for 1-click access from the home dashboard.', hi: 'बार-बार उपयोग होने वाले कैलकुलेटर को पिन कर तुरंत खोलें।' },
+      },
+    ],
+    rulesEn: ['Calculations align with current Rajasthan Finance Department DA/HRA slabs and PM POSHAN rates.'],
+    rulesHi: ['सभी गणनाएँ राजस्थान वित्त विभाग की नवीनतम DA/HRA दरों व PM POSHAN मानकों पर आधारित हैं।'],
+    faqs: [
+      {
+        question: { en: 'Can I pin my favourite calculators to the top bar?', hi: 'क्या मैं अपने पसंदीदा कैलकुलेटर को पिन कर सकता हूँ?' },
+        answer: { en: 'Yes, tap the pin icon on any calculator tile to save it in your personal Pinned Tools strip.', hi: 'हाँ, किसी भी टूल पर पिन आइकॉन दबाकर उसे अपने पसंदीदा टूल्स में जोड़ सकते हैं।' },
+      },
+    ],
+    related: [
+      { label: { en: 'Official Formats Hub', hi: 'आधिकारिक फ़ॉर्मेट्स हब' }, href: getWorkspaceHref('formats-hub'), tag: { en: 'Forms', hi: 'प्रपत्र' } },
+      { label: { en: '8th Pay Calculator', hi: '8वां वेतन कैलकुलेटर' }, href: getWorkspaceHref('eighth-cpc'), tag: { en: '8th CPC', hi: '8वां वेतन' } },
+    ],
+  },
+  'suggestions-hub': {
+    title: {
+      en: 'Suggestions, Feedback & New Tool Requests',
+      hi: 'सुझाव, प्रतिक्रिया एवं नए टूल अनुरोध',
+    },
+    seoDesc: {
+      en: 'Submit suggestions, report rule updates, or request new Rajasthan school forms and calculators on ShalaSahayak.',
+      hi: 'शाला सहायक पर नए राजकीय प्रपत्र, कैलकुलेटर या नियम अपडेट के लिए अपना सुझाव व प्रतिक्रिया दर्ज करें।',
+    },
+    schemaType: 'WebPage',
+    departmentRef: {
+      en: 'ShalaSahayak Community Suggestions Desk',
+      hi: 'शाला सहायक शिक्षक समुदाय सुझाव डेस्क',
+    },
+    overviewEn: [
+      'Share quick suggestions for new Rajasthan Education formats, DA/Pay updates, or workflow improvements directly with the ShalaSahayak team and community.',
+    ],
+    overviewHi: [
+      'नए राजस्थान शिक्षा प्रपत्र, DA/वेतन अपडेट या किसी भी टूल में सुधार हेतु सीधे अपना संक्षिप्त सुझाव दर्ज करें।',
+    ],
+    prereqEn: ['No account or login required—simply enter your name and suggestion.'],
+    prereqHi: ['किसी लॉगिन की आवश्यकता नहीं—केवल अपना नाम व सुझाव लिखें।'],
+    steps: [
+      {
+        heading: { en: 'Write your suggestion below', hi: 'नीचे अपना सुझाव लिखें' },
+        body: { en: 'Mention the form name, circular date, or improvement needed so we can prioritize it.', hi: 'प्रपत्र का नाम, आदेश दिनांक या आवश्यक सुधार स्पष्ट लिखें।' },
+      },
+    ],
+    rulesEn: ['Do not post personal passwords, OTPs, or private mobile numbers in public suggestions.'],
+    rulesHi: ['सार्वजनिक सुझाव में पासवर्ड, OTP या निजी मोबाइल नंबर न लिखें।'],
+    faqs: [
+      {
+        question: { en: 'How can I request a new Rajasthan Govt PDF form tool?', hi: 'मैं नया राजकीय PDF फॉर्म टूल कैसे जुड़वा सकता हूँ?' },
+        answer: { en: 'Write the exact form number (e.g., GA-55, SR-8, RSR order) in the suggestion box and submit.', hi: 'सुझाव बॉक्स में प्रपत्र संख्या या आदेश का नाम लिखकर सबमिट करें।' },
+      },
+    ],
+    related: [
+      { label: { en: 'All Formats', hi: 'सभी फ़ॉर्मेट्स' }, href: getWorkspaceHref('formats-hub'), tag: { en: 'Forms', hi: 'प्रपत्र' } },
+      { label: { en: 'All Calculators', hi: 'सभी कैलकुलेटर' }, href: getWorkspaceHref('calculators-hub'), tag: { en: 'Calc', hi: 'गणना' } },
+    ],
+  },
+  ...(Object.fromEntries(
+    OFFICIAL_FORM_CATALOG.map((entry) => [entry.id, buildOfficialFormTopicSpec(entry)])
+  ) as Record<
+    Exclude<
+      WorkspaceToolId,
+      | 'data-hub'
+      | 'timetable'
+      | 'increment'
+      | 'fixation'
+      | 'class-teacher-order'
+      | 'school-verification'
+      | 'lesson-plan'
+      | 'fixation-form'
+      | 'eighth-cpc'
+      | 'exam-board-seating'
+      | 'exam-local-seating'
+      | 'exam-duty-roster'
+      | 'shivira-holidays'
+      | 'shivira-activities'
+      | 'sd-ict'
+      | 'sd-attendance'
+      | 'sd-marks'
+      | 'sd-admission'
+      | 'invitation-maker'
+      | 'application-maker'
+      | 'incharge-lado'
+      | 'incharge-ftb'
+      | 'incharge-udise'
+      | 'work-incharge'
+      | 'blogs-hub'
+      | 'videos-hub'
+      | 'employee-suite'
+      | 'da-orders-ifms'
+      | 'service-forms-kit'
+      | 'mdm-shaladarpan-hub'
+      | 'ddo-budget-tracker'
+      | 'formats-hub'
+      | 'calculators-hub'
+      | 'suggestions-hub'
+    >,
+    TopicSpec
+  >),
 };
+
+function buildOfficialFormTopicSpec(entry: OfficialFormCatalogEntry): TopicSpec {
+  const peerForms = OFFICIAL_FORM_CATALOG.filter(
+    (other) => other.id !== entry.id && other.category === entry.category
+  ).slice(0, 3);
+  return {
+    title: {
+      en: entry.title.en.length > 52 ? entry.shortTitle.en : entry.title.en,
+      hi: entry.title.hi,
+    },
+    seoDesc: {
+      en: `${entry.description.en} Official ${entry.statutoryRef} format with auto-calculation & A4 PDF print.`,
+      hi: `${entry.description.hi} आधिकारिक ${entry.statutoryRef} प्रारूप—स्वचालित गणना व A4 PDF प्रिंट।`,
+    },
+    schemaType: 'WebApplication',
+    departmentRef: {
+      en: `Government of Rajasthan — ${entry.statutoryRef}`,
+      hi: `राजस्थान सरकार — ${entry.statutoryRef}`,
+    },
+    overviewEn: [
+      `${entry.title.en} automates the official Rajasthan Government departmental format (${entry.referencePdfLabel}) referenced under ${entry.statutoryRef}. Instead of manually filling scanned blank PDFs or wrestling with KrutiDev alignment errors, teachers, Principals, PEEOs, and DDO clerks can enter verified figures once and generate an exact print-ready A4 office order or statutory proforma.`,
+      `${entry.description.en} You can also pick staff or student details directly from ShalaSahayak Local Data Hub with one click, inspect the attached original Government reference PDF anytime, and export tabular schedules to Excel (.xlsx) where applicable.`,
+    ],
+    overviewHi: [
+      `${entry.title.hi} टूल राजस्थान सरकार के आधिकारिक विभागीय प्रपत्र (${entry.referencePdfLabel} — ${entry.statutoryRef}) को पूर्णतः स्वचालित करता है। अब स्कैन किए गए रिक्त PDF को हाथ से भरने या फ़ॉन्ट एलाइनमेंट की त्रुटियों से बचकर शिक्षक, प्रधानाचार्य, पीईईओ व डीडीओ लिपिक सीधे सटीक A4 कार्यालय आदेश या प्रपत्र तैयार कर सकते हैं।`,
+      `${entry.description.hi} इसमें शाला सहायक लोकल डेटाबेस हब से 1-क्लिक कार्मिक/विद्यार्थी चयन, मूल राजकीय संदर्भ PDF देखने तथा तालिकाबद्ध प्रपत्रों को Excel (.xlsx) में डाउनलोड करने की सुविधा शामिल है।`,
+    ],
+    prereqEn: [
+      'Employee Name, Post, Employee ID (RJ...), School/Office Name, and applicable Service Book / Pay Matrix details.',
+      `Reference check against ${entry.statutoryRef} and your office Dispatch / Order Register number.`,
+    ],
+    prereqHi: [
+      'कार्मिक का नाम, पद, एम्प्लॉई आईडी (RJ...), विद्यालय/कार्यालय का नाम तथा सेवा पुस्तिका / पे-मैट्रिक्स विवरण।',
+      `${entry.statutoryRef} एवं कार्यालय जावक/आदेश पंजिका क्रमांक की पुष्टि।`,
+    ],
+    steps: [
+      {
+        heading: { en: 'Step 1: Load Employee/School Details or Fill Form Fields', hi: 'चरण 1: डेटा हब से कार्मिक चुनें या प्रपत्र विवरण भरें' },
+        body: {
+          en: 'Select a saved staff member from the Local Data Hub picker bar (optional) and verify Office Name, Order No., Date, and employee particulars.',
+          hi: 'लोकल डेटाबेस हब पिकर बार से सहेजे गए कार्मिक का चयन करें (वैकल्पिक) तथा कार्यालय नाम, क्रमांक, दिनांक व कार्मिक विवरण सत्यापित करें।',
+        },
+      },
+      {
+        heading: { en: 'Step 2: Verify Auto-Calculated Figures & Statutory Clauses', hi: 'चरण 2: स्वचालित गणना एवं नियम खंड जांचें' },
+        body: {
+          en: 'Review all live totals, dates, pay matrix cells, or running balances calculated automatically per Rajasthan Government rules.',
+          hi: 'राजस्थान सरकार के नियमों के अनुसार स्वतः गणना किए गए योग, दिनांक, पे-मैट्रिक्स सेल या शेष विवरण की जांच करें।',
+        },
+      },
+      {
+        heading: { en: 'Step 3: Print Official A4 Format or Export Excel (.xlsx)', hi: 'चरण 3: आधिकारिक A4 PDF प्रिंट या Excel (.xlsx) डाउनलोड करें' },
+        body: {
+          en: 'Click Print / Save Official PDF to generate the exact official Hindi/English layout ready for signature & seal, or open the Original Govt PDF reference anytime.',
+          hi: 'हस्ताक्षर व मोहर हेतु आधिकारिक हिंदी/अंग्रेज़ी A4 प्रारूप के लिए Print / Save Official PDF दबाएँ, या मूल राजकीय PDF संदर्भ देखें।',
+        },
+      },
+    ],
+    rulesEn: [
+      `Prepared strictly in accordance with ${entry.statutoryRef} and official Rajasthan departmental proforma ${entry.referencePdfLabel}.`,
+      '100% browser-local processing: no employee or student data is uploaded to any external server.',
+    ],
+    rulesHi: [
+      `यह प्रपत्र ${entry.statutoryRef} एवं आधिकारिक विभागीय प्रारूप (${entry.referencePdfLabel}) के अनुरूप तैयार किया गया है।`,
+      '100% ब्राउज़र-लोकल प्रोसेसिंग: कोई भी कार्मिक या विद्यार्थी डेटा बाहरी सर्वर पर अपलोड नहीं होता।',
+    ],
+    faqs: [
+      {
+        question: { en: `Does this tool match the official Rajasthan ${entry.shortTitle.en} PDF format?`, hi: `क्या यह टूल राजस्थान सरकार के आधिकारिक ${entry.shortTitle.hi} PDF प्रारूप के अनुरूप है?` },
+        answer: {
+          en: `Yes. The generated print/PDF layout mirrors the official Rajasthan departmental proforma (${entry.referencePdfLabel}) with automatic calculations and clean Devanagari/English typography, and also links directly to the original reference PDF.`,
+          hi: `हाँ। जनरेट किया गया प्रिंट/PDF प्रारूप आधिकारिक राजकीय प्रपत्र (${entry.referencePdfLabel}) के अनुरूप है जिसमें स्वचालित गणना और स्पष्ट हिंदी/अंग्रेज़ी लेआउट मिलता है, साथ ही मूल संदर्भ PDF का सीधा लिंक भी उपलब्ध है।`,
+        },
+      },
+      {
+        question: { en: 'Can I auto-fill employee details from Local Data Hub?', hi: 'क्या मैं लोकल डेटा हब से कार्मिक विवरण स्वतः भर सकता हूँ?' },
+        answer: {
+          en: 'Yes. Any employee imported once into ShalaSahayak Local Data Hub can be inserted into this form with a single click, saving repeated typing.',
+          hi: 'हाँ। शाला सहायक लोकल डेटा हब में एक बार इम्पोर्ट किए गए कार्मिकों का विवरण इस फॉर्म में 1-क्लिक से स्वतः भरा जा सकता है।',
+        },
+      },
+    ],
+    related: [
+      { label: { en: 'DDO Budget Allotment & Expenditure Tracker', hi: 'डीडीओ बजट आवंटन एवं व्यय ट्रैकर' }, href: getWorkspaceHref('ddo-budget-tracker'), tag: { en: 'DDO', hi: 'डीडीओ' } },
+      ...peerForms.map((peer) => ({
+        label: peer.shortTitle,
+        href: getWorkspaceHref(peer.id),
+        tag: { en: 'Official Form', hi: 'आधिकारिक फॉर्म' },
+      })),
+    ],
+  };
+}
 
 const CALCULATOR_SPECS: Record<CalculatorId, TopicSpec> = {
   mdm: {
@@ -4500,30 +4854,7 @@ export function getRouteBreadcrumb(route: AppRoute, lang: Language): Array<{ nam
 
   if (route.kind === 'workspace') {
     const spec = WORKSPACE_SPECS[route.id];
-    const parentId =
-      route.id === 'data-hub'
-        ? 'useful'
-        : route.id === 'timetable' || route.id === 'increment' || route.id === 'class-teacher-order' || route.id === 'school-verification'
-          ? 'peeo'
-          : route.id === 'fixation' || route.id === 'lesson-plan' || route.id === 'fixation-form' || route.id === 'eighth-cpc' || route.id === 'employee-suite' || route.id === 'service-forms-kit'
-            ? 'teacher'
-            : route.id === 'da-orders-ifms'
-              ? 'office'
-              : route.id === 'mdm-shaladarpan-hub'
-                ? 'mdm'
-                : route.id.startsWith('exam-')
-                  ? 'exam'
-                  : route.id.startsWith('shivira-')
-                    ? 'shivira'
-                    : route.id.startsWith('sd-')
-                      ? 'tools'
-                      : route.id.startsWith('incharge-') || route.id === 'work-incharge'
-                        ? 'incharge'
-                        : route.id === 'blogs-hub'
-                          ? 'blogs'
-                          : route.id === 'videos-hub'
-                            ? 'videos'
-                            : 'useful';
+    const parentId = WORKSPACE_PARENT_SUBDOMAIN[route.id] ?? 'useful';
     const desk = getSubdomainById(parentId);
     return [
       home,

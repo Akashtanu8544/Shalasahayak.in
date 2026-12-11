@@ -7,6 +7,7 @@ import { PdfPreviewModal } from './components/PdfPreviewModal';
 import { ScrollProgressBar } from './components/ScrollProgressBar';
 import { SubdomainNav } from './components/SubdomainNav';
 import { SchoolDataProvider } from './context/SchoolDataContext';
+import { UserPrefsProvider, useUserPrefs } from './context/UserPrefsContext';
 import { CIRCULARS, GUIDES } from './data/circularsAndGuides';
 import { COMPARISON_PAGES } from './data/comparisons';
 import { getPageRichContent, getRouteBreadcrumb } from './data/pageSeoContent';
@@ -16,6 +17,7 @@ import {
   getPillarForRoute,
   PILLAR_TOPICS,
 } from './data/topicalMap';
+import type { UnifiedToolItem } from './data/toolDirectory';
 import type {
   CalculatorId,
   CircularItem,
@@ -40,12 +42,15 @@ import {
 } from './utils/routes';
 import { syncPageSeo } from './utils/seo';
 
-// Route-level code splitting for heavy interactive workspaces & pages (breaks up monolith bundle)
+// Route-level code splitting for heavy interactive workspaces & pages
 const AutomationScriptsWorkspace = lazy(() =>
   import('./components/AutomationScriptsWorkspace').then((m) => ({ default: m.AutomationScriptsWorkspace }))
 );
 const CalculatorPage = lazy(() =>
   import('./components/CalculatorPage').then((m) => ({ default: m.CalculatorPage }))
+);
+const CategoryHubWorkspace = lazy(() =>
+  import('./components/CategoryHubWorkspace').then((m) => ({ default: m.CategoryHubWorkspace }))
 );
 const ClusterMapPage = lazy(() =>
   import('./components/ClusterMapPage').then((m) => ({ default: m.ClusterMapPage }))
@@ -119,7 +124,22 @@ const UsefulToolsWorkspace = lazy(() =>
 const WorkInchargeMaker = lazy(() =>
   import('./components/WorkInchargeMaker').then((m) => ({ default: m.WorkInchargeMaker }))
 );
+const DdoBudgetTracker = lazy(() =>
+  import('./components/DdoBudgetTracker').then((m) => ({ default: m.DdoBudgetTracker }))
+);
+const FinancePayFormsWorkspace = lazy(() =>
+  import('./components/forms/FinancePayFormsWorkspace').then((m) => ({ default: m.FinancePayFormsWorkspace }))
+);
+const LeaveServiceFormsWorkspace = lazy(() =>
+  import('./components/forms/LeaveServiceFormsWorkspace').then((m) => ({ default: m.LeaveServiceFormsWorkspace }))
+);
+const StoreTransportFormsWorkspace = lazy(() =>
+  import('./components/forms/StoreTransportFormsWorkspace').then((m) => ({ default: m.StoreTransportFormsWorkspace }))
+);
 
+/**
+ * First appearance defaults strictly to Hindi ('hi'); users can toggle to English ('en') anytime.
+ */
 function readInitialLanguage(): Language {
   try {
     const saved = localStorage.getItem('shalasahayak_lang');
@@ -127,7 +147,7 @@ function readInitialLanguage(): Language {
   } catch {
     // Ignore storage access restrictions
   }
-  return 'en';
+  return 'hi';
 }
 
 function readInitialTheme(): ThemeMode {
@@ -169,22 +189,41 @@ function AppShell() {
   const [theme, setTheme] = useState<ThemeMode>(readInitialTheme);
   const [route, setRoute] = useState<AppRoute>(readInitialRoute);
   const [urlSearchQuery, setUrlSearchQuery] = useState<string>(readQueryParamQ);
+  const { recordToolUse } = useUserPrefs();
 
   const activeSubdomainId = getParentSubdomainId(route);
 
-  const navigateToRoute = useCallback((nextRoute: AppRoute) => {
-    const nextPath = getRoutePath(nextRoute);
-    setRoute(nextRoute);
-    setUrlSearchQuery('');
-    if (typeof window !== 'undefined' && (window.location.pathname !== nextPath || window.location.search)) {
-      try {
-        window.history.pushState({ route: nextRoute }, '', nextPath);
-      } catch {
-        // Ignore history restrictions in sandboxed environments
+  const navigateToRoute = useCallback(
+    (nextRoute: AppRoute) => {
+      // Automatically record tool usage for Recently Used & Most Used fallback strip
+      if (
+        nextRoute.kind === 'workspace' &&
+        nextRoute.id !== 'formats-hub' &&
+        nextRoute.id !== 'calculators-hub' &&
+        nextRoute.id !== 'suggestions-hub' &&
+        nextRoute.id !== 'employee-suite'
+      ) {
+        recordToolUse(`ws:${nextRoute.id}`);
+      } else if (nextRoute.kind === 'suite-tool') {
+        recordToolUse(`suite:${nextRoute.slug}`);
+      } else if (nextRoute.kind === 'calculator') {
+        recordToolUse(`calc:${nextRoute.id}`);
       }
-    }
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  }, []);
+
+      const nextPath = getRoutePath(nextRoute);
+      setRoute(nextRoute);
+      setUrlSearchQuery('');
+      if (typeof window !== 'undefined' && (window.location.pathname !== nextPath || window.location.search)) {
+        try {
+          window.history.pushState({ route: nextRoute }, '', nextPath);
+        } catch {
+          // Ignore history restrictions in sandboxed environments
+        }
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    },
+    [recordToolUse]
+  );
 
   const navigateToPath = useCallback(
     (href: string) => {
@@ -233,7 +272,7 @@ function AppShell() {
     }
   }, [theme]);
 
-  // Language & full per-page SEO + clean JSON-LD sync (no deprecated HowTo or invalid Product)
+  // Language & full per-page SEO + clean JSON-LD sync
   useEffect(() => {
     try {
       localStorage.setItem('shalasahayak_lang', lang);
@@ -345,6 +384,19 @@ function AppShell() {
     [navigateToRoute]
   );
 
+  const handleOpenUnifiedTool = useCallback(
+    (tool: UnifiedToolItem) => {
+      if (tool.kind === 'workspace') {
+        handleOpenWorkspace(tool.targetId as WorkspaceToolId);
+      } else if (tool.kind === 'suite') {
+        handleOpenSuiteTool(tool.targetId);
+      } else {
+        handleOpenCalculator(tool.targetId as CalculatorId);
+      }
+    },
+    [handleOpenCalculator, handleOpenSuiteTool, handleOpenWorkspace]
+  );
+
   const handleOpenCircular = useCallback(
     (item: CircularItem) => {
       navigateToRoute({ kind: 'circular', id: item.id });
@@ -387,6 +439,18 @@ function AppShell() {
 
   const renderWorkspace = (workspaceId: WorkspaceToolId) => {
     switch (workspaceId) {
+      case 'formats-hub':
+      case 'calculators-hub':
+      case 'suggestions-hub':
+        return (
+          <CategoryHubWorkspace
+            key={workspaceId}
+            hubKind={workspaceId}
+            lang={lang}
+            onBack={() => navigateToRoute({ kind: 'hub' })}
+            onOpenTool={handleOpenUnifiedTool}
+          />
+        );
       case 'data-hub':
         return <DataHubWorkspace lang={lang} onBack={handleBackFromWorkspace} />;
       case 'timetable':
@@ -551,6 +615,51 @@ function AppShell() {
             onNavigatePath={navigateToPath}
           />
         );
+      case 'ddo-budget-tracker':
+        return <DdoBudgetTracker lang={lang} onBack={handleBackFromWorkspace} />;
+      case 'form-pl-retirement':
+      case 'form-pl-surrender':
+      case 'form-surrender-arrear':
+      case 'form-acp-macp-fixation':
+      case 'form-hindi-increment':
+      case 'form-hra-sanction':
+      case 'form-first-bill-checklist':
+        return (
+          <FinancePayFormsWorkspace
+            key={workspaceId}
+            formId={workspaceId}
+            lang={lang}
+            onBack={handleBackFromWorkspace}
+          />
+        );
+      case 'form-children-declaration':
+      case 'form-medical-gazetted':
+      case 'form-divyang-conveyance':
+      case 'form-macp-option':
+      case 'form-ccl-account':
+      case 'form-ccl-application':
+      case 'form-leave-sanction':
+      case 'form-life-certificate':
+      case 'form-ga-141':
+      case 'form-ga-90-absentee':
+        return (
+          <LeaveServiceFormsWorkspace
+            key={workspaceId}
+            formId={workspaceId}
+            lang={lang}
+            onBack={handleBackFromWorkspace}
+          />
+        );
+      case 'form-sr-5-6-7':
+      case 'form-transport-voucher':
+        return (
+          <StoreTransportFormsWorkspace
+            key={workspaceId}
+            formId={workspaceId}
+            lang={lang}
+            onBack={handleBackFromWorkspace}
+          />
+        );
     }
   };
 
@@ -582,16 +691,16 @@ function AppShell() {
             {lang === 'hi' ? 'मुख्य केंद्र पर जाएँ' : 'Go to Main Hub'}
           </a>
           <a
-            href={getWorkspaceHref('employee-suite')}
+            href={getWorkspaceHref('formats-hub')}
             onClick={(e) => {
               if (isPlainLeftClick(e)) {
                 e.preventDefault();
-                handleOpenWorkspace('employee-suite');
+                handleOpenWorkspace('formats-hub');
               }
             }}
             className="inline-flex h-10 items-center rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-4 text-sm font-semibold text-[var(--text-primary)] transition-colors hover:border-[var(--accent-primary)] hover:text-[var(--accent-primary)]"
           >
-            {lang === 'hi' ? '67+ कर्मचारी टूल्स' : '67+ Employee Utility Suite'}
+            {lang === 'hi' ? 'फ़ॉर्मेट्स हब' : 'Formats Hub'}
           </a>
           <a
             href={getTopicalMapHref()}
@@ -740,6 +849,8 @@ function AppShell() {
       <Header
         lang={lang}
         theme={theme}
+        isHub={route.kind === 'hub'}
+        activeSubdomain={activeSubdomainId}
         initialSearchQuery={urlSearchQuery}
         onToggleLang={() => setLang((prev) => (prev === 'en' ? 'hi' : 'en'))}
         onToggleTheme={() => setTheme((prev) => (prev === 'light' ? 'dark' : 'light'))}
@@ -754,18 +865,19 @@ function AppShell() {
         }
       />
 
-      <SubdomainNav
-        activeSubdomain={activeSubdomainId}
-        lang={lang}
-        onSelectSubdomain={handleSelectSubdomain}
-      />
+      {route.kind !== 'hub' && (
+        <SubdomainNav
+          activeSubdomain={activeSubdomainId}
+          lang={lang}
+          onSelectSubdomain={handleSelectSubdomain}
+        />
+      )}
 
       <main id="main-content" className="flex-1">
         <Suspense fallback={<WorkspaceLoadingFallback lang={lang} />}>
           {renderPrimaryPage()}
         </Suspense>
 
-        {/* Every indexable page renders Permalink, Suggestions/Comments, FAQ & Step-by-Step Blog below */}
         {route.kind !== 'not-found' && (
           <PageSeoContentSection
             route={route}
@@ -792,7 +904,9 @@ function AppShell() {
 export default function App() {
   return (
     <SchoolDataProvider>
-      <AppShell />
+      <UserPrefsProvider>
+        <AppShell />
+      </UserPrefsProvider>
     </SchoolDataProvider>
   );
 }

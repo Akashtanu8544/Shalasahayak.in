@@ -67,7 +67,30 @@ export type WorkspaceToolId =
   | 'employee-suite'
   | 'da-orders-ifms'
   | 'service-forms-kit'
-  | 'mdm-shaladarpan-hub';
+  | 'mdm-shaladarpan-hub'
+  | 'ddo-budget-tracker'
+  | 'form-pl-retirement'
+  | 'form-pl-surrender'
+  | 'form-surrender-arrear'
+  | 'form-acp-macp-fixation'
+  | 'form-hindi-increment'
+  | 'form-hra-sanction'
+  | 'form-first-bill-checklist'
+  | 'form-children-declaration'
+  | 'form-medical-gazetted'
+  | 'form-divyang-conveyance'
+  | 'form-macp-option'
+  | 'form-ccl-account'
+  | 'form-ccl-application'
+  | 'form-leave-sanction'
+  | 'form-life-certificate'
+  | 'form-ga-141'
+  | 'form-ga-90-absentee'
+  | 'form-sr-5-6-7'
+  | 'form-transport-voucher'
+  | 'formats-hub'
+  | 'calculators-hub'
+  | 'suggestions-hub';
 
 export type LegalSectionId = 'about' | 'privacy' | 'terms' | 'contact' | 'disclaimer';
 
@@ -101,7 +124,9 @@ export type TileIconKey =
   | 'sparkles'
   | 'users'
   | 'bus'
-  | 'cpu';
+  | 'cpu'
+  | 'settings'
+  | 'message-square';
 
 /**
  * Local Employee Record (imported from Excel / CSV / JSON).
