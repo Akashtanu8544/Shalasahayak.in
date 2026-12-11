@@ -1,5 +1,6 @@
 import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
 import { CookieConsentBanner } from './components/CookieConsentBanner';
+import { GlobalTopStrips } from './components/GlobalTopStrips';
 import { Footer, Header } from './components/layout';
 import { MainHubView } from './components/MainHubView';
 import { PageSeoContentSection } from './components/PageSeoContentSection';
@@ -13,6 +14,12 @@ import { CIRCULARS, GUIDES } from './data/circularsAndGuides';
 import { COMPARISON_PAGES } from './data/comparisons';
 import { getPageRichContent, getRouteBreadcrumb } from './data/pageSeoContent';
 import { getSubdomainById } from './data/subdomains';
+import {
+  getGscIntentFaqsForRoute,
+  getSemanticInterlinksForRoute,
+  getSeoEntitiesForRoute,
+  getSeoKeywordsForRoute,
+} from './data/seoKeywordGraph';
 import {
   getClusterSpokesForPillar,
   getPillarForRoute,
@@ -233,8 +240,24 @@ function AppShell() {
 
   const navigateToPath = useCallback(
     (href: string) => {
-      const parsed = parseLocationToRoute(href);
+      const hashIdx = href.indexOf('#');
+      const pathPart = hashIdx >= 0 ? href.slice(0, hashIdx) || '/' : href;
+      const hashId = hashIdx >= 0 ? href.slice(hashIdx + 1) : '';
+      const parsed = parseLocationToRoute(pathPart);
       navigateToRoute(parsed);
+      if (hashId && typeof window !== 'undefined') {
+        try {
+          window.history.replaceState({ route: parsed }, '', `${getRoutePath(parsed)}#${hashId}`);
+        } catch {
+          // Ignore sandboxed history restrictions
+        }
+        window.setTimeout(() => {
+          const target = document.getElementById(hashId);
+          if (target) {
+            target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          }
+        }, 120);
+      }
     },
     [navigateToRoute]
   );
@@ -333,6 +356,16 @@ function AppShell() {
       .split(/\s+/)
       .filter(Boolean).length;
 
+    const gscKeywords = getSeoKeywordsForRoute(route);
+    const gscEntities = getSeoEntitiesForRoute(route);
+    const interlinkUrls = getSemanticInterlinksForRoute(route, 8).map((item) => item.href);
+    const gscFaqs = getGscIntentFaqsForRoute(route);
+    const seenFaqQuestions = new Set(rich.faqs.map((f) => f.question.en.toLowerCase()));
+    const combinedFaqs = [
+      ...rich.faqs,
+      ...gscFaqs.filter((f) => !seenFaqQuestions.has(f.question.en.toLowerCase())),
+    ];
+
     syncPageSeo(
       {
         title: rich.seoTitle[lang],
@@ -341,16 +374,21 @@ function AppShell() {
         canonicalUrl: `https://shalasahayak.in${path === '/' ? '/' : path}`,
         breadcrumb,
         schemaType: rich.schemaType,
-        modifiedTime: rich.updatedISO,
+        modifiedTime: '2026-12-11',
         articleSection: parentPillar?.shortTitle[lang],
-        aboutEntities: parentPillar?.statutoryEntities,
-        keywords: parentPillar?.primaryKeywords,
+        aboutEntities: Array.from(
+          new Set([...gscEntities, ...(parentPillar?.statutoryEntities ?? [])])
+        ).slice(0, 6),
+        keywords: Array.from(
+          new Set([...gscKeywords, ...(parentPillar?.primaryKeywords ?? [])])
+        ).slice(0, 12),
+        relatedToolUrls: interlinkUrls,
         itemList,
         wordCount,
         noindex: route.kind === 'not-found',
         faqs:
           route.kind !== 'not-found'
-            ? rich.faqs.map((f) => ({
+            ? combinedFaqs.map((f) => ({
                 question: f.question[lang],
                 answer: f.answer[lang],
               }))
@@ -913,6 +951,12 @@ function AppShell() {
         activeSubdomainHost={
           activeSubdomainId !== 'main' ? getSubdomainById(activeSubdomainId).host : undefined
         }
+      />
+
+      <GlobalTopStrips
+        route={route}
+        lang={lang}
+        onNavigatePath={navigateToPath}
       />
 
       {route.kind !== 'hub' && (

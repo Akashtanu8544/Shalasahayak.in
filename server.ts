@@ -25,6 +25,7 @@ const IS_PROD = process.env.NODE_ENV === 'production';
 const ROOT_DIR = process.cwd();
 const DATA_DIR = path.resolve(ROOT_DIR, '.data');
 const COMMENTS_FILE = path.resolve(DATA_DIR, 'comments.json');
+const CONTRIBUTORS_FILE = path.resolve(DATA_DIR, 'contributors.json');
 
 interface CommentReply {
   id: string;
@@ -44,6 +45,19 @@ interface StoredComment {
   text: string;
   helpful: number;
   replies: CommentReply[];
+}
+
+interface StoredContributor {
+  id: string;
+  cardCode: string;
+  name: string;
+  designation: string;
+  school: string;
+  district: string;
+  toolSuggested: string;
+  problemShared: string;
+  photoDataUrl?: string;
+  dateISO: string;
 }
 
 type CommentsStore = Record<string, StoredComment[]>;
@@ -75,7 +89,35 @@ function writeCommentsStore(store: CommentsStore): void {
   }
 }
 
+function readContributorsStore(): StoredContributor[] {
+  try {
+    if (!fs.existsSync(CONTRIBUTORS_FILE)) return [];
+    const raw = fs.readFileSync(CONTRIBUTORS_FILE, 'utf-8');
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? (parsed as StoredContributor[]) : [];
+  } catch {
+    return [];
+  }
+}
+
+function writeContributorsStore(list: StoredContributor[]): void {
+  try {
+    if (!fs.existsSync(DATA_DIR)) {
+      fs.mkdirSync(DATA_DIR, { recursive: true });
+    }
+    const resolvedTarget = path.resolve(CONTRIBUTORS_FILE);
+    if (!resolvedTarget.startsWith(DATA_DIR + path.sep)) {
+      return;
+    }
+    fs.writeFileSync(resolvedTarget, JSON.stringify(list, null, 2), 'utf-8');
+  } catch {
+    // Non-fatal in read-only filesystems
+  }
+}
+
 let commentsCache: CommentsStore = readCommentsStore();
+let contributorsCache: StoredContributor[] = readContributorsStore();
+const SAFE_PHOTO_DATA_URL_RE = /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/;
 
 // Simple in-memory rate limiter per IP for POST endpoints
 const rateBuckets = new Map<string, { count: number; resetAt: number }>();
@@ -131,7 +173,7 @@ async function startServer() {
     res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
     next();
   });
-  app.use(express.json({ limit: '32kb' }));
+  app.use(express.json({ limit: '96kb' }));
 
   // =========================================================================
   // 0. Automatic Search Engine & AI Discovery (Google, Bing, RSS, LLMs, IndexNow)
@@ -602,6 +644,82 @@ async function startServer() {
     writeCommentsStore(commentsCache);
 
     res.json({ helpful: target.helpful });
+  });
+
+  // =========================================================================
+  // 2b. Teacher Contributors & Tool Suggestions API (/api/contributors)
+  // =========================================================================
+  app.get('/api/contributors', (_req, res) => {
+    res.json({ contributors: contributorsCache });
+  });
+
+  app.post('/api/contributors', (req, res) => {
+    const clientIp = req.ip || 'unknown';
+    if (!checkRateLimit(`contributors:${clientIp}`, 10, 60_000)) {
+      res.status(429).json({ error: 'Too many submissions. Please wait a moment.' });
+      return;
+    }
+
+    const name = typeof req.body?.name === 'string' ? req.body.name.trim() : '';
+    const designation = typeof req.body?.designation === 'string' ? req.body.designation.trim() : '';
+    const school = typeof req.body?.school === 'string' ? req.body.school.trim() : '';
+    const district = typeof req.body?.district === 'string' ? req.body.district.trim() : '';
+    const toolSuggested = typeof req.body?.toolSuggested === 'string' ? req.body.toolSuggested.trim() : '';
+    const problemShared = typeof req.body?.problemShared === 'string' ? req.body.problemShared.trim() : '';
+    const rawPhoto = typeof req.body?.photoDataUrl === 'string' ? req.body.photoDataUrl.trim() : '';
+
+    if (name.length < 2 || name.length > 60) {
+      res.status(400).json({ error: 'Teacher name must be between 2 and 60 characters.' });
+      return;
+    }
+    if (designation.length < 2 || designation.length > 60) {
+      res.status(400).json({ error: 'Designation must be between 2 and 60 characters.' });
+      return;
+    }
+    if (school.length < 3 || school.length > 120) {
+      res.status(400).json({ error: 'School name must be between 3 and 120 characters.' });
+      return;
+    }
+    if (district.length < 2 || district.length > 50) {
+      res.status(400).json({ error: 'District must be between 2 and 50 characters.' });
+      return;
+    }
+    if (toolSuggested.length < 2 || toolSuggested.length > 90) {
+      res.status(400).json({ error: 'Tool title must be between 2 and 90 characters.' });
+      return;
+    }
+    if (problemShared.length < 8 || problemShared.length > 600) {
+      res.status(400).json({ error: 'Problem or tool details must be between 8 and 600 characters.' });
+      return;
+    }
+
+    let photoDataUrl: string | undefined;
+    if (rawPhoto) {
+      if (rawPhoto.length > 55_000 || !SAFE_PHOTO_DATA_URL_RE.test(rawPhoto)) {
+        res.status(400).json({ error: 'Photo must be a valid JPEG/PNG/WebP image under 55 KB.' });
+        return;
+      }
+      photoDataUrl = rawPhoto;
+    }
+
+    const nextNumber = 107 + contributorsCache.length;
+    const newContributor: StoredContributor = {
+      id: `contrib-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      cardCode: `SS-RJ-${nextNumber}`,
+      name,
+      designation,
+      school,
+      district,
+      toolSuggested,
+      problemShared,
+      ...(photoDataUrl ? { photoDataUrl } : {}),
+      dateISO: new Date().toISOString().slice(0, 10),
+    };
+
+    contributorsCache = [newContributor, ...contributorsCache].slice(0, 150);
+    writeContributorsStore(contributorsCache);
+
+    res.status(201).json({ contributor: newContributor });
   });
 
   // =========================================================================

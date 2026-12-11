@@ -29,7 +29,7 @@ import type { Language } from '../types/portal';
 import {
   exportCsvFile,
   exportTablePdf,
-  printNativeBilingualPdf,
+  printBilingualPdfSheet,
 } from '../utils/pdfExport';
 import {
   autoDistributeChargesFairly,
@@ -981,7 +981,7 @@ export function WorkInchargeMaker({
 
   const handlePrintDirect = () => {
     const payload = buildPdfPayload(activeExportMode);
-    printNativeBilingualPdf(payload);
+    printBilingualPdfSheet(payload);
   };
 
   const handleExportPdf = () => {

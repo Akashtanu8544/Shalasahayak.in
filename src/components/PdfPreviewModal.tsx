@@ -19,6 +19,14 @@ import {
   subscribePdfPreview,
   type PdfPreviewRequest,
 } from '../utils/pdfExport';
+import {
+  buildOfficialDocumentScopedCss,
+  formatDateDMY,
+  getTodayISO,
+  printOfficialDocumentHtmlDirect,
+  subscribeOfficialHtmlPreview,
+  type OfficialHtmlPreviewRequest,
+} from '../utils/officialFormPrint';
 import { BRAND_LOGO_PATH } from '../utils/siteManifest';
 
 interface PdfPreviewModalProps {
@@ -26,47 +34,242 @@ interface PdfPreviewModalProps {
 }
 
 /**
- * Global Bilingual A4 PDF Preview Modal.
- * Opens before any PDF download or print across the entire ShalaSahayak portal,
- * rendering crisp English or Hindi (Devanagari) A4 preview with the official logo.
+ * Global Bilingual A4 PDF & Print Preview Modal.
+ * Opens before ANY PDF download or print across the entire ShalaSahayak portal
+ * (both table-based PDFs and all 19+ official Rajasthan Govt HTML forms & orders).
  */
 export function PdfPreviewModal({ siteLang }: PdfPreviewModalProps) {
-  const [request, setRequest] = useState<PdfPreviewRequest | null>(null);
+  const [tableRequest, setTableRequest] = useState<PdfPreviewRequest | null>(null);
+  const [htmlRequest, setHtmlRequest] = useState<OfficialHtmlPreviewRequest | null>(null);
   const [previewLang, setPreviewLang] = useState<Language>(siteLang);
   const [orientation, setOrientation] = useState<'portrait' | 'landscape'>('portrait');
   const [downloading, setDownloading] = useState(false);
   const sheetRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    return subscribePdfPreview((nextReq) => {
-      setRequest(nextReq);
+    const unsubTable = subscribePdfPreview((nextReq) => {
+      setHtmlRequest(null);
+      setTableRequest(nextReq);
       setPreviewLang(nextReq.lang ?? siteLang);
       setOrientation(nextReq.orientation ?? 'portrait');
       setDownloading(false);
     });
+    const unsubHtml = subscribeOfficialHtmlPreview((nextReq) => {
+      setTableRequest(null);
+      setHtmlRequest(nextReq);
+      setPreviewLang(nextReq.lang ?? siteLang);
+      setOrientation(nextReq.orientation ?? 'portrait');
+      setDownloading(false);
+    });
+    return () => {
+      unsubTable();
+      unsubHtml();
+    };
   }, [siteLang]);
 
+  const isOpen = Boolean(tableRequest || htmlRequest);
+
+  const closeModal = () => {
+    setTableRequest(null);
+    setHtmlRequest(null);
+  };
+
   useEffect(() => {
-    if (!request) return;
+    if (!isOpen) return;
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setRequest(null);
+      if (e.key === 'Escape') closeModal();
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [request]);
+  }, [isOpen]);
 
   const localized = useMemo(() => {
-    if (!request) return null;
-    return localizePdfOptions({ ...request, orientation }, previewLang);
-  }, [request, orientation, previewLang]);
+    if (!tableRequest) return null;
+    return localizePdfOptions({ ...tableRequest, orientation }, previewLang);
+  }, [tableRequest, orientation, previewLang]);
 
-  if (!request || !localized) return null;
+  const scopedOfficialCss = useMemo(() => {
+    if (!htmlRequest) return '';
+    return buildOfficialDocumentScopedCss('.official-pdf-preview-sheet', htmlRequest.extraCss);
+  }, [htmlRequest]);
+
+  if (!isOpen) return null;
+
+  // --- OFFICIAL HTML FORM / ORDER PREVIEW MODE ---
+  if (htmlRequest) {
+    const isHi = previewLang === 'hi';
+    const handleOfficialDownloadPdf = async () => {
+      if (downloading || !sheetRef.current) return;
+      setDownloading(true);
+      try {
+        await downloadHindiCanvasPdf(sheetRef.current, htmlRequest.fileName, orientation);
+      } finally {
+        setDownloading(false);
+      }
+    };
+
+    const handleOfficialPrint = () => {
+      printOfficialDocumentHtmlDirect(htmlRequest.bodyHtml, {
+        title: htmlRequest.title,
+        orientation,
+        lang: previewLang,
+        extraCss: htmlRequest.extraCss,
+        fileName: htmlRequest.fileName,
+        skipPreview: true,
+      });
+    };
+
+    return (
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="pdf-preview-modal-title"
+        className="fixed inset-0 z-50 flex flex-col bg-slate-950/75 backdrop-blur-xs"
+      >
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-700/80 bg-[#072b25] px-4 py-3 text-white shadow-md sm:px-6">
+          <div className="flex min-w-0 items-center gap-2.5">
+            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white p-0.5 shadow-xs">
+              <img
+                src={BRAND_LOGO_PATH}
+                alt="ShalaSahayak"
+                className="h-full w-full object-contain"
+              />
+            </span>
+            <div className="min-w-0">
+              <h2 id="pdf-preview-modal-title" className="truncate text-sm font-bold text-[#f6c445]">
+                {isHi
+                  ? 'प्रिंट एवं PDF पूर्वावलोकन (जांच के बाद प्रिंट/डाउनलोड करें)'
+                  : 'Print & PDF Preview (Verify Before Print / Download)'}
+              </h2>
+              <p className="truncate text-[11px] text-emerald-100/80">
+                {htmlRequest.title} · A4{' '}
+                {orientation === 'landscape'
+                  ? isHi
+                    ? 'आड़ा (Landscape)'
+                    : 'Landscape'
+                  : isHi
+                    ? 'खड़ा (Portrait)'
+                    : 'Portrait'}
+              </p>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() =>
+                setOrientation((prev) => (prev === 'portrait' ? 'landscape' : 'portrait'))
+              }
+              className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-white/20 bg-white/10 px-3 text-xs font-semibold text-white transition-colors hover:bg-white/20"
+            >
+              {orientation === 'landscape' ? (
+                <RectangleHorizontal className="h-3.5 w-3.5" aria-hidden="true" />
+              ) : (
+                <RectangleVertical className="h-3.5 w-3.5" aria-hidden="true" />
+              )}
+              <span className="hidden sm:inline">
+                {orientation === 'landscape'
+                  ? isHi
+                    ? 'आड़ा'
+                    : 'Landscape'
+                  : isHi
+                    ? 'खड़ा'
+                    : 'Portrait'}
+              </span>
+            </button>
+
+            <button
+              type="button"
+              onClick={handleOfficialPrint}
+              className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-emerald-400/40 bg-emerald-900/70 px-3.5 text-xs font-semibold text-emerald-100 transition-colors hover:bg-emerald-800"
+            >
+              <Printer className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>{isHi ? 'प्रिंट करें' : 'Print'}</span>
+            </button>
+
+            <button
+              type="button"
+              disabled={downloading}
+              onClick={handleOfficialDownloadPdf}
+              className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-[#f6c445] px-4 text-xs font-bold text-slate-950 shadow-sm transition-opacity hover:opacity-90 disabled:opacity-60"
+            >
+              {downloading ? (
+                <>
+                  <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
+                  <span>{isHi ? 'PDF बन रही है...' : 'Generating PDF...'}</span>
+                </>
+              ) : (
+                <>
+                  <FileDown className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>{isHi ? 'PDF डाउनलोड करें' : 'Download PDF'}</span>
+                </>
+              )}
+            </button>
+
+            <button
+              type="button"
+              onClick={closeModal}
+              aria-label={isHi ? 'पूर्वावलोकन बंद करें' : 'Close preview'}
+              className="flex h-9 w-9 items-center justify-center rounded-xl border border-white/20 bg-white/10 text-white hover:bg-white/20"
+            >
+              <X className="h-4 w-4" aria-hidden="true" />
+            </button>
+          </div>
+        </div>
+
+        <div className="flex-1 overflow-auto p-4 sm:p-6">
+          <style>{scopedOfficialCss}</style>
+          <div
+            className="mx-auto shadow-2xl"
+            style={{
+              width: orientation === 'landscape' ? '1060px' : '794px',
+              maxWidth: '100%',
+              backgroundColor: '#ffffff',
+              borderRadius: '6px',
+              overflow: 'hidden',
+            }}
+          >
+            <div
+              ref={sheetRef}
+              lang={previewLang}
+              className="official-pdf-preview-sheet"
+              style={{
+                backgroundColor: '#ffffff',
+                color: '#0f172a',
+                padding: '28px 34px',
+                fontFamily: '"Noto Sans Devanagari", "Plus Jakarta Sans", sans-serif',
+                fontSize: '12px',
+                lineHeight: 1.58,
+              }}
+            >
+              <div dangerouslySetInnerHTML={{ __html: htmlRequest.bodyHtml }} />
+              <div className="foot-ref">
+                <span>ShalaSahayak.in — Official Format Automation</span>
+                <span>Date: {formatDateDMY(getTodayISO())}</span>
+              </div>
+            </div>
+          </div>
+
+          <p className="mt-4 flex items-center justify-center gap-1.5 text-center text-xs text-slate-300">
+            <FileText className="h-3.5 w-3.5 text-[#f6c445]" aria-hidden="true" />
+            <span>
+              {isHi
+                ? 'प्रिंट या PDF डाउनलोड करने से पहले सभी प्रविष्टियों, हस्ताक्षर और दिनांक की अच्छी तरह जांच कर लें।'
+                : 'Carefully verify all entries, dates, and signature lines in this preview before printing or downloading the PDF.'}
+            </span>
+          </p>
+        </div>
+      </div>
+    );
+  }
+
+  if (!tableRequest || !localized) return null;
 
   const useDevanagariRenderer = previewLang === 'hi' || payloadHasDevanagari(localized);
   const localizedFileName =
-    previewLang === 'hi' && !request.fileName.includes('-hi')
-      ? request.fileName.replace(/(\.pdf)?$/i, '-hindi.pdf')
-      : request.fileName;
+    previewLang === 'hi' && !tableRequest.fileName.includes('-hi')
+      ? tableRequest.fileName.replace(/(\.pdf)?$/i, '-hindi.pdf')
+      : tableRequest.fileName;
 
   const handleDownloadPdf = async () => {
     if (downloading) return;
@@ -187,7 +390,7 @@ export function PdfPreviewModal({ siteLang }: PdfPreviewModalProps) {
 
           <button
             type="button"
-            onClick={() => setRequest(null)}
+            onClick={closeModal}
             aria-label={previewLang === 'hi' ? 'पूर्वावलोकन बंद करें' : 'Close PDF preview'}
             className="flex h-9 w-9 items-center justify-center rounded-xl border border-white/20 bg-white/10 text-white hover:bg-white/20"
           >

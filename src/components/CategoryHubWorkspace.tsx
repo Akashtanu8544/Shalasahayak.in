@@ -15,6 +15,7 @@ import {
 import { OFFICIAL_FORM_CATALOG } from '../utils/officialFormPrint';
 import type { Language } from '../types/portal';
 import { isPlainLeftClick } from '../utils/routes';
+import { ContributorsSection } from './ContributorsSection';
 import { IconTile } from './IconTile';
 import LazyCommentsWidget from './LazyCommentsWidget';
 import { PinnedToolsStrip } from './PinnedToolsStrip';
@@ -84,10 +85,10 @@ export function CategoryHubWorkspace({
           }
         : {
             iconKey: 'message-square' as const,
-            title: isHi ? 'सुझाव एवं प्रतिक्रिया बॉक्स' : 'Suggestions & Feedback Box',
+            title: isHi ? 'सुझाव एवं योगदानकर्ता शिक्षक' : 'Tool Suggestions & Teacher Contributors',
             subtitle: isHi
-              ? 'नए टूल, प्रपत्र या नियम अपडेट का सुझाव सीधे यहाँ लिखें'
-              : 'Request a new tool, official format, or rule update directly below',
+              ? 'नए टूल का सुझाव दें, अपने नाम से क्रेडिट पाएँ व शिक्षक योगदानकर्ता ID कार्ड देखें'
+              : 'Suggest new tools, get credited by name, and explore Teacher Contributor ID profiles',
           };
 
   return (
@@ -154,7 +155,9 @@ export function CategoryHubWorkspace({
       </div>
 
       {hubKind === 'suggestions-hub' ? (
-        <div className="space-y-6">
+        <div className="space-y-8">
+          <ContributorsSection lang={lang} />
+
           <LazyCommentsWidget
             pageKey="workspace:suggestions-hub"
             lang={lang}

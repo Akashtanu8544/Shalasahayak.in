@@ -1,5 +1,6 @@
 import { getSuiteToolSubdomain, SUITE_TOOLS } from './employeeSuiteCatalog';
 import { CALCULATORS } from './portalsAndTools';
+import { getExtraKeywordsForToolPath } from './seoKeywordGraph';
 import { OFFICIAL_FORM_CATALOG } from '../utils/officialFormPrint';
 import {
   getCalculatorHref,
@@ -38,7 +39,17 @@ export const OFFICIAL_GOVT_PORTALS: OfficialPortalIconItem[] = [
     icon: 'globe',
     tone: 'sky',
     primary: true,
-    keywords: ['shaladarpan', 'school', 'login', 'शाला दर्पण'],
+    keywords: [
+      'shaladarpan',
+      'shala darpan',
+      'rajshaladarpan',
+      'shala darpan school login',
+      'shala darpan server 2',
+      'shala darpan server 3',
+      'shala darpan sd 4',
+      'shala darpan elementary school',
+      'शाला दर्पण',
+    ],
   },
   {
     id: 'staff-window',
@@ -48,7 +59,36 @@ export const OFFICIAL_GOVT_PORTALS: OfficialPortalIconItem[] = [
     icon: 'users',
     tone: 'teal',
     primary: true,
-    keywords: ['staff window', 'staff login', 'leave', 'apar', 'स्टाफ विंडो'],
+    keywords: [
+      'staff window',
+      'shala darpan staff window',
+      'staff window login rajasthan',
+      'shala darpan staff login',
+      'online cl',
+      'online leave apply for teachers',
+      'apar',
+      'स्टाफ विंडो',
+      'स्टाफ कॉर्नर लॉगिन',
+    ],
+  },
+  {
+    id: 'beneficiary-login',
+    name: { en: 'Beneficiary / Lado', hi: 'बेनिफिशियरी / लाडो' },
+    hostDisplay: 'rajshaladarpan.rajasthan.gov.in',
+    url: 'https://rajshaladarpan.rajasthan.gov.in/SD2/Home/Public2/BeneficiarySchemePortal.aspx',
+    icon: 'award',
+    tone: 'indigo',
+    primary: true,
+    keywords: [
+      'beneficiary shala darpan',
+      'shala darpan school login beneficiary',
+      'beneficiary portal rajasthan',
+      'lado portal',
+      'lado beneficiary search portal',
+      'scholarship beneficiary',
+      'बेनिफिशियरी लॉगिन',
+      'लाडो योजना पोर्टल',
+    ],
   },
   {
     id: 'ifms3',
@@ -58,7 +98,20 @@ export const OFFICIAL_GOVT_PORTALS: OfficialPortalIconItem[] = [
     icon: 'landmark',
     tone: 'emerald',
     primary: true,
-    keywords: ['ifms', 'ifms 3.0', 'ddo', 'budget', 'salary', 'वेतन'],
+    keywords: [
+      'ifms',
+      'ifms 3.0',
+      'ifms 3.0 rajasthan',
+      'ifms 3.0 salary slip rajasthan',
+      'ifms 3.0 paymanager',
+      'ifms 3.0 salary status',
+      'ifms bill status rajasthan',
+      'ifpms 3.0',
+      'sso ifms 3.0',
+      'ddo',
+      'budget',
+      'वेतन',
+    ],
   },
   {
     id: 'paymanager',
@@ -68,7 +121,15 @@ export const OFFICIAL_GOVT_PORTALS: OfficialPortalIconItem[] = [
     icon: 'wallet',
     tone: 'amber',
     primary: true,
-    keywords: ['paymanager', 'ga55', 'payslip', 'पे-मैनेजर'],
+    keywords: [
+      'paymanager',
+      'ga55',
+      'ga 55 download',
+      'payslip rajasthan',
+      'paymanager ifms 3.0 login',
+      'paymanager salary bill',
+      'पे-मैनेजर',
+    ],
   },
   {
     id: 'sso-sipf',
@@ -78,7 +139,7 @@ export const OFFICIAL_GOVT_PORTALS: OfficialPortalIconItem[] = [
     icon: 'shield',
     tone: 'indigo',
     primary: true,
-    keywords: ['sso', 'sipf', 'gpf', 'si', 'एसएसओ', 'जीपीएफ'],
+    keywords: ['sso', 'sipf', 'gpf', 'gpf 2004', 'si slab', 'sso ifms', 'एसएसओ', 'जीपीएफ'],
   },
   {
     id: 'udise-plus',
@@ -88,7 +149,15 @@ export const OFFICIAL_GOVT_PORTALS: OfficialPortalIconItem[] = [
     icon: 'database',
     tone: 'orange',
     primary: true,
-    keywords: ['udise', 'udise+', 'apaar', 'pen', 'यू-डाइस'],
+    keywords: [
+      'udise',
+      'udise+',
+      'udise progression module',
+      'udise plus student module 26 27',
+      'apaar',
+      'pen',
+      'यू-डाइस',
+    ],
   },
   {
     id: 'rghs',
@@ -97,7 +166,15 @@ export const OFFICIAL_GOVT_PORTALS: OfficialPortalIconItem[] = [
     url: 'https://rghs.rajasthan.gov.in',
     icon: 'shield',
     tone: 'rose',
-    keywords: ['rghs', 'medical', 'health', 'आरजीएचएस'],
+    keywords: [
+      'rghs',
+      'rghs slab',
+      'rghs opd limit',
+      'rghs limit form pdf',
+      'rghs empanelled hospitals',
+      'rghs card limit',
+      'आरजीएचएस',
+    ],
   },
   {
     id: 'rbse',
@@ -668,7 +745,14 @@ export const ALL_UNIFIED_TOOLS: UnifiedToolItem[] = [
   ...OFFICIAL_FORM_UNIFIED,
   ...CALCULATOR_UNIFIED,
   ...SUITE_UNIFIED,
-];
+].map((tool) => {
+  const extra = getExtraKeywordsForToolPath(tool.href);
+  if (extra.length === 0) return tool;
+  return {
+    ...tool,
+    keywords: Array.from(new Set([...tool.keywords, ...extra])),
+  };
+});
 
 const TOOL_MAP = new Map<string, UnifiedToolItem>(ALL_UNIFIED_TOOLS.map((t) => [t.key, t]));
 

@@ -10,6 +10,7 @@ export interface PageSeoMetadata {
   itemList?: Array<{ name: string; path: string; description?: string }>;
   aboutEntities?: string[];
   keywords?: string[];
+  relatedToolUrls?: string[];
   wordCount?: number;
   modifiedTime?: string;
   articleSection?: string;
@@ -88,14 +89,17 @@ function buildHomeGraphSchema(): Record<string, unknown> {
           availableLanguage: ['English', 'Hindi'],
         },
         knowsAbout: [
-          'Rajasthan 7th Pay Commission',
-          'Rajasthan 8th Pay Commission',
-          'IFMS 3.0 Rajasthan',
-          'ShalaDarpan Portal',
-          'Rajasthan Service Rules 1951',
-          'Shivira Panchang 2026-27',
-          'RBSE Board Examination Administration',
-          'PM POSHAN Mid-Day Meal Rajasthan',
+          'ShalaDarpan Staff Window & Beneficiary Portal',
+          'Shivira Panchang 2026-27 Rajasthan',
+          'IFMS 3.0 Rajasthan Salary Slip & PayManager',
+          'Rajasthan DA Order 60% to 63% & Arrear Sheet',
+          'Rajasthan 7th & 8th Pay Commission Calculator',
+          'RGHS OPD/IPD Limit, GPF 2004 & SI Deduction Slabs',
+          'GA-55 Income Tax Calculation Form Rajasthan',
+          'MACP 9-18-27 Pay Fixation Rules Rajasthan',
+          'PM POSHAN Mid-Day Meal Cooking Cost 2026 Rajasthan',
+          'Rajasthan Service Rules (RSR) 1951 & OPS vs NPS vs UPS',
+          'RBSE Board Exam Seating Plan & CCE Grading',
         ],
       },
       {
@@ -153,6 +157,9 @@ export function syncPageSeo(meta: PageSeoMetadata, lang: Language): void {
   setMeta('meta[name="googlebot"]', robotsValue);
   setMeta('meta[name="bingbot"]', robotsValue);
   setMeta('meta[name="description"]', meta.description);
+  if (meta.keywords && meta.keywords.length > 0 && !meta.noindex) {
+    setMeta('meta[name="keywords"]', meta.keywords.slice(0, 12).join(', '));
+  }
 
   setMeta('meta[property="og:title"]', meta.title);
   setMeta('meta[property="og:description"]', meta.description);
@@ -231,7 +238,11 @@ export function syncPageSeo(meta: PageSeoMetadata, lang: Language): void {
       ? meta.aboutEntities.slice(0, 6).map((entity) => ({ '@type': 'Thing', name: entity }))
       : undefined;
   const keywordsStr =
-    meta.keywords && meta.keywords.length > 0 ? meta.keywords.slice(0, 8).join(', ') : undefined;
+    meta.keywords && meta.keywords.length > 0 ? meta.keywords.slice(0, 12).join(', ') : undefined;
+  const relatedUrls =
+    meta.relatedToolUrls && meta.relatedToolUrls.length > 0
+      ? meta.relatedToolUrls.slice(0, 8).map((u) => (u.startsWith('http') ? u : `${SITE_ORIGIN}${u}`))
+      : undefined;
 
   // 2. Primary Page Schema (linked to #organization & #website via @id + GEO entities + AEO Speakable)
   if (meta.schemaType === 'WebApplication') {
@@ -249,6 +260,14 @@ export function syncPageSeo(meta: PageSeoMetadata, lang: Language): void {
       audience: EDUCATIONAL_AUDIENCE,
       ...(aboutNodes ? { about: aboutNodes } : {}),
       ...(keywordsStr ? { keywords: keywordsStr } : {}),
+      ...(relatedUrls
+        ? {
+            isRelatedTo: relatedUrls.map((url) => ({
+              '@type': 'WebApplication',
+              url,
+            })),
+          }
+        : {}),
       ...(meta.modifiedTime ? { dateModified: meta.modifiedTime } : {}),
       offers: {
         '@type': 'Offer',
@@ -312,6 +331,7 @@ export function syncPageSeo(meta: PageSeoMetadata, lang: Language): void {
       audience: EDUCATIONAL_AUDIENCE,
       ...(aboutNodes ? { about: aboutNodes } : {}),
       ...(keywordsStr ? { keywords: keywordsStr } : {}),
+      ...(relatedUrls ? { relatedLink: relatedUrls } : {}),
       ...(meta.modifiedTime ? { dateModified: meta.modifiedTime } : {}),
       isPartOf: { '@id': WEBSITE_ID },
       publisher: { '@id': ORG_ID },

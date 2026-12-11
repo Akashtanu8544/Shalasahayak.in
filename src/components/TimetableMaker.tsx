@@ -30,7 +30,7 @@ import type { Language } from '../types/portal';
 import {
   exportCsvFile,
   exportTablePdf,
-  printNativeBilingualPdf,
+  printBilingualPdfSheet,
 } from '../utils/pdfExport';
 import { exportTimetableDocx } from '../utils/timetableDocxExport';
 import { exportSimpleTableXlsx, exportTimetableXlsx } from '../utils/xlsxExport';
@@ -973,21 +973,19 @@ export function TimetableMaker({ lang, onBack }: TimetableMakerProps) {
 
   const handlePrintSheet = () => {
     const payload = buildExportPayload();
-    printNativeBilingualPdf(
-      {
-        title: payload.title,
-        subtitle: payload.subtitle,
-        metaRows: buildMetaRows(),
-        columns: payload.columns,
-        rows: payload.rows,
-        notes: payload.notes,
-        signatures: isHi
-          ? ['समय-सारणी प्रभारी', `प्रधानाचार्य / पीईईओ (${peeoName || 'PEEO'})`]
-          : ['Timetable In-charge', `Principal / PEEO (${peeoName || 'PEEO'})`],
-        orientation: payload.orientation,
-      },
-      lang
-    );
+    printBilingualPdfSheet({
+      title: payload.title,
+      subtitle: payload.subtitle,
+      metaRows: buildMetaRows(),
+      columns: payload.columns,
+      rows: payload.rows,
+      notes: payload.notes,
+      signatures: isHi
+        ? ['समय-सारणी प्रभारी', `प्रधानाचार्य / पीईईओ (${peeoName || 'PEEO'})`]
+        : ['Timetable In-charge', `Principal / PEEO (${peeoName || 'PEEO'})`],
+      orientation: payload.orientation,
+      lang,
+    });
   };
 
   const handleExportXlsx = async (mode: 'school' | 'class' | 'teacher' | 'all' | 'substitution') => {

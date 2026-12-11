@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { ArrowRight, FileDown, FileSpreadsheet, Grid3X3, Printer } from 'lucide-react';
 import type { Language } from '../types/portal';
-import { exportTablePdf, printNativeBilingualPdf } from '../utils/pdfExport';
+import { exportTablePdf, printBilingualPdfSheet } from '../utils/pdfExport';
 import { isPlainLeftClick } from '../utils/routes';
 import { exportSimpleTableXlsx } from '../utils/xlsxExport';
 
@@ -104,7 +104,7 @@ export function QuickExamSeatingBuilder({
   };
 
   const handlePrintPdf = () => {
-    printNativeBilingualPdf(buildPdfPayload(), lang);
+    printBilingualPdfSheet(buildPdfPayload());
   };
 
   const handleDownloadXlsx = () => {

@@ -116,21 +116,225 @@ export function numberToIndianWordsHi(amount: number): string {
   return `${parts.join(' ')} रुपये मात्र`;
 }
 
+export interface OfficialDocumentPrintOptions {
+  title: string;
+  orientation?: 'portrait' | 'landscape';
+  lang?: Language;
+  extraCss?: string;
+  fileName?: string;
+  skipPreview?: boolean;
+}
+
+export interface OfficialHtmlPreviewRequest {
+  bodyHtml: string;
+  title: string;
+  orientation: 'portrait' | 'landscape';
+  lang: Language;
+  extraCss?: string;
+  fileName: string;
+}
+
+type OfficialHtmlPreviewListener = (req: OfficialHtmlPreviewRequest) => void;
+const officialHtmlPreviewListeners = new Set<OfficialHtmlPreviewListener>();
+
+export function subscribeOfficialHtmlPreview(listener: OfficialHtmlPreviewListener): () => void {
+  officialHtmlPreviewListeners.add(listener);
+  return () => {
+    officialHtmlPreviewListeners.delete(listener);
+  };
+}
+
 /**
- * Prints authentic Rajasthan Government Official Order / Statutory Form HTML via a hidden iframe
- * (never calls window.open, supports crisp Devanagari + English, Portrait & Landscape A4).
+ * Defense-in-depth sanitizer for internally generated official form HTML
+ * (all user inputs are already escaped with escapeHtml() before building templates).
  */
-export function printOfficialDocumentHtml(
-  bodyHtml: string,
-  options: {
-    title: string;
-    orientation?: 'portrait' | 'landscape';
-    lang?: Language;
-    extraCss?: string;
+export function sanitizeOfficialHtml(rawHtml: string): string {
+  return rawHtml
+    .replace(/<script[\s\S]*?>[\s\S]*?<\/script>/gi, '')
+    .replace(/<iframe[\s\S]*?>[\s\S]*?<\/iframe>/gi, '')
+    .replace(/\son[a-z]+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, '')
+    .replace(/javascript:/gi, '');
+}
+
+function slugifyFileName(title: string): string {
+  const cleaned = title
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 60);
+  return `${cleaned || 'shalasahayak-official-form'}.pdf`;
+}
+
+export const OFFICIAL_DOC_STYLES = `
+  .doc-page {
+    width: 100%;
+    page-break-after: always;
   }
+  .doc-page:last-child {
+    page-break-after: auto;
+  }
+  .doc-header {
+    text-align: center;
+    margin-bottom: 10px;
+  }
+  .doc-header h1 {
+    margin: 0;
+    font-size: 15.5px;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+    color: #0f172a;
+  }
+  .doc-header h2 {
+    margin: 3px 0 0;
+    font-size: 13px;
+    font-weight: 700;
+    color: #0f172a;
+  }
+  .doc-header p {
+    margin: 2px 0 0;
+    font-size: 11px;
+    color: #1e293b;
+  }
+  .order-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin: 8px 0 12px;
+    font-weight: 600;
+    font-size: 11.5px;
+  }
+  .order-title {
+    text-align: center;
+    font-size: 13.5px;
+    font-weight: 700;
+    text-decoration: underline;
+    margin: 8px 0 10px;
+  }
+  .para {
+    text-align: justify;
+    margin: 6px 0;
+  }
+  .indent {
+    text-indent: 32px;
+  }
+  .blank {
+    display: inline-block;
+    border-bottom: 1px dotted #334155;
+    padding: 0 4px;
+    min-width: 70px;
+    font-weight: 600;
+  }
+  table.gov-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 10px 0;
+    font-size: 10.5px;
+  }
+  table.gov-table th,
+  table.gov-table td {
+    border: 1px solid #1e293b;
+    padding: 5px 6px;
+    vertical-align: top;
+    text-align: left;
+    color: #0f172a;
+  }
+  table.gov-table th {
+    background: #f1f5f9;
+    font-weight: 700;
+    text-align: center;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  table.gov-table td.num,
+  table.gov-table th.num {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  table.gov-table td.ctr,
+  table.gov-table th.ctr {
+    text-align: center;
+  }
+  table.gov-table tr.total-row td {
+    font-weight: 700;
+    background: #f8fafc;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .sig-row {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 28px;
+    gap: 24px;
+    page-break-inside: avoid;
+  }
+  .sig-right {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 30px;
+    page-break-inside: avoid;
+  }
+  .sig-block {
+    text-align: center;
+    min-width: 190px;
+    font-size: 11px;
+  }
+  .sig-block strong {
+    display: block;
+  }
+  .copy-list {
+    margin: 8px 0 0;
+    padding-left: 20px;
+    font-size: 11px;
+  }
+  .copy-list li {
+    margin-bottom: 2px;
+  }
+  .strike {
+    text-decoration: line-through;
+    color: #64748b;
+  }
+  .box-outline {
+    border: 1.5px solid #1e293b;
+    padding: 12px 14px;
+  }
+  .small-note {
+    font-size: 9.8px;
+    color: #334155;
+  }
+  .foot-ref {
+    margin-top: 14px;
+    padding-top: 6px;
+    border-top: 1px dashed #cbd5e1;
+    font-size: 9px;
+    color: #64748b;
+    display: flex;
+    justify-content: space-between;
+  }
+`;
+
+export function buildOfficialDocumentScopedCss(scopeSelector: string, extraCss?: string): string {
+  const combined = `${OFFICIAL_DOC_STYLES}\n${extraCss ?? ''}`;
+  // Prefix top-level CSS selectors inside preview modal so styles stay strictly scoped to the A4 sheet
+  return combined.replace(/(^|\})\s*([^@{}][^{]*)\{/g, (_match, brace, selectorList) => {
+    const scoped = String(selectorList)
+      .split(',')
+      .map((s) => `${scopeSelector} ${s.trim()}`)
+      .join(', ');
+    return `${brace}\n${scoped} {`;
+  });
+}
+
+/**
+ * Direct hidden-iframe printer invoked after user verifies the live A4 Preview Modal.
+ */
+export function printOfficialDocumentHtmlDirect(
+  bodyHtml: string,
+  options: OfficialDocumentPrintOptions
 ): void {
   const orientation = options.orientation ?? 'portrait';
   const lang = options.lang ?? 'hi';
+  const safeBody = sanitizeOfficialHtml(bodyHtml);
 
   const html = `<!doctype html>
 <html lang="${lang}">
@@ -149,152 +353,12 @@ export function printOfficialDocumentHtml(
       font-size: 11.5px;
       line-height: 1.55;
     }
-    .doc-page {
-      width: 100%;
-      page-break-after: always;
-    }
-    .doc-page:last-child {
-      page-break-after: auto;
-    }
-    .doc-header {
-      text-align: center;
-      margin-bottom: 10px;
-    }
-    .doc-header h1 {
-      margin: 0;
-      font-size: 15.5px;
-      font-weight: 700;
-      letter-spacing: 0.01em;
-    }
-    .doc-header h2 {
-      margin: 3px 0 0;
-      font-size: 13px;
-      font-weight: 700;
-    }
-    .doc-header p {
-      margin: 2px 0 0;
-      font-size: 11px;
-    }
-    .order-meta {
-      display: flex;
-      justify-content: space-between;
-      align-items: baseline;
-      margin: 8px 0 12px;
-      font-weight: 600;
-      font-size: 11.5px;
-    }
-    .order-title {
-      text-align: center;
-      font-size: 13.5px;
-      font-weight: 700;
-      text-decoration: underline;
-      margin: 8px 0 10px;
-    }
-    .para {
-      text-align: justify;
-      margin: 6px 0;
-    }
-    .indent {
-      text-indent: 32px;
-    }
-    .blank {
-      display: inline-block;
-      border-bottom: 1px dotted #334155;
-      padding: 0 4px;
-      min-width: 70px;
-      font-weight: 600;
-    }
-    table.gov-table {
-      width: 100%;
-      border-collapse: collapse;
-      margin: 10px 0;
-      font-size: 10.5px;
-    }
-    table.gov-table th,
-    table.gov-table td {
-      border: 1px solid #1e293b;
-      padding: 5px 6px;
-      vertical-align: top;
-      text-align: left;
-    }
-    table.gov-table th {
-      background: #f1f5f9;
-      font-weight: 700;
-      text-align: center;
-      -webkit-print-color-adjust: exact;
-      print-color-adjust: exact;
-    }
-    table.gov-table td.num,
-    table.gov-table th.num {
-      text-align: right;
-      font-variant-numeric: tabular-nums;
-      white-space: nowrap;
-    }
-    table.gov-table td.ctr,
-    table.gov-table th.ctr {
-      text-align: center;
-    }
-    table.gov-table tr.total-row td {
-      font-weight: 700;
-      background: #f8fafc;
-      -webkit-print-color-adjust: exact;
-      print-color-adjust: exact;
-    }
-    .sig-row {
-      display: flex;
-      justify-content: space-between;
-      margin-top: 28px;
-      gap: 24px;
-      page-break-inside: avoid;
-    }
-    .sig-right {
-      display: flex;
-      justify-content: flex-end;
-      margin-top: 30px;
-      page-break-inside: avoid;
-    }
-    .sig-block {
-      text-align: center;
-      min-width: 190px;
-      font-size: 11px;
-    }
-    .sig-block strong {
-      display: block;
-    }
-    .copy-list {
-      margin: 8px 0 0;
-      padding-left: 20px;
-      font-size: 11px;
-    }
-    .copy-list li {
-      margin-bottom: 2px;
-    }
-    .strike {
-      text-decoration: line-through;
-      color: #64748b;
-    }
-    .box-outline {
-      border: 1.5px solid #1e293b;
-      padding: 12px 14px;
-    }
-    .small-note {
-      font-size: 9.8px;
-      color: #334155;
-    }
-    .foot-ref {
-      margin-top: 14px;
-      padding-top: 6px;
-      border-top: 1px dashed #cbd5e1;
-      font-size: 9px;
-      color: #64748b;
-      display: flex;
-      justify-content: space-between;
-    }
+    ${OFFICIAL_DOC_STYLES}
     ${options.extraCss ?? ''}
   </style>
 </head>
 <body>
-  ${bodyHtml}
+  ${safeBody}
   <div class="foot-ref">
     <span>ShalaSahayak.in — Official Format Automation</span>
     <span>Date: ${escapeHtml(formatDateDMY(getTodayISO()))}</span>
@@ -353,6 +417,31 @@ export function printOfficialDocumentHtml(
   iframeDoc.write(html);
   iframeDoc.close();
   setTimeout(triggerPrint, 900);
+}
+
+/**
+ * Opens the global A4 Preview Modal before printing or downloading any Official Rajasthan
+ * Government Order / Statutory Form (falls back to direct print only if skipPreview is true).
+ */
+export function printOfficialDocumentHtml(
+  bodyHtml: string,
+  options: OfficialDocumentPrintOptions
+): void {
+  const orientation = options.orientation ?? 'portrait';
+  const lang = options.lang ?? 'hi';
+  if (!options.skipPreview && officialHtmlPreviewListeners.size > 0) {
+    const req: OfficialHtmlPreviewRequest = {
+      bodyHtml: sanitizeOfficialHtml(bodyHtml),
+      title: options.title,
+      orientation,
+      lang,
+      extraCss: options.extraCss,
+      fileName: options.fileName ?? slugifyFileName(options.title),
+    };
+    officialHtmlPreviewListeners.forEach((listener) => listener(req));
+    return;
+  }
+  printOfficialDocumentHtmlDirect(bodyHtml, options);
 }
 
 // ============================================================================

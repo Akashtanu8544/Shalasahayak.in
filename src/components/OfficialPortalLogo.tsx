@@ -41,6 +41,19 @@ export function OfficialPortalLogo({
         </svg>
       );
 
+    // 2b. Beneficiary Scheme Portal (ShalaDarpan Beneficiary Login) — Student & DBT Scholarship Shield
+    case 'beneficiary-login':
+      return (
+        <svg viewBox="0 0 40 40" fill="none" className={className} aria-hidden="true">
+          <circle cx="20" cy="20" r="17.5" fill="#7C3AED" />
+          <circle cx="20" cy="20" r="14.6" fill="#F5F3FF" stroke="#DDD6FE" strokeWidth="1.2" />
+          <path d="M20 8.5L9.5 13.5 20 18.5l10.5-5L20 8.5z" fill="#6D28D9" />
+          <path d="M13 15.8v5.2c0 2 3.1 3.6 7 3.6s7-1.6 7-3.6v-5.2L20 19.2l-7-3.4z" fill="#F59E0B" />
+          <rect x="9.5" y="26.2" width="21" height="6.2" rx="3.1" fill="#4C1D95" />
+          <text x="20" y="30.7" textAnchor="middle" fill="#FEF08A" fontSize="4.4" fontWeight="800" fontFamily="sans-serif">BENEF</text>
+        </svg>
+      );
+
     // 3. IFMS 3.0 (ifms.rajasthan.gov.in) — Official Finance Dept Navy & Gold 3.0 Seal
     case 'ifms3':
       return (

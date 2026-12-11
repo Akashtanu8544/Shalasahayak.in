@@ -9,6 +9,10 @@ import {
 } from 'lucide-react';
 import { CIRCULARS, GUIDES } from '../data/circularsAndGuides';
 import { buildDirectAnswerText, getPageRichContent } from '../data/pageSeoContent';
+import {
+  getGscIntentFaqsForRoute,
+  getSemanticInterlinksForRoute,
+} from '../data/seoKeywordGraph';
 import { getInternalLinkContextForRoute } from '../data/topicalMap';
 import type { BilingualText, Language, SubdomainId } from '../types/portal';
 import { exportTablePdf } from '../utils/pdfExport';
@@ -134,6 +138,16 @@ export function PageSeoContentSection({
   const content = getPageRichContent(route);
   const suggestedReadings = useMemo(() => getSuggestedReadings(route), [route]);
   const linkContext = useMemo(() => getInternalLinkContextForRoute(route, 4), [route]);
+  const semanticInterlinks = useMemo(
+    () => getSemanticInterlinksForRoute(route, route.kind === 'hub' ? 10 : 8),
+    [route]
+  );
+  const mergedFaqs = useMemo(() => {
+    const gscFaqs = getGscIntentFaqsForRoute(route);
+    const seen = new Set(content.faqs.map((f) => f.question.en.toLowerCase()));
+    const extras = gscFaqs.filter((f) => !seen.has(f.question.en.toLowerCase()));
+    return [...content.faqs, ...extras];
+  }, [content.faqs, route]);
   const directAnswer = useMemo(() => buildDirectAnswerText(content, lang), [content, lang]);
 
   const isHub = route.kind === 'hub';
@@ -184,16 +198,74 @@ export function PageSeoContentSection({
         </div>
       )}
 
-      {/* 3. Compact Related Links & Suggested Reading (on inner pages) */}
-      {!isHub && (linkContext.siblings.length > 0 || suggestedReadings.length > 0) && (
+      {/* 3. Semantic Cross-Tool Interlinking Network & Suggested Reading (all pages incl. Hub) */}
+      {(semanticInterlinks.length > 0 || (!isHub && (linkContext.siblings.length > 0 || suggestedReadings.length > 0))) && (
         <section
-          aria-label={isHi ? 'सुझाए गए टूल्स एवं पठन सामग्री' : 'Related Tools & Reading'}
+          aria-label={isHi ? 'परस्पर जुड़े राजस्थान शिक्षा टूल्स एवं पठन सामग्री' : 'Interlinked Rajasthan Education Tools & Reading'}
           className="mt-4 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-3.5 shadow-[var(--tile-shadow)] sm:px-5"
         >
-          {linkContext.siblings.length > 0 && (
-            <div className="flex flex-wrap items-center gap-1.5">
+          {semanticInterlinks.length > 0 && (
+            <div>
+              <div className="mb-2 flex items-center justify-between gap-2">
+                <h2 className="text-xs font-bold tracking-wide text-[var(--text-secondary)]">
+                  {isHub
+                    ? isHi
+                      ? 'लोकप्रिय राजस्थान शिक्षा टूल्स व कैलकुलेटर (त्वरित लिंक)'
+                      : 'Top Rajasthan Teacher Tools, Calculators & Official Formats'
+                    : isHi
+                      ? 'संबंधित उपयोगी टूल्स व कैलकुलेटर'
+                      : 'Interlinked Companion Tools & Calculators'}
+                </h2>
+                {!isHub && (
+                  <a
+                    href={linkContext.pillarHref}
+                    onClick={(e) => {
+                      if (isPlainLeftClick(e)) {
+                        e.preventDefault();
+                        onNavigatePath(linkContext.pillarHref);
+                      }
+                    }}
+                    className="shrink-0 text-[11px] font-semibold text-[var(--accent-primary)] hover:underline"
+                  >
+                    {linkContext.pillar.shortTitle[lang]} →
+                  </a>
+                )}
+              </div>
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-4">
+                {semanticInterlinks.map((item) => (
+                  <a
+                    key={item.href}
+                    href={item.href}
+                    onClick={(e) => {
+                      if (isPlainLeftClick(e)) {
+                        e.preventDefault();
+                        onNavigatePath(item.href);
+                      }
+                    }}
+                    className="group flex items-center justify-between gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 py-2 text-xs transition-colors hover:border-[var(--accent-primary)]"
+                  >
+                    <span className="min-w-0">
+                      <span className="block truncate font-semibold text-[var(--text-primary)] group-hover:text-[var(--accent-primary)]">
+                        {item.anchor[lang]}
+                      </span>
+                      <span className="block truncate text-[10.5px] text-[var(--text-muted)]">
+                        {item.clusterLabel[lang]}
+                      </span>
+                    </span>
+                    <ArrowRight
+                      className="h-3.5 w-3.5 shrink-0 text-[var(--text-muted)] transition-transform group-hover:translate-x-0.5 group-hover:text-[var(--accent-primary)]"
+                      aria-hidden="true"
+                    />
+                  </a>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {!isHub && linkContext.siblings.length > 0 && (
+            <div className="mt-3 flex flex-wrap items-center gap-1.5 border-t border-[var(--border-subtle)] pt-3">
               <span className="mr-1 text-[11px] font-bold text-[var(--text-muted)]">
-                {isHi ? 'संबंधित:' : 'Related:'}
+                {isHi ? 'इसी श्रेणी में:' : 'In this desk:'}
               </span>
               {linkContext.siblings.map((sib) => (
                 <a
@@ -213,7 +285,7 @@ export function PageSeoContentSection({
             </div>
           )}
 
-          {suggestedReadings.length > 0 && (
+          {!isHub && suggestedReadings.length > 0 && (
             <div className="mt-3 grid grid-cols-1 gap-2 border-t border-[var(--border-subtle)] pt-3 sm:grid-cols-3">
               {suggestedReadings.map((item) => (
                 <a
@@ -279,8 +351,8 @@ export function PageSeoContentSection({
               <HelpCircle className="h-4 w-4 text-[var(--accent-heritage)]" aria-hidden="true" />
               <span>
                 {isHi
-                  ? `अक्सर पूछे जाने वाले प्रश्न (FAQ — ${content.faqs.length})`
-                  : `Frequently Asked Questions (${content.faqs.length})`}
+                  ? `अक्सर पूछे जाने वाले प्रश्न (FAQ — ${mergedFaqs.length})`
+                  : `Frequently Asked Questions (${mergedFaqs.length})`}
               </span>
             </span>
             <ChevronDown
@@ -290,7 +362,7 @@ export function PageSeoContentSection({
           </summary>
 
           <div className="mt-3 divide-y divide-[var(--border-subtle)] border-t border-[var(--border-subtle)] pt-2">
-            {content.faqs.map((faq, idx) => (
+            {mergedFaqs.map((faq, idx) => (
               <div key={idx} className="py-2.5">
                 <h3 className="text-xs font-semibold text-[var(--text-primary)] sm:text-sm">
                   {idx + 1}. {faq.question[lang]}
