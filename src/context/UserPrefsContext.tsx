@@ -1,4 +1,8 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
+import {
+  ALL_VALID_SERVING_FILTERS,
+  type ServingEmployeeFilterId,
+} from '../data/servingEmployeeFilters';
 
 export interface ToolUsageRecord {
   count: number;
@@ -9,6 +13,8 @@ interface UserPrefsContextValue {
   pinnedToolKeys: string[];
   usageStats: Record<string, ToolUsageRecord>;
   siteBookmarked: boolean;
+  servingFilter: ServingEmployeeFilterId;
+  setServingFilter: (filter: ServingEmployeeFilterId) => void;
   isPinned: (toolKey: string) => boolean;
   togglePin: (toolKey: string) => void;
   recordToolUse: (toolKey: string) => void;
@@ -19,6 +25,9 @@ interface UserPrefsContextValue {
 const PINNED_STORAGE_KEY = 'shalasahayak_pinned_tools_v1';
 const USAGE_STORAGE_KEY = 'shalasahayak_tool_usage_v1';
 const BOOKMARK_STORAGE_KEY = 'shalasahayak_site_bookmarked_v1';
+const SERVING_FILTER_STORAGE_KEY = 'shalasahayak_serving_filter_v1';
+
+const VALID_SERVING_FILTERS = new Set<ServingEmployeeFilterId>(ALL_VALID_SERVING_FILTERS);
 
 const UserPrefsContext = createContext<UserPrefsContextValue | null>(null);
 
@@ -53,10 +62,22 @@ function readBookmarkFromStorage(): boolean {
   }
 }
 
+function readServingFilterFromStorage(): ServingEmployeeFilterId {
+  try {
+    const raw = localStorage.getItem(SERVING_FILTER_STORAGE_KEY) as ServingEmployeeFilterId | null;
+    return raw && VALID_SERVING_FILTERS.has(raw) ? raw : 'all';
+  } catch {
+    return 'all';
+  }
+}
+
 export function UserPrefsProvider({ children }: { children: ReactNode }) {
   const [pinnedToolKeys, setPinnedToolKeys] = useState<string[]>(readPinnedFromStorage);
   const [usageStats, setUsageStats] = useState<Record<string, ToolUsageRecord>>(readUsageFromStorage);
   const [siteBookmarked, setSiteBookmarked] = useState<boolean>(readBookmarkFromStorage);
+  const [servingFilter, setServingFilterState] = useState<ServingEmployeeFilterId>(
+    readServingFilterFromStorage
+  );
 
   useEffect(() => {
     try {
@@ -81,6 +102,18 @@ export function UserPrefsProvider({ children }: { children: ReactNode }) {
       // ignore
     }
   }, [siteBookmarked]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(SERVING_FILTER_STORAGE_KEY, servingFilter);
+    } catch {
+      // ignore
+    }
+  }, [servingFilter]);
+
+  const setServingFilter = useCallback((filter: ServingEmployeeFilterId) => {
+    setServingFilterState(filter);
+  }, []);
 
   const isPinned = useCallback(
     (toolKey: string) => pinnedToolKeys.includes(toolKey),
@@ -133,6 +166,8 @@ export function UserPrefsProvider({ children }: { children: ReactNode }) {
       pinnedToolKeys,
       usageStats,
       siteBookmarked,
+      servingFilter,
+      setServingFilter,
       isPinned,
       togglePin,
       recordToolUse,
@@ -143,6 +178,8 @@ export function UserPrefsProvider({ children }: { children: ReactNode }) {
       pinnedToolKeys,
       usageStats,
       siteBookmarked,
+      servingFilter,
+      setServingFilter,
       isPinned,
       togglePin,
       recordToolUse,

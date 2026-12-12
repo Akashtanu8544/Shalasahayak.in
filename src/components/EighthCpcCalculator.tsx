@@ -15,6 +15,7 @@ import { RAJASTHAN_PAY_MATRIX } from '../data/rajasthanPayMatrix';
 import type { Language } from '../types/portal';
 import { exportTablePdf, printBilingualPdfSheet } from '../utils/pdfExport';
 import { isPlainLeftClick } from '../utils/routes';
+import { AnimatedNumber } from './ui/AnimatedNumber';
 
 interface EighthCpcCalculatorProps {
   lang: Language;
@@ -628,7 +629,7 @@ export function EighthCpcCalculator({
                   {lang === 'en' ? 'New Basic (₹100 round)' : 'नया बेसिक (पूर्णांक ₹100)'}
                 </p>
                 <p className="font-mono-tabular text-lg font-extrabold text-emerald-700 dark:text-emerald-400">
-                  {formatInr(calc.basic8)}
+                  <AnimatedNumber value={calc.basic8} format={formatInr} />
                 </p>
               </div>
             </div>
@@ -672,10 +673,11 @@ export function EighthCpcCalculator({
                 {lang === 'en' ? 'Current Net In-Hand (7th CPC)' : 'वर्तमान नेट इन-हैंड (7th CPC)'}
               </p>
               <p className="mt-1 font-mono-tabular text-2xl font-extrabold text-slate-900 dark:text-white">
-                {formatInr(calc.net7)}
+                <AnimatedNumber value={calc.net7} format={formatInr} />
               </p>
               <p className="mt-1 font-mono-tabular text-xs text-slate-500">
-                {lang === 'en' ? 'Gross:' : 'ग्रॉस:'} {formatInr(calc.gross7)}
+                {lang === 'en' ? 'Gross:' : 'ग्रॉस:'}{' '}
+                <AnimatedNumber value={calc.gross7} format={formatInr} />
               </p>
             </div>
 
@@ -689,10 +691,11 @@ export function EighthCpcCalculator({
                 </span>
               </div>
               <p className="mt-1 font-mono-tabular text-2xl font-extrabold text-emerald-800 dark:text-emerald-300">
-                {formatInr(calc.net8)}
+                <AnimatedNumber value={calc.net8} format={formatInr} />
               </p>
               <p className="mt-1 font-mono-tabular text-xs text-emerald-700/80 dark:text-emerald-400">
-                {lang === 'en' ? 'Gross:' : 'ग्रॉस:'} {formatInr(calc.gross8)}
+                {lang === 'en' ? 'Gross:' : 'ग्रॉस:'}{' '}
+                <AnimatedNumber value={calc.gross8} format={formatInr} />
               </p>
             </div>
           </div>
@@ -714,7 +717,7 @@ export function EighthCpcCalculator({
             <div className="mt-3 flex flex-wrap items-end justify-between gap-4">
               <div>
                 <span className="font-mono-tabular text-3xl font-black tracking-tight sm:text-4xl">
-                  +{formatInr(calc.monthlyGain)}
+                  <AnimatedNumber value={calc.monthlyGain} format={formatInr} prefix="+" />
                 </span>
                 <span className="ml-2 text-xs font-bold opacity-85">
                   {lang === 'en' ? '/ month extra' : '/ प्रति माह अतिरिक्त'}
@@ -725,7 +728,8 @@ export function EighthCpcCalculator({
                   {lang === 'en' ? 'Annual Net Gain:' : 'वार्षिक कुल लाभ (Annual Gain):'}
                 </p>
                 <p className="font-mono-tabular text-lg font-black">
-                  +{formatInr(calc.annualGain)} / {lang === 'en' ? 'yr' : 'वर्ष'}
+                  <AnimatedNumber value={calc.annualGain} format={formatInr} prefix="+" /> /{' '}
+                  {lang === 'en' ? 'yr' : 'वर्ष'}
                 </p>
               </div>
             </div>
@@ -801,34 +805,42 @@ export function EighthCpcCalculator({
                     <td className="py-2.5 font-sans text-slate-900 dark:text-white">
                       {lang === 'en' ? 'Gross Salary' : 'कुल सकल वेतन (Gross)'}
                     </td>
-                    <td className="py-2.5 text-right">{formatInr(calc.gross7)}</td>
+                    <td className="py-2.5 text-right">
+                      <AnimatedNumber value={calc.gross7} format={formatInr} />
+                    </td>
                     <td className="py-2.5 text-right text-emerald-700 dark:text-emerald-400">
-                      {formatInr(calc.gross8)}
+                      <AnimatedNumber value={calc.gross8} format={formatInr} />
                     </td>
                     <td className="py-2.5 text-right text-emerald-600">
-                      +{formatInr(calc.gross8 - calc.gross7)} (+{calc.grossPctGain}%)
+                      <AnimatedNumber value={calc.gross8 - calc.gross7} format={formatInr} prefix="+" /> (+{calc.grossPctGain}%)
                     </td>
                   </tr>
                   <tr>
                     <td className="py-2.5 font-sans text-slate-700 dark:text-slate-300">
                       {lang === 'en' ? 'Total Deductions' : 'कुल कटौतियां (GPF, SI, RGHS, Tax)'}
                     </td>
-                    <td className="py-2.5 text-right text-rose-600">-{formatInr(calc.totalDed7)}</td>
-                    <td className="py-2.5 text-right text-rose-600">-{formatInr(calc.totalDed8)}</td>
+                    <td className="py-2.5 text-right text-rose-600">
+                      <AnimatedNumber value={calc.totalDed7} format={formatInr} prefix="-" />
+                    </td>
+                    <td className="py-2.5 text-right text-rose-600">
+                      <AnimatedNumber value={calc.totalDed8} format={formatInr} prefix="-" />
+                    </td>
                     <td className="py-2.5 text-right text-slate-500">
-                      -{formatInr(calc.totalDed8 - calc.totalDed7)}
+                      <AnimatedNumber value={calc.totalDed8 - calc.totalDed7} format={formatInr} prefix="-" />
                     </td>
                   </tr>
                   <tr className="border-t-2 border-emerald-600/40 bg-emerald-50/60 text-sm font-extrabold dark:bg-emerald-950/30">
                     <td className="py-3 font-sans text-slate-900 dark:text-white">
                       {lang === 'en' ? 'Net In-Hand Salary' : 'शुद्ध इन-हैंड वेतन'}
                     </td>
-                    <td className="py-3 text-right">{formatInr(calc.net7)}</td>
+                    <td className="py-3 text-right">
+                      <AnimatedNumber value={calc.net7} format={formatInr} />
+                    </td>
                     <td className="py-3 text-right text-emerald-700 dark:text-emerald-300">
-                      {formatInr(calc.net8)}
+                      <AnimatedNumber value={calc.net8} format={formatInr} />
                     </td>
                     <td className="py-3 text-right text-amber-600 dark:text-amber-400">
-                      +{formatInr(calc.monthlyGain)}
+                      <AnimatedNumber value={calc.monthlyGain} format={formatInr} prefix="+" />
                     </td>
                   </tr>
                 </tbody>

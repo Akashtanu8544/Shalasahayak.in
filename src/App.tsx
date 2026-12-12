@@ -6,6 +6,7 @@ import { MainHubView } from './components/MainHubView';
 import { PageSeoContentSection } from './components/PageSeoContentSection';
 import { PdfPreviewModal } from './components/PdfPreviewModal';
 import { ScrollProgressBar } from './components/ScrollProgressBar';
+import { ServingEmployeeFilterBar } from './components/ServingEmployeeFilterBar';
 import { SubdomainNav } from './components/SubdomainNav';
 import { UniformToolPatternBar } from './components/ui/StepWizard';
 import { SchoolDataProvider } from './context/SchoolDataContext';
@@ -955,6 +956,12 @@ function AppShell() {
       />
 
       <GlobalTopStrips
+        route={route}
+        lang={lang}
+        onNavigatePath={navigateToPath}
+      />
+
+      <ServingEmployeeFilterBar
         route={route}
         lang={lang}
         onNavigatePath={navigateToPath}

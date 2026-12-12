@@ -7,6 +7,10 @@ import {
 } from 'lucide-react';
 import { useUserPrefs } from '../context/UserPrefsContext';
 import {
+  getActiveFilterMeta,
+  matchesServingEmployeeFilter,
+} from '../data/servingEmployeeFilters';
+import {
   getCalculatorTools,
   getFormatTools,
   getSuggestedTools,
@@ -37,9 +41,12 @@ export function CategoryHubWorkspace({
   onOpenTool,
 }: CategoryHubWorkspaceProps) {
   const isHi = lang === 'hi';
-  const { isPinned, togglePin } = useUserPrefs();
+  const { isPinned, togglePin, servingFilter, setServingFilter } = useUserPrefs();
   const [searchQuery, setSearchQuery] = useState('');
   const [formatTab, setFormatTab] = useState<'all' | 'official' | 'orders'>('all');
+  const [onlyFilterMatches, setOnlyFilterMatches] = useState(false);
+
+  const activeFilterMeta = useMemo(() => getActiveFilterMeta(servingFilter), [servingFilter]);
 
   const allTools = useMemo(() => {
     if (hubKind === 'formats-hub') return getFormatTools();
@@ -47,7 +54,15 @@ export function CategoryHubWorkspace({
     return [];
   }, [hubKind]);
 
-  const filteredTools = useMemo(() => {
+  const isToolMatched = (tool: UnifiedToolItem) =>
+    servingFilter !== 'all' &&
+    matchesServingEmployeeFilter(servingFilter, {
+      href: tool.href,
+      title: `${tool.title.en} ${tool.title.hi}`,
+      keywords: tool.keywords,
+    });
+
+  const baseFilteredTools = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     return allTools.filter((tool) => {
       if (hubKind === 'formats-hub') {
@@ -60,6 +75,37 @@ export function CategoryHubWorkspace({
       );
     });
   }, [allTools, formatTab, hubKind, searchQuery]);
+
+  const matchedCount = useMemo(() => {
+    if (servingFilter === 'all') return 0;
+    return baseFilteredTools.filter((tool) =>
+      matchesServingEmployeeFilter(servingFilter, {
+        href: tool.href,
+        title: `${tool.title.en} ${tool.title.hi}`,
+        keywords: tool.keywords,
+      })
+    ).length;
+  }, [baseFilteredTools, servingFilter]);
+
+  const filteredTools = useMemo(() => {
+    if (servingFilter === 'all') return baseFilteredTools;
+    const matched: UnifiedToolItem[] = [];
+    const rest: UnifiedToolItem[] = [];
+    for (const tool of baseFilteredTools) {
+      if (
+        matchesServingEmployeeFilter(servingFilter, {
+          href: tool.href,
+          title: `${tool.title.en} ${tool.title.hi}`,
+          keywords: tool.keywords,
+        })
+      ) {
+        matched.push(tool);
+      } else {
+        rest.push(tool);
+      }
+    }
+    return onlyFilterMatches && matched.length > 0 ? matched : [...matched, ...rest];
+  }, [baseFilteredTools, onlyFilterMatches, servingFilter]);
 
   const relatedTools = useMemo(() => {
     const ownKeys = allTools.map((t) => t.key);
@@ -216,6 +262,62 @@ export function CategoryHubWorkspace({
             </div>
           )}
 
+          {/* Active Serving / Retired Employee Highlight Banner */}
+          {activeFilterMeta && (
+            <div className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3.5 py-2.5 text-xs">
+              <div className="flex flex-wrap items-center gap-2 text-[var(--text-secondary)]">
+                <span
+                  className={`font-bold ${
+                    activeFilterMeta.audience === 'retired'
+                      ? 'text-amber-700 dark:text-amber-300'
+                      : 'text-emerald-700 dark:text-emerald-300'
+                  }`}
+                >
+                  {activeFilterMeta.label[lang]}
+                </span>
+                <span aria-hidden="true">·</span>
+                <span className="font-mono-tabular">
+                  {isHi
+                    ? `${matchedCount} हाइलाइटेड टूल्स`
+                    : `${matchedCount} highlighted tools`}
+                </span>
+              </div>
+              <div className="flex items-center gap-2">
+                {matchedCount > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => setOnlyFilterMatches((prev) => !prev)}
+                    className={`h-7 rounded-lg border px-2.5 text-xs font-semibold whitespace-nowrap shrink-0 transition-colors ${
+                      onlyFilterMatches
+                        ? activeFilterMeta.audience === 'retired'
+                          ? 'border-amber-600 bg-amber-600 text-white dark:bg-amber-400 dark:text-slate-950'
+                          : 'border-emerald-600 bg-emerald-600 text-white dark:bg-emerald-400 dark:text-slate-950'
+                        : 'border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-[var(--text-primary)] hover:border-[var(--accent-primary)]'
+                    }`}
+                  >
+                    {onlyFilterMatches
+                      ? isHi
+                        ? 'सभी टूल्स दिखाएँ'
+                        : 'Show All Tools'
+                      : isHi
+                        ? `केवल संबंधित (${matchedCount})`
+                        : `Only Matching (${matchedCount})`}
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={() => {
+                    setServingFilter('all');
+                    setOnlyFilterMatches(false);
+                  }}
+                  className="text-xs font-semibold text-[var(--accent-primary)] hover:underline whitespace-nowrap shrink-0"
+                >
+                  {isHi ? 'फ़िल्टर हटाएँ' : 'Reset'}
+                </button>
+              </div>
+            </div>
+          )}
+
           {/* Icon-First Tools Grid */}
           {filteredTools.length === 0 ? (
             <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] py-10 text-center text-sm text-[var(--text-muted)]">
@@ -223,29 +325,38 @@ export function CategoryHubWorkspace({
             </div>
           ) : (
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
-              {filteredTools.map((tool) => (
-                <IconTile
-                  key={tool.key}
-                  label={tool.shortTitle[lang]}
-                  icon={tool.icon}
-                  tone={tool.tone}
-                  href={tool.href}
-                  compact
-                  ariaLabel={tool.title[lang]}
-                  pinned={isPinned(tool.key)}
-                  onTogglePin={() => togglePin(tool.key)}
-                  pinAriaLabel={
-                    isPinned(tool.key)
-                      ? isHi
-                        ? 'अनपिन करें'
-                        : 'Unpin'
-                      : isHi
-                        ? 'पिन करें'
-                        : 'Pin'
-                  }
-                  onClick={() => onOpenTool(tool)}
-                />
-              ))}
+              {filteredTools.map((tool) => {
+                const highlighted = isToolMatched(tool);
+                const highlightRing = highlighted
+                  ? activeFilterMeta?.audience === 'retired'
+                    ? 'rounded-2xl ring-2 ring-amber-500/80 dark:ring-amber-400/80'
+                    : 'rounded-2xl ring-2 ring-emerald-500/80 dark:ring-emerald-400/80'
+                  : '';
+                return (
+                  <div key={tool.key} className={highlightRing}>
+                    <IconTile
+                      label={tool.shortTitle[lang]}
+                      icon={tool.icon}
+                      tone={tool.tone}
+                      href={tool.href}
+                      compact
+                      ariaLabel={tool.title[lang]}
+                      pinned={isPinned(tool.key)}
+                      onTogglePin={() => togglePin(tool.key)}
+                      pinAriaLabel={
+                        isPinned(tool.key)
+                          ? isHi
+                            ? 'अनपिन करें'
+                            : 'Unpin'
+                          : isHi
+                            ? 'पिन करें'
+                            : 'Pin'
+                      }
+                      onClick={() => onOpenTool(tool)}
+                    />
+                  </div>
+                );
+              })}
             </div>
           )}
 

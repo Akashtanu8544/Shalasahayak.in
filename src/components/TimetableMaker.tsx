@@ -57,6 +57,10 @@ import {
   type TimetableRuleConfig,
 } from '../utils/timetableEngine';
 import {
+  MultiSelectDropdown,
+  type MultiSelectOption,
+} from './ui/MultiSelectDropdown';
+import {
   StepWizardBar,
   StepWizardNavFooter,
   type WizardStepItem,
@@ -97,6 +101,34 @@ const WINTER_TIMINGS = [
   '02:25 – 03:05',
   '03:05 – 03:45',
 ];
+
+type SubjectPeriodDays = 2 | 3 | 6;
+
+const SUBJECT_DAY_CHOICES: Array<{
+  days: SubjectPeriodDays;
+  value: string;
+  labelEn: string;
+  labelHi: string;
+}> = [
+  { days: 2, value: '2 Days', labelEn: '2 Days', labelHi: '2 दिन' },
+  { days: 3, value: '3 Days', labelEn: '3 Days', labelHi: '3 दिन' },
+  { days: 6, value: '6 Days', labelEn: '6 Days', labelHi: '6 दिन' },
+];
+
+function parseSubjectPeriodDays(daysLabel?: string): SubjectPeriodDays {
+  const clean = (daysLabel ?? '').trim().toLowerCase();
+  if (clean.startsWith('2') || clean === '1-2' || clean === '3-4' || clean === '5-6') {
+    return 2;
+  }
+  if (clean.startsWith('3') || clean === '1-3' || clean === '4-6') {
+    return 3;
+  }
+  return 6;
+}
+
+function formatSubjectDaysLabel(days: SubjectPeriodDays): string {
+  return `${days} Days`;
+}
 
 const INITIAL_SCHOOL_SUBJECTS = [
   'Hindi',
@@ -399,6 +431,8 @@ export function TimetableMaker({ lang, onBack }: TimetableMakerProps) {
     setTeachers([t1, t2]);
     setClassTeachers(nextClassTeachers);
     setMappings(nextMappings);
+    setTeacherDraftSubjects({});
+    setTeacherSubjectDays({});
     setLeavePlans([]);
     setManualOverrides({});
     setSelectedClass('I');
@@ -415,6 +449,8 @@ export function TimetableMaker({ lang, onBack }: TimetableMakerProps) {
     setTeachers(createInitialTeachers().slice(0, 6));
     setClassTeachers(createInitialClassTeachers());
     setMappings(createInitialMappings());
+    setTeacherDraftSubjects({});
+    setTeacherSubjectDays({});
     setLeavePlans([]);
     setManualOverrides({});
     setSelectedClass('VIII');
@@ -431,6 +467,8 @@ export function TimetableMaker({ lang, onBack }: TimetableMakerProps) {
     setClassTeachers(createInitialClassTeachers());
     setSchoolSubjects(INITIAL_SCHOOL_SUBJECTS);
     setMappings(createInitialMappings());
+    setTeacherDraftSubjects({});
+    setTeacherSubjectDays({});
     setPreferences([]);
     setRules(DEFAULT_RULE_CONFIG);
     setLeavePlans([]);
@@ -474,6 +512,8 @@ export function TimetableMaker({ lang, onBack }: TimetableMakerProps) {
         return { ...m, teacherId: (matched ?? imported[idx % imported.length]).id };
       })
     );
+    setTeacherDraftSubjects({});
+    setTeacherSubjectDays({});
     setLeavePlans([]);
     setTeacherStatusMsg({
       type: 'ok',
@@ -579,6 +619,197 @@ export function TimetableMaker({ lang, onBack }: TimetableMakerProps) {
   };
 
   // --- STEP 2 HANDLERS ---
+  const [teacherDraftSubjects, setTeacherDraftSubjects] = useState<Record<string, string[]>>({});
+  const [teacherSubjectDays, setTeacherSubjectDays] = useState<Record<string, SubjectPeriodDays>>({});
+
+  const classDropdownOptions = useMemo<MultiSelectOption[]>(
+    () =>
+      result.activeClasses.map((cls) => {
+        const meta = ALL_CLASS_META.find((c) => c.id === cls);
+        return {
+          value: cls,
+          label: isHi ? `कक्षा ${cls}` : `Class ${cls}`,
+          meta: meta?.wing,
+        };
+      }),
+    [result.activeClasses, isHi]
+  );
+
+  const subjectDropdownOptions = useMemo<MultiSelectOption[]>(() => {
+    const seen = new Set<string>();
+    const list: MultiSelectOption[] = [];
+    const addUnique = (subj: string) => {
+      const clean = subj.trim();
+      if (!clean) return;
+      const key = clean.toLowerCase();
+      if (seen.has(key)) return;
+      seen.add(key);
+      list.push({ value: clean, label: clean });
+    };
+    schoolSubjects.forEach(addUnique);
+    mappings.forEach((m) => addUnique(m.subject));
+    return list;
+  }, [schoolSubjects, mappings]);
+
+  const getTeacherSelectedClasses = (teacherId: string): string[] =>
+    result.activeClasses.filter((cls) =>
+      mappings.some((m) => m.teacherId === teacherId && m.classId === cls)
+    );
+
+  const getTeacherSelectedSubjects = (teacherId: string): string[] => {
+    const mappedSubjects: string[] = [];
+    for (const m of mappings) {
+      if (
+        m.teacherId === teacherId &&
+        result.activeClasses.includes(m.classId) &&
+        !mappedSubjects.includes(m.subject)
+      ) {
+        mappedSubjects.push(m.subject);
+      }
+    }
+    if (mappedSubjects.length > 0) return mappedSubjects;
+
+    if (teacherDraftSubjects[teacherId] !== undefined) {
+      return teacherDraftSubjects[teacherId];
+    }
+
+    const teacher = teachers.find((t) => t.id === teacherId);
+    if (teacher && teacher.primarySubject && teacher.primarySubject.toLowerCase() !== 'general') {
+      const parts = teacher.primarySubject
+        .split(/[/,]/)
+        .map((s) => s.trim())
+        .filter(Boolean);
+      const matched = parts
+        .map((p) => {
+          const exact = subjectDropdownOptions.find(
+            (opt) => opt.value.toLowerCase() === p.toLowerCase()
+          );
+          return exact ? exact.value : p;
+        })
+        .filter((v, idx, arr) => arr.indexOf(v) === idx);
+      if (matched.length > 0) return matched;
+    }
+
+    return [];
+  };
+
+  const getTeacherSubjectDays = (teacherId: string, subject: string): SubjectPeriodDays => {
+    const key = `${teacherId}::${subject}`;
+    if (teacherSubjectDays[key] !== undefined) {
+      return teacherSubjectDays[key];
+    }
+    const existing = mappings.find(
+      (m) => m.teacherId === teacherId && m.subject === subject && result.activeClasses.includes(m.classId)
+    );
+    if (existing) {
+      return parseSubjectPeriodDays(existing.daysLabel);
+    }
+    return 6;
+  };
+
+  const handleTeacherSubjectDaysChange = (
+    teacherId: string,
+    subject: string,
+    days: SubjectPeriodDays
+  ) => {
+    const key = `${teacherId}::${subject}`;
+    setTeacherSubjectDays((prev) => ({ ...prev, [key]: days }));
+    const nextLabel = formatSubjectDaysLabel(days);
+    setMappings((prev) =>
+      prev.map((m) =>
+        m.teacherId === teacherId && m.subject === subject
+          ? { ...m, daysLabel: nextLabel }
+          : m
+      )
+    );
+  };
+
+  const handleTeacherClassesChange = (teacherId: string, nextClasses: string[]) => {
+    const currentSubjects = getTeacherSelectedSubjects(teacherId);
+    const subjectsToUse =
+      currentSubjects.length > 0 ? currentSubjects : [schoolSubjects[0] || 'Hindi'];
+
+    // Preserve chosen subjects in draft state even if all classes are temporarily cleared
+    if (nextClasses.length === 0) {
+      setTeacherDraftSubjects((prev) => ({
+        ...prev,
+        [teacherId]: currentSubjects,
+      }));
+    }
+
+    setMappings((prev) => {
+      const kept = prev.filter(
+        (m) => m.teacherId !== teacherId || nextClasses.includes(m.classId)
+      );
+      const additions: ClassSubjectMapping[] = [];
+      const stamp = Date.now();
+
+      nextClasses.forEach((cls, cIdx) => {
+        const alreadyHasClass = kept.some(
+          (m) => m.teacherId === teacherId && m.classId === cls
+        );
+        if (!alreadyHasClass) {
+          subjectsToUse.forEach((subj, sIdx) => {
+            const days = getTeacherSubjectDays(teacherId, subj);
+            additions.push({
+              id: `tm-${stamp}-${teacherId}-${cls}-${cIdx}-${sIdx}`,
+              classId: cls,
+              subject: subj,
+              teacherId,
+              daysLabel: formatSubjectDaysLabel(days),
+              periodsPerDay: 1,
+              category: inferSubjectCategory(subj, cls),
+              lockedPeriod: null,
+            });
+          });
+        }
+      });
+
+      return [...kept, ...additions];
+    });
+  };
+
+  const handleTeacherSubjectsChange = (teacherId: string, nextSubjects: string[]) => {
+    setTeacherDraftSubjects((prev) => ({
+      ...prev,
+      [teacherId]: nextSubjects,
+    }));
+
+    const assignedClasses = getTeacherSelectedClasses(teacherId);
+    if (assignedClasses.length === 0) return;
+
+    setMappings((prev) => {
+      const kept = prev.filter(
+        (m) => m.teacherId !== teacherId || nextSubjects.includes(m.subject)
+      );
+      const additions: ClassSubjectMapping[] = [];
+      const stamp = Date.now();
+
+      assignedClasses.forEach((cls, cIdx) => {
+        nextSubjects.forEach((subj, sIdx) => {
+          const exists = kept.some(
+            (m) => m.teacherId === teacherId && m.classId === cls && m.subject === subj
+          );
+          if (!exists) {
+            const days = getTeacherSubjectDays(teacherId, subj);
+            additions.push({
+              id: `tms-${stamp}-${teacherId}-${cls}-${cIdx}-${sIdx}`,
+              classId: cls,
+              subject: subj,
+              teacherId,
+              daysLabel: formatSubjectDaysLabel(days),
+              periodsPerDay: 1,
+              category: inferSubjectCategory(subj, cls),
+              lockedPeriod: null,
+            });
+          }
+        });
+      });
+
+      return [...kept, ...additions];
+    });
+  };
+
   const filteredMappings = useMemo(
     () => mappings.filter((m) => m.classId === effectiveMappingClass),
     [mappings, effectiveMappingClass]
@@ -1546,152 +1777,340 @@ export function TimetableMaker({ lang, onBack }: TimetableMakerProps) {
             </div>
           </div>
 
-          {/* 2B: Teacher Mapping — Subject & Class */}
+          {/* 2B: Teacher Mapping — Class Mapping & Subject Mapping (Teacher List with 2 Rows) */}
           <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 shadow-[var(--tile-shadow)] sm:p-5">
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-subtle)] pb-3">
-              <h2 className="flex items-center gap-2 text-sm font-bold text-[var(--text-primary)]">
-                <Layers className="h-4 w-4 text-[var(--accent-primary)]" aria-hidden="true" />
-                <span>{isHi ? '2B. शिक्षक मैपिंग — विषय एवं कक्षा' : '2B. Teacher Mapping — Subject & Class'}</span>
-              </h2>
-              <span className="font-mono-tabular text-xs text-[var(--text-muted)]">
-                {isHi ? `कक्षा ${effectiveMappingClass}` : `Class ${effectiveMappingClass}`} · {filteredMappings.length}{' '}
-                {isHi ? 'विषय' : 'Subjects'}
+              <div>
+                <h2 className="flex items-center gap-2 text-sm font-bold text-[var(--text-primary)]">
+                  <Layers className="h-4 w-4 text-[var(--accent-primary)]" aria-hidden="true" />
+                  <span>
+                    {isHi
+                      ? '2B. शिक्षक सूची — कक्षा मैपिंग एवं विषय मैपिंग'
+                      : '2B. Teacher List — Class Mapping & Subject Mapping'}
+                  </span>
+                </h2>
+                <p className="mt-0.5 text-xs text-[var(--text-muted)]">
+                  {isHi
+                    ? 'प्रत्येक शिक्षक के सामने ड्रॉपडाउन से एक से अधिक कक्षाएँ एवं विषय चुनें — समय-सारणी स्वतः अपडेट होगी।'
+                    : 'Choose multiple classes and subjects from the dropdowns in front of each teacher — the timetable updates live.'}
+                </p>
+              </div>
+              <span className="font-mono-tabular text-xs font-semibold text-[var(--text-muted)]">
+                {teachers.length} {isHi ? 'शिक्षक' : 'Teachers'} · {result.activeClasses.length}{' '}
+                {isHi ? 'कक्षाएँ' : 'Classes'} · {mappings.length} {isHi ? 'मैपिंग' : 'Mappings'}
               </span>
             </div>
 
-            {/* Class Selector Strip */}
-            <div className="no-scrollbar mt-3 flex items-center gap-1.5 overflow-x-auto pb-1">
-              {result.activeClasses.map((cls) => (
-                <button
-                  key={cls}
-                  type="button"
-                  onClick={() => setMappingClassFilter(cls)}
-                  className={`h-8 rounded-xl px-3 font-mono-tabular text-xs font-bold whitespace-nowrap shrink-0 transition-colors ${
-                    effectiveMappingClass === cls
-                      ? 'bg-[var(--accent-primary)] text-white dark:text-slate-950'
-                      : 'border border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
-                  }`}
-                >
-                  {cls}
-                </button>
-              ))}
-            </div>
+            {/* Teacher List with Two Structured Rows in Front: Row 1 Class Mapping, Row 2 Subject Mapping */}
+            <div className="mt-3.5 space-y-2.5">
+              {teachers.map((t, index) => {
+                const selectedClasses = getTeacherSelectedClasses(t.id);
+                const selectedSubjects = getTeacherSelectedSubjects(t.id);
+                const scheduledLoad = (result.teacherSchedule[t.id] ?? []).filter(Boolean).length;
 
-            {/* Existing Subject -> Teacher rows for selected class */}
-            <div className="mt-3 overflow-x-auto rounded-xl border border-[var(--border-subtle)]">
-              <table className="w-full min-w-[560px] text-left text-xs">
-                <thead className="border-b border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-[var(--text-muted)]">
-                  <tr>
-                    <th className="px-3 py-2 font-semibold">{isHi ? 'विषय' : 'Subject'}</th>
-                    <th className="px-3 py-2 font-semibold">{isHi ? 'शिक्षक' : 'Assigned Teacher'}</th>
-                    <th className="px-3 py-2 font-semibold">{isHi ? 'दिवस' : 'Days'}</th>
-                    <th className="px-3 py-2 font-semibold">{isHi ? 'कालांश/दिन' : 'Periods/Day'}</th>
-                    <th className="px-3 py-2 text-right font-semibold">{isHi ? 'हटाएँ' : 'Remove'}</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-[var(--border-subtle)]">
-                  {filteredMappings.map((m) => (
-                    <tr key={m.id} className="hover:bg-[var(--bg-canvas)]/60">
-                      <td className="px-3 py-2 font-semibold text-[var(--text-primary)]">
-                        {m.subject}
-                        {m.secondarySubject ? ` / ${m.secondarySubject}` : ''}
-                      </td>
-                      <td className="px-3 py-2">
-                        <select
-                          value={m.teacherId}
-                          onChange={(e) => handleUpdateMapping(m.id, { teacherId: e.target.value })}
-                          className="h-8 w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2 text-xs text-[var(--text-primary)]"
-                        >
-                          {teachers.map((t) => (
-                            <option key={t.id} value={t.id}>
-                              {t.shortCode} — {t.name}
-                            </option>
-                          ))}
-                        </select>
-                      </td>
-                      <td className="px-3 py-2">
-                        <input
-                          type="text"
-                          value={m.daysLabel}
-                          onChange={(e) => handleUpdateMapping(m.id, { daysLabel: e.target.value })}
-                          className="h-8 w-20 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2 font-mono-tabular text-xs"
-                        />
-                      </td>
-                      <td className="px-3 py-2">
-                        <select
-                          value={m.periodsPerDay}
-                          onChange={(e) =>
-                            handleUpdateMapping(m.id, { periodsPerDay: Number(e.target.value) || 1 })
+                return (
+                  <div
+                    key={t.id}
+                    className="grid grid-cols-1 gap-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)]/50 p-3 transition-colors hover:border-[var(--accent-primary)]/40 md:grid-cols-12 md:items-center"
+                  >
+                    {/* Teacher Info Column */}
+                    <div className="flex items-start gap-2.5 md:col-span-4">
+                      <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] font-mono-tabular text-[11px] font-bold text-[var(--text-muted)]">
+                        {index + 1}
+                      </span>
+                      <div className="min-w-0 flex-1">
+                        <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+                          <span className="truncate text-sm font-bold text-[var(--text-primary)]">
+                            {t.name}
+                          </span>
+                          <span className="font-mono-tabular text-[11px] font-bold text-[var(--accent-primary)]">
+                            ({t.shortCode})
+                          </span>
+                        </div>
+                        <div className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] text-[var(--text-muted)]">
+                          <span>{t.designation || t.primarySubject}</span>
+                          <span aria-hidden="true">·</span>
+                          <span
+                            className={`font-mono-tabular font-semibold ${
+                              scheduledLoad >= 7
+                                ? 'text-amber-600 dark:text-amber-400'
+                                : scheduledLoad > 0
+                                  ? 'text-emerald-700 dark:text-emerald-400'
+                                  : 'text-[var(--text-muted)]'
+                            }`}
+                          >
+                            {scheduledLoad}/8 {isHi ? 'कालांश' : 'Periods'}
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Two Rows in Front of Teacher: Row 1 Class Mapping, Row 2 Subject Mapping */}
+                    <div className="space-y-2 md:col-span-8">
+                      {/* Row 1: Class Mapping (Multi-Class Dropdown) */}
+                      <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-[124px_minmax(0,1fr)] sm:items-center">
+                        <span className="text-[11px] font-bold uppercase tracking-wide text-[var(--text-secondary)]">
+                          {isHi ? 'कक्षा मैपिंग' : 'Class Mapping'}
+                        </span>
+                        <MultiSelectDropdown
+                          options={classDropdownOptions}
+                          selected={selectedClasses}
+                          onChange={(next) => handleTeacherClassesChange(t.id, next)}
+                          placeholder={
+                            isHi
+                              ? 'कक्षाएँ चुनें (एक से अधिक चुन सकते हैं)...'
+                              : 'Choose classes (select multiple)...'
                           }
-                          className="h-8 w-16 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2 font-mono-tabular text-xs"
-                        >
-                          <option value={1}>1</option>
-                          <option value={2}>2</option>
-                        </select>
-                      </td>
-                      <td className="px-3 py-2 text-right">
-                        <button
-                          type="button"
-                          onClick={() => handleDeleteMapping(m.id)}
-                          aria-label="Delete mapping"
-                          className="inline-flex h-7 w-7 items-center justify-center rounded-lg text-[var(--text-muted)] hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-950/40"
-                        >
-                          <Trash2 className="h-3.5 w-3.5" />
-                        </button>
-                      </td>
+                          ariaLabel={
+                            isHi
+                              ? `${t.name} के लिए कक्षा मैपिंग`
+                              : `Class Mapping for ${t.name}`
+                          }
+                          lang={lang}
+                          columns={3}
+                        />
+                      </div>
+
+                      {/* Row 2: Subject Mapping (Multi-Subject Dropdown + No. of Days per Subject: 2 / 3 / 6 Days) */}
+                      <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-[124px_minmax(0,1fr)] sm:items-start">
+                        <span className="pt-2 text-[11px] font-bold uppercase tracking-wide text-[var(--text-secondary)]">
+                          {isHi ? 'विषय मैपिंग' : 'Subject Mapping'}
+                        </span>
+                        <div className="space-y-2">
+                          <MultiSelectDropdown
+                            options={subjectDropdownOptions}
+                            selected={selectedSubjects}
+                            onChange={(next) => handleTeacherSubjectsChange(t.id, next)}
+                            placeholder={
+                              isHi
+                                ? 'विषय चुनें (एक या अधिक)...'
+                                : 'Choose subjects (one or more)...'
+                            }
+                            ariaLabel={
+                              isHi
+                                ? `${t.name} के लिए विषय मैपिंग`
+                                : `Subject Mapping for ${t.name}`
+                            }
+                            lang={lang}
+                            columns={2}
+                          />
+
+                          {/* Per-Subject No. of Days Taken (2 Days / 3 Days / 6 Days) */}
+                          {selectedSubjects.length > 0 && (
+                            <div className="flex flex-col gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-2">
+                              <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--text-muted)]">
+                                {isHi
+                                  ? 'सप्ताह में कितने दिन कालांश (विषय-वार)'
+                                  : 'No. of Days Period Taken (Per Subject)'}
+                              </span>
+                              <div className="flex flex-col gap-1.5">
+                                {selectedSubjects.map((subj) => {
+                                  const activeDays = getTeacherSubjectDays(t.id, subj);
+                                  return (
+                                    <div
+                                      key={subj}
+                                      className="flex flex-wrap items-center justify-between gap-2"
+                                    >
+                                      <span className="truncate text-xs font-semibold text-[var(--text-primary)]">
+                                        {subj}
+                                      </span>
+                                      <div
+                                        role="group"
+                                        aria-label={
+                                          isHi
+                                            ? `${subj} के लिए सप्ताह में दिवस`
+                                            : `Days per week for ${subj}`
+                                        }
+                                        className="inline-flex items-center rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-0.5"
+                                      >
+                                        {SUBJECT_DAY_CHOICES.map((opt) => {
+                                          const isSelected = activeDays === opt.days;
+                                          return (
+                                            <button
+                                              key={opt.days}
+                                              type="button"
+                                              onClick={() =>
+                                                handleTeacherSubjectDaysChange(t.id, subj, opt.days)
+                                              }
+                                              aria-pressed={isSelected}
+                                              className={`h-6 rounded-md px-2 font-mono-tabular text-[11px] font-bold whitespace-nowrap transition-colors ${
+                                                isSelected
+                                                  ? 'bg-[var(--accent-primary)] text-white dark:text-slate-950'
+                                                  : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                                              }`}
+                                            >
+                                              {isHi ? opt.labelHi : opt.labelEn}
+                                            </button>
+                                          );
+                                        })}
+                                      </div>
+                                    </div>
+                                  );
+                                })}
+                              </div>
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+
+            {/* Collapsible Advanced Class-Wise Detailed Table (Days / Periods per Day / Custom Row) */}
+            <details className="mt-4 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3.5 py-2.5">
+              <summary className="cursor-pointer text-xs font-semibold text-[var(--text-secondary)]">
+                {isHi
+                  ? `उन्नत: कक्षा-वार दिवस एवं कालांश संपादन (कक्षा ${effectiveMappingClass} · ${filteredMappings.length} विषय)`
+                  : `Advanced: Fine-Tune Class-Wise Days & Periods (Class ${effectiveMappingClass} · ${filteredMappings.length} Subjects)`}
+              </summary>
+
+              {/* Class Selector Strip */}
+              <div className="no-scrollbar mt-3 flex items-center gap-1.5 overflow-x-auto pb-1">
+                {result.activeClasses.map((cls) => (
+                  <button
+                    key={cls}
+                    type="button"
+                    onClick={() => setMappingClassFilter(cls)}
+                    className={`h-8 rounded-xl px-3 font-mono-tabular text-xs font-bold whitespace-nowrap shrink-0 transition-colors ${
+                      effectiveMappingClass === cls
+                        ? 'bg-[var(--accent-primary)] text-white dark:text-slate-950'
+                        : 'border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                    }`}
+                  >
+                    {cls}
+                  </button>
+                ))}
+              </div>
+
+              {/* Existing Subject -> Teacher rows for selected class */}
+              <div className="mt-3 overflow-x-auto rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]">
+                <table className="w-full min-w-[560px] text-left text-xs">
+                  <thead className="border-b border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-[var(--text-muted)]">
+                    <tr>
+                      <th className="px-3 py-2 font-semibold">{isHi ? 'विषय' : 'Subject'}</th>
+                      <th className="px-3 py-2 font-semibold">{isHi ? 'शिक्षक' : 'Assigned Teacher'}</th>
+                      <th className="px-3 py-2 font-semibold">{isHi ? 'दिवस' : 'Days'}</th>
+                      <th className="px-3 py-2 font-semibold">{isHi ? 'कालांश/दिन' : 'Periods/Day'}</th>
+                      <th className="px-3 py-2 text-right font-semibold">{isHi ? 'हटाएँ' : 'Remove'}</th>
                     </tr>
+                  </thead>
+                  <tbody className="divide-y divide-[var(--border-subtle)]">
+                    {filteredMappings.map((m) => (
+                      <tr key={m.id} className="hover:bg-[var(--bg-canvas)]/60">
+                        <td className="px-3 py-2 font-semibold text-[var(--text-primary)]">
+                          {m.subject}
+                          {m.secondarySubject ? ` / ${m.secondarySubject}` : ''}
+                        </td>
+                        <td className="px-3 py-2">
+                          <select
+                            value={m.teacherId}
+                            onChange={(e) => handleUpdateMapping(m.id, { teacherId: e.target.value })}
+                            className="h-8 w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2 text-xs text-[var(--text-primary)]"
+                          >
+                            {teachers.map((t) => (
+                              <option key={t.id} value={t.id}>
+                                {t.shortCode} — {t.name}
+                              </option>
+                            ))}
+                          </select>
+                        </td>
+                        <td className="px-3 py-2">
+                          <select
+                            value={formatSubjectDaysLabel(parseSubjectPeriodDays(m.daysLabel))}
+                            onChange={(e) => handleUpdateMapping(m.id, { daysLabel: e.target.value })}
+                            aria-label={isHi ? 'दिवस संख्या चुनें' : 'Select No. of Days'}
+                            className="h-8 w-24 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2 font-mono-tabular text-xs text-[var(--text-primary)]"
+                          >
+                            {SUBJECT_DAY_CHOICES.map((opt) => (
+                              <option key={opt.days} value={opt.value}>
+                                {isHi ? opt.labelHi : opt.labelEn}
+                              </option>
+                            ))}
+                          </select>
+                        </td>
+                        <td className="px-3 py-2">
+                          <select
+                            value={m.periodsPerDay}
+                            onChange={(e) =>
+                              handleUpdateMapping(m.id, { periodsPerDay: Number(e.target.value) || 1 })
+                            }
+                            className="h-8 w-16 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2 font-mono-tabular text-xs"
+                          >
+                            <option value={1}>1</option>
+                            <option value={2}>2</option>
+                          </select>
+                        </td>
+                        <td className="px-3 py-2 text-right">
+                          <button
+                            type="button"
+                            onClick={() => handleDeleteMapping(m.id)}
+                            aria-label="Delete mapping"
+                            className="inline-flex h-7 w-7 items-center justify-center rounded-lg text-[var(--text-muted)] hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-950/40"
+                          >
+                            <Trash2 className="h-3.5 w-3.5" />
+                          </button>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+
+              {/* Add New Subject-Teacher Mapping to Selected Class */}
+              <div className="mt-3 grid grid-cols-1 gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3 sm:grid-cols-12">
+                <select
+                  value={newSubjName}
+                  onChange={(e) => setNewSubjName(e.target.value)}
+                  aria-label={isHi ? 'विषय चुनें' : 'Select Subject'}
+                  className="h-9 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2.5 text-xs text-[var(--text-primary)] sm:col-span-4"
+                >
+                  <option value="">{isHi ? '— विषय चुनें —' : '— Select Subject —'}</option>
+                  {schoolSubjects.map((s) => (
+                    <option key={s} value={s}>
+                      {s}
+                    </option>
                   ))}
-                </tbody>
-              </table>
-            </div>
+                </select>
 
-            {/* Add New Subject-Teacher Mapping to Selected Class */}
-            <div className="mt-3 grid grid-cols-1 gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-3 sm:grid-cols-12">
-              <select
-                value={newSubjName}
-                onChange={(e) => setNewSubjName(e.target.value)}
-                aria-label={isHi ? 'विषय चुनें' : 'Select Subject'}
-                className="h-9 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 text-xs text-[var(--text-primary)] sm:col-span-4"
-              >
-                <option value="">{isHi ? '— विषय चुनें —' : '— Select Subject —'}</option>
-                {schoolSubjects.map((s) => (
-                  <option key={s} value={s}>
-                    {s}
-                  </option>
-                ))}
-              </select>
+                <select
+                  value={newSubjTeacherId}
+                  onChange={(e) => setNewSubjTeacherId(e.target.value)}
+                  aria-label={isHi ? 'शिक्षक चुनें' : 'Select Teacher'}
+                  className="h-9 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2.5 text-xs text-[var(--text-primary)] sm:col-span-4"
+                >
+                  <option value="">{isHi ? '— शिक्षक चुनें —' : '— Select Teacher —'}</option>
+                  {teachers.map((t) => (
+                    <option key={t.id} value={t.id}>
+                      {t.shortCode} — {t.name}
+                    </option>
+                  ))}
+                </select>
 
-              <select
-                value={newSubjTeacherId}
-                onChange={(e) => setNewSubjTeacherId(e.target.value)}
-                aria-label={isHi ? 'शिक्षक चुनें' : 'Select Teacher'}
-                className="h-9 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 text-xs text-[var(--text-primary)] sm:col-span-4"
-              >
-                <option value="">{isHi ? '— शिक्षक चुनें —' : '— Select Teacher —'}</option>
-                {teachers.map((t) => (
-                  <option key={t.id} value={t.id}>
-                    {t.shortCode} — {t.name}
-                  </option>
-                ))}
-              </select>
+                <select
+                  value={formatSubjectDaysLabel(parseSubjectPeriodDays(newSubjDays))}
+                  onChange={(e) => setNewSubjDays(e.target.value)}
+                  aria-label={isHi ? 'सप्ताह में दिवस' : 'No. of Days'}
+                  className="h-9 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2.5 font-mono-tabular text-xs text-[var(--text-primary)] sm:col-span-2"
+                >
+                  {SUBJECT_DAY_CHOICES.map((opt) => (
+                    <option key={opt.days} value={opt.value}>
+                      {isHi ? opt.labelHi : opt.labelEn}
+                    </option>
+                  ))}
+                </select>
 
-              <input
-                type="text"
-                value={newSubjDays}
-                onChange={(e) => setNewSubjDays(e.target.value)}
-                placeholder="1-6"
-                className="h-9 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 font-mono-tabular text-xs sm:col-span-2"
-              />
-
-              <button
-                type="button"
-                onClick={handleAddMapping}
-                className="inline-flex h-9 items-center justify-center gap-1 rounded-xl bg-[var(--accent-primary)] px-3 text-xs font-bold text-white hover:opacity-90 dark:text-slate-950 sm:col-span-2"
-              >
-                <Plus className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>{isHi ? 'जोड़ें' : 'Add'}</span>
-              </button>
-            </div>
+                <button
+                  type="button"
+                  onClick={handleAddMapping}
+                  className="inline-flex h-9 items-center justify-center gap-1 rounded-xl bg-[var(--accent-primary)] px-3 text-xs font-bold text-white hover:opacity-90 dark:text-slate-950 sm:col-span-2"
+                >
+                  <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>{isHi ? 'जोड़ें' : 'Add'}</span>
+                </button>
+              </div>
+            </details>
 
             {/* Optional Collapsible Period Preferences */}
             <details className="mt-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3.5 py-2.5">

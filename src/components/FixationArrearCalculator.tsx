@@ -20,6 +20,7 @@ import {
 } from '../data/rajasthanPayMatrix';
 import type { Language } from '../types/portal';
 import { exportCsvFile, exportTablePdf, printBilingualPdfSheet } from '../utils/pdfExport';
+import { AnimatedNumber } from './ui/AnimatedNumber';
 import { StepWizardBar, StepWizardNavFooter, type WizardStepItem } from './ui/StepWizard';
 
 const FIX_STEPS: WizardStepItem[] = [
@@ -742,7 +743,13 @@ export function FixationArrearCalculator({ lang, onBack }: FixationArrearCalcula
                 {lang === 'hi' ? 'अनुमानित शुद्ध नकद एरियर:' : 'Estimated Net Cash Arrear:'}
               </span>
               <span className="font-mono-tabular text-base font-extrabold text-[var(--accent-primary)]">
-                +{formatInrWhole(arrearData.totals.netCash)} ({arrearData.rows.length} {lang === 'hi' ? 'माह' : 'months'})
+                <AnimatedNumber
+                  value={arrearData.totals.netCash}
+                  format={formatInrWhole}
+                  prefix="+"
+                  animateOnMount={false}
+                />{' '}
+                ({arrearData.rows.length} {lang === 'hi' ? 'माह' : 'months'})
               </span>
             </div>
 
@@ -767,7 +774,7 @@ export function FixationArrearCalculator({ lang, onBack }: FixationArrearCalcula
                 {lang === 'hi' ? 'कुल आहरित (Drawn Total)' : 'Total Drawn'}
               </p>
               <p className="mt-1 font-mono-tabular text-2xl font-bold text-[var(--text-primary)]">
-                {formatInrWhole(arrearData.totals.drawnTotal)}
+                <AnimatedNumber value={arrearData.totals.drawnTotal} format={formatInrWhole} />
               </p>
             </div>
             <div className="rounded-2xl border border-emerald-300/70 bg-emerald-50/60 p-4 shadow-[var(--tile-shadow)] dark:border-emerald-800/60 dark:bg-emerald-950/30">
@@ -775,7 +782,7 @@ export function FixationArrearCalculator({ lang, onBack }: FixationArrearCalcula
                 {lang === 'hi' ? 'कुल देय (Due Total)' : 'Total Due'}
               </p>
               <p className="mt-1 font-mono-tabular text-2xl font-bold text-emerald-700 dark:text-emerald-300">
-                {formatInrWhole(arrearData.totals.dueTotal)}
+                <AnimatedNumber value={arrearData.totals.dueTotal} format={formatInrWhole} />
               </p>
             </div>
           </div>
@@ -787,17 +794,17 @@ export function FixationArrearCalculator({ lang, onBack }: FixationArrearCalcula
                 {lang === 'hi' ? 'शुद्ध देय नकद एरियर (NET CASH ARREAR)' : 'ESTIMATED NET CASH PAYABLE ARREAR'}
               </p>
               <p className="mt-1 font-mono-tabular text-3xl font-extrabold">
-                +{formatInrWhole(arrearData.totals.netCash)}
+                <AnimatedNumber value={arrearData.totals.netCash} format={formatInrWhole} prefix="+" />
               </p>
             </div>
             <div className="text-left text-xs font-semibold sm:text-right">
               <p>
                 {lang === 'hi' ? 'सकल एरियर:' : 'Gross Arrear:'}{' '}
-                <span className="font-mono-tabular">{formatInrWhole(arrearData.totals.grossDiff)}</span>
+                <AnimatedNumber value={arrearData.totals.grossDiff} format={formatInrWhole} />
               </p>
               <p className="mt-0.5">
                 {lang === 'hi' ? 'GPF / NPS जमा:' : 'GPF / NPS:'}{' '}
-                <span className="font-mono-tabular">−{formatInrWhole(arrearData.totals.gpfNps)}</span>
+                <AnimatedNumber value={arrearData.totals.gpfNps} format={formatInrWhole} prefix="−" />
               </p>
               <p className="mt-0.5">
                 {lang === 'hi' ? 'कुल माह:' : 'Months:'}{' '}

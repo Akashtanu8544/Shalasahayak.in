@@ -26,6 +26,10 @@ import {
 } from '../data/employeeSuiteCatalog';
 import { useUserPrefs } from '../context/UserPrefsContext';
 import { DA_PROGRESSION_HISTORY } from '../data/rajasthanPayMatrix';
+import {
+  getActiveFilterMeta,
+  matchesServingEmployeeFilter,
+} from '../data/servingEmployeeFilters';
 import type { Language, WorkspaceToolId } from '../types/portal';
 import { exportTablePdf } from '../utils/pdfExport';
 import { getSuiteToolHref, isPlainLeftClick } from '../utils/routes';
@@ -109,7 +113,14 @@ export function EmployeeUtilitySuite({
   const [pageSize, setPageSize] = useState<10 | 20 | 50>(10);
   const [pageNum, setPageNum] = useState(1);
   const [suiteStep, setSuiteStep] = useState(0);
-  const { isPinned: isGlobalPinned, togglePin: toggleGlobalPin } = useUserPrefs();
+  const [onlyFilterMatches, setOnlyFilterMatches] = useState(false);
+  const {
+    isPinned: isGlobalPinned,
+    togglePin: toggleGlobalPin,
+    servingFilter,
+    setServingFilter,
+  } = useUserPrefs();
+  const activeFilterMeta = useMemo(() => getActiveFilterMeta(servingFilter), [servingFilter]);
 
   const directoryRef = useRef<HTMLDivElement | null>(null);
   const activeTool = useMemo(
@@ -152,7 +163,15 @@ export function EmployeeUtilitySuite({
     }, 60);
   };
 
-  const filteredTools = useMemo(() => {
+  const isSuiteToolMatched = (tool: SuiteToolItem) =>
+    servingFilter !== 'all' &&
+    matchesServingEmployeeFilter(servingFilter, {
+      href: getSuiteToolHref(tool.slug),
+      title: `${tool.title.en} ${tool.title.hi} ${tool.description.en}`,
+      keywords: tool.keywords,
+    });
+
+  const baseFilteredTools = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     return SUITE_TOOLS.filter((tool) => {
       if (selectedSection !== 'all' && tool.sectionId !== selectedSection) return false;
@@ -167,6 +186,37 @@ export function EmployeeUtilitySuite({
       );
     });
   }, [searchQuery, selectedSection]);
+
+  const matchedSuiteCount = useMemo(() => {
+    if (servingFilter === 'all') return 0;
+    return baseFilteredTools.filter((tool) =>
+      matchesServingEmployeeFilter(servingFilter, {
+        href: getSuiteToolHref(tool.slug),
+        title: `${tool.title.en} ${tool.title.hi} ${tool.description.en}`,
+        keywords: tool.keywords,
+      })
+    ).length;
+  }, [baseFilteredTools, servingFilter]);
+
+  const filteredTools = useMemo(() => {
+    if (servingFilter === 'all') return baseFilteredTools;
+    const matched: SuiteToolItem[] = [];
+    const rest: SuiteToolItem[] = [];
+    for (const tool of baseFilteredTools) {
+      if (
+        matchesServingEmployeeFilter(servingFilter, {
+          href: getSuiteToolHref(tool.slug),
+          title: `${tool.title.en} ${tool.title.hi} ${tool.description.en}`,
+          keywords: tool.keywords,
+        })
+      ) {
+        matched.push(tool);
+      } else {
+        rest.push(tool);
+      }
+    }
+    return onlyFilterMatches && matched.length > 0 ? matched : [...matched, ...rest];
+  }, [baseFilteredTools, onlyFilterMatches, servingFilter]);
 
   const totalPages = Math.max(1, Math.ceil(filteredTools.length / pageSize));
   const safePage = Math.min(pageNum, totalPages);
@@ -735,6 +785,64 @@ export function EmployeeUtilitySuite({
           </div>
         </div>
 
+        {activeFilterMeta && (
+          <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3.5 py-2 text-xs">
+            <div className="flex flex-wrap items-center gap-2 text-[var(--text-secondary)]">
+              <span
+                className={`font-bold ${
+                  activeFilterMeta.audience === 'retired'
+                    ? 'text-amber-700 dark:text-amber-300'
+                    : 'text-emerald-700 dark:text-emerald-300'
+                }`}
+              >
+                {activeFilterMeta.label[lang]}
+              </span>
+              <span aria-hidden="true">·</span>
+              <span className="font-mono-tabular">
+                {lang === 'hi'
+                  ? `${matchedSuiteCount} हाइलाइटेड टूल्स`
+                  : `${matchedSuiteCount} highlighted tools`}
+              </span>
+            </div>
+            <div className="flex items-center gap-2">
+              {matchedSuiteCount > 0 && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setOnlyFilterMatches((prev) => !prev);
+                    setPageNum(1);
+                  }}
+                  className={`h-7 rounded-lg border px-2.5 text-xs font-semibold whitespace-nowrap shrink-0 transition-colors ${
+                    onlyFilterMatches
+                      ? activeFilterMeta.audience === 'retired'
+                        ? 'border-amber-600 bg-amber-600 text-white dark:bg-amber-400 dark:text-slate-950'
+                        : 'border-emerald-600 bg-emerald-600 text-white dark:bg-emerald-400 dark:text-slate-950'
+                      : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-primary)] hover:border-[var(--accent-primary)]'
+                  }`}
+                >
+                  {onlyFilterMatches
+                    ? lang === 'hi'
+                      ? 'सभी टूल्स दिखाएँ'
+                      : 'Show All Tools'
+                    : lang === 'hi'
+                      ? `केवल संबंधित (${matchedSuiteCount})`
+                      : `Only Matching (${matchedSuiteCount})`}
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={() => {
+                  setServingFilter('all');
+                  setOnlyFilterMatches(false);
+                }}
+                className="text-xs font-semibold text-[var(--accent-primary)] hover:underline whitespace-nowrap shrink-0"
+              >
+                {lang === 'hi' ? 'फ़िल्टर हटाएँ' : 'Reset'}
+              </button>
+            </div>
+          </div>
+        )}
+
         <div className="mt-3 overflow-x-auto">
           <table className="w-full text-left text-xs">
             <thead className="border-b border-[var(--border-subtle)] text-[var(--text-muted)]">
@@ -751,8 +859,14 @@ export function EmployeeUtilitySuite({
                 const sec = getSuiteSectionById(tool.sectionId);
                 const pinned = pinnedIds.includes(tool.id);
                 const serial = (safePage - 1) * pageSize + idx + 1;
+                const highlighted = isSuiteToolMatched(tool);
+                const rowBg = highlighted
+                  ? activeFilterMeta?.audience === 'retired'
+                    ? 'bg-amber-50/60 hover:bg-amber-50 dark:bg-amber-950/25 dark:hover:bg-amber-950/40'
+                    : 'bg-emerald-50/60 hover:bg-emerald-50 dark:bg-emerald-950/25 dark:hover:bg-emerald-950/40'
+                  : 'hover:bg-[var(--bg-subtle)]/50';
                 return (
-                  <tr key={tool.id} className="hover:bg-[var(--bg-subtle)]/50">
+                  <tr key={tool.id} className={rowBg}>
                     <td className="py-2.5 pr-2 font-mono-tabular text-[var(--text-muted)]">{serial}</td>
                     <td className="px-2 py-2.5">
                       <div className="flex flex-wrap items-center gap-1.5">
@@ -886,10 +1000,16 @@ export function EmployeeUtilitySuite({
               <div className="mt-4 grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
                 {sectionTools.map((tool) => {
                   const pinned = pinnedIds.includes(tool.id);
+                  const highlighted = isSuiteToolMatched(tool);
+                  const cardHighlight = highlighted
+                    ? activeFilterMeta?.audience === 'retired'
+                      ? 'border-amber-500/90 bg-amber-50/40 dark:border-amber-400/80 dark:bg-amber-950/25'
+                      : 'border-emerald-500/90 bg-emerald-50/40 dark:border-emerald-400/80 dark:bg-emerald-950/25'
+                    : 'border-[var(--border-subtle)] bg-[var(--bg-canvas)]';
                   return (
                     <div
                       key={tool.id}
-                      className="group flex flex-col justify-between rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-4 transition-all hover:border-[var(--accent-primary)] hover:shadow-sm"
+                      className={`group flex flex-col justify-between rounded-xl border p-4 transition-all hover:border-[var(--accent-primary)] hover:shadow-sm ${cardHighlight}`}
                     >
                       <div>
                         <div className="flex items-center justify-between gap-2">

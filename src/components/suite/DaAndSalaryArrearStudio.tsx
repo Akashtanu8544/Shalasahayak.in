@@ -21,6 +21,7 @@ import {
 } from '../../data/rajasthanPayMatrix';
 import type { Language } from '../../types/portal';
 import { exportTablePdf } from '../../utils/pdfExport';
+import { AnimatedNumber } from '../ui/AnimatedNumber';
 
 interface DaAndSalaryArrearStudioProps {
   preset: string;
@@ -756,7 +757,7 @@ export function DaAndSalaryArrearStudio({ preset, lang }: DaAndSalaryArrearStudi
               {lang === 'hi' ? `पूर्व आहरित (${drawnRate}% DA पर)` : `Already Drawn (at ${drawnRate}% DA)`}
             </p>
             <p className="mt-1 font-mono-tabular text-xl font-bold text-[var(--text-primary)]">
-              {formatInr(plSurrenderResult.drawnTotal)}
+              <AnimatedNumber value={plSurrenderResult.drawnTotal} format={formatInr} />
             </p>
             <p className="text-[11px] text-[var(--text-muted)]">
               Basic: {formatInr(plSurrenderResult.baseBasicComponent)} + DA: {formatInr(plSurrenderResult.drawnDaAmt)}
@@ -767,7 +768,7 @@ export function DaAndSalaryArrearStudio({ preset, lang }: DaAndSalaryArrearStudi
               {lang === 'hi' ? `संशोधित देय (${dueRate}% DA पर)` : `Revised Due (at ${dueRate}% DA)`}
             </p>
             <p className="mt-1 font-mono-tabular text-xl font-bold text-[var(--text-primary)]">
-              {formatInr(plSurrenderResult.dueTotal)}
+              <AnimatedNumber value={plSurrenderResult.dueTotal} format={formatInr} />
             </p>
             <p className="text-[11px] text-[var(--text-muted)]">
               Basic: {formatInr(plSurrenderResult.baseBasicComponent)} + DA: {formatInr(plSurrenderResult.dueDaAmt)}
@@ -778,7 +779,7 @@ export function DaAndSalaryArrearStudio({ preset, lang }: DaAndSalaryArrearStudi
               {lang === 'hi' ? 'शुद्ध पीएल समर्पण एरियर अंतर' : 'Net PL Surrender Arrear Difference'}
             </p>
             <p className="mt-1 font-mono-tabular text-2xl font-extrabold text-[var(--accent-primary)]">
-              {formatInr(plSurrenderResult.arrearDiff)}
+              <AnimatedNumber value={plSurrenderResult.arrearDiff} format={formatInr} />
             </p>
             <p className="text-[11px] text-[var(--text-secondary)]">{surrenderDays} days · {surrenderMonth}</p>
           </div>
@@ -980,11 +981,17 @@ export function DaAndSalaryArrearStudio({ preset, lang }: DaAndSalaryArrearStudi
                 <td colSpan={5} className="px-3 py-2.5 text-[var(--text-primary)]">
                   {lang === 'hi' ? 'कुल योग (GRAND TOTAL)' : 'GRAND TOTAL'}
                 </td>
-                <td className="px-2.5 py-2.5 font-mono-tabular">{formatInr(multiTotals.drawnGross)}</td>
-                <td className="px-2.5 py-2.5 font-mono-tabular">{formatInr(multiTotals.dueGross)}</td>
-                <td className="px-2.5 py-2.5 font-mono-tabular">{formatInr(multiTotals.deduction)}</td>
+                <td className="px-2.5 py-2.5 font-mono-tabular">
+                  <AnimatedNumber value={multiTotals.drawnGross} format={formatInr} />
+                </td>
+                <td className="px-2.5 py-2.5 font-mono-tabular">
+                  <AnimatedNumber value={multiTotals.dueGross} format={formatInr} />
+                </td>
+                <td className="px-2.5 py-2.5 font-mono-tabular">
+                  <AnimatedNumber value={multiTotals.deduction} format={formatInr} />
+                </td>
                 <td colSpan={2} className="px-2.5 py-2.5 font-mono-tabular text-[var(--accent-primary)]">
-                  {formatInr(multiTotals.netDiff)}
+                  <AnimatedNumber value={multiTotals.netDiff} format={formatInr} />
                 </td>
               </tr>
             </tfoot>
@@ -1050,7 +1057,7 @@ export function DaAndSalaryArrearStudio({ preset, lang }: DaAndSalaryArrearStudi
               {lang === 'hi' ? 'वार्षिक सकल वेतन (GA-55)' : 'Annual Gross Salary (GA-55)'}
             </p>
             <p className="mt-1 font-mono-tabular text-xl font-bold text-[var(--text-primary)]">
-              {formatInr(ga55Summary.annualGross)}
+              <AnimatedNumber value={ga55Summary.annualGross} format={formatInr} />
             </p>
             <p className="text-[11px] text-[var(--text-muted)]">
               {formatInr(ga55Summary.monthlyGross)}/mo × 12 + {formatInr(gaArrearBonus)}
@@ -1061,7 +1068,7 @@ export function DaAndSalaryArrearStudio({ preset, lang }: DaAndSalaryArrearStudi
               {lang === 'hi' ? 'नई कर व्यवस्था (New Regime)' : 'New Tax Regime (FY 26-27)'}
             </p>
             <p className="mt-1 font-mono-tabular text-xl font-extrabold text-[var(--text-primary)]">
-              {formatInr(ga55Summary.newTax)}
+              <AnimatedNumber value={ga55Summary.newTax} format={formatInr} />
             </p>
             <p className="text-[11px] text-[var(--text-secondary)]">
               Taxable: {formatInr(ga55Summary.newTaxable)} (Std ₹75k)
@@ -1072,7 +1079,7 @@ export function DaAndSalaryArrearStudio({ preset, lang }: DaAndSalaryArrearStudi
               {lang === 'hi' ? 'पुरानी कर व्यवस्था (Old Regime)' : 'Old Tax Regime (80C/80D/HRA)'}
             </p>
             <p className="mt-1 font-mono-tabular text-xl font-extrabold text-[var(--text-primary)]">
-              {formatInr(ga55Summary.oldTax)}
+              <AnimatedNumber value={ga55Summary.oldTax} format={formatInr} />
             </p>
             <p className="text-[11px] text-[var(--text-secondary)]">
               Taxable: {formatInr(ga55Summary.oldTaxable)}
@@ -1279,7 +1286,7 @@ export function DaAndSalaryArrearStudio({ preset, lang }: DaAndSalaryArrearStudi
             {lang === 'hi' ? `आहरित DA (${drawnRate}%)` : `Drawn DA (${drawnRate}%)`}
           </p>
           <p className="mt-1 font-mono-tabular text-lg font-bold text-[var(--text-primary)]">
-            {formatInr(daCalc.drawnDA)}
+            <AnimatedNumber value={daCalc.drawnDA} format={formatInr} />
             <span className="text-[11px] font-normal text-[var(--text-muted)]">/mo</span>
           </p>
         </div>
@@ -1288,7 +1295,7 @@ export function DaAndSalaryArrearStudio({ preset, lang }: DaAndSalaryArrearStudi
             {lang === 'hi' ? `देय DA (${dueRate}%)` : `Due DA (${dueRate}%)`}
           </p>
           <p className="mt-1 font-mono-tabular text-lg font-bold text-[var(--text-primary)]">
-            {formatInr(daCalc.dueDA)}
+            <AnimatedNumber value={daCalc.dueDA} format={formatInr} />
             <span className="text-[11px] font-normal text-[var(--text-muted)]">/mo</span>
           </p>
         </div>
@@ -1297,7 +1304,7 @@ export function DaAndSalaryArrearStudio({ preset, lang }: DaAndSalaryArrearStudi
             {lang === 'hi' ? 'मासिक DA अंतर' : 'Monthly DA Diff'}
           </p>
           <p className="mt-1 font-mono-tabular text-lg font-bold text-emerald-700 dark:text-emerald-300">
-            +{formatInr(daCalc.monthlyDiff)}
+            <AnimatedNumber value={daCalc.monthlyDiff} format={formatInr} prefix="+" />
           </p>
         </div>
         <div className="rounded-xl border border-[var(--accent-primary)]/50 bg-[var(--accent-primary-soft)] p-4">
@@ -1305,10 +1312,11 @@ export function DaAndSalaryArrearStudio({ preset, lang }: DaAndSalaryArrearStudi
             {lang === 'hi' ? `कुल एरियर (${months} माह)` : `Total Arrear (${months} Mos)`}
           </p>
           <p className="mt-1 font-mono-tabular text-xl font-extrabold text-[var(--accent-primary)]">
-            {formatInr(daCalc.totalArrear)}
+            <AnimatedNumber value={daCalc.totalArrear} format={formatInr} />
           </p>
           <p className="text-[10px] text-[var(--text-secondary)]">
-            GPF: {formatInr(gpfDepositAmount)} · Cash: {formatInr(cashPayableAmount)}
+            GPF: <AnimatedNumber value={gpfDepositAmount} format={formatInr} /> · Cash:{' '}
+            <AnimatedNumber value={cashPayableAmount} format={formatInr} />
           </p>
         </div>
       </div>

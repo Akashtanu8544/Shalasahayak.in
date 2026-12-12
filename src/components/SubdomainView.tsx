@@ -12,6 +12,10 @@ import {
 import { useUserPrefs } from '../context/UserPrefsContext';
 import { CIRCULARS, GUIDES } from '../data/circularsAndGuides';
 import { formatDateLocalized } from '../data/i18n';
+import {
+  getActiveFilterMeta,
+  matchesServingEmployeeFilter,
+} from '../data/servingEmployeeFilters';
 import { SUBDOMAINS } from '../data/subdomains';
 import {
   getRelatedToolsFromOtherDesks,
@@ -77,8 +81,11 @@ export function SubdomainView({
   onOpenGuide,
 }: SubdomainViewProps) {
   const isHi = lang === 'hi';
-  const { isPinned, togglePin } = useUserPrefs();
+  const { isPinned, togglePin, servingFilter, setServingFilter } = useUserPrefs();
   const [searchQuery, setSearchQuery] = useState('');
+  const [onlyFilterMatches, setOnlyFilterMatches] = useState(false);
+
+  const activeFilterMeta = useMemo(() => getActiveFilterMeta(servingFilter), [servingFilter]);
 
   const openUnifiedTool = (tool: UnifiedToolItem) => {
     if (tool.kind === 'workspace') {
@@ -160,13 +167,52 @@ export function SubdomainView({
     return list;
   }, [lang, onOpenCalculator, onOpenGuide, onOpenWorkspace, subdomain]);
 
-  const filteredDeskTiles = useMemo(() => {
+  const baseFilteredDeskTiles = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     if (!q) return allDeskTiles;
     return allDeskTiles.filter((tile) =>
       tile.keywords.some((k) => k.toLowerCase().includes(q))
     );
   }, [allDeskTiles, searchQuery]);
+
+  const isTileMatched = (tile: DeskDisplayTile) =>
+    servingFilter !== 'all' &&
+    matchesServingEmployeeFilter(servingFilter, {
+      href: tile.href,
+      title: `${tile.label} ${tile.ariaLabel}`,
+      keywords: tile.keywords,
+    });
+
+  const matchedDeskCount = useMemo(() => {
+    if (servingFilter === 'all') return 0;
+    return baseFilteredDeskTiles.filter((tile) =>
+      matchesServingEmployeeFilter(servingFilter, {
+        href: tile.href,
+        title: `${tile.label} ${tile.ariaLabel}`,
+        keywords: tile.keywords,
+      })
+    ).length;
+  }, [baseFilteredDeskTiles, servingFilter]);
+
+  const filteredDeskTiles = useMemo(() => {
+    if (servingFilter === 'all') return baseFilteredDeskTiles;
+    const matched: DeskDisplayTile[] = [];
+    const rest: DeskDisplayTile[] = [];
+    for (const tile of baseFilteredDeskTiles) {
+      if (
+        matchesServingEmployeeFilter(servingFilter, {
+          href: tile.href,
+          title: `${tile.label} ${tile.ariaLabel}`,
+          keywords: tile.keywords,
+        })
+      ) {
+        matched.push(tile);
+      } else {
+        rest.push(tile);
+      }
+    }
+    return onlyFilterMatches && matched.length > 0 ? matched : [...matched, ...rest];
+  }, [baseFilteredDeskTiles, onlyFilterMatches, servingFilter]);
 
   // Related tools from OTHER desks (always displayed below)
   const relatedOtherTools = useMemo(
@@ -335,36 +381,100 @@ export function SubdomainView({
           )}
         </div>
 
+        {activeFilterMeta && (
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3.5 py-2 text-xs">
+            <div className="flex flex-wrap items-center gap-2 text-[var(--text-secondary)]">
+              <span
+                className={`font-bold ${
+                  activeFilterMeta.audience === 'retired'
+                    ? 'text-amber-700 dark:text-amber-300'
+                    : 'text-emerald-700 dark:text-emerald-300'
+                }`}
+              >
+                {activeFilterMeta.label[lang]}
+              </span>
+              <span aria-hidden="true">·</span>
+              <span className="font-mono-tabular">
+                {isHi
+                  ? `${matchedDeskCount} हाइलाइटेड टूल्स`
+                  : `${matchedDeskCount} highlighted tools`}
+              </span>
+            </div>
+            <div className="flex items-center gap-2">
+              {matchedDeskCount > 0 && (
+                <button
+                  type="button"
+                  onClick={() => setOnlyFilterMatches((prev) => !prev)}
+                  className={`h-7 rounded-lg border px-2.5 text-xs font-semibold whitespace-nowrap shrink-0 transition-colors ${
+                    onlyFilterMatches
+                      ? activeFilterMeta.audience === 'retired'
+                        ? 'border-amber-600 bg-amber-600 text-white dark:bg-amber-400 dark:text-slate-950'
+                        : 'border-emerald-600 bg-emerald-600 text-white dark:bg-emerald-400 dark:text-slate-950'
+                      : 'border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-[var(--text-primary)] hover:border-[var(--accent-primary)]'
+                  }`}
+                >
+                  {onlyFilterMatches
+                    ? isHi
+                      ? 'सभी दिखाएँ'
+                      : 'Show All'
+                    : isHi
+                      ? `केवल संबंधित (${matchedDeskCount})`
+                      : `Only Matching (${matchedDeskCount})`}
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={() => {
+                  setServingFilter('all');
+                  setOnlyFilterMatches(false);
+                }}
+                className="text-xs font-semibold text-[var(--accent-primary)] hover:underline whitespace-nowrap shrink-0"
+              >
+                {isHi ? 'फ़िल्टर हटाएँ' : 'Reset'}
+              </button>
+            </div>
+          </div>
+        )}
+
         {filteredDeskTiles.length === 0 ? (
           <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] py-10 text-center text-sm text-[var(--text-muted)]">
             {isHi ? 'इस खोज के लिए कोई टूल नहीं मिला।' : 'No tools matched your search.'}
           </div>
         ) : (
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
-            {filteredDeskTiles.map((tile) => (
-              <IconTile
-                key={tile.id}
-                label={tile.label}
-                icon={tile.icon}
-                tone={tile.tone}
-                href={tile.href}
-                external={tile.external}
-                compact
-                ariaLabel={tile.ariaLabel}
-                pinned={tile.pinKey ? isPinned(tile.pinKey) : false}
-                onTogglePin={tile.pinKey ? () => togglePin(tile.pinKey!) : undefined}
-                pinAriaLabel={
-                  tile.pinKey && isPinned(tile.pinKey)
-                    ? isHi
-                      ? 'अनपिन करें'
-                      : 'Unpin'
-                    : isHi
-                      ? 'पिन करें'
-                      : 'Pin'
-                }
-                onClick={tile.onClick}
-              />
-            ))}
+            {filteredDeskTiles.map((tile) => {
+              const highlighted = isTileMatched(tile);
+              const highlightRing = highlighted
+                ? activeFilterMeta?.audience === 'retired'
+                  ? 'rounded-2xl ring-2 ring-amber-500/80 dark:ring-amber-400/80'
+                  : 'rounded-2xl ring-2 ring-emerald-500/80 dark:ring-emerald-400/80'
+                : '';
+              return (
+                <div key={tile.id} className={highlightRing}>
+                  <IconTile
+                    label={tile.label}
+                    icon={tile.icon}
+                    tone={tile.tone}
+                    href={tile.href}
+                    external={tile.external}
+                    compact
+                    ariaLabel={tile.ariaLabel}
+                    pinned={tile.pinKey ? isPinned(tile.pinKey) : false}
+                    onTogglePin={tile.pinKey ? () => togglePin(tile.pinKey!) : undefined}
+                    pinAriaLabel={
+                      tile.pinKey && isPinned(tile.pinKey)
+                        ? isHi
+                          ? 'अनपिन करें'
+                          : 'Unpin'
+                        : isHi
+                          ? 'पिन करें'
+                          : 'Pin'
+                    }
+                    onClick={tile.onClick}
+                  />
+                </div>
+              );
+            })}
           </div>
         )}
       </section>

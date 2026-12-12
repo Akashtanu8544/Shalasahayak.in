@@ -7,6 +7,7 @@ import { getSubdomainById } from '../data/subdomains';
 import type { CalculatorId, Language } from '../types/portal';
 import { exportTablePdf, printBilingualPdfSheet } from '../utils/pdfExport';
 import { getCalculatorHref, getSubdomainHref, isPlainLeftClick } from '../utils/routes';
+import { AnimatedNumber } from './ui/AnimatedNumber';
 import { StepWizardBar, StepWizardNavFooter, type WizardStepItem } from './ui/StepWizard';
 
 interface CalculatorPageProps {
@@ -716,9 +717,16 @@ export function CalculatorPage({
               <span className="text-xs font-medium text-[var(--text-secondary)]">
                 {isHi ? 'त्वरित गणना:' : 'Instant calculation:'}
               </span>
-              <span className="font-mono-tabular text-sm font-bold text-[var(--accent-primary)]">
-                {quickHighlightLabel}
-              </span>
+              {activeCalculator === 'salary' ? (
+                <span className="font-mono-tabular text-sm font-bold text-[var(--accent-primary)]">
+                  {isHi ? 'शुद्ध वेतन: ' : 'Net Salary: '}
+                  <AnimatedNumber value={salaryCalc.net} format={formatInr} animateOnMount={false} />
+                </span>
+              ) : (
+                <span className="font-mono-tabular text-sm font-bold text-[var(--accent-primary)]">
+                  {quickHighlightLabel}
+                </span>
+              )}
             </div>
 
             <StepWizardNavFooter
@@ -809,7 +817,7 @@ export function CalculatorPage({
                       {isHi ? 'अनुमानित शुद्ध वेतन' : 'Estimated Net Pay'}
                     </p>
                     <p className="mt-1 font-mono-tabular text-2xl font-bold text-[var(--accent-primary)]">
-                      {formatInr(salaryCalc.net)}
+                      <AnimatedNumber value={salaryCalc.net} format={formatInr} />
                     </p>
                   </div>
                   <div>
@@ -817,7 +825,7 @@ export function CalculatorPage({
                       {isHi ? 'सकल मासिक वेतन' : 'Gross Monthly Pay'}
                     </p>
                     <p className="mt-1 font-mono-tabular text-2xl font-bold text-[var(--text-primary)]">
-                      {formatInr(salaryCalc.gross)}
+                      <AnimatedNumber value={salaryCalc.gross} format={formatInr} />
                     </p>
                   </div>
                   <div>
@@ -825,7 +833,7 @@ export function CalculatorPage({
                       {isHi ? 'कुल कटौती' : 'Total Deductions'}
                     </p>
                     <p className="mt-1 font-mono-tabular text-xl font-semibold text-[var(--accent-heritage)]">
-                      − {formatInr(salaryCalc.deductions)}
+                      <AnimatedNumber value={salaryCalc.deductions} format={formatInr} prefix="− " />
                     </p>
                   </div>
                 </div>
@@ -835,7 +843,7 @@ export function CalculatorPage({
                       {isHi ? `महंगाई भत्ता (${daPercent}%)` : `DA (${daPercent}%)`}
                     </span>
                     <span className="font-mono-tabular font-semibold text-[var(--text-primary)]">
-                      {formatInr(salaryCalc.daAmt)}
+                      <AnimatedNumber value={salaryCalc.daAmt} format={formatInr} />
                     </span>
                   </div>
                   <div className="flex items-baseline justify-between gap-2">
@@ -843,7 +851,7 @@ export function CalculatorPage({
                       {isHi ? `मकान किराया भत्ता (${hraPercent}%)` : `HRA (${hraPercent}%)`}
                     </span>
                     <span className="font-mono-tabular font-semibold text-[var(--text-primary)]">
-                      {formatInr(salaryCalc.hraAmt)}
+                      <AnimatedNumber value={salaryCalc.hraAmt} format={formatInr} />
                     </span>
                   </div>
                 </div>
