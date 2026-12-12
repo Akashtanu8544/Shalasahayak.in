@@ -1,18 +1,36 @@
 <!doctype html>
 <html lang="hi">
   <head>
-    <!-- Google tag (G-WCZHVBY8C7) -->
-    <script async src="https://www.googletagmanager.com/gtm.js?id=G-WCZHVBY8C7"></script>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="google-adsense-account" content="ca-pub-9282190735069880" />
+    <!-- Deferred analytics & AdSense loader so slow connections paint interactive UI first -->
     <script>
       window.dataLayer = window.dataLayer || [];
       function gtag(){dataLayer.push(arguments);}
       gtag('js', new Date());
+      window.addEventListener('load', function () {
+        var loadThirdParty = function () {
+          var gtm = document.createElement('script');
+          gtm.async = true;
+          gtm.src = 'https://www.googletagmanager.com/gtm.js?id=G-WCZHVBY8C7';
+          document.head.appendChild(gtm);
+
+          if (document.querySelector('meta[name="google-adsense-account"]') && document.querySelector('meta[name="robots"][content*="noindex"]') === null) {
+            var ads = document.createElement('script');
+            ads.async = true;
+            ads.crossOrigin = 'anonymous';
+            ads.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9282190735069880';
+            document.head.appendChild(ads);
+          }
+        };
+        if ('requestIdleCallback' in window) {
+          window.requestIdleCallback(loadThirdParty, { timeout: 2500 });
+        } else {
+          window.setTimeout(loadThirdParty, 1200);
+        }
+      }, { once: true });
     </script>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="google-adsense-account" content="ca-pub-9282190735069880" />
-    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9282190735069880"
-     crossorigin="anonymous"></script>
     <title>ShalaSahayak — ShalaDarpan, IFMS 3.0, Shivira &amp; DA 63% Tools</title>
     <meta
       name="description"
@@ -65,13 +83,26 @@
     <meta name="twitter:image" content="https://shalasahayak.in/assets/og-shalasahayak-1200x630.jpg" />
     <meta name="twitter:image:alt" content="ShalaSahayak — ShalaDarpan, IFMS 3.0, Shivira &amp; DA 63% Tools" />
 
-    <!-- Bilingual Typography: Plus Jakarta Sans + Noto Sans Devanagari + IBM Plex Mono -->
+    <!-- Non-blocking Bilingual Typography: instant system fallback on slow networks, swaps cleanly once loaded -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
-      rel="stylesheet"
+      rel="preload"
+      as="style"
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Noto+Sans+Devanagari:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;600;700&display=swap"
     />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Noto+Sans+Devanagari:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;600;700&display=swap"
+      rel="stylesheet"
+      media="print"
+      onload="this.media='all'"
+    />
+    <noscript>
+      <link
+        href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Noto+Sans+Devanagari:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;600;700&display=swap"
+        rel="stylesheet"
+      />
+    </noscript>
 
     <!-- Structured Data: Linked @graph (Organization + WebSite on homepage) & BreadcrumbList JSON-LD -->
     <script type="application/ld+json" id="ld-graph">

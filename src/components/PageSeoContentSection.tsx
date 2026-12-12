@@ -177,10 +177,10 @@ export function PageSeoContentSection({
   };
 
   return (
-    <div className="mx-auto w-full max-w-[1440px] px-4 pb-8 sm:px-7 lg:px-10">
+    <div className="mx-auto w-full max-w-[1440px] px-3 pb-6 sm:px-7 sm:pb-8 lg:px-10">
       {/* 1. Minimalistic Comments & Suggestions — directly visible below every tool, blog, and hub */}
       {!isSuggestionsHub && (
-        <section id="comments-suggestions" aria-labelledby="comments-heading" className="mt-6">
+        <section id="comments-suggestions" aria-labelledby="comments-heading" className="mt-4 sm:mt-6">
           <CommentsErrorBoundary lang={lang}>
             <LazyCommentsWidget
               pageKey={pageKey}
@@ -231,8 +231,8 @@ export function PageSeoContentSection({
                   </a>
                 )}
               </div>
-              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-4">
-                {semanticInterlinks.map((item) => (
+              <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-2 sm:gap-2 lg:grid-cols-4">
+                {semanticInterlinks.map((item, idx) => (
                   <a
                     key={item.href}
                     href={item.href}
@@ -242,13 +242,15 @@ export function PageSeoContentSection({
                         onNavigatePath(item.href);
                       }
                     }}
-                    className="group flex items-center justify-between gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 py-2 text-xs transition-colors hover:border-[var(--accent-primary)]"
+                    className={`group items-center justify-between gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 py-2 text-xs transition-colors hover:border-[var(--accent-primary)] ${
+                      idx >= 4 ? 'hidden sm:flex' : 'flex'
+                    }`}
                   >
                     <span className="min-w-0">
                       <span className="block truncate font-semibold text-[var(--text-primary)] group-hover:text-[var(--accent-primary)]">
                         {item.anchor[lang]}
                       </span>
-                      <span className="block truncate text-[10.5px] text-[var(--text-muted)]">
+                      <span className="hidden truncate text-[10.5px] text-[var(--text-muted)] sm:block">
                         {item.clusterLabel[lang]}
                       </span>
                     </span>
@@ -263,7 +265,7 @@ export function PageSeoContentSection({
           )}
 
           {!isHub && linkContext.siblings.length > 0 && (
-            <div className="mt-3 flex flex-wrap items-center gap-1.5 border-t border-[var(--border-subtle)] pt-3">
+            <div className="mt-3 hidden flex-wrap items-center gap-1.5 border-t border-[var(--border-subtle)] pt-3 sm:flex">
               <span className="mr-1 text-[11px] font-bold text-[var(--text-muted)]">
                 {isHi ? 'इसी श्रेणी में:' : 'In this desk:'}
               </span>
@@ -328,7 +330,7 @@ export function PageSeoContentSection({
             {directAnswer}
           </p>
           {content.rulesAndNotes[lang].length > 0 && (
-            <div className="mt-2.5 grid grid-cols-1 gap-1.5 border-t border-[var(--border-subtle)] pt-2.5 sm:grid-cols-2">
+            <div className="mt-2.5 hidden grid-cols-1 gap-1.5 border-t border-[var(--border-subtle)] pt-2.5 sm:grid sm:grid-cols-2">
               {content.rulesAndNotes[lang].slice(0, 2).map((note, idx) => (
                 <p key={idx} className="flex items-start gap-1.5 text-xs text-[var(--text-secondary)]">
                   <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--accent-primary)]" aria-hidden="true" />

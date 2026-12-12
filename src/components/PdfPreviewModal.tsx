@@ -27,7 +27,7 @@ import {
   subscribeOfficialHtmlPreview,
   type OfficialHtmlPreviewRequest,
 } from '../utils/officialFormPrint';
-import { BRAND_LOGO_PATH } from '../utils/siteManifest';
+import { BRAND_LOGO_PATH } from '../utils/siteConstants';
 
 interface PdfPreviewModalProps {
   siteLang: Language;
@@ -126,9 +126,9 @@ export function PdfPreviewModal({ siteLang }: PdfPreviewModalProps) {
         aria-labelledby="pdf-preview-modal-title"
         className="fixed inset-0 z-50 flex flex-col bg-slate-950/75 backdrop-blur-xs"
       >
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-700/80 bg-[#072b25] px-4 py-3 text-white shadow-md sm:px-6">
-          <div className="flex min-w-0 items-center gap-2.5">
-            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white p-0.5 shadow-xs">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-700/80 bg-[#072b25] px-3 py-2 text-white shadow-md sm:px-6 sm:py-3">
+          <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-2.5">
+            <span className="flex h-7.5 w-7.5 shrink-0 items-center justify-center rounded-lg bg-white p-0.5 shadow-xs sm:h-8 sm:w-8">
               <img
                 src={BRAND_LOGO_PATH}
                 alt="ShalaSahayak"
@@ -136,12 +136,12 @@ export function PdfPreviewModal({ siteLang }: PdfPreviewModalProps) {
               />
             </span>
             <div className="min-w-0">
-              <h2 id="pdf-preview-modal-title" className="truncate text-sm font-bold text-[#f6c445]">
+              <h2 id="pdf-preview-modal-title" className="truncate text-xs font-bold text-[#f6c445] sm:text-sm">
                 {isHi
-                  ? 'प्रिंट एवं PDF पूर्वावलोकन (जांच के बाद प्रिंट/डाउनलोड करें)'
-                  : 'Print & PDF Preview (Verify Before Print / Download)'}
+                  ? 'प्रिंट एवं PDF पूर्वावलोकन'
+                  : 'Print & PDF Preview'}
               </h2>
-              <p className="truncate text-[11px] text-emerald-100/80">
+              <p className="hidden truncate text-[11px] text-emerald-100/80 sm:block">
                 {htmlRequest.title} · A4{' '}
                 {orientation === 'landscape'
                   ? isHi
@@ -154,13 +154,14 @@ export function PdfPreviewModal({ siteLang }: PdfPreviewModalProps) {
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
             <button
               type="button"
               onClick={() =>
                 setOrientation((prev) => (prev === 'portrait' ? 'landscape' : 'portrait'))
               }
-              className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-white/20 bg-white/10 px-3 text-xs font-semibold text-white transition-colors hover:bg-white/20"
+              aria-label={isHi ? 'ओरिएंटेशन बदलें' : 'Toggle orientation'}
+              className="inline-flex h-8.5 items-center gap-1.5 rounded-xl border border-white/20 bg-white/10 px-2.5 text-xs font-semibold text-white transition-colors hover:bg-white/20 sm:h-9 sm:px-3"
             >
               {orientation === 'landscape' ? (
                 <RectangleHorizontal className="h-3.5 w-3.5" aria-hidden="true" />
@@ -181,27 +182,28 @@ export function PdfPreviewModal({ siteLang }: PdfPreviewModalProps) {
             <button
               type="button"
               onClick={handleOfficialPrint}
-              className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-emerald-400/40 bg-emerald-900/70 px-3.5 text-xs font-semibold text-emerald-100 transition-colors hover:bg-emerald-800"
+              className="inline-flex h-8.5 items-center gap-1.5 rounded-xl border border-emerald-400/40 bg-emerald-900/70 px-2.5 text-xs font-semibold text-emerald-100 transition-colors hover:bg-emerald-800 sm:h-9 sm:px-3.5"
             >
               <Printer className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>{isHi ? 'प्रिंट करें' : 'Print'}</span>
+              <span className="hidden sm:inline">{isHi ? 'प्रिंट करें' : 'Print'}</span>
             </button>
 
             <button
               type="button"
               disabled={downloading}
               onClick={handleOfficialDownloadPdf}
-              className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-[#f6c445] px-4 text-xs font-bold text-slate-950 shadow-sm transition-opacity hover:opacity-90 disabled:opacity-60"
+              className="inline-flex h-8.5 items-center gap-1.5 rounded-xl bg-[#f6c445] px-3 text-xs font-bold text-slate-950 shadow-sm transition-opacity hover:opacity-90 disabled:opacity-60 sm:h-9 sm:px-4"
             >
               {downloading ? (
                 <>
                   <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
-                  <span>{isHi ? 'PDF बन रही है...' : 'Generating PDF...'}</span>
+                  <span>{isHi ? 'PDF...' : 'PDF...'}</span>
                 </>
               ) : (
                 <>
                   <FileDown className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>{isHi ? 'PDF डाउनलोड करें' : 'Download PDF'}</span>
+                  <span className="sm:hidden">PDF</span>
+                  <span className="hidden sm:inline">{isHi ? 'PDF डाउनलोड करें' : 'Download PDF'}</span>
                 </>
               )}
             </button>
@@ -210,20 +212,22 @@ export function PdfPreviewModal({ siteLang }: PdfPreviewModalProps) {
               type="button"
               onClick={closeModal}
               aria-label={isHi ? 'पूर्वावलोकन बंद करें' : 'Close preview'}
-              className="flex h-9 w-9 items-center justify-center rounded-xl border border-white/20 bg-white/10 text-white hover:bg-white/20"
+              className="flex h-8.5 w-8.5 items-center justify-center rounded-xl border border-white/20 bg-white/10 text-white hover:bg-white/20 sm:h-9 sm:w-9"
             >
               <X className="h-4 w-4" aria-hidden="true" />
             </button>
           </div>
         </div>
 
-        <div className="flex-1 overflow-auto p-4 sm:p-6">
+        <div className="flex-1 overflow-auto p-2.5 sm:p-6">
+          <p className="mb-2 text-center text-[11px] font-medium text-emerald-100/80 sm:hidden">
+            {isHi ? '↔ पूरा A4 दस्तावेज़ देखने के लिए बाएँ-दाएँ स्क्रॉल करें' : '↔ Scroll left/right to inspect full A4 document'}
+          </p>
           <style>{scopedOfficialCss}</style>
           <div
             className="mx-auto shadow-2xl"
             style={{
               width: orientation === 'landscape' ? '1060px' : '794px',
-              maxWidth: '100%',
               backgroundColor: '#ffffff',
               borderRadius: '6px',
               overflow: 'hidden',
@@ -303,9 +307,9 @@ export function PdfPreviewModal({ siteLang }: PdfPreviewModalProps) {
       className="fixed inset-0 z-50 flex flex-col bg-slate-950/75 backdrop-blur-xs"
     >
       {/* Top Preview Toolbar */}
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-700/80 bg-[#072b25] px-4 py-3 text-white shadow-md sm:px-6">
-        <div className="flex min-w-0 items-center gap-2.5">
-          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white p-0.5 shadow-xs">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-700/80 bg-[#072b25] px-3 py-2 text-white shadow-md sm:px-6 sm:py-3">
+        <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-2.5">
+          <span className="flex h-7.5 w-7.5 shrink-0 items-center justify-center rounded-lg bg-white p-0.5 shadow-xs sm:h-8 sm:w-8">
             <img
               src={BRAND_LOGO_PATH}
               alt="ShalaSahayak"
@@ -313,25 +317,26 @@ export function PdfPreviewModal({ siteLang }: PdfPreviewModalProps) {
             />
           </span>
           <div className="min-w-0">
-            <h2 id="pdf-preview-modal-title" className="truncate text-sm font-bold text-[#f6c445]">
-              {previewLang === 'hi' ? 'PDF पूर्वावलोकन (डाउनलोड से पहले जांचें)' : 'PDF Print Preview (Verify Before Download)'}
+            <h2 id="pdf-preview-modal-title" className="truncate text-xs font-bold text-[#f6c445] sm:text-sm">
+              {previewLang === 'hi' ? 'PDF पूर्वावलोकन' : 'PDF Print Preview'}
             </h2>
-            <p className="truncate text-[11px] text-emerald-100/80">
+            <p className="hidden truncate text-[11px] text-emerald-100/80 sm:block">
               {localizedFileName} · A4 {orientation === 'landscape' ? (previewLang === 'hi' ? 'आड़ा (Landscape)' : 'Landscape') : (previewLang === 'hi' ? 'खड़ा (Portrait)' : 'Portrait')}
             </p>
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
           {/* Language toggle for PDF */}
           <button
             type="button"
             onClick={() => setPreviewLang((prev) => (prev === 'en' ? 'hi' : 'en'))}
-            className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-white/20 bg-white/10 px-3 text-xs font-semibold text-white transition-colors hover:bg-white/20"
+            className="inline-flex h-8.5 items-center gap-1 rounded-xl border border-white/20 bg-white/10 px-2 text-xs font-semibold text-white transition-colors hover:bg-white/20 sm:h-9 sm:gap-1.5 sm:px-3"
             title={previewLang === 'hi' ? 'Switch PDF to English' : 'PDF भाषा हिंदी में बदलें'}
           >
             <Languages className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>{previewLang === 'hi' ? 'हिंदी PDF' : 'English PDF'}</span>
+            <span className="sm:hidden">{previewLang === 'hi' ? 'हिं' : 'EN'}</span>
+            <span className="hidden sm:inline">{previewLang === 'hi' ? 'हिंदी PDF' : 'English PDF'}</span>
           </button>
 
           {/* Orientation toggle */}
@@ -340,7 +345,8 @@ export function PdfPreviewModal({ siteLang }: PdfPreviewModalProps) {
             onClick={() =>
               setOrientation((prev) => (prev === 'portrait' ? 'landscape' : 'portrait'))
             }
-            className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-white/20 bg-white/10 px-3 text-xs font-semibold text-white transition-colors hover:bg-white/20"
+            aria-label={previewLang === 'hi' ? 'ओरिएंटेशन बदलें' : 'Toggle orientation'}
+            className="inline-flex h-8.5 items-center gap-1.5 rounded-xl border border-white/20 bg-white/10 px-2.5 text-xs font-semibold text-white transition-colors hover:bg-white/20 sm:h-9 sm:px-3"
           >
             {orientation === 'landscape' ? (
               <RectangleHorizontal className="h-3.5 w-3.5" aria-hidden="true" />
@@ -362,10 +368,11 @@ export function PdfPreviewModal({ siteLang }: PdfPreviewModalProps) {
           <button
             type="button"
             onClick={handlePrint}
-            className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-emerald-400/40 bg-emerald-900/70 px-3.5 text-xs font-semibold text-emerald-100 transition-colors hover:bg-emerald-800"
+            aria-label={previewLang === 'hi' ? 'प्रिंट करें' : 'Print'}
+            className="inline-flex h-8.5 items-center gap-1.5 rounded-xl border border-emerald-400/40 bg-emerald-900/70 px-2.5 text-xs font-semibold text-emerald-100 transition-colors hover:bg-emerald-800 sm:h-9 sm:px-3.5"
           >
             <Printer className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>{previewLang === 'hi' ? 'प्रिंट करें' : 'Print'}</span>
+            <span className="hidden sm:inline">{previewLang === 'hi' ? 'प्रिंट करें' : 'Print'}</span>
           </button>
 
           {/* Direct Download PDF */}
@@ -373,17 +380,18 @@ export function PdfPreviewModal({ siteLang }: PdfPreviewModalProps) {
             type="button"
             disabled={downloading}
             onClick={handleDownloadPdf}
-            className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-[#f6c445] px-4 text-xs font-bold text-slate-950 shadow-sm transition-opacity hover:opacity-90 disabled:opacity-60"
+            className="inline-flex h-8.5 items-center gap-1.5 rounded-xl bg-[#f6c445] px-3 text-xs font-bold text-slate-950 shadow-sm transition-opacity hover:opacity-90 disabled:opacity-60 sm:h-9 sm:px-4"
           >
             {downloading ? (
               <>
                 <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
-                <span>{previewLang === 'hi' ? 'PDF बन रही है...' : 'Generating PDF...'}</span>
+                <span>PDF...</span>
               </>
             ) : (
               <>
                 <FileDown className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>{previewLang === 'hi' ? 'PDF डाउनलोड करें' : 'Download PDF'}</span>
+                <span className="sm:hidden">PDF</span>
+                <span className="hidden sm:inline">{previewLang === 'hi' ? 'PDF डाउनलोड करें' : 'Download PDF'}</span>
               </>
             )}
           </button>
@@ -392,7 +400,7 @@ export function PdfPreviewModal({ siteLang }: PdfPreviewModalProps) {
             type="button"
             onClick={closeModal}
             aria-label={previewLang === 'hi' ? 'पूर्वावलोकन बंद करें' : 'Close PDF preview'}
-            className="flex h-9 w-9 items-center justify-center rounded-xl border border-white/20 bg-white/10 text-white hover:bg-white/20"
+            className="flex h-8.5 w-8.5 items-center justify-center rounded-xl border border-white/20 bg-white/10 text-white hover:bg-white/20 sm:h-9 sm:w-9"
           >
             <X className="h-4 w-4" aria-hidden="true" />
           </button>
@@ -400,12 +408,16 @@ export function PdfPreviewModal({ siteLang }: PdfPreviewModalProps) {
       </div>
 
       {/* Scrollable A4 Paper Preview Stage */}
-      <div className="flex-1 overflow-auto p-4 sm:p-6">
+      <div className="flex-1 overflow-auto p-2.5 sm:p-6">
+        <p className="mb-2 text-center text-[11px] font-medium text-emerald-100/80 sm:hidden">
+          {previewLang === 'hi'
+            ? '↔ पूरा A4 दस्तावेज़ देखने के लिए बाएँ-दाएँ स्क्रॉल करें'
+            : '↔ Scroll left/right to inspect full A4 document'}
+        </p>
         <div
           className="mx-auto shadow-2xl"
           style={{
             width: orientation === 'landscape' ? '1060px' : '794px',
-            maxWidth: '100%',
             backgroundColor: '#ffffff',
             borderRadius: '6px',
             overflow: 'hidden',

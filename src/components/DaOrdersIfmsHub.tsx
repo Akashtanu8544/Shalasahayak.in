@@ -16,6 +16,8 @@ import { RAJASTHAN_PAY_MATRIX } from '../data/rajasthanPayMatrix';
 import type { Language } from '../types/portal';
 import { exportTablePdf, printBilingualPdfSheet } from '../utils/pdfExport';
 import { isPlainLeftClick } from '../utils/routes';
+import { DaArrearMonthTable } from './DaArrearMonthTable';
+import { AnimatedNumber } from './ui/AnimatedNumber';
 
 interface DaOrdersIfmsHubProps {
   lang: Language;
@@ -562,7 +564,7 @@ export function DaOrdersIfmsHub({
                 {isHi ? 'मासिक DA वृद्धि' : 'Monthly Hike'}
               </div>
               <div className="mt-0.5 font-mono-tabular text-base font-bold text-[var(--accent-primary)]">
-                +{formatInr(arrearCalc.monthlyDiff)}
+                <AnimatedNumber value={arrearCalc.monthlyDiff} format={formatInr} prefix="+" />
               </div>
             </div>
             <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-3">
@@ -570,7 +572,7 @@ export function DaOrdersIfmsHub({
                 {isHi ? `कुल ${arrearCalc.months} माह एरियर` : `${arrearCalc.months}-Mo Arrear`}
               </div>
               <div className="mt-0.5 font-mono-tabular text-base font-bold text-[var(--text-primary)]">
-                {formatInr(arrearCalc.totalArrear)}
+                <AnimatedNumber value={arrearCalc.totalArrear} format={formatInr} />
               </div>
             </div>
             <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-3">
@@ -578,7 +580,10 @@ export function DaOrdersIfmsHub({
                 {gpfMode === 'cash' ? (isHi ? 'नकद देय' : 'Cash Credit') : 'GPF Deposit'}
               </div>
               <div className="mt-0.5 font-mono-tabular text-base font-bold text-[var(--accent-heritage)]">
-                {formatInr(gpfMode === 'cash' ? arrearCalc.cashPart : arrearCalc.gpfDeposit)}
+                <AnimatedNumber
+                  value={gpfMode === 'cash' ? arrearCalc.cashPart : arrearCalc.gpfDeposit}
+                  format={formatInr}
+                />
               </div>
             </div>
           </div>
@@ -652,6 +657,46 @@ export function DaOrdersIfmsHub({
           </div>
         </section>
       </div>
+
+      {/* Detailed Month-by-Month 60% → 63% DA Arrear Breakdown Table & Direct PDF Export */}
+      <section className="space-y-4 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 sm:p-5">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-subtle)] pb-3">
+          <div>
+            <h2 className="text-sm font-bold text-[var(--text-primary)] sm:text-base">
+              {isHi
+                ? `माह-वार DA एरियर गणना तालिका (${arrearCalc.oldPct}% → ${arrearCalc.newPct}%) व संशोधित वेतन पर्ची PDF`
+                : `Detailed Month-by-Month DA Arrear Breakdown (${arrearCalc.oldPct}% → ${arrearCalc.newPct}%) & Revised Salary Slip PDF`}
+            </h2>
+            <p className="mt-0.5 text-[11px] text-[var(--text-muted)]">
+              {isHi
+                ? 'प्रत्येक माह के कार्यदिवस (Pro-Rata), मूल वेतन, 1 जुलाई (+3%) वार्षिक वेतन वृद्धि, GPF-2004 / नकद विभाजन व संचयी एरियर सहित आधिकारिक बिल PDF डाउनलोड करें।'
+                : 'Edit payable days (pro-rata) or basic pay per month, toggle automatic 1st July +3% annual increment, inspect GPF-2004 vs Cash split, and export formatted A4 PDFs.'}
+            </p>
+          </div>
+        </div>
+
+        <DaArrearMonthTable
+          key={`${revisionKey}-${arrearMonths}-${gpfMode}`}
+          lang={lang}
+          empName={empName}
+          empId={empId}
+          designation={
+            employees.find((e) => e.id === selectedEmpId)?.post ||
+            (isHi ? `राज्य कर्मचारी (${payLevel})` : `Rajasthan Govt. Employee (${payLevel})`)
+          }
+          schoolName={schoolProfile.schoolName || 'Govt. Senior Secondary School, Rajasthan'}
+          payLevel={payLevel}
+          basicPay={basicPay}
+          drawnRate={arrearCalc.oldPct}
+          dueRate={arrearCalc.newPct}
+          onDrawnRateChange={(r) => setRevisionKey(r <= 58 ? '58-60' : '60-63')}
+          onDueRateChange={(r) => setRevisionKey(r <= 60 ? '58-60' : '60-63')}
+          initialStartMonth={revisionKey === '58-60' ? '2025-07' : '2026-07'}
+          initialMonths={arrearCalc.months}
+          initialCreditMode={gpfMode}
+          showRateControls={false}
+        />
+      </section>
 
       {/* Step-by-Step IFMS 3.0 & PayManager Salary Slip PDF Download Guide */}
       <section className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5">

@@ -1,12 +1,20 @@
 import { useEffect, useMemo, useState } from 'react';
-import { ArrowLeft, Check, Copy, FileDown, Pin, Printer, RotateCcw } from 'lucide-react';
+import { ArrowLeft, Check, Copy, FileDown, Pin, Printer, RotateCcw, Sparkles } from 'lucide-react';
+import { useSchoolData } from '../context/SchoolDataContext';
 import { useUserPrefs } from '../context/UserPrefsContext';
 import { UI_COPY } from '../data/i18n';
 import { CALCULATORS } from '../data/portalsAndTools';
+import {
+  RAJASTHAN_PAY_MATRIX,
+  getGpfMinimumSlab,
+  getRghsSlab,
+  getSiStandardSlab,
+} from '../data/rajasthanPayMatrix';
 import { getSubdomainById } from '../data/subdomains';
 import type { CalculatorId, Language } from '../types/portal';
 import { exportTablePdf, printBilingualPdfSheet } from '../utils/pdfExport';
 import { getCalculatorHref, getSubdomainHref, isPlainLeftClick } from '../utils/routes';
+import { exportFormattedSalarySlipPdf } from '../utils/salaryAndFixationPdf';
 import { AnimatedNumber } from './ui/AnimatedNumber';
 import { StepWizardBar, StepWizardNavFooter, type WizardStepItem } from './ui/StepWizard';
 
@@ -92,6 +100,7 @@ export function CalculatorPage({
 }: CalculatorPageProps) {
   const copy = UI_COPY[lang];
   const isHi = lang === 'hi';
+  const { employees, schoolProfile } = useSchoolData();
   const { isPinned, togglePin } = useUserPrefs();
   const toolKey = `calc:${activeCalculator}`;
   const pinned = isPinned(toolKey);
@@ -105,12 +114,18 @@ export function CalculatorPage({
   const [workingDays, setWorkingDays] = useState('22');
 
   // 2. Salary State
+  const [empName, setEmpName] = useState('');
+  const [empId, setEmpId] = useState('');
+  const [empPost, setEmpPost] = useState('Teacher Grade III');
+  const [payLevel, setPayLevel] = useState('L-10');
+  const [salaryMonth, setSalaryMonth] = useState('December 2026');
   const [basicPay, setBasicPay] = useState('44300');
-  const [daPercent, setDaPercent] = useState('55');
-  const [hraPercent, setHraPercent] = useState<9 | 18>(9);
-  const [gpfDeduction, setGpfDeduction] = useState('4500');
+  const [daPercent, setDaPercent] = useState('63');
+  const [hraPercent, setHraPercent] = useState<9 | 10 | 18 | 20>(10);
+  const [gpfDeduction, setGpfDeduction] = useState('2850');
   const [siDeduction, setSiDeduction] = useState('2200');
   const [rghsDeduction, setRghsDeduction] = useState('658');
+  const [incomeTaxDeduction, setIncomeTaxDeduction] = useState('0');
 
   // 3. Age & Retirement State
   const [dob, setDob] = useState('1986-07-15');
@@ -159,13 +174,37 @@ export function CalculatorPage({
     const daAmt = Math.round((basic * daRate) / 100);
     const hraAmt = Math.round((basic * hraPercent) / 100);
     const gross = basic + daAmt + hraAmt;
-    const deductions =
-      clampNonNegative(gpfDeduction, 150000) +
-      clampNonNegative(siDeduction, 50000) +
-      clampNonNegative(rghsDeduction, 10000);
+    const gpf = clampNonNegative(gpfDeduction, 150000);
+    const si = clampNonNegative(siDeduction, 50000);
+    const rghs = clampNonNegative(rghsDeduction, 10000);
+    const tax = clampNonNegative(incomeTaxDeduction, 150000);
+    const deductions = gpf + si + rghs + tax;
     const net = Math.max(0, gross - deductions);
-    return { basic, daAmt, hraAmt, gross, deductions, net };
-  }, [basicPay, daPercent, hraPercent, gpfDeduction, siDeduction, rghsDeduction]);
+    return { basic, daRate, daAmt, hraAmt, gross, gpf, si, rghs, tax, deductions, net };
+  }, [basicPay, daPercent, hraPercent, gpfDeduction, siDeduction, rghsDeduction, incomeTaxDeduction]);
+
+  const handleAutoRajasthanSlabs = () => {
+    const basic = clampNonNegative(basicPay, 300000);
+    setGpfDeduction(String(getGpfMinimumSlab(basic)));
+    setSiDeduction(String(getSiStandardSlab(basic)));
+    setRghsDeduction(String(getRghsSlab(basic)));
+  };
+
+  const handleSelectDbEmployee = (id: string) => {
+    const emp = employees.find((e) => e.id === id);
+    if (!emp) return;
+    setEmpName(emp.name);
+    setEmpId(emp.empId);
+    if (emp.post) setEmpPost(emp.post);
+    if (emp.payLevel) setPayLevel(emp.payLevel);
+    const parsed = Number(emp.basicPay.replace(/[^0-9.]/g, ''));
+    if (parsed > 0) {
+      setBasicPay(String(parsed));
+      setGpfDeduction(String(getGpfMinimumSlab(parsed)));
+      setSiDeduction(String(getSiStandardSlab(parsed)));
+      setRghsDeduction(String(getRghsSlab(parsed)));
+    }
+  };
 
   const ageCalc = useMemo(() => {
     const exactAge = computeExactDiff(dob, asOfDate);
@@ -212,11 +251,14 @@ export function CalculatorPage({
       setWorkingDays('22');
     } else if (activeCalculator === 'salary') {
       setBasicPay('44300');
-      setDaPercent('55');
-      setHraPercent(9);
-      setGpfDeduction('4500');
+      setDaPercent('63');
+      setHraPercent(10);
+      setGpfDeduction('2850');
       setSiDeduction('2200');
       setRghsDeduction('658');
+      setIncomeTaxDeduction('0');
+      setPayLevel('L-10');
+      setSalaryMonth('December 2026');
     } else if (activeCalculator === 'age-retirement') {
       setDob('1986-07-15');
       setAsOfDate('2026-12-01');
@@ -281,20 +323,23 @@ export function CalculatorPage({
 
     if (activeCalculator === 'salary') {
       return {
-        title: 'Rajasthan 7th Pay Salary Estimate Slip',
-        subtitle: `Basic Pay: Rs.${salaryCalc.basic.toLocaleString('en-IN')} | DA: ${daPercent}% | HRA: ${hraPercent}%`,
-        columns: ['Salary Component', 'Type', 'Monthly Amount (Rs.)'],
+        title: isHi ? 'राजस्थान 7वाँ वेतनमान वेतन पर्ची (Salary Slip)' : 'Rajasthan 7th Pay Salary Estimate Slip',
+        subtitle: `${empName ? `${empName} · ` : ''}${payLevel} | ${salaryMonth} | Basic: ₹${salaryCalc.basic.toLocaleString('en-IN')} | DA: ${daPercent}% | HRA: ${hraPercent}%`,
+        columns: isHi ? ['वेतन घटक', 'प्रकार', 'मासिक राशि (₹)'] : ['Salary Component', 'Type', 'Monthly Amount (₹)'],
         rows: [
           ['Basic Pay', 'Earning', salaryCalc.basic.toLocaleString('en-IN')],
           [`Dearness Allowance (${daPercent}%)`, 'Earning', salaryCalc.daAmt.toLocaleString('en-IN')],
           [`House Rent Allowance (${hraPercent}%)`, 'Earning', salaryCalc.hraAmt.toLocaleString('en-IN')],
           ['Gross Monthly Salary', 'Subtotal', salaryCalc.gross.toLocaleString('en-IN')],
-          ['GPF / NPS', 'Deduction', `-${Number(gpfDeduction || 0).toLocaleString('en-IN')}`],
-          ['State Insurance (SI)', 'Deduction', `-${Number(siDeduction || 0).toLocaleString('en-IN')}`],
-          ['RGHS', 'Deduction', `-${Number(rghsDeduction || 0).toLocaleString('en-IN')}`],
+          ['GPF / NPS', 'Deduction', `-${salaryCalc.gpf.toLocaleString('en-IN')}`],
+          ['State Insurance (SI)', 'Deduction', `-${salaryCalc.si.toLocaleString('en-IN')}`],
+          ['RGHS', 'Deduction', `-${salaryCalc.rghs.toLocaleString('en-IN')}`],
+          ...(salaryCalc.tax > 0
+            ? [['Income Tax / TDS', 'Deduction', `-${salaryCalc.tax.toLocaleString('en-IN')}`]]
+            : []),
         ],
-        summaryRow: ['ESTIMATED NET TAKE-HOME PAY', 'Net', `Rs. ${salaryCalc.net.toLocaleString('en-IN')}`],
-        fileName: 'rajasthan-salary-estimate.pdf',
+        summaryRow: ['ESTIMATED NET TAKE-HOME PAY', 'Net', `₹${salaryCalc.net.toLocaleString('en-IN')}`],
+        fileName: 'rajasthan-salary-slip.pdf',
       };
     }
 
@@ -337,7 +382,39 @@ export function CalculatorPage({
 
   const previewTable = buildPdfData();
 
+  const exportFormattedSalarySlip = () => {
+    exportFormattedSalarySlipPdf(
+      {
+        schoolName: schoolProfile.schoolName || 'Govt. Senior Secondary School, Rajasthan',
+        empName,
+        empId,
+        designation: empPost,
+        payLevel,
+        salaryMonth,
+        hraCategoryLabel: hraPercent >= 18 ? 'Y-Class City' : 'Z-Class / Other',
+        basicPay: salaryCalc.basic,
+        daPercent: salaryCalc.daRate,
+        daAmount: salaryCalc.daAmt,
+        hraPercent,
+        hraAmount: salaryCalc.hraAmt,
+        grossPay: salaryCalc.gross,
+        gpfDeduction: salaryCalc.gpf,
+        siDeduction: salaryCalc.si,
+        rghsDeduction: salaryCalc.rghs,
+        incomeTaxDeduction: salaryCalc.tax,
+        totalDeductions: salaryCalc.deductions,
+        netPay: salaryCalc.net,
+        note: activeMeta.ruleReference[lang],
+      },
+      lang
+    );
+  };
+
   const handleExportPdf = () => {
+    if (activeCalculator === 'salary') {
+      exportFormattedSalarySlip();
+      return;
+    }
     exportTablePdf({
       ...previewTable,
       notes: [activeMeta.ruleReference.en],
@@ -347,6 +424,10 @@ export function CalculatorPage({
   };
 
   const handlePrintSheet = () => {
+    if (activeCalculator === 'salary') {
+      exportFormattedSalarySlip();
+      return;
+    }
     printBilingualPdfSheet({
       ...previewTable,
       notes: [activeMeta.ruleReference[lang]],
@@ -365,9 +446,9 @@ export function CalculatorPage({
           : `${examCalc.pct.toFixed(2)}% · ${examCalc.grade} (${examCalc.division[lang]})`;
 
   return (
-    <div className="mx-auto w-full max-w-[1440px] px-4 pt-6 sm:px-7 sm:pt-8 lg:px-10">
-      {/* Crawl-friendly Breadcrumb */}
-      <nav aria-label="Breadcrumb" className="mb-4 flex flex-wrap items-center gap-2 text-xs text-[var(--text-muted)]">
+    <div className="mx-auto w-full max-w-[1440px] px-3 pt-3.5 sm:px-7 sm:pt-8 lg:px-10">
+      {/* Crawl-friendly Breadcrumb (desktop) + compact back link (mobile) */}
+      <nav aria-label="Breadcrumb" className="mb-3 flex flex-wrap items-center gap-1.5 text-xs text-[var(--text-muted)] sm:mb-4 sm:gap-2">
         <a
           href="/"
           onClick={(e) => {
@@ -381,7 +462,7 @@ export function CalculatorPage({
           <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
           {copy.backToMainHub}
         </a>
-        <span aria-hidden="true">/</span>
+        <span aria-hidden="true" className="hidden sm:inline">/</span>
         <a
           href={getSubdomainHref(parentDesk.id)}
           onClick={(e) => {
@@ -390,45 +471,45 @@ export function CalculatorPage({
               onNavigatePath(getSubdomainHref(parentDesk.id));
             }
           }}
-          className="font-medium text-[var(--text-secondary)] hover:text-[var(--accent-primary)] hover:underline"
+          className="hidden font-medium text-[var(--text-secondary)] hover:text-[var(--accent-primary)] hover:underline sm:inline"
         >
           {parentDesk.navLabel[lang]}
         </a>
         <span aria-hidden="true">/</span>
-        <span className="font-semibold text-[var(--text-primary)]">{activeMeta.shortName[lang]}</span>
+        <span className="truncate font-semibold text-[var(--text-primary)]">{activeMeta.shortName[lang]}</span>
       </nav>
 
       {/* Signature Dark Emerald-to-Navy Banner */}
-      <section className="desk-banner flex flex-col justify-between gap-4 rounded-2xl px-5 py-5 shadow-sm sm:flex-row sm:items-center sm:px-7 sm:py-6">
-        <div>
-          <p className="text-xs font-semibold text-emerald-200">{copy.calculatorDrawerTitle}</p>
-          <h1 className="mt-1 text-lg font-bold tracking-tight text-[var(--banner-title)] sm:text-2xl">
+      <section className="desk-banner flex flex-col justify-between gap-3 rounded-2xl px-4 py-3.5 shadow-sm sm:flex-row sm:items-center sm:gap-4 sm:px-7 sm:py-6">
+        <div className="min-w-0">
+          <p className="hidden text-xs font-semibold text-emerald-200 sm:block">{copy.calculatorDrawerTitle}</p>
+          <h1 className="text-base font-bold tracking-tight text-[var(--banner-title)] sm:mt-1 sm:text-2xl">
             {activeMeta.name[lang]}
           </h1>
-          <p className="mt-1 text-xs leading-relaxed text-[var(--banner-subtitle)] sm:text-sm">
+          <p className="mt-1 hidden text-xs leading-relaxed text-[var(--banner-subtitle)] sm:block sm:text-sm">
             {activeMeta.summary[lang]}
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
           <button
             type="button"
             onClick={() => togglePin(toolKey)}
-            className={`inline-flex h-9 items-center gap-1.5 rounded-xl border px-3 text-xs font-semibold whitespace-nowrap ${
+            className={`inline-flex h-8.5 items-center gap-1.5 rounded-xl border px-2.5 text-xs font-semibold whitespace-nowrap sm:h-9 sm:px-3 ${
               pinned
                 ? 'border-amber-300/60 bg-amber-400/20 text-amber-100'
                 : 'border-white/15 bg-white/10 text-white hover:bg-white/20'
             }`}
           >
             <Pin className={`h-3.5 w-3.5 ${pinned ? 'fill-current' : ''}`} aria-hidden="true" />
-            <span>{pinned ? (isHi ? 'पिन किया गया' : 'Pinned') : isHi ? 'पिन करें' : 'Pin'}</span>
+            <span>{pinned ? (isHi ? 'पिन है' : 'Pinned') : isHi ? 'पिन' : 'Pin'}</span>
           </button>
           <button
             type="button"
             onClick={handleReset}
             title={copy.resetInputs}
             aria-label={copy.resetInputs}
-            className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-white/15 bg-white/10 text-white hover:bg-white/20"
+            className="inline-flex h-8.5 w-8.5 items-center justify-center rounded-xl border border-white/15 bg-white/10 text-white hover:bg-white/20 sm:h-9 sm:w-9"
           >
             <RotateCcw className="h-4 w-4" aria-hidden="true" />
           </button>
@@ -437,7 +518,7 @@ export function CalculatorPage({
             onClick={handlePrintSheet}
             title="Print / Hindi PDF"
             aria-label="Print Report"
-            className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-white/15 bg-white/10 px-3 text-xs font-semibold text-white hover:bg-white/20"
+            className="inline-flex h-8.5 items-center gap-1.5 rounded-xl border border-white/15 bg-white/10 px-2.5 text-xs font-semibold text-white hover:bg-white/20 sm:h-9 sm:px-3"
           >
             <Printer className="h-4 w-4" aria-hidden="true" />
             <span className="hidden sm:inline">{lang === 'hi' ? 'प्रिंट' : 'Print'}</span>
@@ -445,7 +526,7 @@ export function CalculatorPage({
           <button
             type="button"
             onClick={handleExportPdf}
-            className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-[var(--banner-title)] px-4 text-xs font-bold text-slate-950 transition-opacity hover:opacity-90"
+            className="inline-flex h-8.5 items-center gap-1.5 rounded-xl bg-[var(--banner-title)] px-3.5 text-xs font-bold text-slate-950 transition-opacity hover:opacity-90 sm:h-9 sm:px-4"
           >
             <FileDown className="h-4 w-4" aria-hidden="true" />
             <span>PDF</span>
@@ -454,7 +535,7 @@ export function CalculatorPage({
       </section>
 
       {/* Crawlable Full-Page Calculator Switcher Tabs */}
-      <div className="mt-4 flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar">
+      <div className="mt-3 flex items-center gap-1.5 overflow-x-auto pb-1 no-scrollbar sm:mt-4 sm:gap-2">
         {CALCULATORS.map((calc) => {
           const isSelected = calc.id === activeCalculator;
           const href = getCalculatorHref(calc.id);
@@ -469,7 +550,7 @@ export function CalculatorPage({
                 }
               }}
               aria-current={isSelected ? 'page' : undefined}
-              className={`rounded-xl border px-3.5 py-2 text-xs font-semibold whitespace-nowrap shrink-0 transition-colors ${
+              className={`rounded-xl border px-3 py-1.5 text-xs font-semibold whitespace-nowrap shrink-0 transition-colors sm:px-3.5 sm:py-2 ${
                 isSelected
                   ? 'border-[var(--accent-primary)] bg-[var(--accent-primary)] text-white dark:text-slate-950'
                   : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:border-[var(--accent-primary)] hover:text-[var(--text-primary)]'
@@ -482,12 +563,12 @@ export function CalculatorPage({
       </div>
 
       {/* Unified Step-by-Step Progress Bar */}
-      <div className="mt-4">
+      <div className="mt-3 sm:mt-4">
         <StepWizardBar steps={CALC_STEPS} currentStep={step} onStepChange={setStep} lang={lang} />
       </div>
 
       {/* Main Step-by-Step Interactive Calculator Surface */}
-      <section className="mt-4 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 shadow-[var(--tile-shadow)] sm:p-7">
+      <section className="mt-3.5 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 shadow-[var(--tile-shadow)] sm:mt-4 sm:p-7">
         {/* STEP 1: INPUTS */}
         {step === 0 && (
           <div className="space-y-5">
@@ -539,6 +620,91 @@ export function CalculatorPage({
 
             {activeCalculator === 'salary' && (
               <div className="space-y-4">
+                {/* Optional Employee & Slip Metadata */}
+                <div className="grid grid-cols-1 gap-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-3.5 sm:grid-cols-2 lg:grid-cols-5">
+                  {employees.length > 0 && (
+                    <label className="block sm:col-span-2 lg:col-span-5">
+                      <span className="text-[11px] font-semibold text-[var(--accent-primary)]">
+                        {isHi ? 'लोकल डेटाबेस से कार्मिक ऑटो-भरें' : 'Auto-fill from Local Staff DB'}
+                      </span>
+                      <select
+                        defaultValue=""
+                        onChange={(e) => handleSelectDbEmployee(e.target.value)}
+                        className="mt-1 h-9 w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 text-xs"
+                      >
+                        <option value="">{isHi ? '— मैन्युअल प्रविष्टि —' : '— Manual Entry —'}</option>
+                        {employees.map((e) => (
+                          <option key={e.id} value={e.id}>
+                            {e.name} {e.empId ? `(${e.empId})` : ''} {e.payLevel ? `· ${e.payLevel}` : ''}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                  )}
+                  <label className="block">
+                    <span className="text-[11px] font-semibold text-[var(--text-secondary)]">
+                      {isHi ? 'कार्मिक का नाम (PDF हेतु)' : 'Employee Name (for Slip)'}
+                    </span>
+                    <input
+                      type="text"
+                      value={empName}
+                      onChange={(e) => setEmpName(e.target.value)}
+                      placeholder={isHi ? 'उदा. रमेश कुमार शर्मा' : 'e.g. Ramesh Kumar Sharma'}
+                      className="mt-1 h-9 w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 text-xs text-[var(--text-primary)]"
+                    />
+                  </label>
+                  <label className="block">
+                    <span className="text-[11px] font-semibold text-[var(--text-secondary)]">
+                      {isHi ? 'एम्प्लॉई आईडी' : 'Employee ID'}
+                    </span>
+                    <input
+                      type="text"
+                      value={empId}
+                      onChange={(e) => setEmpId(e.target.value)}
+                      placeholder="RJJAI2018..."
+                      className="mt-1 h-9 w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 font-mono-tabular text-xs text-[var(--text-primary)]"
+                    />
+                  </label>
+                  <label className="block">
+                    <span className="text-[11px] font-semibold text-[var(--text-secondary)]">
+                      {isHi ? 'पदनाम' : 'Designation'}
+                    </span>
+                    <input
+                      type="text"
+                      value={empPost}
+                      onChange={(e) => setEmpPost(e.target.value)}
+                      className="mt-1 h-9 w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 text-xs text-[var(--text-primary)]"
+                    />
+                  </label>
+                  <label className="block">
+                    <span className="text-[11px] font-semibold text-[var(--text-secondary)]">
+                      {isHi ? 'पे-लेवल (RPS-2017)' : 'Pay Level'}
+                    </span>
+                    <select
+                      value={payLevel}
+                      onChange={(e) => setPayLevel(e.target.value)}
+                      className="mt-1 h-9 w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 font-mono-tabular text-xs font-semibold text-[var(--text-primary)]"
+                    >
+                      {RAJASTHAN_PAY_MATRIX.map((m) => (
+                        <option key={m.level} value={m.level}>
+                          {m.level}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  <label className="block">
+                    <span className="text-[11px] font-semibold text-[var(--text-secondary)]">
+                      {isHi ? 'वेतन माह' : 'Salary Month'}
+                    </span>
+                    <input
+                      type="text"
+                      value={salaryMonth}
+                      onChange={(e) => setSalaryMonth(e.target.value)}
+                      className="mt-1 h-9 w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 text-xs text-[var(--text-primary)]"
+                    />
+                  </label>
+                </div>
+
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
                   <label className="block">
                     <span className="text-xs font-semibold text-[var(--text-secondary)]">
@@ -554,10 +720,28 @@ export function CalculatorPage({
                     />
                   </label>
 
-                  <label className="block">
-                    <span className="text-xs font-semibold text-[var(--text-secondary)]">
-                      {isHi ? 'महंगाई भत्ता (DA %)' : 'Dearness Allowance (DA %)'}
-                    </span>
+                  <div>
+                    <div className="flex items-center justify-between">
+                      <span className="text-xs font-semibold text-[var(--text-secondary)]">
+                        {isHi ? 'महंगाई भत्ता (DA %)' : 'Dearness Allowance (DA %)'}
+                      </span>
+                      <div className="flex items-center gap-1">
+                        {['58', '60', '63'].map((rate) => (
+                          <button
+                            key={rate}
+                            type="button"
+                            onClick={() => setDaPercent(rate)}
+                            className={`rounded px-1.5 py-0.5 font-mono-tabular text-[10px] font-bold ${
+                              daPercent === rate
+                                ? 'bg-[var(--accent-primary)] text-white dark:text-slate-950'
+                                : 'bg-[var(--bg-canvas)] text-[var(--text-muted)] hover:text-[var(--text-primary)]'
+                            }`}
+                          >
+                            {rate}%
+                          </button>
+                        ))}
+                      </div>
+                    </div>
                     <input
                       type="number"
                       min={0}
@@ -566,14 +750,14 @@ export function CalculatorPage({
                       onChange={(e) => setDaPercent(e.target.value)}
                       className="mt-1.5 h-11 w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3.5 font-mono-tabular text-sm text-[var(--text-primary)] focus:border-[var(--accent-primary)] focus:outline-none"
                     />
-                  </label>
+                  </div>
 
                   <div>
                     <span className="text-xs font-semibold text-[var(--text-secondary)]">
-                      {isHi ? 'मकान किराया भत्ता (HRA)' : 'HRA Slab'}
+                      {isHi ? 'मकान किराया भत्ता (HRA)' : 'HRA Slab (Rajasthan)'}
                     </span>
-                    <div className="mt-1.5 grid h-11 grid-cols-2 gap-1 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-1">
-                      {([9, 18] as const).map((slab) => (
+                    <div className="mt-1.5 grid h-11 grid-cols-4 gap-1 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-1">
+                      {([10, 20, 9, 18] as const).map((slab) => (
                         <button
                           key={slab}
                           type="button"
@@ -591,10 +775,24 @@ export function CalculatorPage({
                   </div>
                 </div>
 
-                <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-xs font-semibold text-[var(--text-secondary)]">
+                    {isHi ? 'मासिक कटौतियाँ (Deductions)' : 'Monthly Deductions'}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={handleAutoRajasthanSlabs}
+                    className="inline-flex items-center gap-1 rounded-lg border border-[var(--accent-primary)]/40 bg-[var(--accent-primary-soft)] px-2.5 py-1 text-[11px] font-bold text-[var(--accent-primary)] hover:opacity-90"
+                  >
+                    <Sparkles className="h-3 w-3" aria-hidden="true" />
+                    <span>{isHi ? 'ऑटो राजस्थान GPF/SI/RGHS स्लैब' : 'Auto Fill Rajasthan GPF/SI/RGHS Slabs'}</span>
+                  </button>
+                </div>
+
+                <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
                   <label className="block">
                     <span className="text-xs font-semibold text-[var(--text-secondary)]">
-                      {isHi ? 'जीपीएफ / एनपीएस कटौती (₹)' : 'GPF / NPS Deduction (₹)'}
+                      {isHi ? 'जीपीएफ / एनपीएस (₹)' : 'GPF / NPS (₹)'}
                     </span>
                     <input
                       type="number"
@@ -620,13 +818,26 @@ export function CalculatorPage({
 
                   <label className="block">
                     <span className="text-xs font-semibold text-[var(--text-secondary)]">
-                      {isHi ? 'आरजीएचएस (RGHS ₹)' : 'RGHS Deduction (₹)'}
+                      {isHi ? 'आरजीएचएस (RGHS ₹)' : 'RGHS (₹)'}
                     </span>
                     <input
                       type="number"
                       min={0}
                       value={rghsDeduction}
                       onChange={(e) => setRghsDeduction(e.target.value)}
+                      className="mt-1.5 h-11 w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3.5 font-mono-tabular text-sm text-[var(--text-primary)] focus:border-[var(--accent-primary)] focus:outline-none"
+                    />
+                  </label>
+
+                  <label className="block">
+                    <span className="text-xs font-semibold text-[var(--text-secondary)]">
+                      {isHi ? 'आयकर / TDS (₹)' : 'Income Tax / TDS (₹)'}
+                    </span>
+                    <input
+                      type="number"
+                      min={0}
+                      value={incomeTaxDeduction}
+                      onChange={(e) => setIncomeTaxDeduction(e.target.value)}
                       className="mt-1.5 h-11 w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3.5 font-mono-tabular text-sm text-[var(--text-primary)] focus:border-[var(--accent-primary)] focus:outline-none"
                     />
                   </label>
@@ -854,6 +1065,21 @@ export function CalculatorPage({
                       <AnimatedNumber value={salaryCalc.hraAmt} format={formatInr} />
                     </span>
                   </div>
+                </div>
+                <div className="flex flex-wrap items-center justify-between gap-2 p-4">
+                  <span className="text-xs text-[var(--text-muted)]">
+                    {isHi
+                      ? 'IFMS 3.0 प्रारूप में आधिकारिक A4 वेतन पर्ची PDF तैयार करें'
+                      : 'Generate a clean IFMS 3.0 formatted A4 Salary Slip PDF'}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={exportFormattedSalarySlip}
+                    className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-[var(--accent-primary)] px-4 text-xs font-bold text-white hover:opacity-90 dark:text-slate-950"
+                  >
+                    <FileDown className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>{isHi ? 'फॉर्मेटेड सैलरी स्लिप PDF' : 'Export Formatted Salary Slip PDF'}</span>
+                  </button>
                 </div>
               </div>
             )}

@@ -11,10 +11,17 @@ import {
 import { useSchoolData } from '../context/SchoolDataContext';
 import {
   calculateSuggestedFixationPay,
+  getGpfMinimumSlab,
+  getRghsSlab,
+  getSiStandardSlab,
   RAJASTHAN_PAY_MATRIX,
 } from '../data/rajasthanPayMatrix';
 import type { Language, WorkspaceToolId } from '../types/portal';
 import { exportTablePdf, printBilingualPdfSheet } from '../utils/pdfExport';
+import {
+  exportFormattedPayFixationSheetPdf,
+  exportFormattedSalarySlipPdf,
+} from '../utils/salaryAndFixationPdf';
 
 interface TeacherToolsWorkspaceProps {
   lang: Language;
@@ -146,73 +153,81 @@ export function TeacherToolsWorkspace({
     }
   };
 
-  const exportFixationFormPdf = (mode: 'download' | 'print') => {
+  const exportFixationFormPdf = (_mode: 'download' | 'print') => {
     const reasonLabels = {
       probation: lang === 'en' ? 'Probation Completion (2 Years)' : 'परिवीक्षा काल पूर्ण होने पर',
-      acp: lang === 'en' ? 'ACP (9 / 18 / 27 Years)' : 'एसीपी (9 / 18 / 27 वर्ष)',
+      acp: lang === 'en' ? 'ACP / MACP (9 / 18 / 27 Years)' : 'एसीपी / एमएसीपी (9 / 18 / 27 वर्ष)',
       promotion: lang === 'en' ? 'DPC Promotion Fixation' : 'पदोन्नति वेतन निर्धारण',
       revision: lang === 'en' ? 'Pay Revision / Option Fixation' : 'वेतन पुनरीक्षण निर्धारण',
     };
 
-    const payload = {
-      title:
-        lang === 'en'
-          ? 'RAJASTHAN PAY FIXATION PROFORMA & OPTION FORM'
-          : 'राजस्थान वेतन स्थिरीकरण प्रपत्र एवं विकल्प पत्र',
-      subtitle: fxSchool || 'Rajasthan Civil Services (Revised Pay) Rules, 2017',
-      metaRows: [
-        { label: lang === 'en' ? 'Employee Name' : 'कार्मिक का नाम', value: fxEmpName },
-        { label: 'Employee ID', value: fxEmpId },
-        { label: lang === 'en' ? 'Post / Cadre' : 'पदनाम', value: fxPost },
-        { label: lang === 'en' ? 'School / Office' : 'विद्यालय / कार्यालय', value: fxSchool },
-        { label: 'DOB', value: fxDob },
-        { label: lang === 'en' ? 'Date of Joining' : 'कार्यग्रहण दिनांक', value: fxDoj },
-        { label: 'GPF / PRAN', value: fxGpfPran },
-        { label: lang === 'en' ? 'Order Ref.' : 'आदेश संदर्भ', value: fxOrderRef },
-      ],
-      columns: [
-        lang === 'en' ? 'Particulars' : 'विवरण',
-        lang === 'en' ? 'Entry Detail' : 'प्रविष्टि',
-      ],
-      rows: [
-        [lang === 'en' ? 'Fixation Category' : 'स्थिरीकरण का प्रकार', reasonLabels[fxReason]],
-        [lang === 'en' ? 'Effective / Option Date' : 'प्रभावी / विकल्प दिनांक', fxOptionDate],
-        [lang === 'en' ? 'Existing Pay Level' : 'पूर्व वेतन लेवल', fxOldLevel],
-        [
-          lang === 'en' ? 'Existing Basic Pay' : 'पूर्व मूल वेतन',
-          fxOldBasic ? `₹${Number(fxOldBasic).toLocaleString('en-IN')}` : '',
-        ],
-        [lang === 'en' ? 'Revised / New Pay Level' : 'नवीन वेतन लेवल', fxNewLevel],
-        [
-          lang === 'en' ? 'Proposed Fixed Basic Pay' : 'प्रस्तावित निर्धारित मूल वेतन',
-          fxNewBasic ? `₹${Number(fxNewBasic).toLocaleString('en-IN')}` : '',
-        ],
-        [
-          lang === 'en' ? 'Next Annual Increment Date' : 'आगामी वार्षिक वेतन वृद्धि दिनांक',
-          lang === 'en' ? '1st July (as per Rajasthan Service Rules)' : '01 जुलाई (राजस्थान सेवा नियमों अनुसार)',
-        ],
-      ],
-      notes: [
-        lang === 'en'
-          ? 'UNDERTAKING: I hereby declare that the above particulars are true and I undertake to refund any excess payment detected during audit/verification.'
-          : 'घोषणा पत्र: मैं प्रमाणित करता/करती हूँ कि उपरोक्त विवरण सत्य है एवं ऑडिट में अधिक भुगतान पाए जाने पर मैं राशि लौटाने हेतु बाध्य रहूँगा/रहूँगी।',
-      ],
-      signatures: [
-        lang === 'en' ? 'Signature of Employee' : 'कार्मिक के हस्ताक्षर',
-        lang === 'en' ? 'Accountant / Verifier' : 'लेखाकार / जांचकर्ता',
-        lang === 'en' ? 'DDO / Principal / PEEO' : 'आहरण वितरण अधिकारी / पीईईओ',
-      ],
-      orientation: 'portrait' as const,
-    };
+    const oldBasicNum = Number(fxOldBasic) || 0;
+    const newBasicNum = Number(fxNewBasic) || oldBasicNum;
+    const isProb = fxReason === 'probation';
 
-    if (mode === 'print') {
-      printBilingualPdfSheet(payload);
-    } else {
-      exportTablePdf({
-        ...payload,
-        fileName: `fixation-proforma-${fxEmpId || 'employee'}.pdf`,
-      });
-    }
+    exportFormattedPayFixationSheetPdf(
+      {
+        schoolName: fxSchool || 'Govt. Senior Secondary School, Rajasthan',
+        orderNo: fxOrderRef,
+        empName: fxEmpName,
+        empId: fxEmpId,
+        designation: fxPost,
+        dob: fxDob,
+        doj: fxDoj,
+        gpfPranNo: fxGpfPran,
+        fixationReasonLabel: reasonLabels[fxReason],
+        effectiveDate: fxOptionDate,
+        nextIncrementDate:
+          lang === 'en' ? '01 July (as per Rajasthan Service Rules)' : '01 जुलाई (राजस्थान सेवा नियमों अनुसार)',
+        oldLevel: fxOldLevel,
+        oldBasic: oldBasicNum,
+        oldDaPercent: isProb ? 0 : 63,
+        oldHraPercent: isProb ? 0 : 10,
+        isProbationOld: isProb,
+        newLevel: fxNewLevel,
+        newBasic: newBasicNum,
+        newDaPercent: 63,
+        newHraPercent: 10,
+      },
+      lang
+    );
+  };
+
+  const exportRevisedSalarySlip = () => {
+    const basic = Number(fxNewBasic) || Number(fxOldBasic) || 33800;
+    const daPct = 63;
+    const hraPct = 10;
+    const daAmt = Math.round((basic * daPct) / 100);
+    const hraAmt = Math.round((basic * hraPct) / 100);
+    const gross = basic + daAmt + hraAmt;
+    const gpf = getGpfMinimumSlab(basic);
+    const si = getSiStandardSlab(basic);
+    const rghs = getRghsSlab(basic);
+
+    exportFormattedSalarySlipPdf(
+      {
+        schoolName: fxSchool || 'Govt. Senior Secondary School, Rajasthan',
+        empName: fxEmpName,
+        empId: fxEmpId,
+        designation: fxPost,
+        payLevel: fxNewLevel,
+        gpfPranNo: fxGpfPran,
+        salaryMonth: `${lang === 'en' ? 'Post-Fixation Salary Slip' : 'स्थिरीकरण उपरांत वेतन पर्ची'} (${fxOptionDate.slice(0, 7)})`,
+        hraCategoryLabel: 'Z-Class (10%)',
+        basicPay: basic,
+        daPercent: daPct,
+        daAmount: daAmt,
+        hraPercent: hraPct,
+        hraAmount: hraAmt,
+        grossPay: gross,
+        gpfDeduction: gpf,
+        siDeduction: si,
+        rghsDeduction: rghs,
+        totalDeductions: gpf + si + rghs,
+        netPay: Math.max(0, gross - (gpf + si + rghs)),
+      },
+      lang
+    );
   };
 
   return (
@@ -556,13 +571,21 @@ export function TeacherToolsWorkspace({
               </div>
             </label>
 
-            <div className="flex items-end">
+            <div className="flex flex-wrap items-end gap-2">
               <button
                 type="button"
                 onClick={applySuggestedFixation}
-                className="w-full rounded-xl bg-[#0b453c] px-3 py-2 text-xs font-bold text-white transition hover:bg-[#08352e]"
+                className="flex-1 rounded-xl bg-[#0b453c] px-3 py-2 text-xs font-bold text-white transition hover:bg-[#08352e]"
               >
                 {lang === 'en' ? 'Auto-Suggest Pay' : 'वेतन गणना करें'}
+              </button>
+              <button
+                type="button"
+                onClick={exportRevisedSalarySlip}
+                className="inline-flex items-center gap-1 rounded-xl border border-emerald-700/30 bg-emerald-50 px-3 py-2 text-xs font-bold text-emerald-900 transition hover:bg-emerald-100 dark:border-emerald-500/30 dark:bg-emerald-950/40 dark:text-emerald-200"
+              >
+                <FileDown className="h-3.5 w-3.5" />
+                <span>{lang === 'en' ? 'Salary Slip PDF' : 'सैलरी स्लिप PDF'}</span>
               </button>
             </div>
           </div>

@@ -1,5 +1,5 @@
 import type { Language } from '../types/portal';
-import { BRAND_LOGO_PATH } from './siteManifest';
+import { BRAND_LOGO_PATH } from './siteConstants';
 
 export interface PdfMetaItem {
   label: string;

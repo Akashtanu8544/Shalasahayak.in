@@ -18,7 +18,7 @@ import {
 } from 'lucide-react';
 import { useSchoolData } from '../context/SchoolDataContext';
 import { useUserPrefs } from '../context/UserPrefsContext';
-import { CIRCULARS, GUIDES } from '../data/circularsAndGuides';
+import { CIRCULAR_INDEX, GUIDE_INDEX } from '../data/contentIndex';
 import { formatDateLocalized } from '../data/i18n';
 import { SUBDOMAINS } from '../data/subdomains';
 import {
@@ -30,8 +30,6 @@ import {
 } from '../data/toolDirectory';
 import type {
   CalculatorId,
-  CircularItem,
-  GuideItem,
   Language,
   SubdomainId,
   TileIconKey,
@@ -59,8 +57,6 @@ interface MainHubViewProps {
   onOpenCalculator: (id: CalculatorId) => void;
   onOpenWorkspace: (id: WorkspaceToolId) => void;
   onOpenSuiteTool: (slug: string) => void;
-  onOpenCircular: (item: CircularItem) => void;
-  onOpenGuide: (item: GuideItem) => void;
   onNavigatePath?: (href: string) => void;
 }
 
@@ -76,8 +72,7 @@ export function MainHubView({
   onOpenCalculator,
   onOpenWorkspace,
   onOpenSuiteTool,
-  onOpenCircular,
-  onOpenGuide,
+  onNavigatePath,
 }: MainHubViewProps) {
   const isHi = lang === 'hi';
   const { employees, students } = useSchoolData();
@@ -169,8 +164,8 @@ export function MainHubView({
         hit([s.title.en, s.title.hi, s.navLabel.en, s.navLabel.hi, ...s.keywords])
     ).slice(0, 4);
 
-    const guides = GUIDES.filter((g) => hit([g.title.en, g.title.hi, ...g.keywords])).slice(0, 3);
-    const circulars = CIRCULARS.filter((c) =>
+    const guides = GUIDE_INDEX.filter((g) => hit([g.title.en, g.title.hi, ...g.keywords])).slice(0, 3);
+    const circulars = CIRCULAR_INDEX.filter((c) =>
       hit([c.title.en, c.title.hi, c.orderNo, ...c.keywords])
     ).slice(0, 3);
 
@@ -301,22 +296,20 @@ export function MainHubView({
 
   const suggestedReading = useMemo(
     () => [
-      ...GUIDES.slice(0, 2).map((g) => ({
+      ...GUIDE_INDEX.slice(0, 2).map((g) => ({
         id: `guide-${g.id}`,
         title: g.title[lang],
         meta: `${g.readMinutes} ${isHi ? 'मिनट' : 'min'}`,
         href: getGuideHref(g.slug),
-        onOpen: () => onOpenGuide(g),
       })),
-      ...CIRCULARS.slice(0, 2).map((c) => ({
+      ...CIRCULAR_INDEX.slice(0, 2).map((c) => ({
         id: `circ-${c.id}`,
         title: c.title[lang],
         meta: formatDateLocalized(c.dateISO, lang),
         href: getCircularHref(c.id),
-        onOpen: () => onOpenCircular(c),
       })),
     ],
-    [isHi, lang, onOpenCircular, onOpenGuide]
+    [isHi, lang]
   );
 
   const shareUrl = 'https://shalasahayak.in/';
@@ -358,24 +351,24 @@ export function MainHubView({
   };
 
   return (
-    <div className="mx-auto w-full max-w-[1440px] px-4 pt-4 sm:px-7 sm:pt-6 lg:px-10">
+    <div className="mx-auto w-full max-w-[1440px] px-3 pt-3 sm:px-7 sm:pt-6 lg:px-10">
       <h1 className="sr-only">
         {isHi
           ? 'शाला सहायक — राजस्थान विद्यालय, पीईईओ, डीडीओ एवं शिक्षक डैशबोर्ड'
           : 'ShalaSahayak — Rajasthan School, PEEO, DDO & Teacher Dashboard'}
       </h1>
 
-      {/* 1. DEDICATED PORTALS TAB (Icon Mode) */}
+      {/* 1. DEDICATED PORTALS TAB (Compact Short Icon Row) */}
       <section
         aria-labelledby="portals-tab-heading"
-        className="desk-banner overflow-hidden rounded-2xl p-3.5 shadow-sm sm:p-5"
+        className="desk-banner overflow-hidden rounded-2xl px-3 py-2.5 shadow-sm sm:px-4 sm:py-3"
       >
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
-            <Globe className="h-4 w-4 text-[var(--banner-title)]" aria-hidden="true" />
+          <div className="flex items-center gap-1.5 sm:gap-2">
+            <Globe className="h-3.5 w-3.5 text-[var(--banner-title)]" aria-hidden="true" />
             <h2
               id="portals-tab-heading"
-              className="text-sm font-bold tracking-tight text-[var(--banner-title)]"
+              className="text-xs font-bold tracking-tight text-[var(--banner-title)] sm:text-[13px]"
             >
               {isHi ? 'आधिकारिक पोर्टल' : 'Official Portals'}
             </h2>
@@ -384,7 +377,7 @@ export function MainHubView({
           <div
             role="tablist"
             aria-label={isHi ? 'पोर्टल फ़िल्टर' : 'Portal filter'}
-            className="flex items-center gap-1 rounded-xl bg-slate-950/30 p-1"
+            className="flex items-center gap-0.5 rounded-lg bg-slate-950/30 p-0.5"
           >
             {(
               [
@@ -399,7 +392,7 @@ export function MainHubView({
                 role="tab"
                 aria-selected={portalTab === tab.id}
                 onClick={() => setPortalTab(tab.id)}
-                className={`rounded-lg px-2.5 py-1 text-[11px] font-semibold whitespace-nowrap shrink-0 transition-colors ${
+                className={`rounded-md px-2 py-0.5 text-[11px] font-semibold whitespace-nowrap shrink-0 transition-colors ${
                   portalTab === tab.id
                     ? 'bg-[var(--banner-title)] text-slate-950'
                     : 'text-emerald-100/85 hover:text-white'
@@ -411,7 +404,15 @@ export function MainHubView({
           </div>
         </div>
 
-        <div className="mt-3.5 grid grid-cols-3 gap-2.5 sm:grid-cols-4 md:grid-cols-6">
+        <div
+          className={`mt-2.5 grid gap-1.5 sm:gap-2 ${
+            portalTab === 'finance'
+              ? 'grid-cols-3 sm:grid-cols-5'
+              : portalTab === 'school'
+                ? 'grid-cols-4 sm:grid-cols-7'
+                : 'grid-cols-4 sm:grid-cols-6 lg:grid-cols-12'
+          }`}
+        >
           {visiblePortals.map((portal) => (
             <a
               key={portal.id}
@@ -419,16 +420,12 @@ export function MainHubView({
               target="_blank"
               rel="noopener noreferrer"
               title={`${portal.name[lang]} (${portal.hostDisplay})`}
-              className="group relative flex flex-col items-center justify-center rounded-2xl border border-white/14 bg-white/10 px-2 py-3 text-center text-white transition-all duration-150 hover:-translate-y-0.5 hover:border-[var(--banner-title)]/70 hover:bg-white/18"
+              className="group flex flex-col items-center justify-center rounded-xl border border-white/12 bg-white/10 px-1 py-1.5 text-center text-white transition-colors duration-150 hover:border-[var(--banner-title)]/70 hover:bg-white/18"
             >
-              <ArrowUpRight
-                aria-hidden="true"
-                className="absolute right-2 top-2 h-3 w-3 text-white/50 transition-colors group-hover:text-[var(--banner-title)]"
-              />
-              <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-white p-1.5 shadow-sm ring-1 ring-white/40 transition-transform duration-150 group-hover:scale-105">
-                <OfficialPortalLogo portalId={portal.id} className="h-9 w-9" />
+              <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-white p-1 shadow-2xs ring-1 ring-white/30 transition-transform duration-150 group-hover:scale-105 sm:h-8 sm:w-8">
+                <OfficialPortalLogo portalId={portal.id} className="h-5 w-5 sm:h-6 sm:w-6" />
               </span>
-              <span className="mt-2 max-w-full truncate text-[12px] font-bold text-white">
+              <span className="mt-1 max-w-full truncate text-[10.5px] font-semibold leading-tight text-white/95 sm:text-[11px]">
                 {portal.name[lang]}
               </span>
             </a>
@@ -437,12 +434,12 @@ export function MainHubView({
       </section>
 
       {/* 2. UNIVERSAL SEARCH BAR (Right below Portals) */}
-      <section aria-label={isHi ? 'सार्वभौमिक खोज' : 'Universal Search'} className="mt-4">
+      <section aria-label={isHi ? 'सार्वभौमिक खोज' : 'Universal Search'} className="mt-3 sm:mt-4">
         <div ref={searchBoxRef} className="relative">
           <div className="relative flex items-center">
             <Search
               aria-hidden="true"
-              className="pointer-events-none absolute left-4 h-4.5 w-4.5 text-[var(--accent-primary)]"
+              className="pointer-events-none absolute left-3.5 h-4 w-4 text-[var(--accent-primary)] sm:left-4 sm:h-4.5 sm:w-4.5"
             />
             <input
               ref={searchInputRef}
@@ -455,11 +452,11 @@ export function MainHubView({
               }}
               placeholder={
                 isHi
-                  ? 'सभी टूल्स, फ़ॉर्मेट्स, कैलकुलेटर, पोर्टल या ब्लॉग खोजें… (जैसे: DA, समय-सारणी, MACP, GA-141)'
-                  : 'Universal search — tools, official forms, calculators, portals, blogs… (e.g. DA, Timetable, MACP)'
+                  ? 'टूल्स, फ़ॉर्मेट्स, कैलकुलेटर या पोर्टल खोजें… (DA, समय-सारणी, MACP)'
+                  : 'Search tools, official forms, calculators, portals… (DA, Timetable, MACP)'
               }
               aria-label={isHi ? 'सार्वभौमिक खोज' : 'Universal Search'}
-              className="h-12 w-full rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] pl-11 pr-14 text-sm font-medium text-[var(--text-primary)] shadow-[var(--tile-shadow)] transition-colors placeholder:text-[var(--text-muted)] focus:border-[var(--accent-primary)] focus:outline-none"
+              className="h-11 w-full rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] pl-10 pr-10 text-sm font-medium text-[var(--text-primary)] shadow-[var(--tile-shadow)] transition-colors placeholder:text-[var(--text-muted)] focus:border-[var(--accent-primary)] focus:outline-none sm:h-12 sm:pl-11 sm:pr-14"
             />
             {query ? (
               <button
@@ -604,40 +601,46 @@ export function MainHubView({
                       <p className="px-2 pb-1 text-[11px] font-bold text-[var(--text-muted)]">
                         {isHi ? 'ब्लॉग एवं परिपत्र' : 'Guides & Circulars'}
                       </p>
-                      {searchResults.guides.map((g) => (
-                        <a
-                          key={g.id}
-                          href={getGuideHref(g.slug)}
-                          onClick={(e) => {
-                            if (isPlainLeftClick(e)) {
-                              e.preventDefault();
-                              onOpenGuide(g);
-                              setDropdownOpen(false);
-                            }
-                          }}
-                          className="flex items-center justify-between gap-2 rounded-xl px-2.5 py-1.5 text-xs font-medium text-[var(--text-primary)] hover:bg-[var(--bg-subtle)]"
-                        >
-                          <span className="truncate">{g.title[lang]}</span>
-                          <ChevronRight className="h-3.5 w-3.5 shrink-0 text-[var(--text-muted)]" />
-                        </a>
-                      ))}
-                      {searchResults.circulars.map((c) => (
-                        <a
-                          key={c.id}
-                          href={getCircularHref(c.id)}
-                          onClick={(e) => {
-                            if (isPlainLeftClick(e)) {
-                              e.preventDefault();
-                              onOpenCircular(c);
-                              setDropdownOpen(false);
-                            }
-                          }}
-                          className="flex items-center justify-between gap-2 rounded-xl px-2.5 py-1.5 text-xs font-medium text-[var(--text-primary)] hover:bg-[var(--bg-subtle)]"
-                        >
-                          <span className="truncate">{c.title[lang]}</span>
-                          <ChevronRight className="h-3.5 w-3.5 shrink-0 text-[var(--text-muted)]" />
-                        </a>
-                      ))}
+                      {searchResults.guides.map((g) => {
+                        const href = getGuideHref(g.slug);
+                        return (
+                          <a
+                            key={g.id}
+                            href={href}
+                            onClick={(e) => {
+                              if (isPlainLeftClick(e) && onNavigatePath) {
+                                e.preventDefault();
+                                onNavigatePath(href);
+                                setDropdownOpen(false);
+                              }
+                            }}
+                            className="flex items-center justify-between gap-2 rounded-xl px-2.5 py-1.5 text-xs font-medium text-[var(--text-primary)] hover:bg-[var(--bg-subtle)]"
+                          >
+                            <span className="truncate">{g.title[lang]}</span>
+                            <ChevronRight className="h-3.5 w-3.5 shrink-0 text-[var(--text-muted)]" />
+                          </a>
+                        );
+                      })}
+                      {searchResults.circulars.map((c) => {
+                        const href = getCircularHref(c.id);
+                        return (
+                          <a
+                            key={c.id}
+                            href={href}
+                            onClick={(e) => {
+                              if (isPlainLeftClick(e) && onNavigatePath) {
+                                e.preventDefault();
+                                onNavigatePath(href);
+                                setDropdownOpen(false);
+                              }
+                            }}
+                            className="flex items-center justify-between gap-2 rounded-xl px-2.5 py-1.5 text-xs font-medium text-[var(--text-primary)] hover:bg-[var(--bg-subtle)]"
+                          >
+                            <span className="truncate">{c.title[lang]}</span>
+                            <ChevronRight className="h-3.5 w-3.5 shrink-0 text-[var(--text-muted)]" />
+                          </a>
+                        );
+                      })}
                     </div>
                   )}
                 </div>
@@ -678,13 +681,13 @@ export function MainHubView({
       </section>
 
       {/* 4. PIN FAVOURITE & RECENT TOOLS ICON GRID */}
-      <div className="mt-4">
+      <div className="mt-3 sm:mt-4">
         <PinnedToolsStrip lang={lang} onOpenTool={openUnifiedTool} maxItems={6} compact={false} />
       </div>
 
       {/* 5. MAIN DASHBOARD — EXACTLY THE 12 REQUESTED ICON OPTIONS ONLY */}
-      <section aria-labelledby="main-dashboard-heading" className="mt-5">
-        <div className="mb-3 flex items-center justify-between gap-2">
+      <section aria-labelledby="main-dashboard-heading" className="mt-4 sm:mt-5">
+        <div className="mb-2.5 flex items-center justify-between gap-2 sm:mb-3">
           <h2
             id="main-dashboard-heading"
             className="text-xs font-bold tracking-wide text-[var(--text-secondary)]"
@@ -693,7 +696,7 @@ export function MainHubView({
           </h2>
         </div>
 
-        <div className="grid grid-cols-3 gap-3 sm:grid-cols-4 sm:gap-3.5 lg:grid-cols-6">
+        <div className="grid grid-cols-3 gap-2 sm:grid-cols-4 sm:gap-3.5 lg:grid-cols-6">
           {dashboardTiles.map((tile) => (
             <IconTile
               key={tile.id}
@@ -711,13 +714,13 @@ export function MainHubView({
       {/* 6. PIN TO FAVOURITE WEBSITE & SOCIAL MEDIA SHARING STRIP */}
       <section
         aria-label={isHi ? 'पसंदीदा वेबसाइट एवं शेयर करें' : 'Pin Website & Share'}
-        className="mt-5 flex flex-col gap-3 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-3 shadow-[var(--tile-shadow)] sm:flex-row sm:items-center sm:justify-between"
+        className="mt-4 flex flex-wrap items-center justify-between gap-2.5 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-2.5 shadow-[var(--tile-shadow)] sm:mt-5 sm:px-4 sm:py-3"
       >
-        <div className="flex flex-wrap items-center gap-2.5">
+        <div className="flex items-center gap-2">
           <button
             type="button"
             onClick={handleBookmarkSite}
-            className={`inline-flex h-9 items-center gap-2 rounded-xl border px-3.5 text-xs font-bold whitespace-nowrap transition-colors ${
+            className={`inline-flex h-8.5 items-center gap-1.5 rounded-xl border px-3 text-xs font-bold whitespace-nowrap transition-colors sm:h-9 sm:gap-2 sm:px-3.5 ${
               siteBookmarked
                 ? 'border-[var(--accent-primary)] bg-[var(--accent-primary)] text-white dark:text-slate-950'
                 : 'border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-[var(--text-primary)] hover:border-[var(--accent-primary)] hover:text-[var(--accent-primary)]'
@@ -727,7 +730,10 @@ export function MainHubView({
               className={`h-3.5 w-3.5 ${siteBookmarked ? 'fill-current' : ''}`}
               aria-hidden="true"
             />
-            <span>
+            <span className="sm:hidden">
+              {siteBookmarked ? (isHi ? 'पसंदीदा में सहेजा' : 'Bookmarked') : isHi ? 'पसंदीदा में पिन' : 'Pin Website'}
+            </span>
+            <span className="hidden sm:inline">
               {siteBookmarked
                 ? isHi
                   ? 'पसंदीदा वेबसाइट में सहेजा गया'
@@ -739,7 +745,7 @@ export function MainHubView({
           </button>
 
           {bookmarkHint && (
-            <span className="text-[11px] font-medium text-[var(--accent-primary)]">
+            <span className="hidden text-[11px] font-medium text-[var(--accent-primary)] sm:inline">
               {siteBookmarked
                 ? isHi
                   ? 'ब्राउज़र बुकमार्क के लिए Ctrl+D दबाएँ'
@@ -751,8 +757,8 @@ export function MainHubView({
           )}
         </div>
 
-        <div className="flex flex-wrap items-center gap-1.5">
-          <span className="mr-1 text-[11px] font-semibold text-[var(--text-muted)]">
+        <div className="flex items-center gap-1.5">
+          <span className="mr-0.5 hidden text-[11px] font-semibold text-[var(--text-muted)] sm:inline">
             {isHi ? 'शेयर करें:' : 'Share:'}
           </span>
           <a
@@ -783,7 +789,7 @@ export function MainHubView({
             rel="noopener noreferrer"
             aria-label="Facebook"
             title="Facebook"
-            className="inline-flex h-8 items-center rounded-xl bg-[#1877F2] px-2.5 text-xs font-bold text-white transition-opacity hover:opacity-90"
+            className="hidden h-8 items-center rounded-xl bg-[#1877F2] px-2.5 text-xs font-bold text-white transition-opacity hover:opacity-90 sm:inline-flex"
           >
             FB
           </a>
@@ -793,7 +799,7 @@ export function MainHubView({
             rel="noopener noreferrer"
             aria-label="X"
             title="Share on X"
-            className="inline-flex h-8 items-center rounded-xl bg-slate-900 px-2.5 text-xs font-bold text-white transition-opacity hover:opacity-90 dark:bg-slate-700"
+            className="hidden h-8 items-center rounded-xl bg-slate-900 px-2.5 text-xs font-bold text-white transition-opacity hover:opacity-90 dark:bg-slate-700 sm:inline-flex"
           >
             X
           </a>
@@ -802,14 +808,14 @@ export function MainHubView({
             onClick={handleCopySiteLink}
             aria-label={isHi ? 'लिंक कॉपी करें' : 'Copy Link'}
             title={isHi ? 'लिंक कॉपी करें' : 'Copy Link'}
-            className="inline-flex h-8 items-center gap-1 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2.5 text-xs font-semibold text-[var(--text-primary)] hover:border-[var(--accent-primary)] hover:text-[var(--accent-primary)]"
+            className="hidden h-8 items-center gap-1 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2.5 text-xs font-semibold text-[var(--text-primary)] hover:border-[var(--accent-primary)] hover:text-[var(--accent-primary)] sm:inline-flex"
           >
             {copiedLink ? (
               <Check className="h-3.5 w-3.5 text-emerald-600" aria-hidden="true" />
             ) : (
               <Copy className="h-3.5 w-3.5" aria-hidden="true" />
             )}
-            <span className="hidden sm:inline">{copiedLink ? (isHi ? 'कॉपी' : 'Copied') : isHi ? 'लिंक' : 'Link'}</span>
+            <span>{copiedLink ? (isHi ? 'कॉपी' : 'Copied') : isHi ? 'लिंक' : 'Link'}</span>
           </button>
           <button
             type="button"
@@ -824,8 +830,8 @@ export function MainHubView({
       </section>
 
       {/* 7. SUGGESTED TOOLS & SUGGESTED READING */}
-      <section aria-labelledby="suggested-tools-heading" className="mt-6">
-        <div className="mb-3 flex items-center justify-between gap-2">
+      <section aria-labelledby="suggested-tools-heading" className="mt-5 sm:mt-6">
+        <div className="mb-2.5 flex items-center justify-between gap-2 sm:mb-3">
           <h2
             id="suggested-tools-heading"
             className="flex items-center gap-1.5 text-xs font-bold tracking-wide text-[var(--text-secondary)]"
@@ -848,7 +854,7 @@ export function MainHubView({
           </a>
         </div>
 
-        <div className="grid grid-cols-3 gap-2.5 sm:grid-cols-6 sm:gap-3">
+        <div className="grid grid-cols-3 gap-2 sm:grid-cols-6 sm:gap-3">
           {suggestedTools.map((tool) => (
             <IconTile
               key={tool.key}
@@ -902,17 +908,17 @@ export function MainHubView({
 
         <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
           {suggestedReading.map((item) => (
-            <a
-              key={item.id}
-              href={item.href}
-              onClick={(e) => {
-                if (isPlainLeftClick(e)) {
-                  e.preventDefault();
-                  item.onOpen();
-                }
-              }}
-              className="group flex items-center justify-between gap-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3.5 py-2.5 transition-colors hover:border-[var(--accent-primary)]"
-            >
+              <a
+                key={item.id}
+                href={item.href}
+                onClick={(e) => {
+                  if (isPlainLeftClick(e) && onNavigatePath) {
+                    e.preventDefault();
+                    onNavigatePath(item.href);
+                  }
+                }}
+                className="group flex items-center justify-between gap-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3.5 py-2.5 transition-colors hover:border-[var(--accent-primary)]"
+              >
               <span className="truncate text-xs font-semibold text-[var(--text-primary)] group-hover:text-[var(--accent-primary)] sm:text-[13px]">
                 {item.title}
               </span>

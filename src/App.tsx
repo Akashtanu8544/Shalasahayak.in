@@ -1,31 +1,12 @@
 import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
-import { CookieConsentBanner } from './components/CookieConsentBanner';
 import { GlobalTopStrips } from './components/GlobalTopStrips';
-import { Footer, Header } from './components/layout';
+import { Footer, Header, type PrimaryNavId } from './components/layout';
 import { MainHubView } from './components/MainHubView';
-import { PageSeoContentSection } from './components/PageSeoContentSection';
-import { PdfPreviewModal } from './components/PdfPreviewModal';
 import { ScrollProgressBar } from './components/ScrollProgressBar';
-import { ServingEmployeeFilterBar } from './components/ServingEmployeeFilterBar';
-import { SubdomainNav } from './components/SubdomainNav';
 import { UniformToolPatternBar } from './components/ui/StepWizard';
 import { SchoolDataProvider } from './context/SchoolDataContext';
 import { UserPrefsProvider, useUserPrefs } from './context/UserPrefsContext';
-import { CIRCULARS, GUIDES } from './data/circularsAndGuides';
-import { COMPARISON_PAGES } from './data/comparisons';
-import { getPageRichContent, getRouteBreadcrumb } from './data/pageSeoContent';
 import { getSubdomainById } from './data/subdomains';
-import {
-  getGscIntentFaqsForRoute,
-  getSemanticInterlinksForRoute,
-  getSeoEntitiesForRoute,
-  getSeoKeywordsForRoute,
-} from './data/seoKeywordGraph';
-import {
-  getClusterSpokesForPillar,
-  getPillarForRoute,
-  PILLAR_TOPICS,
-} from './data/topicalMap';
 import type { UnifiedToolItem } from './data/toolDirectory';
 import type {
   CalculatorId,
@@ -49,7 +30,16 @@ import {
   parseLocationToRoute,
   type AppRoute,
 } from './utils/routes';
-import { syncPageSeo } from './utils/seo';
+
+const CookieConsentBanner = lazy(() =>
+  import('./components/CookieConsentBanner').then((m) => ({ default: m.CookieConsentBanner }))
+);
+const PageSeoContentSection = lazy(() =>
+  import('./components/PageSeoContentSection').then((m) => ({ default: m.PageSeoContentSection }))
+);
+const PdfPreviewModal = lazy(() =>
+  import('./components/PdfPreviewModal').then((m) => ({ default: m.PdfPreviewModal }))
+);
 
 // Route-level code splitting for heavy interactive workspaces & pages
 const AutomationScriptsWorkspace = lazy(() =>
@@ -304,7 +294,24 @@ function AppShell() {
     }
   }, [theme]);
 
-  // Language & full per-page SEO + clean JSON-LD sync
+  const [deferredReady, setDeferredReady] = useState(false);
+
+  // Defer below-the-fold SEO bundle & secondary widgets until browser finishes initial paint
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const w = window as Window & {
+      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+      cancelIdleCallback?: (id: number) => void;
+    };
+    if (typeof w.requestIdleCallback === 'function') {
+      const id = w.requestIdleCallback(() => setDeferredReady(true), { timeout: 600 });
+      return () => w.cancelIdleCallback?.(id);
+    }
+    const timer = window.setTimeout(() => setDeferredReady(true), 220);
+    return () => window.clearTimeout(timer);
+  }, []);
+
+  // Language & full per-page SEO + clean JSON-LD sync (loaded asynchronously to never block slow networks)
   useEffect(() => {
     try {
       localStorage.setItem('shalasahayak_lang', lang);
@@ -312,91 +319,124 @@ function AppShell() {
       // Ignore storage errors
     }
 
-    const rich = getPageRichContent(route);
-    const path = getRoutePath(route);
-    const breadcrumb = getRouteBreadcrumb(route, lang);
-    const parentPillar = route.kind !== 'not-found' ? getPillarForRoute(route) : null;
+    let cancelled = false;
+    const runSeoSync = async () => {
+      const [
+        { getPageRichContent, getRouteBreadcrumb },
+        { getClusterSpokesForPillar, getPillarForRoute, PILLAR_TOPICS },
+        { COMPARISON_PAGES },
+        {
+          getGscIntentFaqsForRoute,
+          getSemanticInterlinksForRoute,
+          getSeoEntitiesForRoute,
+          getSeoKeywordsForRoute,
+        },
+        { syncPageSeo },
+      ] = await Promise.all([
+        import('./data/pageSeoContent'),
+        import('./data/topicalMap'),
+        import('./data/comparisons'),
+        import('./data/seoKeywordGraph'),
+        import('./utils/seo'),
+      ]);
 
-    const itemList =
-      route.kind === 'pillar'
-        ? getClusterSpokesForPillar(route.slug).map((spoke) => ({
-            name: spoke.title[lang],
-            path: spoke.href,
-            description: spoke.description[lang],
-          }))
-        : route.kind === 'topical-map'
-          ? PILLAR_TOPICS.map((p) => ({
-              name: p.title[lang],
-              path: getPillarHref(p.slug),
-              description: p.heroSummary[lang],
+      if (cancelled) return;
+
+      const rich = getPageRichContent(route);
+      const path = getRoutePath(route);
+      const breadcrumb = getRouteBreadcrumb(route, lang);
+      const parentPillar = route.kind !== 'not-found' ? getPillarForRoute(route) : null;
+
+      const itemList =
+        route.kind === 'pillar'
+          ? getClusterSpokesForPillar(route.slug).map((spoke) => ({
+              name: spoke.title[lang],
+              path: spoke.href,
+              description: spoke.description[lang],
             }))
-          : route.kind === 'cluster-map'
-            ? [
-                ...PILLAR_TOPICS.map((p) => ({
-                  name: p.title[lang],
-                  path: getPillarHref(p.slug),
-                  description: p.heroSummary[lang],
-                })),
-                ...COMPARISON_PAGES.map((c) => ({
-                  name: c.title[lang],
-                  path: getComparisonHref(c.slug),
-                  description: c.seoDescription[lang],
-                })),
-              ]
-            : undefined;
-
-    const wordCount = [
-      rich.blogHeadline[lang],
-      ...rich.overviewParagraphs[lang],
-      ...rich.steps.flatMap((s) => [s.heading[lang], s.body[lang]]),
-      ...rich.faqs.flatMap((f) => [f.question[lang], f.answer[lang]]),
-      ...rich.rulesAndNotes[lang],
-    ]
-      .join(' ')
-      .trim()
-      .split(/\s+/)
-      .filter(Boolean).length;
-
-    const gscKeywords = getSeoKeywordsForRoute(route);
-    const gscEntities = getSeoEntitiesForRoute(route);
-    const interlinkUrls = getSemanticInterlinksForRoute(route, 8).map((item) => item.href);
-    const gscFaqs = getGscIntentFaqsForRoute(route);
-    const seenFaqQuestions = new Set(rich.faqs.map((f) => f.question.en.toLowerCase()));
-    const combinedFaqs = [
-      ...rich.faqs,
-      ...gscFaqs.filter((f) => !seenFaqQuestions.has(f.question.en.toLowerCase())),
-    ];
-
-    syncPageSeo(
-      {
-        title: rich.seoTitle[lang],
-        description: rich.seoDescription[lang],
-        path,
-        canonicalUrl: `https://shalasahayak.in${path === '/' ? '/' : path}`,
-        breadcrumb,
-        schemaType: rich.schemaType,
-        modifiedTime: '2026-12-11',
-        articleSection: parentPillar?.shortTitle[lang],
-        aboutEntities: Array.from(
-          new Set([...gscEntities, ...(parentPillar?.statutoryEntities ?? [])])
-        ).slice(0, 6),
-        keywords: Array.from(
-          new Set([...gscKeywords, ...(parentPillar?.primaryKeywords ?? [])])
-        ).slice(0, 12),
-        relatedToolUrls: interlinkUrls,
-        itemList,
-        wordCount,
-        noindex: route.kind === 'not-found',
-        faqs:
-          route.kind !== 'not-found'
-            ? combinedFaqs.map((f) => ({
-                question: f.question[lang],
-                answer: f.answer[lang],
+          : route.kind === 'topical-map'
+            ? PILLAR_TOPICS.map((p) => ({
+                name: p.title[lang],
+                path: getPillarHref(p.slug),
+                description: p.heroSummary[lang],
               }))
-            : undefined,
-      },
-      lang
-    );
+            : route.kind === 'cluster-map'
+              ? [
+                  ...PILLAR_TOPICS.map((p) => ({
+                    name: p.title[lang],
+                    path: getPillarHref(p.slug),
+                    description: p.heroSummary[lang],
+                  })),
+                  ...COMPARISON_PAGES.map((c) => ({
+                    name: c.title[lang],
+                    path: getComparisonHref(c.slug),
+                    description: c.seoDescription[lang],
+                  })),
+                ]
+              : undefined;
+
+      const wordCount = [
+        rich.blogHeadline[lang],
+        ...rich.overviewParagraphs[lang],
+        ...rich.steps.flatMap((s) => [s.heading[lang], s.body[lang]]),
+        ...rich.faqs.flatMap((f) => [f.question[lang], f.answer[lang]]),
+        ...rich.rulesAndNotes[lang],
+      ]
+        .join(' ')
+        .trim()
+        .split(/\s+/)
+        .filter(Boolean).length;
+
+      const gscKeywords = getSeoKeywordsForRoute(route);
+      const gscEntities = getSeoEntitiesForRoute(route);
+      const interlinkUrls = getSemanticInterlinksForRoute(route, 8).map((item) => item.href);
+      const gscFaqs = getGscIntentFaqsForRoute(route);
+      const seenFaqQuestions = new Set(rich.faqs.map((f) => f.question.en.toLowerCase()));
+      const combinedFaqs = [
+        ...rich.faqs,
+        ...gscFaqs.filter((f) => !seenFaqQuestions.has(f.question.en.toLowerCase())),
+      ];
+
+      syncPageSeo(
+        {
+          title: rich.seoTitle[lang],
+          description: rich.seoDescription[lang],
+          path,
+          canonicalUrl: `https://shalasahayak.in${path === '/' ? '/' : path}`,
+          breadcrumb,
+          schemaType: rich.schemaType,
+          modifiedTime: '2026-12-11',
+          articleSection: parentPillar?.shortTitle[lang],
+          aboutEntities: Array.from(
+            new Set([...gscEntities, ...(parentPillar?.statutoryEntities ?? [])])
+          ).slice(0, 6),
+          keywords: Array.from(
+            new Set([...gscKeywords, ...(parentPillar?.primaryKeywords ?? [])])
+          ).slice(0, 12),
+          relatedToolUrls: interlinkUrls,
+          itemList,
+          wordCount,
+          noindex: route.kind === 'not-found',
+          faqs:
+            route.kind !== 'not-found'
+              ? combinedFaqs.map((f) => ({
+                  question: f.question[lang],
+                  answer: f.answer[lang],
+                }))
+              : undefined,
+        },
+        lang
+      );
+    };
+
+    const timer = window.setTimeout(() => {
+      void runSeoSync();
+    }, 80);
+
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+    };
   }, [route, lang]);
 
   const handleSelectSubdomain = useCallback(
@@ -779,8 +819,6 @@ function AppShell() {
             onOpenCalculator={handleOpenCalculator}
             onOpenWorkspace={handleOpenWorkspace}
             onOpenSuiteTool={handleOpenSuiteTool}
-            onOpenCircular={handleOpenCircular}
-            onOpenGuide={handleOpenGuide}
             onNavigatePath={navigateToPath}
           />
         );
@@ -861,28 +899,24 @@ function AppShell() {
             onNavigatePath={navigateToPath}
           />
         );
-      case 'circular': {
-        const item = CIRCULARS.find((c) => c.id === route.id) ?? CIRCULARS[0];
+      case 'circular':
         return (
           <DocumentReaderPage
-            documentItem={{ type: 'circular', item }}
+            circularId={route.id}
             lang={lang}
             onNavigatePath={navigateToPath}
             onOpenCalculator={handleOpenCalculator}
           />
         );
-      }
-      case 'guide': {
-        const item = GUIDES.find((g) => g.slug === route.slug || g.id === route.slug) ?? GUIDES[0];
+      case 'guide':
         return (
           <DocumentReaderPage
-            documentItem={{ type: 'guide', item }}
+            guideSlug={route.slug}
             lang={lang}
             onNavigatePath={navigateToPath}
             onOpenCalculator={handleOpenCalculator}
           />
         );
-      }
       case 'pillar':
         return (
           <PillarPage
@@ -927,6 +961,30 @@ function AppShell() {
     }
   };
 
+  const activeNavId: PrimaryNavId = (() => {
+    if (route.kind === 'hub') return 'home';
+    if (route.kind === 'calculator') return 'calculators';
+    if (route.kind === 'workspace') {
+      if (
+        route.id === 'calculators-hub' ||
+        route.id === 'eighth-cpc' ||
+        route.id === 'fixation'
+      ) {
+        return 'calculators';
+      }
+      if (
+        route.id === 'formats-hub' ||
+        route.id === 'service-forms-kit' ||
+        route.id.startsWith('form-')
+      ) {
+        return 'formats';
+      }
+    }
+    if (activeSubdomainId === 'office') return 'office';
+    if (activeSubdomainId === 'teacher') return 'teacher';
+    return 'other';
+  })();
+
   return (
     <div className="honeycomb-canvas flex min-h-screen flex-col text-[var(--text-primary)]">
       <a
@@ -940,7 +998,7 @@ function AppShell() {
         lang={lang}
         theme={theme}
         isHub={route.kind === 'hub'}
-        activeSubdomain={activeSubdomainId}
+        activeNavId={activeNavId}
         initialSearchQuery={urlSearchQuery}
         onToggleLang={() => setLang((prev) => (prev === 'en' ? 'hi' : 'en'))}
         onToggleTheme={() => setTheme((prev) => (prev === 'light' ? 'dark' : 'light'))}
@@ -948,11 +1006,7 @@ function AppShell() {
         onOpenCalculator={handleOpenCalculator}
         onOpenWorkspace={handleOpenWorkspace}
         onOpenSuiteTool={handleOpenSuiteTool}
-        onOpenCircular={handleOpenCircular}
-        onOpenGuide={handleOpenGuide}
-        activeSubdomainHost={
-          activeSubdomainId !== 'main' ? getSubdomainById(activeSubdomainId).host : undefined
-        }
+        onNavigatePath={navigateToPath}
       />
 
       <GlobalTopStrips
@@ -961,44 +1015,40 @@ function AppShell() {
         onNavigatePath={navigateToPath}
       />
 
-      <ServingEmployeeFilterBar
-        route={route}
-        lang={lang}
-        onNavigatePath={navigateToPath}
-      />
-
-      {route.kind !== 'hub' && (
-        <SubdomainNav
-          activeSubdomain={activeSubdomainId}
-          lang={lang}
-          onSelectSubdomain={handleSelectSubdomain}
-        />
-      )}
-
       <main id="main-content" className="flex-1">
         <Suspense fallback={<WorkspaceLoadingFallback lang={lang} />}>
           {renderPrimaryPage()}
         </Suspense>
 
-        {route.kind !== 'not-found' && (
-          <PageSeoContentSection
-            route={route}
-            lang={lang}
-            onNavigatePath={navigateToPath}
-          />
+        {deferredReady && route.kind !== 'not-found' && (
+          <Suspense fallback={null}>
+            <div className="defer-paint">
+              <PageSeoContentSection
+                route={route}
+                lang={lang}
+                onNavigatePath={navigateToPath}
+              />
+            </div>
+          </Suspense>
         )}
       </main>
 
-      <Footer
-        lang={lang}
-        onSelectSubdomain={handleSelectSubdomain}
-        onOpenWorkspace={handleOpenWorkspace}
-        onOpenLegal={handleOpenLegal}
-        onNavigatePath={navigateToPath}
-      />
+      <div className="defer-paint">
+        <Footer
+          lang={lang}
+          onSelectSubdomain={handleSelectSubdomain}
+          onOpenWorkspace={handleOpenWorkspace}
+          onOpenLegal={handleOpenLegal}
+          onNavigatePath={navigateToPath}
+        />
+      </div>
 
-      <PdfPreviewModal siteLang={lang} />
-      <CookieConsentBanner lang={lang} onOpenLegal={handleOpenLegal} />
+      {deferredReady && (
+        <Suspense fallback={null}>
+          <PdfPreviewModal siteLang={lang} />
+          <CookieConsentBanner lang={lang} onOpenLegal={handleOpenLegal} />
+        </Suspense>
+      )}
     </div>
   );
 }

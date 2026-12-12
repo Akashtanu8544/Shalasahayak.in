@@ -1714,23 +1714,23 @@ export function TimetableMaker({ lang, onBack }: TimetableMakerProps) {
   };
 
   return (
-    <div className="mx-auto w-full max-w-[1440px] px-4 py-5 sm:px-7 sm:py-6 lg:px-10">
+    <div className="mx-auto w-full max-w-[1440px] px-3 py-3.5 sm:px-7 sm:py-6 lg:px-10">
       {/* Compact Header Strip */}
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-        <div className="flex min-w-0 items-center gap-3">
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-2.5 sm:mb-4 sm:gap-3">
+        <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
           <button
             type="button"
             onClick={onBack}
             aria-label={isHi ? 'वापस' : 'Back'}
-            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:border-[var(--accent-primary)] hover:text-[var(--accent-primary)]"
+            className="flex h-8.5 w-8.5 shrink-0 items-center justify-center rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:border-[var(--accent-primary)] hover:text-[var(--accent-primary)] sm:h-9 sm:w-9"
           >
             <ArrowLeft className="h-4 w-4" aria-hidden="true" />
           </button>
           <div className="min-w-0">
-            <h1 className="truncate text-base font-bold tracking-tight text-[var(--text-primary)] sm:text-xl">
+            <h1 className="truncate text-[15px] font-bold tracking-tight text-[var(--text-primary)] sm:text-xl">
               {isHi ? 'विद्यालय समय-सारणी मेकर' : 'School Timetable Maker'}
             </h1>
-            <p className="truncate text-xs text-[var(--text-muted)]">
+            <p className="hidden truncate text-xs text-[var(--text-muted)] sm:block">
               {isHi
                 ? '4 सरल चरण: शिक्षक व विषय → विद्यालय व मैपिंग → अवकाश प्रतिस्थापन → प्रीव्यू व PDF/XLSX'
                 : '4 simple steps: Teachers & Subjects → School & Mapping → Leave Substitution → Preview & Export'}
@@ -1738,11 +1738,11 @@ export function TimetableMaker({ lang, onBack }: TimetableMakerProps) {
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
           <button
             type="button"
             onClick={handleSaveProgress}
-            className={`inline-flex h-9 items-center gap-1.5 rounded-xl px-3.5 text-xs font-bold whitespace-nowrap transition-colors ${
+            className={`inline-flex h-8.5 items-center gap-1.5 rounded-xl px-3 text-xs font-bold whitespace-nowrap transition-colors sm:h-9 sm:px-3.5 ${
               hasUnsavedChanges
                 ? 'bg-[var(--accent-primary)] text-white hover:opacity-90 dark:text-slate-950'
                 : 'border border-emerald-500/40 bg-emerald-50 text-emerald-800 hover:border-emerald-500 dark:bg-emerald-950/40 dark:text-emerald-200'
@@ -1760,7 +1760,7 @@ export function TimetableMaker({ lang, onBack }: TimetableMakerProps) {
                   : 'Save Progress'
                 : lastSavedAt
                   ? isHi
-                    ? `सहेजा गया · ${lastSavedAt}`
+                    ? `सहेजा · ${lastSavedAt}`
                     : `Saved · ${lastSavedAt}`
                   : isHi
                     ? 'प्रगति सहेजें'
@@ -1771,21 +1771,23 @@ export function TimetableMaker({ lang, onBack }: TimetableMakerProps) {
           <button
             type="button"
             onClick={() => togglePin('ws:timetable')}
-            className={`inline-flex h-9 items-center gap-1.5 rounded-xl border px-3 text-xs font-semibold whitespace-nowrap transition-colors ${
+            aria-label={pinned ? (isHi ? 'अनपिन करें' : 'Unpin') : isHi ? 'पिन करें' : 'Pin'}
+            className={`inline-flex h-8.5 items-center gap-1.5 rounded-xl border px-2.5 text-xs font-semibold whitespace-nowrap transition-colors sm:h-9 sm:px-3 ${
               pinned
                 ? 'border-[var(--accent-primary)] bg-[var(--accent-primary)]/12 text-[var(--accent-primary)]'
                 : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:border-[var(--accent-primary)]'
             }`}
           >
             <Pin className={`h-3.5 w-3.5 ${pinned ? 'fill-current' : ''}`} aria-hidden="true" />
-            <span>{pinned ? (isHi ? 'पिन किया गया' : 'Pinned') : isHi ? 'पिन करें' : 'Pin'}</span>
+            <span className="hidden sm:inline">{pinned ? (isHi ? 'पिन किया गया' : 'Pinned') : isHi ? 'पिन करें' : 'Pin'}</span>
           </button>
 
           <button
             type="button"
             onClick={handleResetAll}
             title={isHi ? 'रीसेट करें' : 'Reset'}
-            className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 text-xs font-semibold text-[var(--text-secondary)] hover:border-[var(--accent-primary)] hover:text-[var(--text-primary)]"
+            aria-label={isHi ? 'रीसेट करें' : 'Reset'}
+            className="inline-flex h-8.5 items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 text-xs font-semibold text-[var(--text-secondary)] hover:border-[var(--accent-primary)] hover:text-[var(--text-primary)] sm:h-9 sm:px-3"
           >
             <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
             <span className="hidden sm:inline">{isHi ? 'रीसेट' : 'Reset'}</span>

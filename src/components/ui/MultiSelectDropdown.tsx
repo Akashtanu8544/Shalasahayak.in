@@ -93,7 +93,7 @@ export function MultiSelectDropdown({
 
   const gridClass =
     columns === 3
-      ? 'grid grid-cols-3 gap-1'
+      ? 'grid grid-cols-2 gap-1 sm:grid-cols-3'
       : columns === 2
         ? 'grid grid-cols-2 gap-1'
         : 'flex flex-col gap-0.5';
@@ -144,7 +144,7 @@ export function MultiSelectDropdown({
           role="listbox"
           aria-multiselectable="true"
           aria-label={ariaLabel}
-          className="absolute left-0 right-0 top-full z-40 mt-1.5 min-w-[230px] rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-2 shadow-lg"
+          className="absolute left-0 right-0 top-full z-40 mt-1.5 w-full min-w-0 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-2 shadow-lg"
         >
           {/* Top Select All / Clear Bar */}
           <div className="mb-1.5 flex items-center justify-between gap-2 border-b border-[var(--border-subtle)] pb-1.5 text-[11px]">

@@ -1,4 +1,4 @@
-import { CIRCULARS, GUIDES } from '../data/circularsAndGuides';
+import { CIRCULAR_INDEX, GUIDE_INDEX } from '../data/contentIndex';
 import {
   getSuiteToolBySlug,
   getSuiteToolSubdomain,
@@ -331,11 +331,11 @@ export function getParentSubdomainId(route: AppRoute): SubdomainId {
     case 'calculator':
       return CALCULATOR_PARENT_SUBDOMAIN[route.id];
     case 'circular': {
-      const found = CIRCULARS.find((c) => c.id === route.id);
+      const found = CIRCULAR_INDEX.find((c) => c.id === route.id);
       return found?.subdomainId ?? 'main';
     }
     case 'guide': {
-      const found = GUIDES.find((g) => g.slug === route.slug || g.id === route.slug);
+      const found = GUIDE_INDEX.find((g) => g.slug === route.slug || g.id === route.slug);
       return found?.subdomainId ?? 'main';
     }
   }
@@ -402,14 +402,14 @@ export function parseLocationToRoute(pathname: string, search = ''): AppRoute {
   // 5. Circulars (/circular/:id)
   if (path.startsWith('/circular/')) {
     const id = path.replace(/^\/circular\//, '');
-    const found = CIRCULARS.find((c) => c.id === id);
+    const found = CIRCULAR_INDEX.find((c) => c.id === id);
     if (found) return { kind: 'circular', id: found.id };
   }
 
   // 6. Guides (/guide/:slug)
   if (path.startsWith('/guide/')) {
     const slug = path.replace(/^\/guide\//, '');
-    const found = GUIDES.find((g) => g.slug === slug || g.id === slug);
+    const found = GUIDE_INDEX.find((g) => g.slug === slug || g.id === slug);
     if (found) return { kind: 'guide', slug: found.slug };
   }
 

@@ -4,6 +4,7 @@ import {
   Database,
   FileDown,
   FileSpreadsheet,
+  FileText,
   Pin,
   Printer,
   RotateCcw,
@@ -13,13 +14,20 @@ import { useSchoolData } from '../context/SchoolDataContext';
 import { useUserPrefs } from '../context/UserPrefsContext';
 import {
   calculateSuggestedFixationPay,
+  getGpfMinimumSlab,
   getNextIncrementPay,
   getPayLevelInfo,
   getRajasthanDaRate,
+  getRghsSlab,
+  getSiStandardSlab,
   RAJASTHAN_PAY_MATRIX,
 } from '../data/rajasthanPayMatrix';
 import type { Language } from '../types/portal';
 import { exportCsvFile, exportTablePdf, printBilingualPdfSheet } from '../utils/pdfExport';
+import {
+  exportFormattedPayFixationSheetPdf,
+  exportFormattedSalarySlipPdf,
+} from '../utils/salaryAndFixationPdf';
 import { AnimatedNumber } from './ui/AnimatedNumber';
 import { StepWizardBar, StepWizardNavFooter, type WizardStepItem } from './ui/StepWizard';
 
@@ -371,6 +379,89 @@ export function FixationArrearCalculator({ lang, onBack }: FixationArrearCalcula
     });
   };
 
+  const handleExportFixationSheetPdf = () => {
+    const reasonMap: Record<FixationReason, string> = {
+      probation: lang === 'hi' ? 'परिवीक्षा पूर्ण (2 वर्ष स्थायीकरण)' : 'Probation Completion (2 Years Confirmation)',
+      acp: lang === 'hi' ? 'एसीपी / एमएसीपी (9/18/27 वर्ष)' : 'ACP / MACP Upgradation (9/18/27 Yrs)',
+      promotion: lang === 'hi' ? 'पदोन्नति वेतन निर्धारण (DPC Promotion)' : 'DPC Promotion Pay Fixation',
+      revision: lang === 'hi' ? 'वेतन पुनरीक्षण / विकल्प स्थिरीकरण' : 'Pay Revision / Option Fixation',
+    };
+    const [fYr, fMo] = fixationDate.split('-').map(Number);
+    const effDa = getRajasthanDaRate(fYr || 2026, fMo || 7);
+    exportFormattedPayFixationSheetPdf(
+      {
+        schoolName,
+        empName,
+        empId,
+        designation,
+        fixationReasonLabel: reasonMap[reason],
+        effectiveDate: fixationDate,
+        nextIncrementDate: lang === 'hi' ? '01 जुलाई (RSR नियमानुसार)' : '01 July (per Rajasthan Service Rules)',
+        oldLevel,
+        oldBasic: Number(oldBasic) || 0,
+        oldDaPercent: isProbationDrawn ? 0 : effDa,
+        oldHraPercent: isProbationDrawn ? 0 : oldHra,
+        isProbationOld: isProbationDrawn,
+        newLevel,
+        newBasic: Number(newBasic) || 0,
+        newDaPercent: effDa,
+        newHraPercent: newHra,
+        arrearSummary:
+          arrearData.rows.length > 0
+            ? {
+                fromDate: fixationDate,
+                toDate: endDate,
+                monthsCount: arrearData.rows.length,
+                totalDrawn: arrearData.totals.drawnTotal,
+                totalDue: arrearData.totals.dueTotal,
+                grossArrear: arrearData.totals.grossDiff,
+                gpfNpsDeposit: arrearData.totals.gpfNps,
+                tdsDeduction: arrearData.totals.tds,
+                netCashArrear: arrearData.totals.netCash,
+              }
+            : undefined,
+      },
+      lang
+    );
+  };
+
+  const handleExportRevisedSalarySlipPdf = () => {
+    const revisedBasic = Number(newBasic) || 0;
+    const [eYr, eMo] = endDate.split('-').map(Number);
+    const latestDa = getRajasthanDaRate(eYr || 2026, eMo || 12);
+    const daAmount = Math.round((revisedBasic * latestDa) / 100);
+    const hraAmount = Math.round((revisedBasic * newHra) / 100);
+    const grossPay = revisedBasic + daAmount + hraAmount;
+    const gpf = getGpfMinimumSlab(revisedBasic);
+    const si = getSiStandardSlab(revisedBasic);
+    const rghs = getRghsSlab(revisedBasic);
+    const totalDeductions = gpf + si + rghs;
+
+    exportFormattedSalarySlipPdf(
+      {
+        schoolName,
+        empName,
+        empId,
+        designation,
+        payLevel: newLevel,
+        salaryMonth: `${lang === 'hi' ? 'संशोधित वेतन पर्ची' : 'Revised Pay Slip'} (${endDate.slice(0, 7)})`,
+        hraCategoryLabel: newHra >= 18 ? 'Y-Class City' : 'Z-Class / Other',
+        basicPay: revisedBasic,
+        daPercent: latestDa,
+        daAmount,
+        hraPercent: newHra,
+        hraAmount,
+        grossPay,
+        gpfDeduction: gpf,
+        siDeduction: si,
+        rghsDeduction: rghs,
+        totalDeductions,
+        netPay: Math.max(0, grossPay - totalDeductions),
+      },
+      lang
+    );
+  };
+
   const handlePrintHindi = () => {
     printBilingualPdfSheet({
       title: lang === 'hi' ? 'वेतन स्थिरीकरण (Fixation) एरियर विवरण प्रपत्र' : 'Due & Drawn Salary Fixation Arrear Statement',
@@ -451,6 +542,22 @@ export function FixationArrearCalculator({ lang, onBack }: FixationArrearCalcula
             className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-white/15 bg-white/10 text-white hover:bg-white/20"
           >
             <Printer className="h-4 w-4" />
+          </button>
+          <button
+            type="button"
+            onClick={handleExportFixationSheetPdf}
+            className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-white/25 bg-white/15 px-3 text-xs font-bold text-white hover:bg-white/25"
+          >
+            <FileText className="h-3.5 w-3.5" />
+            <span>{lang === 'hi' ? 'स्थिरीकरण शीट PDF' : 'Fixation Sheet PDF'}</span>
+          </button>
+          <button
+            type="button"
+            onClick={handleExportRevisedSalarySlipPdf}
+            className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-white/25 bg-white/15 px-3 text-xs font-semibold text-white hover:bg-white/25"
+          >
+            <FileDown className="h-3.5 w-3.5" />
+            <span>{lang === 'hi' ? 'सैलरी स्लिप PDF' : 'Salary Slip PDF'}</span>
           </button>
           <button
             type="button"
@@ -815,13 +922,31 @@ export function FixationArrearCalculator({ lang, onBack }: FixationArrearCalcula
 
           {/* Month-by-Month Due & Drawn Table */}
           <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 shadow-[var(--tile-shadow)]">
-            <div className="mb-3 flex items-center justify-between">
+            <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
               <h3 className="text-sm font-bold text-[var(--text-primary)]">
                 {lang === 'hi' ? 'माहवार देय एवं आहरित एरियर तालिका' : 'Month-by-Month Due & Drawn Breakdown'}
               </h3>
-              <span className="font-mono-tabular text-xs text-[var(--text-muted)]">
-                {arrearData.rows.length} {lang === 'hi' ? 'माह' : 'months'}
-              </span>
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  onClick={handleExportFixationSheetPdf}
+                  className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-[var(--accent-primary)] px-3 text-[11px] font-bold text-white hover:opacity-90 dark:text-slate-950"
+                >
+                  <FileText className="h-3.5 w-3.5" />
+                  <span>{lang === 'hi' ? 'पे-फिक्सेशन शीट PDF' : 'Pay Fixation Sheet PDF'}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={handleExportRevisedSalarySlipPdf}
+                  className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 text-[11px] font-semibold text-[var(--text-primary)] hover:border-[var(--accent-primary)]"
+                >
+                  <FileDown className="h-3.5 w-3.5 text-[var(--accent-primary)]" />
+                  <span>{lang === 'hi' ? 'संशोधित सैलरी स्लिप PDF' : 'Revised Salary Slip PDF'}</span>
+                </button>
+                <span className="font-mono-tabular text-xs text-[var(--text-muted)]">
+                  {arrearData.rows.length} {lang === 'hi' ? 'माह' : 'months'}
+                </span>
+              </div>
             </div>
 
             <div className="max-h-[380px] overflow-auto">

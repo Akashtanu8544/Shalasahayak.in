@@ -32,7 +32,7 @@ export function StepWizardBar({
   return (
     <nav
       aria-label={isHi ? 'टूल चरण नेविगेशन' : 'Tool steps navigation'}
-      className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-2 shadow-[var(--tile-shadow)] sm:p-2.5"
+      className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-1.5 shadow-[var(--tile-shadow)] sm:p-2.5"
     >
       <ol className="no-scrollbar flex items-center gap-1.5 overflow-x-auto sm:grid sm:gap-2" style={{ gridTemplateColumns: `repeat(${steps.length}, minmax(0, 1fr))` }}>
         {steps.map((step, idx) => {
@@ -46,7 +46,7 @@ export function StepWizardBar({
                 type="button"
                 onClick={() => onStepChange(idx)}
                 aria-current={isActive ? 'step' : undefined}
-                className={`flex w-full items-center gap-2 rounded-xl px-3 py-2 text-left transition-colors whitespace-nowrap ${
+                className={`flex w-full items-center gap-1.5 rounded-xl px-2.5 py-1.5 text-left transition-colors whitespace-nowrap sm:gap-2 sm:px-3 sm:py-2 ${
                   isActive
                     ? 'bg-[var(--accent-primary)] text-white shadow-xs dark:text-slate-950'
                     : isCompleted
@@ -55,7 +55,7 @@ export function StepWizardBar({
                 }`}
               >
                 <span
-                  className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-lg font-mono-tabular text-xs font-bold ${
+                  className={`flex h-5.5 w-5.5 shrink-0 items-center justify-center rounded-lg font-mono-tabular text-[11px] font-bold sm:h-6 sm:w-6 sm:text-xs ${
                     isActive
                       ? 'bg-white/20 text-white dark:bg-slate-950/20 dark:text-slate-950'
                       : isCompleted
@@ -65,11 +65,11 @@ export function StepWizardBar({
                 >
                   {isCompleted ? <Check className="h-3.5 w-3.5" aria-hidden="true" /> : idx + 1}
                 </span>
-                <span className="min-w-0 truncate text-xs font-semibold">
+                <span className="min-w-0 truncate text-[11.5px] font-semibold sm:text-xs">
                   {displayLabel}
                   {step.optional && (
                     <span
-                      className={`ml-1 text-[10px] font-normal ${
+                      className={`ml-1 hidden text-[10px] font-normal sm:inline ${
                         isActive ? 'opacity-80' : 'text-[var(--text-muted)]'
                       }`}
                     >
@@ -128,18 +128,18 @@ export function StepWizardNavFooter({
   const resolvedPrev = prevLabel ?? (isHi ? 'पिछला चरण' : 'Previous');
 
   return (
-    <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border-subtle)] pt-4">
+    <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border-subtle)] pt-3.5 sm:mt-5 sm:gap-3 sm:pt-4">
       <button
         type="button"
         disabled={isFirst}
         onClick={onPrev}
-        className="inline-flex h-10 items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 text-xs font-semibold text-[var(--text-primary)] whitespace-nowrap transition-colors hover:border-[var(--accent-primary)] hover:text-[var(--accent-primary)] disabled:cursor-not-allowed disabled:opacity-40"
+        className="inline-flex h-9.5 items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 text-xs font-semibold text-[var(--text-primary)] whitespace-nowrap transition-colors hover:border-[var(--accent-primary)] hover:text-[var(--accent-primary)] disabled:cursor-not-allowed disabled:opacity-40 sm:h-10 sm:px-4"
       >
         <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
         <span>{resolvedPrev}</span>
       </button>
 
-      <span className="font-mono-tabular text-xs font-medium text-[var(--text-muted)]">
+      <span className="hidden font-mono-tabular text-xs font-medium text-[var(--text-muted)] sm:inline">
         {isHi
           ? `चरण ${currentStep + 1} / ${totalSteps}`
           : `Step ${currentStep + 1} of ${totalSteps}`}
@@ -151,7 +151,7 @@ export function StepWizardNavFooter({
           <button
             type="button"
             onClick={onNext}
-            className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-[var(--accent-primary)] px-5 text-xs font-bold text-white whitespace-nowrap transition-opacity hover:opacity-90 dark:text-slate-950"
+            className="inline-flex h-9.5 items-center gap-1.5 rounded-xl bg-[var(--accent-primary)] px-4 text-xs font-bold text-white whitespace-nowrap transition-opacity hover:opacity-90 dark:text-slate-950 sm:h-10 sm:px-5"
           >
             <span>{resolvedNext}</span>
             <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -192,8 +192,8 @@ export function UniformToolPatternBar({
   const pinned = isPinned(toolKey);
 
   return (
-    <div className="mx-auto w-full max-w-[1440px] px-4 pt-4 sm:px-7 lg:px-10">
-      <div className="flex flex-wrap items-center justify-between gap-2.5 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3.5 py-2.5 shadow-[var(--tile-shadow)]">
+    <div className="mx-auto w-full max-w-[1440px] px-3 pt-3 sm:px-7 sm:pt-4 lg:px-10">
+      <div className="flex items-center justify-between gap-2 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-2 shadow-[var(--tile-shadow)] sm:gap-2.5 sm:px-3.5 sm:py-2.5">
         <ol className="no-scrollbar flex flex-1 items-center gap-1.5 overflow-x-auto">
           {steps.map((step, idx) => {
             const isActive = idx === activeStepIndex;
@@ -203,7 +203,7 @@ export function UniformToolPatternBar({
                 <button
                   type="button"
                   onClick={() => onStepClick?.(idx)}
-                  className={`inline-flex items-center gap-1.5 rounded-xl px-2.5 py-1.5 text-xs font-semibold whitespace-nowrap transition-colors ${
+                  className={`inline-flex items-center gap-1.5 rounded-xl px-2.5 py-1.5 text-[11.5px] font-semibold whitespace-nowrap transition-colors sm:text-xs ${
                     isActive
                       ? 'bg-[var(--accent-primary)] text-white dark:text-slate-950'
                       : isDone
@@ -222,14 +222,14 @@ export function UniformToolPatternBar({
           type="button"
           onClick={() => togglePin(toolKey)}
           aria-label={pinned ? (isHi ? 'पसंदीदा से हटाएँ' : 'Unpin tool') : isHi ? 'पसंदीदा में पिन करें' : 'Pin tool'}
-          className={`inline-flex h-8 shrink-0 items-center gap-1.5 rounded-xl border px-3 text-xs font-semibold whitespace-nowrap transition-colors ${
+          className={`inline-flex h-8 shrink-0 items-center justify-center gap-1.5 rounded-xl border px-2.5 text-xs font-semibold whitespace-nowrap transition-colors sm:px-3 ${
             pinned
               ? 'border-[var(--accent-primary)] bg-[var(--accent-primary)]/12 text-[var(--accent-primary)]'
               : 'border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-[var(--text-secondary)] hover:border-[var(--accent-primary)] hover:text-[var(--accent-primary)]'
           }`}
         >
           <Pin className={`h-3.5 w-3.5 ${pinned ? 'fill-current' : ''}`} aria-hidden="true" />
-          <span>{pinned ? (isHi ? 'पिन किया गया' : 'Pinned') : isHi ? 'पिन करें' : 'Pin'}</span>
+          <span className="hidden sm:inline">{pinned ? (isHi ? 'पिन किया गया' : 'Pinned') : isHi ? 'पिन करें' : 'Pin'}</span>
         </button>
       </div>
     </div>

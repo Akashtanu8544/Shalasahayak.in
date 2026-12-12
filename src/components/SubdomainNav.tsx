@@ -58,8 +58,8 @@ export function SubdomainNav({ activeSubdomain, lang, onSelectSubdomain }: Subdo
       aria-label={lang === 'hi' ? 'सबडोमेन नेविगेशन' : 'Subdomain navigation'}
       className="border-b border-[var(--border-subtle)] bg-[var(--bg-surface)]/95"
     >
-      <div className="mx-auto w-full max-w-[1440px] px-4 sm:px-7 lg:px-10">
-        <ul className="no-scrollbar flex items-center gap-1 overflow-x-auto sm:gap-2">
+      <div className="mx-auto w-full max-w-[1440px] px-3 sm:px-7 lg:px-10">
+        <ul className="no-scrollbar flex items-center gap-0.5 overflow-x-auto sm:gap-2">
           {SUBDOMAINS.map((desk) => {
             const isActive = desk.id === activeSubdomain;
             const href = getSubdomainHref(desk.id);
@@ -74,7 +74,7 @@ export function SubdomainNav({ activeSubdomain, lang, onSelectSubdomain }: Subdo
                     }
                   }}
                   aria-current={isActive ? 'page' : undefined}
-                  className={`relative flex h-11 items-center gap-1.5 px-2.5 text-xs whitespace-nowrap shrink-0 transition-colors duration-150 sm:px-3 sm:text-[13px] ${
+                  className={`relative flex h-9 items-center gap-1.5 px-2 text-xs whitespace-nowrap shrink-0 transition-colors duration-150 sm:h-11 sm:px-3 sm:text-[13px] ${
                     isActive
                       ? 'font-semibold text-[var(--accent-primary)]'
                       : 'font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)]'

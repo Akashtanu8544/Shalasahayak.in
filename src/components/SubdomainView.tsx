@@ -260,11 +260,11 @@ export function SubdomainView({
   };
 
   return (
-    <div className="mx-auto w-full max-w-[1440px] px-4 pt-5 sm:px-7 sm:pt-6 lg:px-10">
+    <div className="mx-auto w-full max-w-[1440px] px-3 pt-3.5 sm:px-7 sm:pt-6 lg:px-10">
       {/* 1. Compact Desk Header + Integrated Desk Search */}
-      <section aria-labelledby="subdomain-heading" className="mb-4">
-        <div className="desk-banner flex flex-col gap-3 rounded-2xl px-4 py-4 shadow-sm sm:flex-row sm:items-center sm:justify-between sm:px-6">
-          <div className="flex min-w-0 items-center gap-3">
+      <section aria-labelledby="subdomain-heading" className="mb-3.5 sm:mb-4">
+        <div className="desk-banner flex flex-col gap-2.5 rounded-2xl px-3.5 py-3 shadow-sm sm:flex-row sm:items-center sm:justify-between sm:gap-3 sm:px-6 sm:py-4">
+          <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
             <a
               href="/"
               onClick={(e) => {
@@ -274,26 +274,26 @@ export function SubdomainView({
                 }
               }}
               aria-label={isHi ? 'मुख्य पृष्ठ' : 'Back to Home'}
-              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-white/20 bg-white/10 text-white transition-colors hover:bg-white/20"
+              className="flex h-8.5 w-8.5 shrink-0 items-center justify-center rounded-xl border border-white/20 bg-white/10 text-white transition-colors hover:bg-white/20 sm:h-9 sm:w-9"
             >
               <ArrowLeft className="h-4 w-4" aria-hidden="true" />
             </a>
-            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-white shadow-sm ring-1 ring-white/40">
-              <RichTileSvg icon={subdomain.icon} className="h-7 w-7" />
+            <span className="flex h-9.5 w-9.5 shrink-0 items-center justify-center rounded-xl bg-white shadow-sm ring-1 ring-white/40 sm:h-11 sm:w-11 sm:rounded-2xl">
+              <RichTileSvg icon={subdomain.icon} className="h-6 w-6 sm:h-7 sm:w-7" />
             </span>
             <div className="min-w-0">
               <div className="flex items-center gap-2">
                 <h1
                   id="subdomain-heading"
-                  className="truncate text-base font-bold tracking-tight text-[var(--banner-title)] sm:text-xl"
+                  className="truncate text-[15px] font-bold tracking-tight text-[var(--banner-title)] sm:text-xl"
                 >
                   {subdomain.navLabel[lang]}
                 </h1>
-                <span className="shrink-0 rounded-md bg-white/15 px-2 py-0.5 font-mono-tabular text-[11px] font-bold text-white">
+                <span className="shrink-0 rounded-md bg-white/15 px-1.5 py-0.5 font-mono-tabular text-[10.5px] font-bold text-white sm:px-2 sm:text-[11px]">
                   {allDeskTiles.length} {isHi ? 'टूल्स' : 'Tools'}
                 </span>
               </div>
-              <p className="mt-0.5 truncate text-xs text-[var(--banner-subtitle)]/90">
+              <p className="mt-0.5 hidden truncate text-xs text-[var(--banner-subtitle)]/90 sm:block">
                 {subdomain.title[lang]}
               </p>
             </div>
@@ -441,7 +441,7 @@ export function SubdomainView({
             {isHi ? 'इस खोज के लिए कोई टूल नहीं मिला।' : 'No tools matched your search.'}
           </div>
         ) : (
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
+          <div className="grid grid-cols-3 gap-2 sm:grid-cols-3 sm:gap-3 md:grid-cols-4 lg:grid-cols-6">
             {filteredDeskTiles.map((tile) => {
               const highlighted = isTileMatched(tile);
               const highlightRing = highlighted
@@ -578,7 +578,7 @@ export function SubdomainView({
             </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+          <div className="grid grid-cols-3 gap-2 sm:grid-cols-3 sm:gap-3 lg:grid-cols-6">
             {relatedOtherTools.map((tool) => (
               <IconTile
                 key={tool.key}

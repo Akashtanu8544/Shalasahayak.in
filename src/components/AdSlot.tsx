@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { UI_COPY } from '../data/i18n';
 import type { Language } from '../types/portal';
-import { ADSENSE_CLIENT_ID } from '../utils/siteManifest';
+import { ADSENSE_CLIENT_ID } from '../utils/siteConstants';
 
 interface AdSlotProps {
   /** Semantic slot identifier for tracking/layout context */

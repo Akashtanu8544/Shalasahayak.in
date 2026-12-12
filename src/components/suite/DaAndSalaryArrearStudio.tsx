@@ -1,7 +1,5 @@
 import { useMemo, useState } from 'react';
 import {
-  Calculator,
-  Download,
   FileDown,
   FileSpreadsheet,
   FileText,
@@ -21,6 +19,7 @@ import {
 } from '../../data/rajasthanPayMatrix';
 import type { Language } from '../../types/portal';
 import { exportTablePdf } from '../../utils/pdfExport';
+import { DaArrearMonthTable } from '../DaArrearMonthTable';
 import { AnimatedNumber } from '../ui/AnimatedNumber';
 
 interface DaAndSalaryArrearStudioProps {
@@ -119,8 +118,8 @@ export function DaAndSalaryArrearStudio({ preset, lang }: DaAndSalaryArrearStudi
   const [periodLabel, setPeriodLabel] = useState(
     preset === 'da-58-60' ? 'Jul 2025 – Sep 2025' : 'Jan 2026 – Mar 2026'
   );
-  const [creditMode, setCreditMode] = useState<'gpf-2004' | 'cash'>('gpf-2004');
-  const [gpfTransferPct, setGpfTransferPct] = useState(100);
+  const creditMode: 'gpf-2004' | 'cash' = 'gpf-2004';
+  const gpfTransferPct = 100;
 
   // PL Surrender state
   const [surrenderDays, setSurrenderDays] = useState(15);
@@ -170,17 +169,6 @@ export function DaAndSalaryArrearStudio({ preset, lang }: DaAndSalaryArrearStudi
   const gpfDepositAmount =
     creditMode === 'gpf-2004' ? Math.round((daCalc.totalArrear * gpfTransferPct) / 100) : 0;
   const cashPayableAmount = daCalc.totalArrear - gpfDepositAmount;
-
-  const daMonthlyBreakdown = useMemo(() => {
-    return Array.from({ length: Math.max(1, Math.min(24, months)) }, (_, idx) => ({
-      index: idx + 1,
-      monthLabel: lang === 'hi' ? `माह ${idx + 1}` : `Month ${idx + 1}`,
-      basicPay,
-      drawnDA: daCalc.drawnDA,
-      dueDA: daCalc.dueDA,
-      diff: daCalc.monthlyDiff,
-    }));
-  }, [months, basicPay, daCalc, lang]);
 
   // =========================================================================
   // 2. Master DA Progression 50% to 63%
@@ -296,69 +284,6 @@ export function DaAndSalaryArrearStudio({ preset, lang }: DaAndSalaryArrearStudi
   // =========================================================================
   // Export Handlers (Excel .XLSX + Bilingual PDF Preview + Word .DOC)
   // =========================================================================
-  const exportDaExcel = () => {
-    const wb = XLSX.utils.book_new();
-    const rows = [
-      ['ShalaSahayak.in — Rajasthan DA Arrear Calculation Sheet'],
-      ['Employee Name', empName || 'N/A', 'Employee ID', empId || 'N/A'],
-      ['School / Office', schoolName, 'Pay Level', payLevel],
-      ['Period', periodLabel, 'DA Revision', `${drawnRate}% -> ${dueRate}%`],
-      [],
-      ['Month', 'Basic Pay (Rs.)', `Drawn DA (${drawnRate}%)`, `Due DA (${dueRate}%)`, 'Monthly Difference (Rs.)'],
-      ...daMonthlyBreakdown.map((r) => [r.monthLabel, r.basicPay, r.drawnDA, r.dueDA, r.diff]),
-      ['TOTAL', '', daCalc.drawnDA * months, daCalc.dueDA * months, daCalc.totalArrear],
-      [],
-      ['GPF-2004 Transfer (Rs.)', gpfDepositAmount, 'Cash Payable (Rs.)', cashPayableAmount],
-    ];
-    const ws = XLSX.utils.aoa_to_sheet(rows);
-    XLSX.utils.book_append_sheet(wb, ws, 'DA Arrear');
-    XLSX.writeFile(wb, `ShalaSahayak-DA-Arrear-${drawnRate}-to-${dueRate}.xlsx`);
-  };
-
-  const exportDaPdf = () => {
-    exportTablePdf({
-      lang,
-      title:
-        lang === 'hi'
-          ? `महंगाई भत्ता एरियर गणना शीट (${drawnRate}% से ${dueRate}%)`
-          : `Rajasthan DA Arrear Calculation Sheet (${drawnRate}% to ${dueRate}%)`,
-      subtitle: `${schoolName} | ${empName || (lang === 'hi' ? 'कार्मिक' : 'Employee')} (${empId || payLevel}) | ${periodLabel}`,
-      columns:
-        lang === 'hi'
-          ? ['माह', 'मूल वेतन (₹)', `आहरित DA (${drawnRate}%)`, `देय DA (${dueRate}%)`, 'मासिक अंतर (₹)']
-          : ['Month', 'Basic Pay (₹)', `Drawn DA (${drawnRate}%)`, `Due DA (${dueRate}%)`, 'Monthly Diff (₹)'],
-      rows: [
-        ...daMonthlyBreakdown.map((r) => [
-          r.monthLabel,
-          formatInr(r.basicPay),
-          formatInr(r.drawnDA),
-          formatInr(r.dueDA),
-          formatInr(r.diff),
-        ]),
-        [
-          lang === 'hi' ? 'कुल योग' : 'GRAND TOTAL',
-          '—',
-          formatInr(daCalc.drawnDA * months),
-          formatInr(daCalc.dueDA * months),
-          formatInr(daCalc.totalArrear),
-        ],
-      ],
-      notes: [
-        lang === 'hi'
-          ? `GPF-2004 / GPF-SAB अंतरण: ${formatInr(gpfDepositAmount)} | नकद भुगतान योग्य: ${formatInr(cashPayableAmount)}`
-          : `GPF-2004 / GPF-SAB Credit: ${formatInr(gpfDepositAmount)} | Cash Payable: ${formatInr(cashPayableAmount)}`,
-        lang === 'hi'
-          ? 'सूत्र: Math.round(मूल वेतन × देय DA%) − Math.round(मूल वेतन × आहरित DA%) × माह।'
-          : 'Formula: (Math.round(Basic × Due DA%) − Math.round(Basic × Drawn DA%)) × Months.',
-      ],
-      signatures: [
-        lang === 'hi' ? 'कार्मिक हस्ताक्षर' : 'Employee Signature',
-        lang === 'hi' ? 'लेखा लिपिक' : 'Bill Clerk',
-        lang === 'hi' ? 'पीईईओ / आहरण एवं वितरण अधिकारी (DDO)' : 'PEEO / Drawing & Disbursing Officer (DDO)',
-      ],
-      fileName: `da-arrear-${drawnRate}-to-${dueRate}.pdf`,
-    });
-  };
 
   const exportMasterDaPdf = () => {
     exportTablePdf({
@@ -1214,163 +1139,23 @@ export function DaAndSalaryArrearStudio({ preset, lang }: DaAndSalaryArrearStudi
     <div className="space-y-5">
       {renderEmployeeHeader()}
 
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
-        <label className="block">
-          <span className="text-[11px] font-semibold text-[var(--text-secondary)]">
-            {lang === 'hi' ? 'आहरित DA % (Drawn)' : 'Drawn DA %'}
-          </span>
-          <input
-            type="number"
-            value={drawnRate}
-            onChange={(e) => setDrawnRate(Number(e.target.value) || 0)}
-            className="mt-1 h-9 w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 font-mono-tabular text-xs font-bold"
-          />
-        </label>
-        <label className="block">
-          <span className="text-[11px] font-semibold text-[var(--text-secondary)]">
-            {lang === 'hi' ? 'देय DA % (Due)' : 'Due DA %'}
-          </span>
-          <input
-            type="number"
-            value={dueRate}
-            onChange={(e) => setDueRate(Number(e.target.value) || 0)}
-            className="mt-1 h-9 w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 font-mono-tabular text-xs font-bold text-[var(--accent-primary)]"
-          />
-        </label>
-        <label className="block">
-          <span className="text-[11px] font-semibold text-[var(--text-secondary)]">
-            {lang === 'hi' ? 'एरियर माह संख्या' : 'Arrear Months'}
-          </span>
-          <input
-            type="number"
-            min={1}
-            max={24}
-            value={months}
-            onChange={(e) => setMonths(Math.max(1, Math.min(24, Number(e.target.value) || 1)))}
-            className="mt-1 h-9 w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 font-mono-tabular text-xs font-bold"
-          />
-        </label>
-        <label className="block">
-          <span className="text-[11px] font-semibold text-[var(--text-secondary)]">
-            {lang === 'hi' ? 'भुगतान प्रकार' : 'Credit Mode'}
-          </span>
-          <select
-            value={creditMode}
-            onChange={(e) => setCreditMode(e.target.value as 'gpf-2004' | 'cash')}
-            className="mt-1 h-9 w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 text-xs"
-          >
-            <option value="gpf-2004">{lang === 'hi' ? 'GPF-2004 / GPF खाता' : 'GPF-2004 / GPF Credit'}</option>
-            <option value="cash">{lang === 'hi' ? 'पूर्ण नकद (Cash)' : '100% Cash Payable'}</option>
-          </select>
-        </label>
-        <label className="block">
-          <span className="text-[11px] font-semibold text-[var(--text-secondary)]">
-            {lang === 'hi' ? 'GPF अंतरण %' : 'GPF Credit %'}
-          </span>
-          <input
-            type="number"
-            min={0}
-            max={100}
-            disabled={creditMode === 'cash'}
-            value={creditMode === 'cash' ? 0 : gpfTransferPct}
-            onChange={(e) => setGpfTransferPct(Math.max(0, Math.min(100, Number(e.target.value) || 0)))}
-            className="mt-1 h-9 w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 font-mono-tabular text-xs disabled:opacity-50"
-          />
-        </label>
-      </div>
-
-      {/* Live Result Summary Cards */}
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-4">
-          <p className="text-[11px] font-semibold text-[var(--text-muted)]">
-            {lang === 'hi' ? `आहरित DA (${drawnRate}%)` : `Drawn DA (${drawnRate}%)`}
-          </p>
-          <p className="mt-1 font-mono-tabular text-lg font-bold text-[var(--text-primary)]">
-            <AnimatedNumber value={daCalc.drawnDA} format={formatInr} />
-            <span className="text-[11px] font-normal text-[var(--text-muted)]">/mo</span>
-          </p>
-        </div>
-        <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-4">
-          <p className="text-[11px] font-semibold text-[var(--text-muted)]">
-            {lang === 'hi' ? `देय DA (${dueRate}%)` : `Due DA (${dueRate}%)`}
-          </p>
-          <p className="mt-1 font-mono-tabular text-lg font-bold text-[var(--text-primary)]">
-            <AnimatedNumber value={daCalc.dueDA} format={formatInr} />
-            <span className="text-[11px] font-normal text-[var(--text-muted)]">/mo</span>
-          </p>
-        </div>
-        <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-4">
-          <p className="text-[11px] font-semibold text-[var(--text-muted)]">
-            {lang === 'hi' ? 'मासिक DA अंतर' : 'Monthly DA Diff'}
-          </p>
-          <p className="mt-1 font-mono-tabular text-lg font-bold text-emerald-700 dark:text-emerald-300">
-            <AnimatedNumber value={daCalc.monthlyDiff} format={formatInr} prefix="+" />
-          </p>
-        </div>
-        <div className="rounded-xl border border-[var(--accent-primary)]/50 bg-[var(--accent-primary-soft)] p-4">
-          <p className="text-[11px] font-semibold text-[var(--accent-primary)]">
-            {lang === 'hi' ? `कुल एरियर (${months} माह)` : `Total Arrear (${months} Mos)`}
-          </p>
-          <p className="mt-1 font-mono-tabular text-xl font-extrabold text-[var(--accent-primary)]">
-            <AnimatedNumber value={daCalc.totalArrear} format={formatInr} />
-          </p>
-          <p className="text-[10px] text-[var(--text-secondary)]">
-            GPF: <AnimatedNumber value={gpfDepositAmount} format={formatInr} /> · Cash:{' '}
-            <AnimatedNumber value={cashPayableAmount} format={formatInr} />
-          </p>
-        </div>
-      </div>
-
-      {/* Monthly Breakup Table */}
-      <div className="overflow-x-auto rounded-xl border border-[var(--border-subtle)]">
-        <table className="w-full text-left text-xs">
-          <thead className="bg-[var(--bg-subtle)] text-[var(--text-secondary)]">
-            <tr>
-              <th className="px-3 py-2 font-semibold">{lang === 'hi' ? 'माह' : 'Month'}</th>
-              <th className="px-3 py-2 font-semibold">{lang === 'hi' ? 'मूल वेतन' : 'Basic Pay'}</th>
-              <th className="px-3 py-2 font-semibold">{lang === 'hi' ? `आहरित DA (${drawnRate}%)` : `Drawn DA (${drawnRate}%)`}</th>
-              <th className="px-3 py-2 font-semibold">{lang === 'hi' ? `देय DA (${dueRate}%)` : `Due DA (${dueRate}%)`}</th>
-              <th className="px-3 py-2 font-semibold">{lang === 'hi' ? 'मासिक अंतर' : 'Monthly Diff'}</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-[var(--border-subtle)] bg-[var(--bg-surface)]">
-            {daMonthlyBreakdown.map((r) => (
-              <tr key={r.index}>
-                <td className="px-3 py-2 font-medium">{r.monthLabel}</td>
-                <td className="px-3 py-2 font-mono-tabular">{formatInr(r.basicPay)}</td>
-                <td className="px-3 py-2 font-mono-tabular">{formatInr(r.drawnDA)}</td>
-                <td className="px-3 py-2 font-mono-tabular">{formatInr(r.dueDA)}</td>
-                <td className="px-3 py-2 font-mono-tabular font-semibold text-[var(--accent-primary)]">
-                  {formatInr(r.diff)}
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-
-      <div className="flex flex-wrap items-center gap-2.5">
-        <button
-          type="button"
-          onClick={exportDaPdf}
-          className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-[var(--accent-primary)] px-4 text-xs font-bold text-white dark:text-slate-950"
-        >
-          <FileDown className="h-3.5 w-3.5" aria-hidden="true" />
-          <span>{lang === 'hi' ? 'बिल कॉपी PDF प्रीव्यू' : 'Preview & Export Bill PDF'}</span>
-        </button>
-        <button
-          type="button"
-          onClick={exportDaExcel}
-          className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 text-xs font-semibold text-[var(--text-primary)] hover:border-[var(--accent-primary)]"
-        >
-          <Download className="h-3.5 w-3.5 text-emerald-600" aria-hidden="true" />
-          <span>{lang === 'hi' ? 'एक्सेल (.XLSX) डाउनलोड' : 'Download .XLSX Sheet'}</span>
-        </button>
-        <span className="inline-flex items-center gap-1 text-[11px] text-[var(--text-muted)]">
-          <Calculator className="h-3.5 w-3.5" aria-hidden="true" />
-          {lang === 'hi' ? 'सटीक Math.round विभागीय सूत्र' : 'Exact Rajasthan FD Math.round formula'}
-        </span>
-      </div>
+      <DaArrearMonthTable
+        key={preset}
+        lang={lang}
+        empName={empName}
+        empId={empId}
+        designation={empPost}
+        schoolName={schoolName}
+        payLevel={payLevel}
+        basicPay={basicPay}
+        drawnRate={drawnRate}
+        dueRate={dueRate}
+        onDrawnRateChange={setDrawnRate}
+        onDueRateChange={setDueRate}
+        initialStartMonth={preset === 'da-58-60' ? '2025-07' : '2026-07'}
+        initialMonths={months}
+        initialCreditMode="gpf-2004"
+      />
     </div>
   );
 }

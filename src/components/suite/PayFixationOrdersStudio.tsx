@@ -19,10 +19,17 @@ import {
   SI_SLABS,
   calculateDaArrear,
   calculateMacpFixation,
+  getGpfMinimumSlab,
   getPayLevelInfo,
+  getRghsSlab,
+  getSiStandardSlab,
 } from '../../data/rajasthanPayMatrix';
 import type { Language } from '../../types/portal';
 import { exportTablePdf } from '../../utils/pdfExport';
+import {
+  exportFormattedPayFixationSheetPdf,
+  exportFormattedSalarySlipPdf,
+} from '../../utils/salaryAndFixationPdf';
 
 interface PayFixationOrdersStudioProps {
   preset: string;
@@ -251,28 +258,76 @@ export function PayFixationOrdersStudio({ preset, lang }: PayFixationOrdersStudi
           <button
             type="button"
             onClick={() =>
-              exportTablePdf({
-                lang,
-                title: lang === 'hi' ? 'परिवीक्षा स्थायीकरण एवं वेतन स्थिरीकरण आदेश (सेल-1)' : 'Probation Confirmation & Cell-1 Pay Fixation Order',
-                subtitle: `${schoolName} | ${empName || 'Employee'} (${empId || currentLevel})`,
-                columns: lang === 'hi' ? ['विवरण', 'मान'] : ['Particulars', 'Value'],
-                rows: [
-                  [lang === 'hi' ? 'कार्मिक नाम व पद' : 'Employee & Designation', `${empName || '____________'} (${empPost})`],
-                  [lang === 'hi' ? 'प्रथम कार्यग्रहण तिथि' : 'Date of Joining', joiningDate],
-                  [lang === 'hi' ? '2-वर्ष परिवीक्षा पूर्ण / स्थायीकरण तिथि' : 'Probation Completion / Confirmation Date', probationConfirmation.confirmDateISO],
-                  [lang === 'hi' ? 'परिवीक्षा नियत पारिश्रमिक' : 'Probation Fixed Remuneration', formatInr(probationConfirmation.fixedRemuneration)],
-                  [lang === 'hi' ? 'स्थायीकरण पर निर्धारित वेतन (Cell-1)' : `Confirmed Basic Pay (${currentLevel}, Cell-1)`, formatInr(probationConfirmation.cell1)],
-                  [lang === 'hi' ? `DA (${daRate}%) + HRA (${hraCity === 'Y' ? 20 : 10}%)` : `DA (${daRate}%) + HRA (${hraCity === 'Y' ? 20 : 10}%)`, `${formatInr(probationConfirmation.daAmt)} + ${formatInr(probationConfirmation.hraAmt)}`],
-                  [lang === 'hi' ? 'स्थायीकरण उपरांत सकल वेतन' : 'Post-Confirmation Gross Salary', formatInr(probationConfirmation.grossPostConfirm)],
-                ],
-                signatures: [lang === 'hi' ? 'प्रधानाचार्य / पीईईओ' : 'Principal / PEEO', lang === 'hi' ? 'नियुक्ति अधिकारी / डीईओ' : 'Appointing Authority / DEO'],
-                fileName: 'probation-confirmation-cell1-fixation.pdf',
-              })
+              exportFormattedPayFixationSheetPdf(
+                {
+                  schoolName,
+                  orderNo,
+                  empName,
+                  empId,
+                  designation: empPost,
+                  doj: joiningDate,
+                  fixationReasonLabel:
+                    lang === 'hi'
+                      ? 'परिवीक्षा पूर्ण स्थायीकरण (2 वर्ष · Cell-1)'
+                      : 'Probation Confirmation & Cell-1 Fitting (2 Years)',
+                  effectiveDate: probationConfirmation.confirmDateISO,
+                  nextIncrementDate: lang === 'hi' ? '01 जुलाई (RSR नियमानुसार)' : '01 July (per Rajasthan Service Rules)',
+                  oldLevel: currentLevel,
+                  oldBasic: probationConfirmation.fixedRemuneration,
+                  oldDaPercent: 0,
+                  oldHraPercent: 0,
+                  isProbationOld: true,
+                  newLevel: currentLevel,
+                  newCell: 1,
+                  newBasic: probationConfirmation.cell1,
+                  newDaPercent: daRate,
+                  newHraPercent: hraCity === 'Y' ? 20 : 10,
+                },
+                lang
+              )
             }
             className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-[var(--accent-primary)] px-4 text-xs font-bold text-white dark:text-slate-950"
           >
             <FileDown className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>{lang === 'hi' ? 'स्थायीकरण आदेश PDF' : 'Export Confirmation Order PDF'}</span>
+            <span>{lang === 'hi' ? 'फॉर्मेटेड स्थिरीकरण शीट PDF' : 'Formatted Pay Fixation Sheet PDF'}</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              const basic = probationConfirmation.cell1;
+              const hraPct = hraCity === 'Y' ? 20 : 10;
+              const gpf = getGpfMinimumSlab(basic);
+              const si = getSiStandardSlab(basic);
+              const rghs = getRghsSlab(basic);
+              exportFormattedSalarySlipPdf(
+                {
+                  schoolName,
+                  empName,
+                  empId,
+                  designation: empPost,
+                  payLevel: currentLevel,
+                  payCell: 1,
+                  salaryMonth: `${lang === 'hi' ? 'स्थायीकरण वेतन पर्ची' : 'Post-Confirmation Slip'} (${probationConfirmation.confirmDateISO.slice(0, 7)})`,
+                  hraCategoryLabel: hraCity === 'Y' ? 'Y-Class City' : 'Z-Class / Other',
+                  basicPay: basic,
+                  daPercent: daRate,
+                  daAmount: probationConfirmation.daAmt,
+                  hraPercent: hraPct,
+                  hraAmount: probationConfirmation.hraAmt,
+                  grossPay: probationConfirmation.grossPostConfirm,
+                  gpfDeduction: gpf,
+                  siDeduction: si,
+                  rghsDeduction: rghs,
+                  totalDeductions: gpf + si + rghs,
+                  netPay: Math.max(0, probationConfirmation.grossPostConfirm - (gpf + si + rghs)),
+                },
+                lang
+              );
+            }}
+            className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 text-xs font-semibold text-[var(--text-primary)] hover:border-[var(--accent-primary)]"
+          >
+            <FileText className="h-3.5 w-3.5 text-[var(--accent-primary)]" aria-hidden="true" />
+            <span>{lang === 'hi' ? 'स्थायीकरण सैलरी स्लिप PDF' : 'Confirmed Salary Slip PDF'}</span>
           </button>
         </div>
       </div>
@@ -404,29 +459,84 @@ export function PayFixationOrdersStudio({ preset, lang }: PayFixationOrdersStudi
           </div>
         </div>
 
-        <button
-          type="button"
-          onClick={() =>
-            exportTablePdf({
-              lang,
-              title: lang === 'hi' ? `MACP / ACP (${macpMilestone}) वेतन स्थिरीकरण प्रपत्र` : `MACP / ACP (${macpMilestone}) Pay Matrix Fixation Sheet`,
-              subtitle: `${empName || 'Employee'} (${empId || currentLevel}) | ${schoolName}`,
-              columns: lang === 'hi' ? ['स्थिरीकरण चरण', 'पे-लेवल व सेल', 'मूल वेतन (₹)'] : ['Fixation Step', 'Pay Level & Cell', 'Basic Pay (₹)'],
-              rows: [
-                [lang === 'hi' ? '1. वर्तमान मूल वेतन' : '1. Existing Basic Pay', `${currentLevel} / Cell-${macpResult.currentCell}`, formatInr(currentBasic)],
-                [lang === 'hi' ? '2. वर्तमान लेवल में 1 नोशनल वेतन वृद्धि' : '2. +1 Notional Increment in Existing Level', `${currentLevel} / Cell-${macpResult.notionalCell}`, formatInr(macpResult.notionalBasic)],
-                [lang === 'hi' ? '3. उन्नत लेवल में समान या अगला उच्च सेल' : '3. Equal or Immediate Next Higher Cell in Upgraded Level', `${upgradedLevel} / Cell-${macpResult.fixedCell}`, formatInr(macpResult.fixedBasic)],
-                [lang === 'hi' ? 'मासिक मूल वेतन वृद्धि' : 'Monthly Basic Pay Gain', macpMilestone, `+${formatInr(macpResult.monthlyBasicGain)}`],
-              ],
-              signatures: [lang === 'hi' ? 'कार्मिक हस्ताक्षर' : 'Employee Signature', lang === 'hi' ? 'डीडीओ / पीईईओ' : 'DDO / PEEO'],
-              fileName: `macp-fixation-${currentLevel}-to-${upgradedLevel}.pdf`,
-            })
-          }
-          className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-[var(--accent-primary)] px-4 text-xs font-bold text-white dark:text-slate-950"
-        >
-          <FileDown className="h-3.5 w-3.5" aria-hidden="true" />
-          <span>{lang === 'hi' ? 'MACP स्थिरीकरण PDF प्रीव्यू' : 'Preview & Export MACP PDF'}</span>
-        </button>
+        <div className="flex flex-wrap gap-2.5">
+          <button
+            type="button"
+            onClick={() => {
+              const hraPct = hraCity === 'Y' ? 20 : 10;
+              exportFormattedPayFixationSheetPdf(
+                {
+                  schoolName,
+                  orderNo,
+                  empName,
+                  empId,
+                  designation: empPost,
+                  fixationReasonLabel: `MACP / ACP — ${macpMilestone}`,
+                  effectiveDate,
+                  nextIncrementDate: lang === 'hi' ? '01 जुलाई (RSR नियमानुसार)' : '01 July (per Rajasthan Service Rules)',
+                  oldLevel: currentLevel,
+                  oldCell: macpResult.currentCell,
+                  oldBasic: currentBasic,
+                  oldDaPercent: daRate,
+                  oldHraPercent: hraPct,
+                  notionalBasic: macpResult.notionalBasic,
+                  notionalCell: macpResult.notionalCell,
+                  newLevel: upgradedLevel,
+                  newCell: macpResult.fixedCell,
+                  newBasic: macpResult.fixedBasic,
+                  newDaPercent: daRate,
+                  newHraPercent: hraPct,
+                },
+                lang
+              );
+            }}
+            className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-[var(--accent-primary)] px-4 text-xs font-bold text-white dark:text-slate-950"
+          >
+            <FileDown className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>{lang === 'hi' ? 'फॉर्मेटेड MACP स्थिरीकरण शीट PDF' : 'Formatted MACP Fixation Sheet PDF'}</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              const basic = macpResult.fixedBasic;
+              const hraPct = hraCity === 'Y' ? 20 : 10;
+              const daAmt = Math.round((basic * daRate) / 100);
+              const hraAmt = Math.round((basic * hraPct) / 100);
+              const gross = basic + daAmt + hraAmt;
+              const gpf = getGpfMinimumSlab(basic);
+              const si = getSiStandardSlab(basic);
+              const rghs = getRghsSlab(basic);
+              exportFormattedSalarySlipPdf(
+                {
+                  schoolName,
+                  empName,
+                  empId,
+                  designation: empPost,
+                  payLevel: upgradedLevel,
+                  payCell: macpResult.fixedCell,
+                  salaryMonth: `${lang === 'hi' ? 'संशोधित वेतन पर्ची (MACP)' : 'Revised Salary Slip (MACP)'} · ${effectiveDate.slice(0, 7)}`,
+                  hraCategoryLabel: hraCity === 'Y' ? 'Y-Class City' : 'Z-Class / Other',
+                  basicPay: basic,
+                  daPercent: daRate,
+                  daAmount: daAmt,
+                  hraPercent: hraPct,
+                  hraAmount: hraAmt,
+                  grossPay: gross,
+                  gpfDeduction: gpf,
+                  siDeduction: si,
+                  rghsDeduction: rghs,
+                  totalDeductions: gpf + si + rghs,
+                  netPay: Math.max(0, gross - (gpf + si + rghs)),
+                },
+                lang
+              );
+            }}
+            className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 text-xs font-semibold text-[var(--text-primary)] hover:border-[var(--accent-primary)]"
+          >
+            <FileText className="h-3.5 w-3.5 text-[var(--accent-primary)]" aria-hidden="true" />
+            <span>{lang === 'hi' ? 'संशोधित सैलरी स्लिप PDF' : 'Revised Salary Slip PDF'}</span>
+          </button>
+        </div>
       </div>
     );
   }

@@ -13,6 +13,7 @@ import {
   Printer,
   ShieldCheck,
 } from 'lucide-react';
+import { CIRCULARS, GUIDES } from '../data/circularsAndGuides';
 import { formatDateLocalized, UI_COPY } from '../data/i18n';
 import { getSubdomainById } from '../data/subdomains';
 import type { CalculatorId, CircularItem, GuideItem, Language } from '../types/portal';
@@ -24,18 +25,36 @@ export type PageDocumentItem =
   | { type: 'guide'; item: GuideItem };
 
 interface DocumentReaderPageProps {
-  documentItem: PageDocumentItem;
+  documentItem?: PageDocumentItem;
+  circularId?: string;
+  guideSlug?: string;
   lang: Language;
   onNavigatePath: (href: string) => void;
   onOpenCalculator: (id: CalculatorId) => void;
 }
 
 export function DocumentReaderPage({
-  documentItem,
+  documentItem: providedDocumentItem,
+  circularId,
+  guideSlug,
   lang,
   onNavigatePath,
   onOpenCalculator,
 }: DocumentReaderPageProps) {
+  const documentItem: PageDocumentItem =
+    providedDocumentItem ??
+    (circularId
+      ? {
+          type: 'circular',
+          item: CIRCULARS.find((c) => c.id === circularId) ?? CIRCULARS[0],
+        }
+      : {
+          type: 'guide',
+          item:
+            GUIDES.find((g) => g.slug === guideSlug || g.id === guideSlug) ??
+            GUIDES[0],
+        });
+
   const copy = UI_COPY[lang];
   const [checkedItems, setCheckedItems] = useState<Record<number, boolean>>({});
 

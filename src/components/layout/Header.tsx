@@ -4,6 +4,7 @@ import {
   Bookmark,
   FileText,
   Languages,
+  Menu,
   Moon,
   Pin,
   Search,
@@ -11,7 +12,7 @@ import {
   X,
 } from 'lucide-react';
 import { useUserPrefs } from '../../context/UserPrefsContext';
-import { CIRCULARS, GUIDES } from '../../data/circularsAndGuides';
+import { CIRCULAR_INDEX, GUIDE_INDEX } from '../../data/contentIndex';
 import { UI_COPY } from '../../data/i18n';
 import { SUBDOMAINS } from '../../data/subdomains';
 import {
@@ -23,8 +24,6 @@ import { OfficialPortalLogo } from '../OfficialPortalLogo';
 import { RichTileSvg } from '../RichColorIcons';
 import type {
   CalculatorId,
-  CircularItem,
-  GuideItem,
   Language,
   SubdomainId,
   ThemeMode,
@@ -37,44 +36,43 @@ import {
   getWorkspaceHref,
   isPlainLeftClick,
 } from '../../utils/routes';
-import { BRAND_LOGO_PATH } from '../../utils/siteManifest';
+import { BRAND_LOGO_PATH } from '../../utils/siteConstants';
+
+export type PrimaryNavId = 'home' | 'office' | 'teacher' | 'formats' | 'calculators' | 'other';
 
 export interface HeaderProps {
   lang: Language;
   theme: ThemeMode;
   isHub?: boolean;
-  activeSubdomain?: SubdomainId;
+  activeNavId?: PrimaryNavId;
   onToggleLang: () => void;
   onToggleTheme: () => void;
   onSelectSubdomain: (id: SubdomainId) => void;
   onOpenCalculator: (id: CalculatorId) => void;
   onOpenWorkspace: (id: WorkspaceToolId) => void;
   onOpenSuiteTool: (slug: string) => void;
-  onOpenCircular: (item: CircularItem) => void;
-  onOpenGuide: (item: GuideItem) => void;
-  activeSubdomainHost?: string;
+  onNavigatePath: (path: string) => void;
   initialSearchQuery?: string;
 }
 
 /**
  * Clean 3-zone header:
  * Zone 1: Brand logo + wordmark
- * Zone 2: 5 concise single-line primary navigation links
+ * Zone 2: 5 concise single-line primary navigation links (desktop) + collapsible mobile nav drawer
  * Zone 3: Quick search button (inner pages), Bookmark Website, Language switcher (Hindi/English), Theme toggle
  */
 export function Header({
   lang,
   theme,
   isHub = false,
-  activeSubdomain = 'main',
+  activeNavId = 'home',
   onToggleLang,
   onToggleTheme,
   onSelectSubdomain,
   onOpenCalculator,
   onOpenWorkspace,
   onOpenSuiteTool,
-  onOpenCircular,
-  onOpenGuide,
+  onNavigatePath,
   initialSearchQuery = '',
 }: HeaderProps) {
   const copy = UI_COPY[lang];
@@ -83,7 +81,9 @@ export function Header({
 
   const [bookmarkToast, setBookmarkToast] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [query, setQuery] = useState(initialSearchQuery);
+  const headerRef = useRef<HTMLElement>(null);
   const searchRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -97,11 +97,15 @@ export function Header({
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         setSearchOpen(false);
+        setMobileMenuOpen(false);
       }
     };
     const handleClickOutside = (e: MouseEvent) => {
       if (searchRef.current && !searchRef.current.contains(e.target as Node)) {
         setSearchOpen(false);
+      }
+      if (headerRef.current && !headerRef.current.contains(e.target as Node)) {
+        setMobileMenuOpen(false);
       }
     };
     window.addEventListener('keydown', handleKeyDown);
@@ -150,22 +154,28 @@ export function Header({
     ).slice(0, 4);
 
     const docs = [
-      ...GUIDES.filter((g) => hit([g.title.en, g.title.hi, ...g.keywords]))
+      ...GUIDE_INDEX.filter((g) => hit([g.title.en, g.title.hi, ...g.keywords]))
         .slice(0, 3)
-        .map((g) => ({
-          id: `g-${g.id}`,
-          title: g.title[lang],
-          href: getGuideHref(g.slug),
-          onOpen: () => onOpenGuide(g),
-        })),
-      ...CIRCULARS.filter((c) => hit([c.title.en, c.title.hi, c.orderNo, ...c.keywords]))
+        .map((g) => {
+          const href = getGuideHref(g.slug);
+          return {
+            id: `g-${g.id}`,
+            title: g.title[lang],
+            href,
+            onOpen: () => onNavigatePath(href),
+          };
+        }),
+      ...CIRCULAR_INDEX.filter((c) => hit([c.title.en, c.title.hi, c.orderNo, ...c.keywords]))
         .slice(0, 2)
-        .map((c) => ({
-          id: `c-${c.id}`,
-          title: c.title[lang],
-          href: getCircularHref(c.id),
-          onOpen: () => onOpenCircular(c),
-        })),
+        .map((c) => {
+          const href = getCircularHref(c.id);
+          return {
+            id: `c-${c.id}`,
+            title: c.title[lang],
+            href,
+            onOpen: () => onNavigatePath(href),
+          };
+        }),
     ];
 
     return {
@@ -175,10 +185,10 @@ export function Header({
       docs,
       total: tools.length + portals.length + desks.length + docs.length,
     };
-  }, [normalizedQuery, lang, onOpenCircular, onOpenGuide]);
+  }, [normalizedQuery, lang, onNavigatePath]);
 
   const navLinks: Array<{
-    id: string;
+    id: PrimaryNavId;
     label: string;
     href: string;
     active: boolean;
@@ -188,55 +198,59 @@ export function Header({
       id: 'home',
       label: isHi ? 'होम' : 'Home',
       href: '/',
-      active: isHub,
+      active: activeNavId === 'home',
       onClick: () => onSelectSubdomain('main'),
-    },
-    {
-      id: 'peeo',
-      label: isHi ? 'पीईईओ' : 'PEEO',
-      href: getSubdomainHref('peeo'),
-      active: !isHub && activeSubdomain === 'peeo',
-      onClick: () => onSelectSubdomain('peeo'),
     },
     {
       id: 'office',
       label: isHi ? 'कार्यालय' : 'Office',
       href: getSubdomainHref('office'),
-      active: !isHub && activeSubdomain === 'office',
+      active: activeNavId === 'office',
       onClick: () => onSelectSubdomain('office'),
     },
     {
       id: 'teacher',
       label: isHi ? 'शिक्षक' : 'Teacher',
       href: getSubdomainHref('teacher'),
-      active: !isHub && activeSubdomain === 'teacher',
+      active: activeNavId === 'teacher',
       onClick: () => onSelectSubdomain('teacher'),
     },
     {
       id: 'formats',
       label: isHi ? 'फ़ॉर्मेट्स' : 'Formats',
       href: getWorkspaceHref('formats-hub'),
-      active: false,
+      active: activeNavId === 'formats',
       onClick: () => onOpenWorkspace('formats-hub'),
+    },
+    {
+      id: 'calculators',
+      label: isHi ? 'कैलकुलेटर' : 'Calculators',
+      href: getWorkspaceHref('calculators-hub'),
+      active: activeNavId === 'calculators',
+      onClick: () => onOpenWorkspace('calculators-hub'),
     },
   ];
 
   return (
-    <header className="sticky top-0 z-40 border-b border-white/10 bg-[#0b453c] text-white shadow-xs">
-      <div className="mx-auto w-full max-w-[1440px] px-4 sm:px-7 lg:px-10">
-        <div className="flex h-14 items-center justify-between gap-3">
+    <header
+      ref={headerRef}
+      className="sticky top-0 z-40 border-b border-white/10 bg-[#0b453c] text-white shadow-xs"
+    >
+      <div className="mx-auto w-full max-w-[1440px] px-3 sm:px-7 lg:px-10">
+        <div className="flex h-13 items-center justify-between gap-2 sm:h-14 sm:gap-3">
           {/* Zone 1: Brand Identity */}
           <a
             href="/"
             onClick={(e) => {
               if (isPlainLeftClick(e)) {
                 e.preventDefault();
+                setMobileMenuOpen(false);
                 onSelectSubdomain('main');
               }
             }}
-            className="flex shrink-0 items-center gap-2.5 whitespace-nowrap transition-opacity hover:opacity-90"
+            className="flex min-w-0 shrink-0 items-center gap-2 whitespace-nowrap transition-opacity hover:opacity-90 sm:gap-2.5"
           >
-            <span className="flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-white p-0.5 shadow-xs">
+            <span className="flex h-7.5 w-7.5 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-white p-0.5 shadow-xs sm:h-8 sm:w-8">
               <img
                 src={BRAND_LOGO_PATH}
                 alt={copy.brandName}
@@ -246,12 +260,12 @@ export function Header({
                 className="h-full w-full object-contain"
               />
             </span>
-            <span className="text-base font-extrabold tracking-tight text-white">
+            <span className="text-[15px] font-extrabold tracking-tight text-white sm:text-base">
               {isHi ? 'शाला सहायक' : 'ShalaSahayak'}
             </span>
           </a>
 
-          {/* Zone 2: Minimal Single-Line Navigation */}
+          {/* Zone 2: Minimal Single-Line Navigation (Desktop) */}
           <nav
             aria-label={isHi ? 'मुख्य नेविगेशन' : 'Primary Navigation'}
             className="hidden items-center gap-1 md:flex"
@@ -278,18 +292,19 @@ export function Header({
             ))}
           </nav>
 
-          {/* Zone 3: Quick Actions (Search on inner pages, Bookmark Site, Lang Switch, Theme) */}
-          <div className="relative flex shrink-0 items-center gap-1.5" ref={searchRef}>
+          {/* Zone 3: Quick Actions */}
+          <div className="relative flex shrink-0 items-center gap-1 sm:gap-1.5" ref={searchRef}>
             {!isHub && (
               <button
                 type="button"
                 onClick={() => {
+                  setMobileMenuOpen(false);
                   setSearchOpen((prev) => !prev);
                   setTimeout(() => inputRef.current?.focus(), 20);
                 }}
                 aria-label={copy.searchAriaLabel}
                 title={isHi ? 'खोजें' : 'Search'}
-                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-white/15 bg-white/10 text-white transition-colors hover:bg-white/20"
+                className="flex h-8.5 w-8.5 shrink-0 items-center justify-center rounded-xl border border-white/15 bg-white/10 text-white transition-colors hover:bg-white/20 sm:h-9 sm:w-9"
               >
                 <Search className="h-4 w-4" aria-hidden="true" />
               </button>
@@ -316,7 +331,7 @@ export function Header({
                     ? 'पसंदीदा वेबसाइट पिन करें'
                     : 'Pin Website'
               }
-              className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border transition-colors ${
+              className={`hidden h-9 w-9 shrink-0 items-center justify-center rounded-xl border transition-colors sm:flex ${
                 siteBookmarked
                   ? 'border-[#f6c445]/60 bg-[#f6c445]/20 text-[#f6c445]'
                   : 'border-white/15 bg-white/10 text-white hover:bg-white/20'
@@ -333,10 +348,11 @@ export function Header({
               onClick={onToggleLang}
               aria-label={copy.langSwitchAria}
               title={copy.langSwitchAria}
-              className="flex h-9 items-center gap-1.5 rounded-xl border border-white/15 bg-white/10 px-2.5 text-xs font-semibold text-white whitespace-nowrap shrink-0 transition-colors hover:bg-white/20"
+              className="flex h-8.5 items-center gap-1 rounded-xl border border-white/15 bg-white/10 px-2 text-xs font-semibold text-white whitespace-nowrap shrink-0 transition-colors hover:bg-white/20 sm:h-9 sm:gap-1.5 sm:px-2.5"
             >
               <Languages className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>{isHi ? 'English' : 'हिंदी'}</span>
+              <span className="sm:hidden">{isHi ? 'EN' : 'हिं'}</span>
+              <span className="hidden sm:inline">{isHi ? 'English' : 'हिंदी'}</span>
             </button>
 
             <button
@@ -344,9 +360,26 @@ export function Header({
               onClick={onToggleTheme}
               aria-label={theme === 'dark' ? copy.themeToLightAria : copy.themeToDarkAria}
               title={theme === 'dark' ? copy.themeToLightAria : copy.themeToDarkAria}
-              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-white/15 bg-white/10 text-white transition-colors hover:bg-white/20"
+              className="flex h-8.5 w-8.5 shrink-0 items-center justify-center rounded-xl border border-white/15 bg-white/10 text-white transition-colors hover:bg-white/20 sm:h-9 sm:w-9"
             >
               {theme === 'dark' ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                setSearchOpen(false);
+                setMobileMenuOpen((prev) => !prev);
+              }}
+              aria-expanded={mobileMenuOpen}
+              aria-label={isHi ? 'मेनू खोलें' : 'Toggle menu'}
+              className="flex h-8.5 w-8.5 shrink-0 items-center justify-center rounded-xl border border-white/15 bg-white/10 text-white transition-colors hover:bg-white/20 md:hidden"
+            >
+              {mobileMenuOpen ? (
+                <X className="h-4 w-4" aria-hidden="true" />
+              ) : (
+                <Menu className="h-4 w-4" aria-hidden="true" />
+              )}
             </button>
 
             {/* Subtle Bookmark Confirmation Popover */}
@@ -367,7 +400,7 @@ export function Header({
 
             {/* Compact Quick Search Dropdown (inner pages) */}
             {searchOpen && (
-              <div className="fixed inset-x-4 top-[60px] z-50 mx-auto max-w-lg rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3 text-[var(--text-primary)] shadow-xl sm:absolute sm:inset-x-auto sm:right-0 sm:top-[calc(100%+0.5rem)] sm:w-[400px]">
+              <div className="fixed inset-x-3 top-[58px] z-50 mx-auto max-w-lg rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3 text-[var(--text-primary)] shadow-xl sm:absolute sm:inset-x-auto sm:right-0 sm:top-[calc(100%+0.5rem)] sm:w-[400px]">
                 <div className="relative flex items-center">
                   <Search className="pointer-events-none absolute left-3 h-4 w-4 text-[var(--text-muted)]" />
                   <input
@@ -491,6 +524,80 @@ export function Header({
           </div>
         </div>
       </div>
+
+      {/* Collapsible Mobile Quick Navigation Drawer */}
+      {mobileMenuOpen && (
+        <nav
+          aria-label={isHi ? 'मोबाइल नेविगेशन' : 'Mobile Navigation'}
+          className="border-t border-white/10 bg-[#083830] px-3 py-2.5 md:hidden"
+        >
+          <div className="grid grid-cols-3 gap-1.5">
+            {navLinks.map((item) => (
+              <a
+                key={item.id}
+                href={item.href}
+                onClick={(e) => {
+                  if (isPlainLeftClick(e)) {
+                    e.preventDefault();
+                    item.onClick();
+                    setMobileMenuOpen(false);
+                  }
+                }}
+                aria-current={item.active ? 'page' : undefined}
+                className={`flex h-9 items-center justify-center rounded-xl px-2 text-xs font-semibold text-center transition-colors ${
+                  item.active
+                    ? 'bg-white/18 text-[#f6c445]'
+                    : 'bg-white/8 text-emerald-50 hover:bg-white/14'
+                }`}
+              >
+                {item.label}
+              </a>
+            ))}
+            <a
+              href={getSubdomainHref('peeo')}
+              onClick={(e) => {
+                if (isPlainLeftClick(e)) {
+                  e.preventDefault();
+                  onSelectSubdomain('peeo');
+                  setMobileMenuOpen(false);
+                }
+              }}
+              className="flex h-9 items-center justify-center rounded-xl bg-white/8 px-2 text-xs font-semibold text-emerald-50 transition-colors hover:bg-white/14"
+            >
+              {isHi ? 'पीईईओ' : 'PEEO'}
+            </a>
+          </div>
+          <div className="mt-2 flex items-center justify-between gap-2 border-t border-white/10 pt-2">
+            <a
+              href={getWorkspaceHref('suggestions-hub')}
+              onClick={(e) => {
+                if (isPlainLeftClick(e)) {
+                  e.preventDefault();
+                  onOpenWorkspace('suggestions-hub');
+                  setMobileMenuOpen(false);
+                }
+              }}
+              className="text-xs font-semibold text-[#f6c445] hover:underline"
+            >
+              {isHi ? 'टूल सुझाव व योगदानकर्ता →' : 'Suggest Tool & Contributors →'}
+            </a>
+            <button
+              type="button"
+              onClick={() => {
+                handleBookmarkClick();
+                setMobileMenuOpen(false);
+              }}
+              className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-white/20 bg-white/10 px-2.5 text-xs font-semibold text-white"
+            >
+              <Bookmark
+                className={`h-3.5 w-3.5 ${siteBookmarked ? 'fill-current text-[#f6c445]' : ''}`}
+                aria-hidden="true"
+              />
+              <span>{siteBookmarked ? (isHi ? 'पिन है' : 'Pinned') : isHi ? 'पिन करें' : 'Bookmark'}</span>
+            </button>
+          </div>
+        </nav>
+      )}
     </header>
   );
 }

@@ -872,11 +872,29 @@ export default defineConfig(() => {
               }
               return undefined;
             }
+            if (
+              id.includes('/src/utils/routes') ||
+              id.includes('/src/utils/siteConstants') ||
+              id.includes('/src/data/portalsAndTools') ||
+              id.includes('/src/data/subdomains') ||
+              id.includes('/src/data/toolDirectory') ||
+              id.includes('/src/data/contentIndex') ||
+              id.includes('/src/data/i18n') ||
+              id.includes('/src/data/seoKeywordGraph') ||
+              id.includes('/src/data/employeeSuiteCatalog')
+            ) {
+              return 'app-core';
+            }
             if (id.includes('/src/data/pageSeoContent')) {
               return 'data-seo-content';
             }
-            if (id.includes('/src/data/employeeSuiteCatalog')) {
-              return 'data-suite-catalog';
+            if (
+              id.includes('/src/data/deepGuidesPayFinance') ||
+              id.includes('/src/data/deepGuidesRulesTax') ||
+              id.includes('/src/data/deepGuidesSchoolAdmin') ||
+              id.includes('/src/data/circularsAndGuides')
+            ) {
+              return 'data-deep-guides';
             }
             if (id.includes('/src/data/topicalMap') || id.includes('/src/data/comparisons')) {
               return 'data-topical-map';

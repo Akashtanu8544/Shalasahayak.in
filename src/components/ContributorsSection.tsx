@@ -1,19 +1,14 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
-  Award,
-  Building2,
   Camera,
   CheckCircle2,
   IdCard,
   Lightbulb,
   Loader2,
-  MapPin,
   Search,
   Send,
   Sparkles,
   Trash2,
-  UserCheck,
-  Wrench,
 } from 'lucide-react';
 import type { Language } from '../types/portal';
 
@@ -237,48 +232,56 @@ function TeacherIdCard({
       ? profile.photoDataUrl
       : undefined;
 
+  const affiliation = [
+    profile.school || (isHi ? 'विद्यालय / कार्यालय' : 'School / Office'),
+    profile.district || (isHi ? 'जिला, राजस्थान' : 'District, Rajasthan'),
+  ].join(' · ');
+
   return (
     <article
-      className={`group relative flex flex-col overflow-hidden rounded-2xl border bg-[var(--bg-surface)] shadow-sm transition-all ${
+      className={`group relative flex flex-col overflow-hidden rounded-2xl border bg-[var(--bg-surface)] transition-all duration-200 ${
         isPreview
-          ? 'border-amber-400/80 ring-2 ring-amber-400/30'
-          : 'border-[var(--border-subtle)] hover:-translate-y-0.5 hover:border-[var(--accent-primary)]/50 hover:shadow-md'
+          ? 'border-[var(--accent-primary)]/50 shadow-sm ring-1 ring-[var(--accent-primary)]/20'
+          : 'border-[var(--border-subtle)] shadow-[var(--tile-shadow)] hover:-translate-y-0.5 hover:border-[var(--border-strong)] hover:shadow-[var(--tile-shadow-hover)]'
       }`}
     >
-      {/* Official ID Card Lanyard Header Band */}
-      <div className="relative bg-gradient-to-r from-[#083b33] via-[#0f5247] to-[#083b33] px-4 pb-3 pt-2.5 text-white">
-        {/* Lanyard punch hole detail */}
-        <div className="mx-auto mb-2 h-1.5 w-10 rounded-full bg-slate-950/45 ring-1 ring-white/20" />
+      {/* Subtle 2.5px Institutional Hairline Accent */}
+      <div
+        className="h-[2.5px] w-full bg-gradient-to-r from-[#0f5247] via-[#1b7a68] to-[#c99738]"
+        aria-hidden="true"
+      />
+
+      <div className="flex flex-1 flex-col p-5">
+        {/* Quiet Top Meta Row */}
         <div className="flex items-center justify-between gap-2">
-          <div className="flex items-center gap-1.5">
-            <Award className="h-3.5 w-3.5 text-[#f6c445]" aria-hidden="true" />
-            <span className="text-[10px] font-bold tracking-wider text-emerald-100 uppercase">
-              {isHi ? 'शाला सहायक · योगदानकर्ता ID' : 'SHALA SAHAYAK · CONTRIBUTOR ID'}
-            </span>
-          </div>
-          <span className="font-mono text-[10px] font-bold tracking-wide text-[#f6c445]">
+          <span className="inline-flex items-center gap-1.5 text-[11px] font-medium tracking-wide text-[var(--text-muted)]">
+            <span
+              className="h-1.5 w-1.5 rounded-full bg-[var(--accent-primary)]"
+              aria-hidden="true"
+            />
+            {isHi ? 'शाला सहायक · योगदानकर्ता' : 'ShalaSahayak · Contributor'}
+          </span>
+          <span className="font-mono-tabular text-[11px] font-medium tracking-wider text-[var(--text-muted)]">
             {profile.cardCode}
           </span>
         </div>
-        <div className="mt-1.5 h-0.5 w-full bg-gradient-to-r from-transparent via-[#f6c445] to-transparent opacity-70" />
-      </div>
 
-      {/* ID Card Body: Photo + Teacher Identity */}
-      <div className="flex flex-1 flex-col p-4">
-        <div className="flex items-start gap-3.5">
-          {/* Passport-Style Photo Frame */}
-          <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-xl border-2 border-[#0f5247]/25 bg-slate-100 shadow-xs dark:border-emerald-400/30 dark:bg-slate-800">
+        {/* Clean Identity Stack */}
+        <div className="mt-4 flex items-center gap-3.5">
+          <div className="h-12 w-12 shrink-0 overflow-hidden rounded-full ring-1 ring-black/10 dark:ring-white/15">
             {safePhoto ? (
               <img
                 src={safePhoto}
                 alt={profile.name}
+                loading="lazy"
+                decoding="async"
                 className="h-full w-full object-cover"
               />
             ) : (
               <div
-                className="flex h-full w-full items-center justify-center text-lg font-extrabold text-white"
+                className="flex h-full w-full items-center justify-center text-sm font-bold tracking-tight text-white"
                 style={{
-                  background: `linear-gradient(135deg, ${palette.bg}, #0f172a)`,
+                  backgroundColor: palette.bg,
                 }}
               >
                 <span>{initials}</span>
@@ -286,60 +289,46 @@ function TeacherIdCard({
             )}
           </div>
 
-          {/* Name, Designation, School, District */}
           <div className="min-w-0 flex-1">
-            <h3 className="truncate text-sm font-bold text-[var(--text-primary)]">
+            <h3 className="truncate text-[15px] font-bold tracking-tight text-[var(--text-primary)]">
               {profile.name || (isHi ? 'आपका शुभ नाम' : 'Your Name')}
             </h3>
-            <p className="mt-0.5 text-xs font-semibold text-[var(--accent-primary)]">
+            <p className="mt-0.5 truncate text-xs font-medium text-[var(--accent-primary)]">
               {profile.designation || (isHi ? 'पदनाम (Designation)' : 'Designation')}
             </p>
-            <div className="mt-1.5 space-y-0.5 text-[11.5px] text-[var(--text-secondary)]">
-              <p className="flex items-start gap-1.5 leading-snug">
-                <Building2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--text-muted)]" aria-hidden="true" />
-                <span className="line-clamp-2">
-                  {profile.school || (isHi ? 'विद्यालय / कार्यालय का नाम' : 'School / Office Name')}
-                </span>
-              </p>
-              <p className="flex items-center gap-1.5">
-                <MapPin className="h-3.5 w-3.5 shrink-0 text-[var(--text-muted)]" aria-hidden="true" />
-                <span className="truncate">
-                  {profile.district || (isHi ? 'जिला, राजस्थान' : 'District, Rajasthan')}
-                </span>
-              </p>
-            </div>
+            <p className="mt-0.5 truncate text-[11.5px] text-[var(--text-muted)]" title={affiliation}>
+              {affiliation}
+            </p>
           </div>
         </div>
 
-        {/* Credited Tool & Shared Problem Block */}
-        <div className="mt-3.5 flex-1 rounded-xl border border-emerald-500/20 bg-emerald-500/[0.05] p-2.5 dark:border-emerald-400/15 dark:bg-emerald-400/[0.06]">
-          <div className="flex items-center gap-1.5 text-[10.5px] font-bold tracking-wide text-[var(--accent-primary)]">
-            <Wrench className="h-3 w-3 shrink-0" aria-hidden="true" />
-            <span>{isHi ? 'क्रेडिट / सुझाया गया टूल' : 'Credited / Suggested Tool'}</span>
-          </div>
-          <p className="mt-0.5 text-xs font-bold leading-snug text-[var(--text-primary)]">
+        {/* Hairline Divider + Editorial Contribution Credit */}
+        <div className="mt-4 flex-1 border-t border-[var(--border-subtle)] pt-3.5">
+          <p className="text-[10.5px] font-medium tracking-wide text-[var(--text-muted)]">
+            {isHi ? 'क्रेडिट टूल' : 'Credited Tool'}
+          </p>
+          <p className="mt-1 text-[13px] font-semibold leading-snug text-[var(--text-primary)]">
             {profile.toolSuggested || (isHi ? 'आपके द्वारा सुझाए गए टूल का नाम' : 'Name of the tool you suggested')}
           </p>
           {profile.problemShared && (
-            <p className="mt-1 line-clamp-3 text-[11px] leading-relaxed text-[var(--text-muted)]">
+            <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-[var(--text-secondary)]">
               {profile.problemShared}
             </p>
           )}
         </div>
 
-        {/* ID Card Verification Footer */}
-        <div className="mt-3 flex items-center justify-between border-t border-[var(--border-subtle)] pt-2 text-[10.5px] text-[var(--text-muted)]">
-          <span className="inline-flex items-center gap-1 font-semibold text-emerald-700 dark:text-emerald-400">
-            <UserCheck className="h-3 w-3" aria-hidden="true" />
+        {/* Minimal Footer */}
+        <div className="mt-4 flex items-center justify-between border-t border-[var(--border-subtle)]/70 pt-3 text-[11px] text-[var(--text-muted)]">
+          <span className="font-medium text-[var(--text-secondary)]">
             {profile.isFounding
               ? isHi
                 ? 'सम्मानित योगदानकर्ता'
                 : 'Featured Contributor'
               : isHi
-                ? 'शिक्षक समुदाय सदस्य'
+                ? 'सत्यापित शिक्षक'
                 : 'Verified Educator'}
           </span>
-          <span className="font-mono">{profile.dateISO}</span>
+          <span className="font-mono-tabular">{profile.dateISO}</span>
         </div>
       </div>
     </article>

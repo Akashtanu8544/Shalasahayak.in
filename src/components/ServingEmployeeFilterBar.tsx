@@ -80,10 +80,10 @@ export function ServingEmployeeFilterBar({
       }
       className="no-print border-b border-[var(--border-subtle)] bg-[var(--bg-surface)]/95"
     >
-      <div className="mx-auto w-full max-w-[1440px] px-4 py-2 sm:px-7 lg:px-10">
+      <div className="mx-auto w-full max-w-[1440px] px-3 py-1.5 sm:px-7 sm:py-2 lg:px-10">
         {/* Row 1: Audience Segmented Switcher + Contextual Topic Filter Buttons */}
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="no-scrollbar flex min-w-0 flex-1 items-center gap-2 overflow-x-auto py-0.5">
+        <div className="flex flex-wrap items-center justify-between gap-1.5 sm:gap-2">
+          <div className="no-scrollbar flex min-w-0 flex-1 items-center gap-1.5 overflow-x-auto py-0.5 sm:gap-2">
             {/* Segmented Audience Control: All | Serving | Retired */}
             <div
               role="group"
@@ -94,7 +94,7 @@ export function ServingEmployeeFilterBar({
                 type="button"
                 onClick={() => handleSelectFilter('all')}
                 aria-pressed={servingFilter === 'all'}
-                className={`inline-flex h-7 items-center rounded-lg px-2.5 text-xs font-semibold whitespace-nowrap shrink-0 transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--accent-primary)] ${
+                className={`inline-flex h-7 items-center rounded-lg px-2 text-[11.5px] font-semibold whitespace-nowrap shrink-0 transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--accent-primary)] sm:px-2.5 sm:text-xs ${
                   servingFilter === 'all'
                     ? 'bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-950'
                     : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
@@ -107,28 +107,30 @@ export function ServingEmployeeFilterBar({
                 type="button"
                 onClick={() => handleSelectFilter('serving-all')}
                 aria-pressed={activeAudience === 'serving'}
-                className={`inline-flex h-7 items-center gap-1.5 rounded-lg px-2.5 text-xs font-semibold whitespace-nowrap shrink-0 transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-emerald-600 ${
+                className={`inline-flex h-7 items-center gap-1 rounded-lg px-2 text-[11.5px] font-semibold whitespace-nowrap shrink-0 transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-emerald-600 sm:gap-1.5 sm:px-2.5 sm:text-xs ${
                   activeAudience === 'serving'
                     ? 'bg-emerald-700 text-white dark:bg-emerald-500 dark:text-slate-950'
                     : 'text-[var(--text-secondary)] hover:text-emerald-700 dark:hover:text-emerald-400'
                 }`}
               >
                 <Briefcase className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                <span>{isHi ? 'सेवारत कर्मचारी' : 'Serving Employee'}</span>
+                <span className="sm:hidden">{isHi ? 'सेवारत' : 'Serving'}</span>
+                <span className="hidden sm:inline">{isHi ? 'सेवारत कर्मचारी' : 'Serving Employee'}</span>
               </button>
 
               <button
                 type="button"
                 onClick={() => handleSelectFilter('retired-all')}
                 aria-pressed={activeAudience === 'retired'}
-                className={`inline-flex h-7 items-center gap-1.5 rounded-lg px-2.5 text-xs font-semibold whitespace-nowrap shrink-0 transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-amber-600 ${
+                className={`inline-flex h-7 items-center gap-1 rounded-lg px-2 text-[11.5px] font-semibold whitespace-nowrap shrink-0 transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-amber-600 sm:gap-1.5 sm:px-2.5 sm:text-xs ${
                   activeAudience === 'retired'
                     ? 'bg-amber-700 text-white dark:bg-amber-400 dark:text-slate-950'
                     : 'text-[var(--text-secondary)] hover:text-amber-700 dark:hover:text-amber-400'
                 }`}
               >
                 <UserCheck className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                <span>{isHi ? 'सेवानिवृत्त कर्मचारी' : 'Retired Employee'}</span>
+                <span className="sm:hidden">{isHi ? 'सेवानिवृत्त' : 'Retired'}</span>
+                <span className="hidden sm:inline">{isHi ? 'सेवानिवृत्त कर्मचारी' : 'Retired Employee'}</span>
               </button>
             </div>
 
@@ -149,7 +151,7 @@ export function ServingEmployeeFilterBar({
                     ? 'सेवारत कर्मचारी फ़िल्टर'
                     : 'Serving Employee Filters'
               }
-              className="flex items-center gap-1.5"
+              className="flex items-center gap-1 sm:gap-1.5"
             >
               {topicGroups.map((group) => {
                 const isActive = servingFilter === group.id;
@@ -162,7 +164,7 @@ export function ServingEmployeeFilterBar({
                     type="button"
                     onClick={() => handleSelectFilter(group.id)}
                     aria-pressed={isActive}
-                    className={`inline-flex h-7 items-center rounded-lg border px-2.5 text-xs font-semibold whitespace-nowrap shrink-0 transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--accent-primary)] ${
+                    className={`inline-flex h-7 items-center rounded-lg border px-2 text-[11.5px] font-semibold whitespace-nowrap shrink-0 transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--accent-primary)] sm:px-2.5 sm:text-xs ${
                       isActive
                         ? activeClasses
                         : 'border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-[var(--text-secondary)] hover:border-[var(--accent-primary)] hover:text-[var(--text-primary)]'
@@ -173,12 +175,12 @@ export function ServingEmployeeFilterBar({
                 );
               })}
 
-              {/* Quick direct retired shortcut when viewing 'all' */}
+              {/* Quick direct retired shortcut when viewing 'all' (desktop only — mobile already has Retired right next to it) */}
               {servingFilter === 'all' && (
                 <button
                   type="button"
                   onClick={() => handleSelectFilter('retired-pension')}
-                  className="inline-flex h-7 items-center rounded-lg border border-amber-300/80 bg-amber-50/70 px-2.5 text-xs font-semibold text-amber-900 whitespace-nowrap shrink-0 transition-colors hover:border-amber-500 hover:bg-amber-100/80 dark:border-amber-800/70 dark:bg-amber-950/40 dark:text-amber-200 dark:hover:border-amber-500"
+                  className="hidden h-7 items-center rounded-lg border border-amber-300/80 bg-amber-50/70 px-2.5 text-xs font-semibold text-amber-900 whitespace-nowrap shrink-0 transition-colors hover:border-amber-500 hover:bg-amber-100/80 dark:border-amber-800/70 dark:bg-amber-950/40 dark:text-amber-200 dark:hover:border-amber-500 sm:inline-flex"
                 >
                   {isHi ? 'पेंशन, DR व जीवन प्रमाण' : 'Pension, DR & Life Cert'}
                 </button>
@@ -188,7 +190,7 @@ export function ServingEmployeeFilterBar({
 
           {/* Right Status + Shelf Toggle + Reset */}
           {activeMeta && (
-            <div className="flex shrink-0 items-center gap-2">
+            <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
               {isCurrentPageMatched && (
                 <span className="hidden text-xs font-medium text-emerald-700 dark:text-emerald-400 md:inline">
                   {isHi ? 'वर्तमान पृष्ठ संबंधित है' : 'Current tool matches'}
@@ -199,9 +201,12 @@ export function ServingEmployeeFilterBar({
                 type="button"
                 onClick={() => setShelfExpanded((prev) => !prev)}
                 aria-expanded={shelfExpanded}
-                className="inline-flex h-7 items-center gap-1 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2.5 text-xs font-semibold text-[var(--text-primary)] whitespace-nowrap shrink-0 transition-colors hover:border-[var(--accent-primary)]"
+                className="inline-flex h-7 items-center gap-1 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2 text-[11.5px] font-semibold text-[var(--text-primary)] whitespace-nowrap shrink-0 transition-colors hover:border-[var(--accent-primary)] sm:px-2.5 sm:text-xs"
               >
-                <span>
+                <span className="sm:hidden">
+                  {shelfExpanded ? (isHi ? 'छुपाएँ' : 'Hide') : isHi ? 'संसाधन' : 'Resources'}
+                </span>
+                <span className="hidden sm:inline">
                   {shelfExpanded
                     ? isHi
                       ? 'त्वरित सूची छुपाएँ'
@@ -231,8 +236,8 @@ export function ServingEmployeeFilterBar({
 
         {/* Row 2: Expandable Highlighted Resources Shelf */}
         {activeMeta && shelfExpanded && (
-          <div className="mt-2.5 border-t border-[var(--border-subtle)] pt-3 pb-1">
-            <div className="mb-2.5 flex flex-wrap items-baseline justify-between gap-2">
+          <div className="mt-2 border-t border-[var(--border-subtle)] pt-2.5 pb-1 sm:mt-2.5 sm:pt-3">
+            <div className="mb-2 flex flex-wrap items-baseline justify-between gap-2 sm:mb-2.5">
               <div className="min-w-0">
                 <p
                   className={`text-xs font-bold ${
@@ -243,14 +248,14 @@ export function ServingEmployeeFilterBar({
                 >
                   {activeMeta.label[lang]}
                 </p>
-                <p className="mt-0.5 text-xs text-[var(--text-muted)]">
+                <p className="mt-0.5 hidden text-xs text-[var(--text-muted)] sm:block">
                   {activeMeta.summary[lang]}
                 </p>
               </div>
-              <span className="text-xs font-medium text-[var(--text-muted)] whitespace-nowrap shrink-0">
+              <span className="text-[11px] font-medium text-[var(--text-muted)] whitespace-nowrap shrink-0 sm:text-xs">
                 {isHi
-                  ? `${activeMeta.quickResources.length} प्रमुख संसाधन हाइलाइटेड`
-                  : `${activeMeta.quickResources.length} highlighted resources`}
+                  ? `${activeMeta.quickResources.length} प्रमुख संसाधन`
+                  : `${activeMeta.quickResources.length} highlighted`}
               </span>
             </div>
 

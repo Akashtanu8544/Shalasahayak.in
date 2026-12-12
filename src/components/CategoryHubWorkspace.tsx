@@ -138,10 +138,10 @@ export function CategoryHubWorkspace({
           };
 
   return (
-    <div className="mx-auto w-full max-w-[1440px] px-4 pt-5 sm:px-7 sm:pt-6 lg:px-10">
+    <div className="mx-auto w-full max-w-[1440px] px-3 pt-3.5 sm:px-7 sm:pt-6 lg:px-10">
       {/* Compact Header Strip */}
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-        <div className="flex min-w-0 items-center gap-3">
+      <div className="mb-3.5 flex flex-wrap items-center justify-between gap-2.5 sm:mb-4 sm:gap-3">
+        <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
           <a
             href="/"
             onClick={(e) => {
@@ -151,19 +151,19 @@ export function CategoryHubWorkspace({
               }
             }}
             aria-label={isHi ? 'मुख्य पृष्ठ' : 'Back to Home'}
-            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] transition-colors hover:border-[var(--accent-primary)] hover:text-[var(--accent-primary)]"
+            className="flex h-8.5 w-8.5 shrink-0 items-center justify-center rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] transition-colors hover:border-[var(--accent-primary)] hover:text-[var(--accent-primary)] sm:h-9 sm:w-9"
           >
             <ArrowLeft className="h-4 w-4" aria-hidden="true" />
           </a>
-          <div className="flex min-w-0 items-center gap-2.5">
-            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-white shadow-sm ring-1 ring-slate-200/80 dark:bg-slate-800 dark:ring-slate-700">
-              <RichTileSvg icon={meta.iconKey} className="h-7 w-7" />
+          <div className="flex min-w-0 items-center gap-2 sm:gap-2.5">
+            <span className="flex h-9.5 w-9.5 shrink-0 items-center justify-center rounded-xl bg-white shadow-sm ring-1 ring-slate-200/80 dark:bg-slate-800 dark:ring-slate-700 sm:h-11 sm:w-11 sm:rounded-2xl">
+              <RichTileSvg icon={meta.iconKey} className="h-6 w-6 sm:h-7 sm:w-7" />
             </span>
             <div className="min-w-0">
-              <h1 className="truncate text-base font-bold tracking-tight text-[var(--text-primary)] sm:text-xl">
+              <h1 className="truncate text-[15px] font-bold tracking-tight text-[var(--text-primary)] sm:text-xl">
                 {meta.title}
               </h1>
-              <p className="truncate text-xs text-[var(--text-muted)]">{meta.subtitle}</p>
+              <p className="hidden truncate text-xs text-[var(--text-muted)] sm:block">{meta.subtitle}</p>
             </div>
           </div>
         </div>
@@ -217,7 +217,7 @@ export function CategoryHubWorkspace({
                 {isHi ? 'लोकप्रिय टूल्स' : 'Popular Tools'}
               </h2>
             </div>
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+            <div className="grid grid-cols-3 gap-2 sm:grid-cols-3 sm:gap-3 lg:grid-cols-6">
               {relatedTools.map((tool) => (
                 <IconTile
                   key={tool.key}
@@ -324,7 +324,7 @@ export function CategoryHubWorkspace({
               {isHi ? 'इस खोज के लिए कोई टूल नहीं मिला।' : 'No matching tools found.'}
             </div>
           ) : (
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
+            <div className="grid grid-cols-3 gap-2 sm:grid-cols-3 sm:gap-3 md:grid-cols-4 lg:grid-cols-6">
               {filteredTools.map((tool) => {
                 const highlighted = isToolMatched(tool);
                 const highlightRing = highlighted
