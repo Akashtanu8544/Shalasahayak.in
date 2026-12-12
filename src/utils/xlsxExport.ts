@@ -217,11 +217,18 @@ export async function exportTimetableXlsx(opts: TimetableXlsxOptions): Promise<v
 
     const dataRows = displayRows.map(({ label, classId }) => [
       label,
-      ...(opts.result.grid[classId] ?? []).map((cell) =>
-        cell
-          ? `${cell.subject}\n(${cell.daysLabel})\n${formatTimetableTeacher(cell, opts.showShortCodes)}`
-          : '—'
-      ),
+      ...(opts.result.grid[classId] ?? []).map((cell) => {
+        if (!cell) return '—';
+        if (cell.splitParts && cell.splitParts.length > 0) {
+          return cell.splitParts
+            .map(
+              (p) =>
+                `${p.subject} (${p.daysRange}) · ${opts.showShortCodes ? p.teacherCode : p.teacherName}`
+            )
+            .join('\n');
+        }
+        return `${cell.subject}\n(${cell.daysLabel})\n${formatTimetableTeacher(cell, opts.showShortCodes)}`;
+      }),
     ]);
 
     const legendRows: (string | number)[][] = [

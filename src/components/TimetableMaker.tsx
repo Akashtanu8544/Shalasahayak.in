@@ -1,4 +1,4 @@
-import { useMemo, useState, type FormEvent } from 'react';
+import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import {
   ArrowLeft,
   BookOpen,
@@ -10,6 +10,7 @@ import {
   FileDown,
   FileSpreadsheet,
   FileText,
+  GitFork,
   Layers,
   Pencil,
   Pin,
@@ -17,6 +18,7 @@ import {
   Printer,
   RefreshCw,
   RotateCcw,
+  Save,
   Sparkles,
   Trash2,
   UserCheck,
@@ -51,6 +53,7 @@ import {
   type PrimaryGroupMode,
   type SchoolWing,
   type SeniorStream,
+  type SplitPeriodPart,
   type SubjectCategory,
   type TeacherRecord,
   type TimetableCell,
@@ -145,10 +148,53 @@ const INITIAL_SCHOOL_SUBJECTS = [
   'Geography',
   'Political Science',
   'Economics',
+  'Computer',
+  'Library',
+  'Physical Education',
   'ORF (Hindi / English)',
   'Remedial',
   'Computer / Phy.Edu / Library',
 ];
+
+const TIMETABLE_DRAFT_STORAGE_KEY = 'shalasetu_timetable_draft_v2';
+
+interface SavedTimetableDraft {
+  step: number;
+  schoolName: string;
+  peeoName: string;
+  session: string;
+  udiseCode: string;
+  blockDistrict: string;
+  activeWings: SchoolWing[];
+  teachers: TeacherRecord[];
+  classTeachers: Record<string, string>;
+  schoolSubjects: string[];
+  mappings: ClassSubjectMapping[];
+  teacherDraftSubjects: Record<string, string[]>;
+  teacherSubjectDays: Record<string, SubjectPeriodDays>;
+  preferences: PeriodPreferenceRule[];
+  rules: TimetableRuleConfig;
+  manualOverrides: Record<string, TimetableCell>;
+  leavePlans: LeaveSubstitutionPlan[];
+  seed: number;
+  showShortCodes: boolean;
+  savedAt: string;
+}
+
+function loadSavedTimetableDraft(): SavedTimetableDraft | null {
+  if (typeof window === 'undefined') return null;
+  try {
+    const raw = window.localStorage.getItem(TIMETABLE_DRAFT_STORAGE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as Partial<SavedTimetableDraft>;
+    if (!parsed || !Array.isArray(parsed.teachers) || !Array.isArray(parsed.mappings)) {
+      return null;
+    }
+    return parsed as SavedTimetableDraft;
+  } catch {
+    return null;
+  }
+}
 
 const TIMETABLE_STEPS: WizardStepItem[] = [
   {
@@ -187,39 +233,76 @@ export function TimetableMaker({ lang, onBack }: TimetableMakerProps) {
   const { isPinned, togglePin } = useUserPrefs();
   const pinned = isPinned('ws:timetable');
 
+  const initialDraft = useMemo(() => loadSavedTimetableDraft(), []);
+
   // 4-Step Wizard State (0..3)
-  const [step, setStep] = useState<number>(0);
+  const [step, setStep] = useState<number>(() =>
+    typeof initialDraft?.step === 'number' && initialDraft.step >= 0 && initialDraft.step <= 3
+      ? initialDraft.step
+      : 0
+  );
+
+  // Save Progress State
+  const [lastSavedAt, setLastSavedAt] = useState<string | null>(() => initialDraft?.savedAt ?? null);
+  const [hasUnsavedChanges, setHasUnsavedChanges] = useState<boolean>(false);
+  const [saveToastMsg, setSaveToastMsg] = useState<string | null>(null);
+  const isFirstRenderRef = useRef<boolean>(true);
 
   // Step 2A: School & PEEO Header Info
   const [schoolName, setSchoolName] = useState(
-    schoolProfile.schoolName || (isHi ? 'राजकीय उच्च माध्यमिक विद्यालय, राजस्थान' : 'Govt. Senior Secondary School, Rajasthan')
+    () =>
+      initialDraft?.schoolName ||
+      schoolProfile.schoolName ||
+      (isHi ? 'राजकीय उच्च माध्यमिक विद्यालय, राजस्थान' : 'Govt. Senior Secondary School, Rajasthan')
   );
   const [peeoName, setPeeoName] = useState(
-    schoolProfile.peeoName || (isHi ? 'पीईईओ, रा.उ.मा.वि.' : 'PEEO, Govt. Sr. Sec. School')
+    () =>
+      initialDraft?.peeoName ||
+      schoolProfile.peeoName ||
+      (isHi ? 'पीईईओ, रा.उ.मा.वि.' : 'PEEO, Govt. Sr. Sec. School')
   );
-  const [session, setSession] = useState(schoolProfile.session || '2026-27');
-  const [udiseCode, setUdiseCode] = useState(schoolProfile.udiseCode || '');
+  const [session, setSession] = useState(() => initialDraft?.session || schoolProfile.session || '2026-27');
+  const [udiseCode, setUdiseCode] = useState(() => initialDraft?.udiseCode ?? schoolProfile.udiseCode ?? '');
   const [blockDistrict, setBlockDistrict] = useState(
-    [schoolProfile.block, schoolProfile.district].filter(Boolean).join(', ') || 'Rajasthan Education Dept.'
+    () =>
+      initialDraft?.blockDistrict ||
+      [schoolProfile.block, schoolProfile.district].filter(Boolean).join(', ') ||
+      'Rajasthan Education Dept.'
   );
 
   // Step 1: Wings, Teachers, Class Teachers & School Subjects Master
-  const [activeWings, setActiveWings] = useState<SchoolWing[]>(['1-5', '6-8', '9-12']);
-  const [teachers, setTeachers] = useState<TeacherRecord[]>(createInitialTeachers);
-  const [classTeachers, setClassTeachers] = useState<Record<string, string>>(createInitialClassTeachers);
-  const [schoolSubjects, setSchoolSubjects] = useState<string[]>(INITIAL_SCHOOL_SUBJECTS);
+  const [activeWings, setActiveWings] = useState<SchoolWing[]>(
+    () => (initialDraft?.activeWings?.length ? initialDraft.activeWings : ['1-5', '6-8', '9-12'])
+  );
+  const [teachers, setTeachers] = useState<TeacherRecord[]>(
+    () => (initialDraft?.teachers?.length ? initialDraft.teachers : createInitialTeachers())
+  );
+  const [classTeachers, setClassTeachers] = useState<Record<string, string>>(
+    () => initialDraft?.classTeachers ?? createInitialClassTeachers()
+  );
+  const [schoolSubjects, setSchoolSubjects] = useState<string[]>(
+    () => (initialDraft?.schoolSubjects?.length ? initialDraft.schoolSubjects : INITIAL_SCHOOL_SUBJECTS)
+  );
   const [newSchoolSubjectInput, setNewSchoolSubjectInput] = useState('');
 
   // Step 2B: Subject-Class-Teacher Mappings & Optional Preferences
-  const [mappings, setMappings] = useState<ClassSubjectMapping[]>(createInitialMappings);
-  const [preferences, setPreferences] = useState<PeriodPreferenceRule[]>([]);
-  const [rules, setRules] = useState<TimetableRuleConfig>(DEFAULT_RULE_CONFIG);
-  const [manualOverrides, setManualOverrides] = useState<Record<string, TimetableCell>>({});
-  const [seed, setSeed] = useState(0);
+  const [mappings, setMappings] = useState<ClassSubjectMapping[]>(
+    () => (initialDraft?.mappings?.length ? initialDraft.mappings : createInitialMappings())
+  );
+  const [preferences, setPreferences] = useState<PeriodPreferenceRule[]>(
+    () => initialDraft?.preferences ?? []
+  );
+  const [rules, setRules] = useState<TimetableRuleConfig>(() => initialDraft?.rules ?? DEFAULT_RULE_CONFIG);
+  const [manualOverrides, setManualOverrides] = useState<Record<string, TimetableCell>>(
+    () => initialDraft?.manualOverrides ?? {}
+  );
+  const [seed, setSeed] = useState(() => initialDraft?.seed ?? 0);
 
   // Step 3: Optional Multi-Day Leave Substitution Plans
   const todayISO = new Date().toISOString().slice(0, 10);
-  const [leavePlans, setLeavePlans] = useState<LeaveSubstitutionPlan[]>([]);
+  const [leavePlans, setLeavePlans] = useState<LeaveSubstitutionPlan[]>(
+    () => initialDraft?.leavePlans ?? []
+  );
   const [leaveTeacherId, setLeaveTeacherId] = useState<string>('');
   const [leaveFromDate, setLeaveFromDate] = useState<string>(todayISO);
   const [leaveToDate, setLeaveToDate] = useState<string>(todayISO);
@@ -235,7 +318,9 @@ export function TimetableMaker({ lang, onBack }: TimetableMakerProps) {
   const [viewMode, setViewMode] = useState<OutputViewMode>('school');
   const [selectedClass, setSelectedClass] = useState<string>('XII');
   const [mappingClassFilter, setMappingClassFilter] = useState<string>('XII');
-  const [showShortCodes, setShowShortCodes] = useState<boolean>(true);
+  const [showShortCodes, setShowShortCodes] = useState<boolean>(
+    () => initialDraft?.showShortCodes ?? true
+  );
   const [exportingDocx, setExportingDocx] = useState<boolean>(false);
   const [exportingXlsx, setExportingXlsx] = useState<boolean>(false);
 
@@ -249,11 +334,33 @@ export function TimetableMaker({ lang, onBack }: TimetableMakerProps) {
   const [editTCode, setEditTCode] = useState('');
   const [editTSubject, setEditTSubject] = useState('');
 
-  // Add Mapping Row State (Step 2)
+  // Add Mapping Row State (Step 2 Advanced)
   const [newSubjName, setNewSubjName] = useState('');
   const [newSubjTeacherId, setNewSubjTeacherId] = useState('');
-  const [newSubjDays, setNewSubjDays] = useState('1-6');
+  const [newSubjDays, setNewSubjDays] = useState('6 Days');
   const [newSubjPeriods, setNewSubjPeriods] = useState(1);
+
+  // Step 2C: Split-Week Shared Period & Parallel Stream Class Builder State
+  const [specialMappingTab, setSpecialMappingTab] = useState<'split' | 'parallel'>('split');
+  const [splitTargetClasses, setSplitTargetClasses] = useState<string[]>(['X']);
+  const [splitLockPeriod, setSplitLockPeriod] = useState<number | ''>(8);
+  const [splitPartsDraft, setSplitPartsDraft] = useState<
+    Array<{ subject: string; teacherId: string; days: 2 | 3 }>
+  >([
+    { subject: 'Computer', teacherId: 't-cmp', days: 2 },
+    { subject: 'Library', teacherId: 't-lib', days: 2 },
+    { subject: 'Physical Education', teacherId: 't-mkt', days: 2 },
+  ]);
+  const [specialStatusMsg, setSpecialStatusMsg] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
+
+  const [parallelTargetClasses, setParallelTargetClasses] = useState<string[]>(['XII']);
+  const [parallelSubjA, setParallelSubjA] = useState<string>('Economics');
+  const [parallelTeacherA, setParallelTeacherA] = useState<string>('t-ms');
+  const [parallelSubjB, setParallelSubjB] = useState<string>('Political Science');
+  const [parallelTeacherB, setParallelTeacherB] = useState<string>('t-dk');
+  const [parallelDays, setParallelDays] = useState<SubjectPeriodDays>(6);
+  const [parallelPeriodsPerDay, setParallelPeriodsPerDay] = useState<number>(1);
+  const [parallelLockPeriod, setParallelLockPeriod] = useState<number | ''>('');
 
   // Preference Form State (Step 2 optional)
   const [prefTeacherId, setPrefTeacherId] = useState('');
@@ -475,6 +582,14 @@ export function TimetableMaker({ lang, onBack }: TimetableMakerProps) {
     setManualOverrides({});
     setSeed(0);
     setTeacherStatusMsg(null);
+    setSpecialStatusMsg(null);
+    setLastSavedAt(null);
+    setHasUnsavedChanges(false);
+    try {
+      window.localStorage.removeItem(TIMETABLE_DRAFT_STORAGE_KEY);
+    } catch {
+      // ignore storage errors
+    }
   };
 
   const handleImportFromSchoolSettings = () => {
@@ -619,8 +734,87 @@ export function TimetableMaker({ lang, onBack }: TimetableMakerProps) {
   };
 
   // --- STEP 2 HANDLERS ---
-  const [teacherDraftSubjects, setTeacherDraftSubjects] = useState<Record<string, string[]>>({});
-  const [teacherSubjectDays, setTeacherSubjectDays] = useState<Record<string, SubjectPeriodDays>>({});
+  const [teacherDraftSubjects, setTeacherDraftSubjects] = useState<Record<string, string[]>>(
+    () => initialDraft?.teacherDraftSubjects ?? {}
+  );
+  const [teacherSubjectDays, setTeacherSubjectDays] = useState<Record<string, SubjectPeriodDays>>(
+    () => initialDraft?.teacherSubjectDays ?? {}
+  );
+
+  // Track unsaved changes after initial mount
+  useEffect(() => {
+    if (isFirstRenderRef.current) {
+      isFirstRenderRef.current = false;
+      return;
+    }
+    setHasUnsavedChanges(true);
+  }, [
+    step,
+    schoolName,
+    peeoName,
+    session,
+    udiseCode,
+    blockDistrict,
+    activeWings,
+    teachers,
+    classTeachers,
+    schoolSubjects,
+    mappings,
+    teacherDraftSubjects,
+    teacherSubjectDays,
+    preferences,
+    rules,
+    manualOverrides,
+    leavePlans,
+    seed,
+    showShortCodes,
+  ]);
+
+  const handleSaveProgress = () => {
+    const nowTime = new Date().toLocaleTimeString(isHi ? 'hi-IN' : 'en-IN', {
+      hour: '2-digit',
+      minute: '2-digit',
+    });
+    const draft: SavedTimetableDraft = {
+      step,
+      schoolName,
+      peeoName,
+      session,
+      udiseCode,
+      blockDistrict,
+      activeWings,
+      teachers,
+      classTeachers,
+      schoolSubjects,
+      mappings,
+      teacherDraftSubjects,
+      teacherSubjectDays,
+      preferences,
+      rules,
+      manualOverrides,
+      leavePlans,
+      seed,
+      showShortCodes,
+      savedAt: nowTime,
+    };
+    try {
+      window.localStorage.setItem(TIMETABLE_DRAFT_STORAGE_KEY, JSON.stringify(draft));
+      setLastSavedAt(nowTime);
+      setHasUnsavedChanges(false);
+      setSaveToastMsg(
+        isHi ? `प्रगति सहेजी गई (${nowTime})` : `Progress saved (${nowTime})`
+      );
+      window.setTimeout(() => {
+        setSaveToastMsg((prev) =>
+          prev && prev.includes(nowTime) ? null : prev
+        );
+      }, 3200);
+    } catch {
+      setSaveToastMsg(
+        isHi ? 'ब्राउज़र स्टोरेज में सहेजने में त्रुटि।' : 'Unable to save in browser storage.'
+      );
+    }
+  };
 
   const classDropdownOptions = useMemo<MultiSelectOption[]>(
     () =>
@@ -651,15 +845,21 @@ export function TimetableMaker({ lang, onBack }: TimetableMakerProps) {
     return list;
   }, [schoolSubjects, mappings]);
 
+  const isSpecialMapping = (m: ClassSubjectMapping) =>
+    Boolean(m.isParallel || (m.splitParts && m.splitParts.length > 0));
+
   const getTeacherSelectedClasses = (teacherId: string): string[] =>
     result.activeClasses.filter((cls) =>
-      mappings.some((m) => m.teacherId === teacherId && m.classId === cls)
+      mappings.some(
+        (m) => !isSpecialMapping(m) && m.teacherId === teacherId && m.classId === cls
+      )
     );
 
   const getTeacherSelectedSubjects = (teacherId: string): string[] => {
     const mappedSubjects: string[] = [];
     for (const m of mappings) {
       if (
+        !isSpecialMapping(m) &&
         m.teacherId === teacherId &&
         result.activeClasses.includes(m.classId) &&
         !mappedSubjects.includes(m.subject)
@@ -699,7 +899,11 @@ export function TimetableMaker({ lang, onBack }: TimetableMakerProps) {
       return teacherSubjectDays[key];
     }
     const existing = mappings.find(
-      (m) => m.teacherId === teacherId && m.subject === subject && result.activeClasses.includes(m.classId)
+      (m) =>
+        !isSpecialMapping(m) &&
+        m.teacherId === teacherId &&
+        m.subject === subject &&
+        result.activeClasses.includes(m.classId)
     );
     if (existing) {
       return parseSubjectPeriodDays(existing.daysLabel);
@@ -717,7 +921,7 @@ export function TimetableMaker({ lang, onBack }: TimetableMakerProps) {
     const nextLabel = formatSubjectDaysLabel(days);
     setMappings((prev) =>
       prev.map((m) =>
-        m.teacherId === teacherId && m.subject === subject
+        !isSpecialMapping(m) && m.teacherId === teacherId && m.subject === subject
           ? { ...m, daysLabel: nextLabel }
           : m
       )
@@ -739,14 +943,14 @@ export function TimetableMaker({ lang, onBack }: TimetableMakerProps) {
 
     setMappings((prev) => {
       const kept = prev.filter(
-        (m) => m.teacherId !== teacherId || nextClasses.includes(m.classId)
+        (m) => isSpecialMapping(m) || m.teacherId !== teacherId || nextClasses.includes(m.classId)
       );
       const additions: ClassSubjectMapping[] = [];
       const stamp = Date.now();
 
       nextClasses.forEach((cls, cIdx) => {
         const alreadyHasClass = kept.some(
-          (m) => m.teacherId === teacherId && m.classId === cls
+          (m) => !isSpecialMapping(m) && m.teacherId === teacherId && m.classId === cls
         );
         if (!alreadyHasClass) {
           subjectsToUse.forEach((subj, sIdx) => {
@@ -780,7 +984,7 @@ export function TimetableMaker({ lang, onBack }: TimetableMakerProps) {
 
     setMappings((prev) => {
       const kept = prev.filter(
-        (m) => m.teacherId !== teacherId || nextSubjects.includes(m.subject)
+        (m) => isSpecialMapping(m) || m.teacherId !== teacherId || nextSubjects.includes(m.subject)
       );
       const additions: ClassSubjectMapping[] = [];
       const stamp = Date.now();
@@ -788,7 +992,11 @@ export function TimetableMaker({ lang, onBack }: TimetableMakerProps) {
       assignedClasses.forEach((cls, cIdx) => {
         nextSubjects.forEach((subj, sIdx) => {
           const exists = kept.some(
-            (m) => m.teacherId === teacherId && m.classId === cls && m.subject === subj
+            (m) =>
+              !isSpecialMapping(m) &&
+              m.teacherId === teacherId &&
+              m.classId === cls &&
+              m.subject === subj
           );
           if (!exists) {
             const days = getTeacherSubjectDays(teacherId, subj);
@@ -807,6 +1015,206 @@ export function TimetableMaker({ lang, onBack }: TimetableMakerProps) {
       });
 
       return [...kept, ...additions];
+    });
+  };
+
+  // --- STEP 2C HANDLERS: SPLIT-WEEK SHARED PERIODS & PARALLEL STREAM CLASSES ---
+  const splitMappings = useMemo(
+    () =>
+      mappings.filter(
+        (m) => m.splitParts && m.splitParts.length > 0 && result.activeClasses.includes(m.classId)
+      ),
+    [mappings, result.activeClasses]
+  );
+
+  const parallelMappings = useMemo(
+    () =>
+      mappings.filter(
+        (m) => m.isParallel && m.secondarySubject && result.activeClasses.includes(m.classId)
+      ),
+    [mappings, result.activeClasses]
+  );
+
+  const splitTotalDays = splitPartsDraft.reduce((acc, p) => acc + p.days, 0);
+
+  const findTeacherForKeyword = (keyword: string, fallbackIdx: number): string => {
+    const low = keyword.toLowerCase();
+    const match = teachers.find(
+      (t) =>
+        t.primarySubject.toLowerCase().includes(low) ||
+        (t.designation ?? '').toLowerCase().includes(low) ||
+        t.name.toLowerCase().includes(low)
+    );
+    return match?.id ?? teachers[fallbackIdx % Math.max(1, teachers.length)]?.id ?? '';
+  };
+
+  const applyCompLibPhyPreset = () => {
+    setSplitPartsDraft([
+      { subject: 'Computer', teacherId: findTeacherForKeyword('comp', 0), days: 2 },
+      { subject: 'Library', teacherId: findTeacherForKeyword('lib', 1), days: 2 },
+      { subject: 'Physical Education', teacherId: findTeacherForKeyword('phy', 2), days: 2 },
+    ]);
+    setSplitLockPeriod(8);
+    setSpecialStatusMsg(null);
+  };
+
+  const handleAddSplitSharedPeriod = () => {
+    const validClasses = splitTargetClasses.filter((c) => result.activeClasses.includes(c));
+    if (validClasses.length === 0) {
+      setSpecialStatusMsg({
+        type: 'err',
+        text: isHi ? 'कृपया कम से कम एक कक्षा चुनें।' : 'Please select at least one class.',
+      });
+      return;
+    }
+    if (splitPartsDraft.length < 2) {
+      setSpecialStatusMsg({
+        type: 'err',
+        text: isHi ? 'कम से कम 2 विषय जोड़ें।' : 'Add at least 2 subjects to share one period.',
+      });
+      return;
+    }
+    if (splitTotalDays > 6) {
+      setSpecialStatusMsg({
+        type: 'err',
+        text: isHi
+          ? `कुल दिवस ${splitTotalDays} हो गए हैं — एक कालांश में अधिकतम 6 दिन (2+2+2 या 3+3) हो सकते हैं।`
+          : `Total days is ${splitTotalDays} — a single shared period can have at most 6 days (2+2+2 or 3+3).`,
+      });
+      return;
+    }
+    const invalidPart = splitPartsDraft.some((p) => !p.subject.trim() || !p.teacherId);
+    if (invalidPart) {
+      setSpecialStatusMsg({
+        type: 'err',
+        text: isHi ? 'प्रत्येक भाग के लिए विषय और शिक्षक चुनें।' : 'Select both subject and teacher for every part.',
+      });
+      return;
+    }
+
+    let cursor = 1;
+    const resolvedParts: SplitPeriodPart[] = splitPartsDraft.map((p) => {
+      const start = cursor;
+      const end = Math.min(6, cursor + p.days - 1);
+      cursor = end + 1;
+      return {
+        subject: p.subject.trim(),
+        teacherId: p.teacherId,
+        days: p.days,
+        daysRange: `${start}-${end}`,
+      };
+    });
+
+    const partSubjectsLower = new Set(resolvedParts.map((p) => p.subject.toLowerCase()));
+    const stamp = Date.now();
+    const lockNum = splitLockPeriod === '' ? null : Number(splitLockPeriod);
+
+    setMappings((prev) => {
+      // Remove conflicting standalone or old combined P8 optional entries for these same subjects in target classes
+      const cleaned = prev.filter((m) => {
+        if (!validClasses.includes(m.classId)) return true;
+        if (m.lockedPeriod === 8 && lockNum === 8 && m.subject.toLowerCase().includes('computer') && m.subject.toLowerCase().includes('library')) {
+          return false;
+        }
+        if (!isSpecialMapping(m) && partSubjectsLower.has(m.subject.toLowerCase())) {
+          return false;
+        }
+        return true;
+      });
+
+      const created: ClassSubjectMapping[] = validClasses.map((cls, idx) => ({
+        id: `split-${stamp}-${cls}-${idx}`,
+        classId: cls,
+        subject: resolvedParts.map((p) => p.subject).join(' / '),
+        teacherId: resolvedParts[0].teacherId,
+        splitParts: resolvedParts,
+        daysLabel: resolvedParts.map((p) => p.daysRange).join(' · '),
+        periodsPerDay: 1,
+        category: 'light',
+        lockedPeriod: lockNum,
+      }));
+
+      return [...cleaned, ...created];
+    });
+
+    setSpecialStatusMsg({
+      type: 'ok',
+      text: isHi
+        ? `कक्षा ${validClasses.join(', ')} के लिए संयुक्त कालांश (${resolvedParts.map((p) => `${p.days} दिन ${p.subject}`).join(' + ')}) जोड़ा गया।`
+        : `Added shared period (${resolvedParts.map((p) => `${p.days}d ${p.subject}`).join(' + ')}) for Class ${validClasses.join(', ')}.`,
+    });
+  };
+
+  const handleAddParallelClass = () => {
+    const validClasses = parallelTargetClasses.filter((c) => result.activeClasses.includes(c));
+    if (validClasses.length === 0) {
+      setSpecialStatusMsg({
+        type: 'err',
+        text: isHi ? 'कृपया कम से कम एक कक्षा चुनें।' : 'Please select at least one class.',
+      });
+      return;
+    }
+    const tA = parallelTeacherA || teachers[0]?.id;
+    const tB = parallelTeacherB || teachers[1]?.id || teachers[0]?.id;
+    if (!parallelSubjA.trim() || !parallelSubjB.trim() || !tA || !tB) {
+      setSpecialStatusMsg({
+        type: 'err',
+        text: isHi ? 'दोनों समानांतर विषयों एवं शिक्षकों का चयन करें।' : 'Please choose both parallel subjects and teachers.',
+      });
+      return;
+    }
+    if (tA === tB) {
+      setSpecialStatusMsg({
+        type: 'err',
+        text: isHi
+          ? 'समानांतर कक्षा के लिए दो अलग-अलग शिक्षक चुनें (एक ही कालांश में दोनों समूह साथ चलेंगे)।'
+          : 'Select two different teachers for a parallel class (both groups run simultaneously).',
+      });
+      return;
+    }
+
+    const subjALow = parallelSubjA.trim().toLowerCase();
+    const subjBLow = parallelSubjB.trim().toLowerCase();
+    const stamp = Date.now();
+    const lockNum = parallelLockPeriod === '' ? null : Number(parallelLockPeriod);
+
+    setMappings((prev) => {
+      // Remove duplicate standalone or prior identical parallel pair in the target classes
+      const cleaned = prev.filter((m) => {
+        if (!validClasses.includes(m.classId)) return true;
+        const mSub = m.subject.toLowerCase();
+        const mSec = (m.secondarySubject ?? '').toLowerCase();
+        if (m.isParallel && ((mSub === subjALow && mSec === subjBLow) || (mSub === subjBLow && mSec === subjALow))) {
+          return false;
+        }
+        if (!isSpecialMapping(m) && (mSub === subjALow || mSub === subjBLow)) {
+          return false;
+        }
+        return true;
+      });
+
+      const created: ClassSubjectMapping[] = validClasses.map((cls, idx) => ({
+        id: `par-${stamp}-${cls}-${idx}`,
+        classId: cls,
+        subject: parallelSubjA.trim(),
+        teacherId: tA,
+        secondarySubject: parallelSubjB.trim(),
+        secondaryTeacherId: tB,
+        isParallel: true,
+        daysLabel: formatSubjectDaysLabel(parallelDays),
+        periodsPerDay: parallelPeriodsPerDay,
+        category: 'parallel',
+        lockedPeriod: lockNum,
+      }));
+
+      return [...cleaned, ...created];
+    });
+
+    setSpecialStatusMsg({
+      type: 'ok',
+      text: isHi
+        ? `कक्षा ${validClasses.join(', ')} में समानांतर कक्षा (${parallelSubjA} ∥ ${parallelSubjB}) जोड़ी गई।`
+        : `Added parallel class (${parallelSubjA} ∥ ${parallelSubjB}) for Class ${validClasses.join(', ')}.`,
     });
   };
 
@@ -1084,6 +1492,14 @@ export function TimetableMaker({ lang, onBack }: TimetableMakerProps) {
         ...(result.grid[classId] ?? []).map((cell, pIdx) => {
           if (!cell) return '—';
           const sub = overlaySubstitutions ? substitutionLookup.get(`${classId}::${pIdx}`) : undefined;
+          if (!sub && cell.splitParts && cell.splitParts.length > 0) {
+            return cell.splitParts
+              .map(
+                (p) =>
+                  `${p.subject} (${p.daysRange}) · ${showShortCodes ? p.teacherCode : p.teacherName}`
+              )
+              .join('\n');
+          }
           const teacherDisplay = sub
             ? `${showShortCodes ? sub.subTeacher.shortCode : sub.subTeacher.name} (Sub)`
             : formatCellTeacher(cell);
@@ -1116,6 +1532,15 @@ export function TimetableMaker({ lang, onBack }: TimetableMakerProps) {
         const sub = overlaySubstitutions
           ? substitutionLookup.get(`${effectiveSelectedClass}::${idx}`)
           : undefined;
+        if (!sub && cell?.splitParts && cell.splitParts.length > 0) {
+          return [
+            `P${idx + 1}`,
+            rules.periodTimings[idx] ?? '—',
+            cell.splitParts.map((p) => p.subject).join('\n'),
+            cell.splitParts.map((p) => p.daysRange).join('\n'),
+            cell.splitParts.map((p) => `${p.teacherName} (${p.teacherCode})`).join('\n'),
+          ];
+        }
         return [
           `P${idx + 1}`,
           rules.periodTimings[idx] ?? '—',
@@ -1124,7 +1549,9 @@ export function TimetableMaker({ lang, onBack }: TimetableMakerProps) {
           sub
             ? `${sub.subTeacher.name} (${isHi ? 'प्रतिस्थापन' : 'Sub'})`
             : cell
-              ? `${cell.teacherName} (${cell.teacherCode})`
+              ? cell.isParallel && cell.secondaryTeacherName
+                ? `${cell.teacherName} (${cell.teacherCode}) / ${cell.secondaryTeacherName} (${cell.secondaryTeacherCode ?? ''})`
+                : `${cell.teacherName} (${cell.teacherCode})`
               : '—',
         ];
       });
@@ -1311,7 +1738,36 @@ export function TimetableMaker({ lang, onBack }: TimetableMakerProps) {
           </div>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={handleSaveProgress}
+            className={`inline-flex h-9 items-center gap-1.5 rounded-xl px-3.5 text-xs font-bold whitespace-nowrap transition-colors ${
+              hasUnsavedChanges
+                ? 'bg-[var(--accent-primary)] text-white hover:opacity-90 dark:text-slate-950'
+                : 'border border-emerald-500/40 bg-emerald-50 text-emerald-800 hover:border-emerald-500 dark:bg-emerald-950/40 dark:text-emerald-200'
+            }`}
+          >
+            {hasUnsavedChanges ? (
+              <Save className="h-3.5 w-3.5" aria-hidden="true" />
+            ) : (
+              <Check className="h-3.5 w-3.5" aria-hidden="true" />
+            )}
+            <span>
+              {hasUnsavedChanges
+                ? isHi
+                  ? 'प्रगति सहेजें'
+                  : 'Save Progress'
+                : lastSavedAt
+                  ? isHi
+                    ? `सहेजा गया · ${lastSavedAt}`
+                    : `Saved · ${lastSavedAt}`
+                  : isHi
+                    ? 'प्रगति सहेजें'
+                    : 'Save Progress'}
+            </span>
+          </button>
+
           <button
             type="button"
             onClick={() => togglePin('ws:timetable')}
@@ -1336,6 +1792,26 @@ export function TimetableMaker({ lang, onBack }: TimetableMakerProps) {
           </button>
         </div>
       </div>
+
+      {saveToastMsg && (
+        <div
+          role="status"
+          className="mb-3 flex items-center justify-between gap-2 rounded-xl border border-emerald-500/30 bg-emerald-50 px-3.5 py-2 text-xs font-semibold text-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-200"
+        >
+          <span className="flex items-center gap-1.5">
+            <Check className="h-3.5 w-3.5" aria-hidden="true" />
+            {saveToastMsg}
+          </span>
+          <button
+            type="button"
+            onClick={() => setSaveToastMsg(null)}
+            aria-label={isHi ? 'बंद करें' : 'Close'}
+            className="text-emerald-700 hover:opacity-75 dark:text-emerald-300"
+          >
+            <X className="h-3.5 w-3.5" />
+          </button>
+        </div>
+      )}
 
       {/* UNIFIED 4-STEP WIZARD BAR */}
       <StepWizardBar
@@ -2188,6 +2664,535 @@ export function TimetableMaker({ lang, onBack }: TimetableMakerProps) {
             </details>
           </div>
 
+          {/* 2C: Shared Split-Week Period (2+2+2 / 3+3) & Parallel Stream Class (e.g. Economics ∥ Pol. Science) */}
+          <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 shadow-[var(--tile-shadow)] sm:p-5">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-subtle)] pb-3">
+              <div>
+                <h2 className="flex items-center gap-2 text-sm font-bold text-[var(--text-primary)]">
+                  <GitFork className="h-4 w-4 text-[var(--accent-primary)]" aria-hidden="true" />
+                  <span>
+                    {isHi
+                      ? '2C. एक कालांश में संयुक्त (2+2+2) एवं समानांतर (Parallel) विषय मैपिंग'
+                      : '2C. Shared Split-Week (2+2+2) & Parallel Stream Periods'}
+                  </span>
+                </h2>
+                <p className="mt-0.5 text-xs text-[var(--text-muted)]">
+                  {isHi
+                    ? 'एक ही कालांश में 2-3 विषय बाँटें (जैसे 2 दिन कंप्यूटर + 2 दिन पुस्तकालय + 2 दिन शारीरिक शिक्षा) या एक साथ चलने वाले संकाय विषय (Economics ∥ Political Science) जोड़ें।'
+                    : 'Share one period across 2–3 subjects (e.g. 2d Computer + 2d Library + 2d Phy. Edu) or map parallel streams (Economics ∥ Political Science) held simultaneously.'}
+                </p>
+              </div>
+              <div className="inline-flex rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-0.5">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSpecialMappingTab('split');
+                    setSpecialStatusMsg(null);
+                  }}
+                  className={`h-8 rounded-lg px-3 text-xs font-bold whitespace-nowrap transition-colors ${
+                    specialMappingTab === 'split'
+                      ? 'bg-[var(--accent-primary)] text-white dark:text-slate-950'
+                      : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                  }`}
+                >
+                  {isHi ? `विभाजित कालांश (${splitMappings.length})` : `Split-Week (${splitMappings.length})`}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSpecialMappingTab('parallel');
+                    setSpecialStatusMsg(null);
+                  }}
+                  className={`h-8 rounded-lg px-3 text-xs font-bold whitespace-nowrap transition-colors ${
+                    specialMappingTab === 'parallel'
+                      ? 'bg-[var(--accent-primary)] text-white dark:text-slate-950'
+                      : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                  }`}
+                >
+                  {isHi ? `समानांतर कक्षा (${parallelMappings.length})` : `Parallel Class (${parallelMappings.length})`}
+                </button>
+              </div>
+            </div>
+
+            {specialStatusMsg && (
+              <div
+                className={`mt-3 rounded-xl px-3 py-2 text-xs font-semibold ${
+                  specialStatusMsg.type === 'ok'
+                    ? 'bg-emerald-50 text-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-200'
+                    : 'bg-rose-50 text-rose-800 dark:bg-rose-950/40 dark:text-rose-200'
+                }`}
+              >
+                {specialStatusMsg.text}
+              </div>
+            )}
+
+            {/* TAB 1: SPLIT-WEEK SHARED PERIOD BUILDER (2+2+2 or 3+3 in 1 Period) */}
+            {specialMappingTab === 'split' && (
+              <div className="mt-4 space-y-4">
+                <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)]/60 p-3.5 space-y-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="text-xs font-bold text-[var(--text-primary)]">
+                      {isHi
+                        ? 'नया साप्ताहिक विभाजित कालांश बनाएँ (अधिकतम 6 दिन)'
+                        : 'Create Shared Split-Week Period (Max 6 Days in 1 Period)'}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={applyCompLibPhyPreset}
+                      className="inline-flex h-7 items-center gap-1 rounded-lg border border-[var(--accent-primary)]/40 bg-[var(--bg-surface)] px-2.5 text-[11px] font-bold text-[var(--accent-primary)] hover:bg-[var(--accent-primary)]/10"
+                    >
+                      <Sparkles className="h-3 w-3" aria-hidden="true" />
+                      <span>
+                        {isHi
+                          ? 'प्रीसेट: 2d कंप्यूटर + 2d पुस्तकालय + 2d शा.शि.'
+                          : 'Preset: 2d Computer + 2d Library + 2d Phy.Edu'}
+                      </span>
+                    </button>
+                  </div>
+
+                  {/* Target Classes & Period Lock */}
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-12">
+                    <div className="sm:col-span-8">
+                      <span className="mb-1 block text-[11px] font-semibold text-[var(--text-secondary)]">
+                        {isHi ? 'कक्षाएँ चुनें (एक से अधिक चुन सकते हैं)' : 'Choose Classes (Multiple Allowed)'}
+                      </span>
+                      <MultiSelectDropdown
+                        options={classDropdownOptions}
+                        selected={splitTargetClasses}
+                        onChange={setSplitTargetClasses}
+                        placeholder={isHi ? 'कक्षाएँ चुनें...' : 'Select classes...'}
+                        ariaLabel={isHi ? 'विभाजित कालांश के लिए कक्षाएँ' : 'Classes for shared split period'}
+                        lang={lang}
+                        columns={3}
+                      />
+                    </div>
+                    <label className="block sm:col-span-4">
+                      <span className="mb-1 block text-[11px] font-semibold text-[var(--text-secondary)]">
+                        {isHi ? 'कालांश लॉक (वैकल्पिक)' : 'Lock Period (Optional)'}
+                      </span>
+                      <select
+                        value={splitLockPeriod}
+                        onChange={(e) =>
+                          setSplitLockPeriod(e.target.value === '' ? '' : Number(e.target.value))
+                        }
+                        className="h-9 w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 font-mono-tabular text-xs text-[var(--text-primary)]"
+                      >
+                        <option value="">{isHi ? 'स्वतः (Auto)' : 'Auto Place'}</option>
+                        {[1, 2, 3, 4, 5, 6, 7, 8].map((p) => (
+                          <option key={p} value={p}>
+                            {isHi ? `कालांश ${p} (P${p})` : `Period ${p} (P${p})`}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                  </div>
+
+                  {/* 2–3 Subject Parts sharing the same period */}
+                  <div className="space-y-2">
+                    {(() => {
+                      let dayCursor = 1;
+                      return splitPartsDraft.map((part, idx) => {
+                        const start = dayCursor;
+                        const end = Math.min(6, start + part.days - 1);
+                        dayCursor = end + 1;
+                        return (
+                          <div
+                            key={idx}
+                            className="grid grid-cols-1 gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-2.5 sm:grid-cols-12 sm:items-center"
+                          >
+                            <div className="font-mono-tabular text-[11px] font-bold text-[var(--accent-primary)] sm:col-span-2">
+                              {isHi ? `दिवस ${start}-${end}` : `Days ${start}-${end}`}
+                            </div>
+                            <select
+                              value={part.subject}
+                              onChange={(e) =>
+                                setSplitPartsDraft((prev) =>
+                                  prev.map((item, i) =>
+                                    i === idx ? { ...item, subject: e.target.value } : item
+                                  )
+                                )
+                              }
+                              aria-label={isHi ? `भाग ${idx + 1} विषय` : `Part ${idx + 1} Subject`}
+                              className="h-8 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2 text-xs text-[var(--text-primary)] sm:col-span-4"
+                            >
+                              {subjectDropdownOptions.map((opt) => (
+                                <option key={opt.value} value={opt.value}>
+                                  {opt.label}
+                                </option>
+                              ))}
+                            </select>
+                            <select
+                              value={part.teacherId}
+                              onChange={(e) =>
+                                setSplitPartsDraft((prev) =>
+                                  prev.map((item, i) =>
+                                    i === idx ? { ...item, teacherId: e.target.value } : item
+                                  )
+                                )
+                              }
+                              aria-label={isHi ? `भाग ${idx + 1} शिक्षक` : `Part ${idx + 1} Teacher`}
+                              className="h-8 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2 text-xs text-[var(--text-primary)] sm:col-span-3"
+                            >
+                              {teachers.map((t) => (
+                                <option key={t.id} value={t.id}>
+                                  {t.shortCode} — {t.name}
+                                </option>
+                              ))}
+                            </select>
+                            <div className="flex items-center justify-between gap-1.5 sm:col-span-3 sm:justify-end">
+                              <div className="inline-flex rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-0.5">
+                                {([2, 3] as const).map((d) => (
+                                  <button
+                                    key={d}
+                                    type="button"
+                                    onClick={() =>
+                                      setSplitPartsDraft((prev) =>
+                                        prev.map((item, i) => (i === idx ? { ...item, days: d } : item))
+                                      )
+                                    }
+                                    className={`h-6 rounded-md px-2 font-mono-tabular text-[11px] font-bold ${
+                                      part.days === d
+                                        ? 'bg-[var(--accent-primary)] text-white dark:text-slate-950'
+                                        : 'text-[var(--text-secondary)]'
+                                    }`}
+                                  >
+                                    {d} {isHi ? 'दिन' : 'd'}
+                                  </button>
+                                ))}
+                              </div>
+                              {splitPartsDraft.length > 2 && (
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    setSplitPartsDraft((prev) => prev.filter((_, i) => i !== idx))
+                                  }
+                                  aria-label={isHi ? 'भाग हटाएँ' : 'Remove part'}
+                                  className="inline-flex h-7 w-7 items-center justify-center rounded-lg text-[var(--text-muted)] hover:text-rose-600"
+                                >
+                                  <Trash2 className="h-3.5 w-3.5" />
+                                </button>
+                              )}
+                            </div>
+                          </div>
+                        );
+                      });
+                    })()}
+                  </div>
+
+                  {/* Footer Controls for Split Builder */}
+                  <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+                    <div className="flex flex-wrap items-center gap-2.5">
+                      <span
+                        className={`font-mono-tabular text-xs font-bold ${
+                          splitTotalDays > 6
+                            ? 'text-rose-600 dark:text-rose-400'
+                            : splitTotalDays === 6
+                              ? 'text-emerald-700 dark:text-emerald-400'
+                              : 'text-amber-700 dark:text-amber-400'
+                        }`}
+                      >
+                        {isHi ? 'कुल दिवस' : 'Total Days'}: {splitTotalDays}/6
+                      </span>
+                      {splitPartsDraft.length < 3 && splitTotalDays <= 4 && (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setSplitPartsDraft((prev) => [
+                              ...prev,
+                              {
+                                subject: schoolSubjects[0] || 'Library',
+                                teacherId: teachers[0]?.id ?? '',
+                                days: 2,
+                              },
+                            ])
+                          }
+                          className="inline-flex h-7 items-center gap-1 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 text-[11px] font-semibold text-[var(--text-secondary)] hover:border-[var(--accent-primary)]"
+                        >
+                          <Plus className="h-3 w-3" />
+                          <span>{isHi ? 'तीसरा विषय जोड़ें' : 'Add 3rd Subject'}</span>
+                        </button>
+                      )}
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={handleAddSplitSharedPeriod}
+                      disabled={splitTotalDays > 6}
+                      className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-[var(--accent-primary)] px-3.5 text-xs font-bold text-white hover:opacity-90 disabled:opacity-40 dark:text-slate-950"
+                    >
+                      <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span>{isHi ? 'संयुक्त कालांश जोड़ें' : 'Add Shared Period'}</span>
+                    </button>
+                  </div>
+                </div>
+
+                {/* List of Existing Split-Week Shared Periods */}
+                {splitMappings.length > 0 && (
+                  <div className="space-y-2">
+                    <div className="text-[11px] font-bold uppercase tracking-wider text-[var(--text-muted)]">
+                      {isHi ? 'निर्धारित साप्ताहिक विभाजित कालांश' : 'Configured Shared Split-Week Periods'}
+                    </div>
+                    {splitMappings.map((m) => (
+                      <div
+                        key={m.id}
+                        className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)]/40 px-3 py-2 text-xs"
+                      >
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className="font-mono-tabular font-bold text-[var(--text-primary)]">
+                            {isHi ? `कक्षा ${m.classId}` : `Class ${m.classId}`}
+                          </span>
+                          {m.lockedPeriod && (
+                            <span className="font-mono-tabular text-[11px] font-semibold text-[var(--accent-primary)]">
+                              (P{m.lockedPeriod})
+                            </span>
+                          )}
+                          <span className="text-[var(--text-muted)]">→</span>
+                          <span className="text-[var(--text-secondary)]">
+                            {(m.splitParts ?? [])
+                              .map((p) => {
+                                const tr = teachers.find((t) => t.id === p.teacherId);
+                                return `${p.subject} (${p.daysRange || `${p.days}d`} · ${tr?.shortCode ?? 'STF'})`;
+                              })
+                              .join('  +  ')}
+                          </span>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => handleDeleteMapping(m.id)}
+                          aria-label={isHi ? 'हटाएँ' : 'Remove'}
+                          className="inline-flex h-7 w-7 items-center justify-center rounded-lg text-[var(--text-muted)] hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-950/40"
+                        >
+                          <Trash2 className="h-3.5 w-3.5" />
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            )}
+
+            {/* TAB 2: PARALLEL STREAM / ELECTIVE CLASS BUILDER (e.g., Economics ∥ Political Science) */}
+            {specialMappingTab === 'parallel' && (
+              <div className="mt-4 space-y-4">
+                <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)]/60 p-3.5 space-y-3">
+                  <div className="text-xs font-bold text-[var(--text-primary)]">
+                    {isHi
+                      ? 'समानांतर कक्षा जोड़ें (दो समूह एक ही कालांश में अलग-अलग शिक्षकों के साथ)'
+                      : 'Add Parallel Class (Two Stream Groups Held Simultaneously in One Period)'}
+                  </div>
+
+                  {/* Target Classes + Days + Periods/Day + Lock */}
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-12">
+                    <div className="sm:col-span-5">
+                      <span className="mb-1 block text-[11px] font-semibold text-[var(--text-secondary)]">
+                        {isHi ? 'कक्षाएँ चुनें' : 'Choose Classes'}
+                      </span>
+                      <MultiSelectDropdown
+                        options={classDropdownOptions}
+                        selected={parallelTargetClasses}
+                        onChange={setParallelTargetClasses}
+                        placeholder={isHi ? 'कक्षा चुनें (जैसे XI, XII)...' : 'Select classes (e.g. XI, XII)...'}
+                        ariaLabel={isHi ? 'समानांतर कक्षा के लिए कक्षाएँ' : 'Classes for parallel period'}
+                        lang={lang}
+                        columns={3}
+                      />
+                    </div>
+                    <label className="block sm:col-span-2">
+                      <span className="mb-1 block text-[11px] font-semibold text-[var(--text-secondary)]">
+                        {isHi ? 'दिवस' : 'Days'}
+                      </span>
+                      <select
+                        value={parallelDays}
+                        onChange={(e) => setParallelDays(Number(e.target.value) as SubjectPeriodDays)}
+                        className="h-9 w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2 font-mono-tabular text-xs text-[var(--text-primary)]"
+                      >
+                        {SUBJECT_DAY_CHOICES.map((opt) => (
+                          <option key={opt.days} value={opt.days}>
+                            {isHi ? opt.labelHi : opt.labelEn}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                    <label className="block sm:col-span-2">
+                      <span className="mb-1 block text-[11px] font-semibold text-[var(--text-secondary)]">
+                        {isHi ? 'कालांश/दिन' : 'Periods/Day'}
+                      </span>
+                      <select
+                        value={parallelPeriodsPerDay}
+                        onChange={(e) => setParallelPeriodsPerDay(Number(e.target.value) || 1)}
+                        className="h-9 w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2 font-mono-tabular text-xs text-[var(--text-primary)]"
+                      >
+                        <option value={1}>1</option>
+                        <option value={2}>2</option>
+                      </select>
+                    </label>
+                    <label className="block sm:col-span-3">
+                      <span className="mb-1 block text-[11px] font-semibold text-[var(--text-secondary)]">
+                        {isHi ? 'कालांश लॉक' : 'Lock Period'}
+                      </span>
+                      <select
+                        value={parallelLockPeriod}
+                        onChange={(e) =>
+                          setParallelLockPeriod(e.target.value === '' ? '' : Number(e.target.value))
+                        }
+                        className="h-9 w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2 font-mono-tabular text-xs text-[var(--text-primary)]"
+                      >
+                        <option value="">{isHi ? 'स्वतः (Auto)' : 'Auto Place'}</option>
+                        {[1, 2, 3, 4, 5, 6, 7, 8].map((p) => (
+                          <option key={p} value={p}>
+                            P{p}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                  </div>
+
+                  {/* Stream Group A & Stream Group B */}
+                  <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+                    <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3 space-y-2">
+                      <div className="text-[11px] font-bold uppercase tracking-wider text-[var(--accent-primary)]">
+                        {isHi ? 'समूह A (जैसे Economics)' : 'Group A (e.g. Economics)'}
+                      </div>
+                      <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                        <select
+                          value={parallelSubjA}
+                          onChange={(e) => setParallelSubjA(e.target.value)}
+                          aria-label={isHi ? 'समूह A विषय' : 'Group A Subject'}
+                          className="h-8 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2 text-xs text-[var(--text-primary)]"
+                        >
+                          {subjectDropdownOptions.map((opt) => (
+                            <option key={opt.value} value={opt.value}>
+                              {opt.label}
+                            </option>
+                          ))}
+                        </select>
+                        <select
+                          value={parallelTeacherA}
+                          onChange={(e) => setParallelTeacherA(e.target.value)}
+                          aria-label={isHi ? 'समूह A शिक्षक' : 'Group A Teacher'}
+                          className="h-8 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2 text-xs text-[var(--text-primary)]"
+                        >
+                          {teachers.map((t) => (
+                            <option key={t.id} value={t.id}>
+                              {t.shortCode} — {t.name}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+                    </div>
+
+                    <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3 space-y-2">
+                      <div className="text-[11px] font-bold uppercase tracking-wider text-[var(--accent-heritage)]">
+                        {isHi ? 'समूह B (जैसे Political Science)' : 'Group B (e.g. Political Science)'}
+                      </div>
+                      <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                        <select
+                          value={parallelSubjB}
+                          onChange={(e) => setParallelSubjB(e.target.value)}
+                          aria-label={isHi ? 'समूह B विषय' : 'Group B Subject'}
+                          className="h-8 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2 text-xs text-[var(--text-primary)]"
+                        >
+                          {subjectDropdownOptions.map((opt) => (
+                            <option key={opt.value} value={opt.value}>
+                              {opt.label}
+                            </option>
+                          ))}
+                        </select>
+                        <select
+                          value={parallelTeacherB}
+                          onChange={(e) => setParallelTeacherB(e.target.value)}
+                          aria-label={isHi ? 'समूह B शिक्षक' : 'Group B Teacher'}
+                          className="h-8 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2 text-xs text-[var(--text-primary)]"
+                        >
+                          {teachers.map((t) => (
+                            <option key={t.id} value={t.id}>
+                              {t.shortCode} — {t.name}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="flex justify-end">
+                    <button
+                      type="button"
+                      onClick={handleAddParallelClass}
+                      className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-[var(--accent-primary)] px-3.5 text-xs font-bold text-white hover:opacity-90 dark:text-slate-950"
+                    >
+                      <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span>{isHi ? 'समानांतर कक्षा जोड़ें' : 'Add Parallel Class'}</span>
+                    </button>
+                  </div>
+                </div>
+
+                {/* Existing Configured Parallel Stream Classes */}
+                {parallelMappings.length > 0 && (
+                  <div className="space-y-2">
+                    <div className="text-[11px] font-bold uppercase tracking-wider text-[var(--text-muted)]">
+                      {isHi ? 'निर्धारित समानांतर कक्षाएँ' : 'Configured Parallel Classes'}
+                    </div>
+                    {parallelMappings.map((m) => {
+                      const tA = teachers.find((t) => t.id === m.teacherId);
+                      const tB = teachers.find((t) => t.id === m.secondaryTeacherId);
+                      return (
+                        <div
+                          key={m.id}
+                          className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)]/40 px-3 py-2 text-xs"
+                        >
+                          <div className="flex flex-wrap items-center gap-2">
+                            <span className="font-mono-tabular font-bold text-[var(--text-primary)]">
+                              {isHi ? `कक्षा ${m.classId}` : `Class ${m.classId}`}
+                            </span>
+                            <span className="font-semibold text-[var(--accent-primary)]">
+                              {m.subject} ({tA?.shortCode ?? 'STF'})
+                            </span>
+                            <span className="font-mono-tabular font-bold text-[var(--text-muted)]">∥</span>
+                            <span className="font-semibold text-[var(--accent-heritage)]">
+                              {m.secondarySubject} ({tB?.shortCode ?? 'STF'})
+                            </span>
+                            <span className="font-mono-tabular text-[11px] text-[var(--text-muted)]">
+                              · {m.daysLabel} · {m.periodsPerDay}x/{isHi ? 'दिन' : 'day'}
+                              {m.lockedPeriod ? ` · P${m.lockedPeriod}` : ''}
+                            </span>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => handleDeleteMapping(m.id)}
+                            aria-label={isHi ? 'हटाएँ' : 'Remove'}
+                            className="inline-flex h-7 w-7 items-center justify-center rounded-lg text-[var(--text-muted)] hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-950/40"
+                          >
+                            <Trash2 className="h-3.5 w-3.5" />
+                          </button>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-2.5">
+            <span className="text-xs text-[var(--text-muted)]">
+              {lastSavedAt
+                ? isHi
+                  ? `अंतिम बार सहेजा गया: ${lastSavedAt}`
+                  : `Last saved at: ${lastSavedAt}`
+                : isHi
+                  ? 'बदलाव सुरक्षित रखने के लिए "प्रगति सहेजें" पर क्लिक करें।'
+                  : 'Click Save Progress to keep your timetable mapping safe in this browser.'}
+            </span>
+            <button
+              type="button"
+              onClick={handleSaveProgress}
+              className="inline-flex h-8 items-center gap-1.5 rounded-xl border border-[var(--accent-primary)]/40 bg-[var(--accent-primary)]/10 px-3 text-xs font-bold text-[var(--accent-primary)] hover:bg-[var(--accent-primary)] hover:text-white dark:hover:text-slate-950"
+            >
+              <Save className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>{isHi ? 'प्रगति सहेजें' : 'Save Progress'}</span>
+            </button>
+          </div>
+
           <StepWizardNavFooter
             currentStep={step}
             totalSteps={TIMETABLE_STEPS.length}
@@ -2726,26 +3731,77 @@ export function TimetableMaker({ lang, onBack }: TimetableMakerProps) {
                               }`}
                             >
                               {cell ? (
-                                <div className="space-y-0.5">
-                                  <div className="font-semibold text-[var(--text-primary)]">
-                                    {cell.subject}
+                                cell.splitParts && cell.splitParts.length > 0 && !sub ? (
+                                  <div className="space-y-1 text-left">
+                                    {cell.splitParts.map((part, sIdx) => (
+                                      <div
+                                        key={sIdx}
+                                        className={
+                                          sIdx > 0
+                                            ? 'border-t border-dashed border-[var(--border-subtle)] pt-1'
+                                            : ''
+                                        }
+                                      >
+                                        <div className="flex items-baseline justify-between gap-1 leading-tight">
+                                          <span className="font-semibold text-[var(--text-primary)]">
+                                            {part.subject}
+                                          </span>
+                                          <span className="shrink-0 font-mono-tabular text-[10px] text-[var(--text-muted)]">
+                                            {part.daysRange}
+                                          </span>
+                                        </div>
+                                        <div className="font-mono-tabular text-[10px] font-bold text-[var(--accent-primary)]">
+                                          {showShortCodes ? part.teacherCode : part.teacherName}
+                                        </div>
+                                      </div>
+                                    ))}
                                   </div>
-                                  <div className="font-mono-tabular text-[10px] text-[var(--text-muted)]">
-                                    {cell.daysLabel}
+                                ) : cell.isParallel && cell.secondarySubject && !sub ? (
+                                  <div className="space-y-1">
+                                    <div className="leading-tight">
+                                      <div className="font-semibold text-[var(--text-primary)]">
+                                        {cell.subject.split('/')[0].trim()}
+                                      </div>
+                                      <div className="font-mono-tabular text-[10px] font-bold text-[var(--accent-primary)]">
+                                        {showShortCodes ? cell.teacherCode : cell.teacherName}
+                                      </div>
+                                    </div>
+                                    <div className="border-t border-dashed border-[var(--border-subtle)] pt-1 leading-tight">
+                                      <div className="font-semibold text-[var(--text-primary)]">
+                                        {cell.secondarySubject}
+                                      </div>
+                                      <div className="font-mono-tabular text-[10px] font-bold text-[var(--accent-heritage)]">
+                                        {showShortCodes
+                                          ? cell.secondaryTeacherCode
+                                          : cell.secondaryTeacherName}
+                                      </div>
+                                    </div>
+                                    <div className="font-mono-tabular text-[9px] text-[var(--text-muted)]">
+                                      {cell.daysLabel}
+                                    </div>
                                   </div>
-                                  {sub ? (
-                                    <div className="font-mono-tabular text-[11px] font-bold text-amber-800 dark:text-amber-300">
-                                      {showShortCodes ? sub.subTeacher.shortCode : sub.subTeacher.name}{' '}
-                                      <span className="text-[9px] font-normal">
-                                        ({isHi ? 'प्र.' : 'Sub'})
-                                      </span>
+                                ) : (
+                                  <div className="space-y-0.5">
+                                    <div className="font-semibold text-[var(--text-primary)]">
+                                      {cell.subject}
                                     </div>
-                                  ) : (
-                                    <div className="font-mono-tabular text-[11px] font-bold text-[var(--accent-primary)]">
-                                      {formatCellTeacher(cell)}
+                                    <div className="font-mono-tabular text-[10px] text-[var(--text-muted)]">
+                                      {cell.daysLabel}
                                     </div>
-                                  )}
-                                </div>
+                                    {sub ? (
+                                      <div className="font-mono-tabular text-[11px] font-bold text-amber-800 dark:text-amber-300">
+                                        {showShortCodes ? sub.subTeacher.shortCode : sub.subTeacher.name}{' '}
+                                        <span className="text-[9px] font-normal">
+                                          ({isHi ? 'प्र.' : 'Sub'})
+                                        </span>
+                                      </div>
+                                    ) : (
+                                      <div className="font-mono-tabular text-[11px] font-bold text-[var(--accent-primary)]">
+                                        {formatCellTeacher(cell)}
+                                      </div>
+                                    )}
+                                  </div>
+                                )
                               ) : (
                                 <span className="text-[var(--text-muted)]">—</span>
                               )}
@@ -2812,17 +3868,47 @@ export function TimetableMaker({ lang, onBack }: TimetableMakerProps) {
                               {rules.periodTimings[idx]}
                             </td>
                             <td className="border border-[var(--border-subtle)] px-3 py-2 font-semibold">
-                              {cell?.subject ?? 'Free'}
+                              {cell?.splitParts && cell.splitParts.length > 0 ? (
+                                <div className="space-y-0.5">
+                                  {cell.splitParts.map((p, sIdx) => (
+                                    <div key={sIdx}>{p.subject}</div>
+                                  ))}
+                                </div>
+                              ) : (
+                                cell?.subject ?? 'Free'
+                              )}
                             </td>
                             <td className="border border-[var(--border-subtle)] px-3 py-2 font-mono-tabular">
-                              {cell?.daysLabel ?? '—'}
+                              {cell?.splitParts && cell.splitParts.length > 0 ? (
+                                <div className="space-y-0.5">
+                                  {cell.splitParts.map((p, sIdx) => (
+                                    <div key={sIdx}>{p.daysRange}</div>
+                                  ))}
+                                </div>
+                              ) : (
+                                cell?.daysLabel ?? '—'
+                              )}
                             </td>
                             <td className="border border-[var(--border-subtle)] px-3 py-2 font-semibold text-[var(--accent-primary)]">
-                              {sub
-                                ? `${sub.subTeacher.name} (${isHi ? 'प्रतिस्थापन' : 'Substitute'})`
-                                : cell
-                                  ? `${cell.teacherName} (${cell.teacherCode})`
-                                  : '—'}
+                              {sub ? (
+                                `${sub.subTeacher.name} (${isHi ? 'प्रतिस्थापन' : 'Substitute'})`
+                              ) : cell?.splitParts && cell.splitParts.length > 0 ? (
+                                <div className="space-y-0.5">
+                                  {cell.splitParts.map((p, sIdx) => (
+                                    <div key={sIdx}>
+                                      {p.teacherName} ({p.teacherCode})
+                                    </div>
+                                  ))}
+                                </div>
+                              ) : cell ? (
+                                cell.isParallel && cell.secondaryTeacherName ? (
+                                  `${cell.teacherName} (${cell.teacherCode}) ∥ ${cell.secondaryTeacherName} (${cell.secondaryTeacherCode ?? ''})`
+                                ) : (
+                                  `${cell.teacherName} (${cell.teacherCode})`
+                                )
+                              ) : (
+                                '—'
+                              )}
                             </td>
                           </tr>
                         );

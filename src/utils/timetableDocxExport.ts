@@ -225,6 +225,35 @@ function buildSchoolMasterTable(opts: TimetableDocxOptions): Table {
               ],
             });
           }
+          if (cell.splitParts && cell.splitParts.length > 0) {
+            return new TableCell({
+              verticalAlign: VerticalAlign.CENTER,
+              shading: { type: ShadingType.CLEAR, fill: 'F8FAFC', color: 'auto' },
+              children: cell.splitParts.map(
+                (p, idx) =>
+                  new Paragraph({
+                    alignment: AlignmentType.CENTER,
+                    spacing: { before: idx === 0 ? 30 : 15, after: idx === cell.splitParts!.length - 1 ? 30 : 15 },
+                    children: [
+                      new TextRun({
+                        text: `${p.subject} (${p.daysRange}) `,
+                        bold: true,
+                        size: 15,
+                        color: '0F172A',
+                        font: 'Calibri',
+                      }),
+                      new TextRun({
+                        text: showShortCodes ? p.teacherCode : p.teacherName,
+                        bold: true,
+                        size: 15,
+                        color: '0B453C',
+                        font: 'Calibri',
+                      }),
+                    ],
+                  })
+              ),
+            });
+          }
           return new TableCell({
             verticalAlign: VerticalAlign.CENTER,
             shading: { type: ShadingType.CLEAR, fill, color: 'auto' },

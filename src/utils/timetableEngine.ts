@@ -14,6 +14,24 @@ export interface TeacherRecord {
   designation?: string;
 }
 
+export interface SplitPeriodPart {
+  subject: string;
+  teacherId: string;
+  /** Number of days per week for this part (2 or 3) */
+  days: 2 | 3;
+  /** Optional explicit day range such as '1-2', '3-4', '5-6', '1-3', '4-6' */
+  daysRange?: string;
+}
+
+export interface TimetableSplitCellPart {
+  subject: string;
+  teacherId: string;
+  teacherName: string;
+  teacherCode: string;
+  days: 2 | 3;
+  daysRange: string;
+}
+
 export interface ClassSubjectMapping {
   id: string;
   classId: string;
@@ -23,7 +41,9 @@ export interface ClassSubjectMapping {
   secondaryTeacherId?: string;
   secondarySubject?: string;
   isParallel?: boolean;
-  /** Days label as printed on Rajasthan Govt timetables: e.g. '1-6', '1-2, 3-4, 5-6', '1/wk' */
+  /** Optional shared split-week parts (e.g. 2d Computer + 2d Library + 2d Physical Education in ONE period) */
+  splitParts?: SplitPeriodPart[];
+  /** Days label as printed on Rajasthan Govt timetables: e.g. '1-6', '1-2, 3-4, 5-6', '2 Days', '3 Days', '6 Days' */
   daysLabel: string;
   /** Number of periods per day for this mapping (usually 1; 2 for XI-XII electives if configured) */
   periodsPerDay: number;
@@ -65,6 +85,8 @@ export interface TimetableCell {
   secondaryTeacherName?: string;
   secondaryTeacherCode?: string;
   isParallel: boolean;
+  /** Present when multiple partial-week subjects (e.g. 2d Comp + 2d Lib + 2d Phy.Edu) share this single period */
+  splitParts?: TimetableSplitCellPart[];
   isClassTeacherSlot: boolean;
   daysLabel: string;
   category: SubjectCategory;
@@ -664,21 +686,167 @@ export function generateSchoolTimetable(params: {
   }
 
   const solveClasses = activeClasses.filter((c) => !isFollower.has(c));
-  const busy: Set<string>[] = Array.from({ length: PERIODS }, () => new Set<string>());
 
-  const getInvolvedTeacherIds = (m: ClassSubjectMapping): string[] => {
-    const ids: string[] = [];
-    if (m.teacherId && teacherMap.has(m.teacherId)) ids.push(m.teacherId);
-    if (m.secondaryTeacherId && teacherMap.has(m.secondaryTeacherId) && m.isParallel && rules.parallelElectives11to12) {
-      ids.push(m.secondaryTeacherId);
+  const ALL_SIX_DAYS = [0, 1, 2, 3, 4, 5];
+
+  const parseDaysRangeToIndices = (label?: string): number[] => {
+    const clean = (label ?? '').trim().toLowerCase();
+    const rangeMatch = clean.match(/^(\d)\s*[-–]\s*(\d)$/);
+    if (rangeMatch) {
+      const start = Math.max(1, Math.min(6, Number(rangeMatch[1])));
+      const end = Math.max(start, Math.min(6, Number(rangeMatch[2])));
+      const arr: number[] = [];
+      for (let d = start; d <= end; d++) arr.push(d - 1);
+      return arr;
     }
-    return ids;
+    if (clean.startsWith('2')) return [0, 1];
+    if (clean.startsWith('3')) return [0, 1, 2];
+    return ALL_SIX_DAYS;
+  };
+
+  const detectPartialDayCount = (label?: string): 2 | 3 | null => {
+    const clean = (label ?? '').trim().toLowerCase();
+    if (clean === '2 days' || clean === '2d' || clean === '1-2' || clean === '3-4' || clean === '5-6') {
+      return 2;
+    }
+    if (clean === '3 days' || clean === '3d' || clean === '1-3' || clean === '4-6') {
+      return 3;
+    }
+    return null;
+  };
+
+  const resolveSplitParts = (parts: SplitPeriodPart[]): TimetableSplitCellPart[] => {
+    let cursor = 1;
+    return parts.map((p) => {
+      const t = teacherMap.get(p.teacherId);
+      const start = Math.min(6, cursor);
+      const end = Math.min(6, start + p.days - 1);
+      cursor = end + 1;
+      const daysRange = p.daysRange && /^\d\s*[-–]\s*\d$/.test(p.daysRange.trim())
+        ? p.daysRange.trim()
+        : `${start}-${end}`;
+      return {
+        subject: p.subject,
+        teacherId: p.teacherId,
+        teacherName: t?.name ?? 'Staff',
+        teacherCode: t?.shortCode ?? 'STF',
+        days: p.days,
+        daysRange,
+      };
+    });
+  };
+
+  // Day-level teacher occupancy: busyDays[periodIdx].get(teacherId) = Set of day indices (0..5)
+  const busyDays: Array<Map<string, Set<number>>> = Array.from(
+    { length: PERIODS },
+    () => new Map<string, Set<number>>()
+  );
+
+  type TeacherDayReq = { teacherId: string; days: number[] };
+
+  const getMappingTeacherReqs = (m: ClassSubjectMapping): TeacherDayReq[] => {
+    if (m.splitParts && m.splitParts.length > 0) {
+      const resolved = resolveSplitParts(m.splitParts);
+      return resolved
+        .filter((p) => p.teacherId && teacherMap.has(p.teacherId))
+        .map((p) => ({
+          teacherId: p.teacherId,
+          days: parseDaysRangeToIndices(p.daysRange),
+        }));
+    }
+    const reqs: TeacherDayReq[] = [];
+    const days = parseDaysRangeToIndices(m.daysLabel);
+    if (m.teacherId && teacherMap.has(m.teacherId)) {
+      reqs.push({ teacherId: m.teacherId, days });
+    }
+    if (m.secondaryTeacherId && teacherMap.has(m.secondaryTeacherId) && m.isParallel) {
+      reqs.push({ teacherId: m.secondaryTeacherId, days });
+    }
+    return reqs;
+  };
+
+  const getCellTeacherReqs = (cell: TimetableCell): TeacherDayReq[] => {
+    if (cell.splitParts && cell.splitParts.length > 0) {
+      return cell.splitParts
+        .filter((p) => Boolean(p.teacherId))
+        .map((p) => ({
+          teacherId: p.teacherId,
+          days: parseDaysRangeToIndices(p.daysRange),
+        }));
+    }
+    const reqs: TeacherDayReq[] = [];
+    const days = parseDaysRangeToIndices(cell.daysLabel);
+    if (cell.teacherId) reqs.push({ teacherId: cell.teacherId, days });
+    if (cell.isParallel && cell.secondaryTeacherId) {
+      reqs.push({ teacherId: cell.secondaryTeacherId, days });
+    }
+    return reqs;
+  };
+
+  const isFreeForReqs = (
+    pIdx: number,
+    reqs: TeacherDayReq[],
+    ignoreReqs: TeacherDayReq[] = []
+  ): boolean => {
+    // Build ignored day set per teacher (used during swap checks)
+    const ignoredMap = new Map<string, Set<number>>();
+    ignoreReqs.forEach((ir) => {
+      const s = ignoredMap.get(ir.teacherId) ?? new Set<number>();
+      ir.days.forEach((d) => s.add(d));
+      ignoredMap.set(ir.teacherId, s);
+    });
+
+    for (const r of reqs) {
+      const occupied = busyDays[pIdx].get(r.teacherId);
+      if (!occupied || occupied.size === 0) continue;
+      const ignored = ignoredMap.get(r.teacherId);
+      for (const d of r.days) {
+        if (occupied.has(d) && !(ignored && ignored.has(d))) {
+          return false;
+        }
+      }
+    }
+    return true;
+  };
+
+  const addReqsToBusy = (pIdx: number, reqs: TeacherDayReq[]) => {
+    reqs.forEach((r) => {
+      const s = busyDays[pIdx].get(r.teacherId) ?? new Set<number>();
+      r.days.forEach((d) => s.add(d));
+      busyDays[pIdx].set(r.teacherId, s);
+    });
+  };
+
+  const removeReqsFromBusy = (pIdx: number, reqs: TeacherDayReq[]) => {
+    reqs.forEach((r) => {
+      const s = busyDays[pIdx].get(r.teacherId);
+      if (!s) return;
+      r.days.forEach((d) => s.delete(d));
+      if (s.size === 0) busyDays[pIdx].delete(r.teacherId);
+    });
   };
 
   const buildCell = (m: ClassSubjectMapping, isClassTeacherSlot: boolean): TimetableCell => {
+    if (m.splitParts && m.splitParts.length > 0) {
+      const resolved = resolveSplitParts(m.splitParts);
+      const first = resolved[0];
+      return {
+        mappingId: m.id,
+        subject: resolved.map((p) => p.subject).join(' / '),
+        teacherId: first?.teacherId ?? m.teacherId,
+        teacherName: resolved.map((p) => p.teacherName).join(' / '),
+        teacherCode: resolved.map((p) => p.teacherCode).join(' / '),
+        isParallel: false,
+        splitParts: resolved,
+        isClassTeacherSlot,
+        daysLabel: resolved.map((p) => p.daysRange).join(' · '),
+        category: m.category,
+      };
+    }
+
     const t1 = teacherMap.get(m.teacherId);
     const t2 = m.secondaryTeacherId ? teacherMap.get(m.secondaryTeacherId) : undefined;
-    const isParallel = Boolean(m.isParallel && rules.parallelElectives11to12 && m.secondarySubject);
+    const isParallel = Boolean(m.isParallel && m.secondarySubject);
     return {
       mappingId: m.id,
       subject: isParallel ? `${m.subject} / ${m.secondarySubject}` : m.subject,
@@ -698,10 +866,7 @@ export function generateSchoolTimetable(params: {
 
   const bookSlot = (cls: string, pIdx: number, cell: TimetableCell) => {
     grid[cls][pIdx] = cell;
-    if (cell.teacherId) busy[pIdx].add(cell.teacherId);
-    if (cell.isParallel && cell.secondaryTeacherId) {
-      busy[pIdx].add(cell.secondaryTeacherId);
-    }
+    addReqsToBusy(pIdx, getCellTeacherReqs(cell));
   };
 
   // Step 0: Manual overrides first
@@ -714,11 +879,81 @@ export function generateSchoolTimetable(params: {
     }
   });
 
+  // Auto-pack partial-week single-period mappings (2 Days / 3 Days) in the same class into shared 6-day periods
+  const packPartialWeekMappings = (cls: string, rawList: ClassSubjectMapping[]): ClassSubjectMapping[] => {
+    const regular: ClassSubjectMapping[] = [];
+    const partials: Array<{ m: ClassSubjectMapping; days: 2 | 3 }> = [];
+
+    for (const m of rawList) {
+      const partialDays =
+        !m.isParallel && (!m.splitParts || m.splitParts.length === 0) && (m.periodsPerDay || 1) === 1
+          ? detectPartialDayCount(m.daysLabel)
+          : null;
+      if (partialDays !== null && !m.lockedPeriod) {
+        partials.push({ m, days: partialDays });
+      } else {
+        regular.push(m);
+      }
+    }
+
+    if (partials.length < 2) {
+      return rawList;
+    }
+
+    // First-Fit Decreasing bin packing into 6-day buckets (3+3=6, 2+2+2=6, 3+2=5, 2+2=4)
+    const sortedPartials = [...partials].sort((a, b) => b.days - a.days);
+    const buckets: Array<{ totalDays: number; items: Array<{ m: ClassSubjectMapping; days: 2 | 3 }> }> = [];
+
+    for (const item of sortedPartials) {
+      const target = buckets.find((b) => b.totalDays + item.days <= 6);
+      if (target) {
+        target.items.push(item);
+        target.totalDays += item.days;
+      } else {
+        buckets.push({ totalDays: item.days, items: [item] });
+      }
+    }
+
+    const packed: ClassSubjectMapping[] = [...regular];
+    buckets.forEach((bucket, bIdx) => {
+      if (bucket.items.length === 1) {
+        packed.push(bucket.items[0].m);
+        return;
+      }
+      let cursor = 1;
+      const splitParts: SplitPeriodPart[] = bucket.items.map(({ m, days }) => {
+        const start = cursor;
+        const end = Math.min(6, cursor + days - 1);
+        cursor = end + 1;
+        return {
+          subject: m.subject,
+          teacherId: m.teacherId,
+          days,
+          daysRange: `${start}-${end}`,
+        };
+      });
+      const first = bucket.items[0].m;
+      packed.push({
+        id: `auto-split-${cls}-${bIdx}-${splitParts.map((p) => p.subject).join('-')}`,
+        classId: cls,
+        subject: splitParts.map((p) => p.subject).join(' / '),
+        teacherId: first.teacherId,
+        splitParts,
+        daysLabel: splitParts.map((p) => p.daysRange).join(' · '),
+        periodsPerDay: 1,
+        category: bucket.items.every((i) => i.m.category === 'light') ? 'light' : 'medium',
+        lockedPeriod: null,
+      });
+    });
+
+    return packed;
+  };
+
   // Build pending tasks per class
   const classTasks = new Map<string, PendingTask[]>();
   solveClasses.forEach((cls) => {
     const isSenior11to12 = ['XI', 'XII', 'XI-Sci', 'XII-Sci'].includes(cls);
-    const clsMappings = mappings.filter((m) => {
+    const rawClsMappings = mappings.filter((m) => {
       if (m.classId !== cls) return false;
       // If optionalLastPeriod9to12 is disabled, skip optional 1/wk P8 Computer/Phy.Edu/Library in 11-12
       if (
@@ -732,6 +967,8 @@ export function generateSchoolTimetable(params: {
       return true;
     });
 
+    const clsMappings = packPartialWeekMappings(cls, rawClsMappings);
+
     const expanded: PendingTask[] = [];
     clsMappings.forEach((m) => {
       const count = Math.max(1, Math.min(4, m.periodsPerDay || 1));
@@ -739,7 +976,7 @@ export function generateSchoolTimetable(params: {
         let score = 50;
         if (m.lockedPeriod) score += 200;
         if (m.category === 'hard') score += rules.hardSubjectsFirst ? 130 : 15;
-        if (m.category === 'parallel') score += 90;
+        if (m.category === 'parallel' || m.isParallel) score += 90;
         if (m.category === 'orf-remedial') score += 75;
         if (m.category === 'medium') score += 20;
         if (m.category === 'light') score += 5;
@@ -763,6 +1000,7 @@ export function generateSchoolTimetable(params: {
       const ctCandidates = tasks
         .filter((t) => {
           const m = t.mapping;
+          if (m.splitParts && m.splitParts.length > 0) return false;
           const teaches = m.teacherId === ctId || (m.isParallel && m.secondaryTeacherId === ctId);
           return teaches && m.category !== 'orf-remedial' && m.lockedPeriod !== 8;
         })
@@ -774,8 +1012,8 @@ export function generateSchoolTimetable(params: {
 
       const chosen = ctCandidates[0];
       if (chosen) {
-        const neededIds = getInvolvedTeacherIds(chosen.mapping);
-        if (neededIds.every((id) => !busy[0].has(id))) {
+        const neededReqs = getMappingTeacherReqs(chosen.mapping);
+        if (isFreeForReqs(0, neededReqs)) {
           bookSlot(cls, 0, buildCell(chosen.mapping, true));
           consumedTaskKeys.add(taskKey(chosen));
           return;
@@ -783,7 +1021,7 @@ export function generateSchoolTimetable(params: {
       }
 
       const ctTeacher = teacherMap.get(ctId)!;
-      if (!busy[0].has(ctId)) {
+      if (isFreeForReqs(0, [{ teacherId: ctId, days: ALL_SIX_DAYS }])) {
         bookSlot(cls, 0, {
           mappingId: `ct-auto-${cls}`,
           subject: ctTeacher.primarySubject || 'General',
@@ -860,11 +1098,11 @@ export function generateSchoolTimetable(params: {
       score += pIdx >= 1 && pIdx <= 5 ? 50 : 15;
     }
 
-    if (m.category === 'light') {
+    if (m.category === 'light' || (m.splitParts && m.splitParts.length > 0)) {
       score += pIdx >= rules.recessAfter ? 70 + pIdx * 5 : -35;
     }
 
-    if (m.category === 'parallel') {
+    if (m.category === 'parallel' || m.isParallel) {
       score += 45;
     }
 
@@ -874,14 +1112,11 @@ export function generateSchoolTimetable(params: {
       score -= 45;
     }
 
-    const prefCheck = getPreferenceBonus(m.teacherId, cls, pIdx);
-    score += prefCheck.score;
-    if (!prefCheck.allowed) score -= 500;
-
-    if (m.isParallel && m.secondaryTeacherId) {
-      const pref2 = getPreferenceBonus(m.secondaryTeacherId, cls, pIdx);
-      score += pref2.score;
-      if (!pref2.allowed) score -= 500;
+    const reqs = getMappingTeacherReqs(m);
+    for (const r of reqs) {
+      const prefCheck = getPreferenceBonus(r.teacherId, cls, pIdx);
+      score += prefCheck.score;
+      if (!prefCheck.allowed) score -= 500;
     }
 
     const hash =
@@ -912,12 +1147,12 @@ export function generateSchoolTimetable(params: {
   for (const task of remainingTasks) {
     const cls = task.classId;
     const m = task.mapping;
-    const neededTeachers = getInvolvedTeacherIds(m);
+    const neededReqs = getMappingTeacherReqs(m);
 
     const candidatePeriods: Array<{ pIdx: number; score: number }> = [];
     for (let pIdx = 0; pIdx < PERIODS; pIdx++) {
       if (grid[cls][pIdx] !== null) continue;
-      if (neededTeachers.every((tid) => !busy[pIdx].has(tid))) {
+      if (isFreeForReqs(pIdx, neededReqs)) {
         candidatePeriods.push({ pIdx, score: scorePeriodForTask(task, pIdx) });
       }
     }
@@ -945,14 +1180,11 @@ export function generateSchoolTimetable(params: {
       for (let pOcc = 0; pOcc < PERIODS; pOcc++) {
         const occ = grid[cls][pOcc];
         if (!occ || occ.isClassTeacherSlot || occ.isManualOverride || lockedMappingIds.has(occ.mappingId)) continue;
-        const occTeachers = [
-          occ.teacherId,
-          ...(occ.isParallel && occ.secondaryTeacherId ? [occ.secondaryTeacherId] : []),
-        ];
-        if (!occTeachers.every((tid) => !busy[pEmpty].has(tid))) continue;
-        if (!neededTeachers.every((tid) => !busy[pOcc].has(tid) || occTeachers.includes(tid))) continue;
+        const occReqs = getCellTeacherReqs(occ);
+        if (!isFreeForReqs(pEmpty, occReqs)) continue;
+        if (!isFreeForReqs(pOcc, neededReqs, occReqs)) continue;
 
-        occTeachers.forEach((tid) => busy[pOcc].delete(tid));
+        removeReqsFromBusy(pOcc, occReqs);
         grid[cls][pOcc] = null;
         bookSlot(cls, pEmpty, occ);
         bookSlot(cls, pOcc, buildCell(m, false));
@@ -962,16 +1194,21 @@ export function generateSchoolTimetable(params: {
       }
     }
 
-    // 1-step Cross-Class Swap Recovery (when needed teacher is busy in another class at pEmpty)
-    if (!recovered && neededTeachers.length === 1) {
-      const targetTid = neededTeachers[0];
+    // 1-step Cross-Class Swap Recovery (when a single needed teacher is busy in another class at pEmpty)
+    if (!recovered && neededReqs.length === 1) {
+      const targetReq = neededReqs[0];
       for (const pEmpty of emptySlots) {
         if (recovered) break;
         const blockingClass = solveClasses.find((otherCls) => {
           if (otherCls === cls) return false;
           const cell = grid[otherCls][pEmpty];
           if (!cell) return false;
-          return cell.teacherId === targetTid || (cell.isParallel && cell.secondaryTeacherId === targetTid);
+          const cellReqs = getCellTeacherReqs(cell);
+          return cellReqs.some(
+            (r) =>
+              r.teacherId === targetReq.teacherId &&
+              r.days.some((d) => targetReq.days.includes(d))
+          );
         });
         if (!blockingClass) continue;
         const blockCell = grid[blockingClass][pEmpty];
@@ -983,10 +1220,7 @@ export function generateSchoolTimetable(params: {
         ) {
           continue;
         }
-        const blockTeachers = [
-          blockCell.teacherId,
-          ...(blockCell.isParallel && blockCell.secondaryTeacherId ? [blockCell.secondaryTeacherId] : []),
-        ];
+        const blockReqs = getCellTeacherReqs(blockCell);
 
         for (let pAlt = 0; pAlt < PERIODS; pAlt++) {
           if (pAlt === pEmpty) continue;
@@ -999,26 +1233,37 @@ export function generateSchoolTimetable(params: {
           ) {
             continue;
           }
-          const altTeachers = altCell
-            ? [altCell.teacherId, ...(altCell.isParallel && altCell.secondaryTeacherId ? [altCell.secondaryTeacherId] : [])]
-            : [];
+          const altReqs = altCell ? getCellTeacherReqs(altCell) : [];
 
-          // Check if blockCell can move to pAlt and altCell (if any) can move to pEmpty
-          const blockCanMoveToAlt = blockTeachers.every((tid) => !busy[pAlt].has(tid) || altTeachers.includes(tid));
-          const altCanMoveToEmpty = altTeachers.every((tid) => !busy[pEmpty].has(tid) || blockTeachers.includes(tid));
-          const targetFreedAtEmpty = !altTeachers.includes(targetTid);
+          const blockCanMoveToAlt = isFreeForReqs(pAlt, blockReqs, altReqs);
+          const altCanMoveToEmpty = isFreeForReqs(pEmpty, altReqs, blockReqs);
+          const targetFreedAtEmpty = !altReqs.some(
+            (r) =>
+              r.teacherId === targetReq.teacherId &&
+              r.days.some((d) => targetReq.days.includes(d))
+          );
 
           if (blockCanMoveToAlt && altCanMoveToEmpty && targetFreedAtEmpty) {
-            blockTeachers.forEach((tid) => busy[pEmpty].delete(tid));
-            altTeachers.forEach((tid) => busy[pAlt].delete(tid));
+            removeReqsFromBusy(pEmpty, blockReqs);
+            removeReqsFromBusy(pAlt, altReqs);
             grid[blockingClass][pEmpty] = null;
             grid[blockingClass][pAlt] = null;
             bookSlot(blockingClass, pAlt, blockCell);
             if (altCell) bookSlot(blockingClass, pEmpty, altCell);
-            bookSlot(cls, pEmpty, buildCell(m, false));
-            consumedTaskKeys.add(taskKey(task));
-            recovered = true;
-            break;
+            if (isFreeForReqs(pEmpty, neededReqs)) {
+              bookSlot(cls, pEmpty, buildCell(m, false));
+              consumedTaskKeys.add(taskKey(task));
+              recovered = true;
+              break;
+            } else {
+              // Roll back if another class also blocked the same teacher
+              removeReqsFromBusy(pAlt, blockReqs);
+              if (altCell) removeReqsFromBusy(pEmpty, altReqs);
+              grid[blockingClass][pAlt] = null;
+              grid[blockingClass][pEmpty] = null;
+              bookSlot(blockingClass, pEmpty, blockCell);
+              if (altCell) bookSlot(blockingClass, pAlt, altCell);
+            }
           }
         }
       }
@@ -1029,7 +1274,11 @@ export function generateSchoolTimetable(params: {
       unplaced.push({
         classId: cls,
         subject:
-          m.isParallel && m.secondarySubject ? `${m.subject} / ${m.secondarySubject}` : m.subject,
+          m.splitParts && m.splitParts.length > 0
+            ? m.splitParts.map((p) => p.subject).join(' / ')
+            : m.isParallel && m.secondarySubject
+              ? `${m.subject} / ${m.secondarySubject}`
+              : m.subject,
         teacherName: t1?.name ?? 'Teacher',
       });
     }
@@ -1043,10 +1292,12 @@ export function generateSchoolTimetable(params: {
     });
   });
 
-  // Build Teacher-Wise Schedule & Stats
+  // Build Teacher-Wise Schedule & Day-Accurate Clash Stats
   const teacherSchedule: Record<string, (TeacherPeriodSlot | null)[]> = {};
+  const teacherBookedDays: Record<string, Array<Set<number>>> = {};
   teachers.forEach((t) => {
     teacherSchedule[t.id] = Array.from({ length: PERIODS }, () => null);
+    teacherBookedDays[t.id] = Array.from({ length: PERIODS }, () => new Set<number>());
   });
 
   const displayClassLabel = (cls: string): string => {
@@ -1061,35 +1312,85 @@ export function generateSchoolTimetable(params: {
   };
 
   let clashes = 0;
+
+  const recordTeacherSlot = (
+    tid: string,
+    pIdx: number,
+    clsLabel: string,
+    subject: string,
+    daysLabel: string,
+    isClassTeacherSlot: boolean,
+    isParallel: boolean
+  ) => {
+    if (!teacherSchedule[tid]) return;
+    const reqDays = parseDaysRangeToIndices(daysLabel);
+    const booked = teacherBookedDays[tid][pIdx];
+    const hasOverlap = reqDays.some((d) => booked.has(d));
+    if (hasOverlap) {
+      clashes += 1;
+      return;
+    }
+    reqDays.forEach((d) => booked.add(d));
+    const existing = teacherSchedule[tid][pIdx];
+    if (!existing) {
+      teacherSchedule[tid][pIdx] = {
+        classId: clsLabel,
+        subject,
+        daysLabel,
+        isClassTeacherSlot,
+        isParallel,
+      };
+    } else {
+      // Non-overlapping split-week periods in the same period slot — merge cleanly!
+      teacherSchedule[tid][pIdx] = {
+        classId: existing.classId.includes(clsLabel) ? existing.classId : `${existing.classId}, ${clsLabel}`,
+        subject: `${existing.subject} (${existing.daysLabel}) + ${subject} (${daysLabel})`,
+        daysLabel: `${existing.daysLabel}, ${daysLabel}`,
+        isClassTeacherSlot: existing.isClassTeacherSlot || isClassTeacherSlot,
+        isParallel: existing.isParallel || isParallel,
+      };
+    }
+  };
+
   solveClasses.forEach((cls) => {
     const clsLabel = displayClassLabel(cls);
     grid[cls].forEach((cell, pIdx) => {
       if (!cell) return;
-      if (teacherSchedule[cell.teacherId]) {
-        if (teacherSchedule[cell.teacherId][pIdx] !== null) {
-          clashes += 1;
-        } else {
-          teacherSchedule[cell.teacherId][pIdx] = {
-            classId: clsLabel,
-            subject: cell.isParallel ? cell.subject.split('/')[0].trim() : cell.subject,
-            daysLabel: cell.daysLabel,
-            isClassTeacherSlot: cell.isClassTeacherSlot,
-            isParallel: cell.isParallel,
-          };
-        }
+      if (cell.splitParts && cell.splitParts.length > 0) {
+        cell.splitParts.forEach((part) => {
+          recordTeacherSlot(
+            part.teacherId,
+            pIdx,
+            clsLabel,
+            part.subject,
+            part.daysRange,
+            false,
+            false
+          );
+        });
+        return;
       }
-      if (cell.isParallel && cell.secondaryTeacherId && teacherSchedule[cell.secondaryTeacherId]) {
-        if (teacherSchedule[cell.secondaryTeacherId][pIdx] !== null) {
-          clashes += 1;
-        } else {
-          teacherSchedule[cell.secondaryTeacherId][pIdx] = {
-            classId: clsLabel,
-            subject: cell.secondarySubject || cell.subject,
-            daysLabel: cell.daysLabel,
-            isClassTeacherSlot: false,
-            isParallel: true,
-          };
-        }
+
+      recordTeacherSlot(
+        cell.teacherId,
+        pIdx,
+        clsLabel,
+        cell.isParallel ? cell.subject.split('/')[0].trim() : cell.subject,
+        cell.daysLabel,
+        cell.isClassTeacherSlot,
+        cell.isParallel
+      );
+
+      if (cell.isParallel && cell.secondaryTeacherId) {
+        recordTeacherSlot(
+          cell.secondaryTeacherId,
+          pIdx,
+          clsLabel,
+          cell.secondarySubject || cell.subject,
+          cell.daysLabel,
+          false,
+          true
+        );
       }
     });
   });
