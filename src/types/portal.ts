@@ -90,7 +90,15 @@ export type WorkspaceToolId =
   | 'form-transport-voucher'
   | 'formats-hub'
   | 'calculators-hub'
-  | 'suggestions-hub';
+  | 'suggestions-hub'
+  | 'rte-age-calc'
+  | 'pension-gratuity'
+  | 'shivira-working-days'
+  | 'promotion-fixation'
+  | 'tc-bonafide-maker'
+  | 'marksheet-register'
+  | 'hra-rate-checker'
+  | 'samagra-uc-maker';
 
 export type LegalSectionId = 'about' | 'privacy' | 'terms' | 'contact' | 'disclaimer';
 

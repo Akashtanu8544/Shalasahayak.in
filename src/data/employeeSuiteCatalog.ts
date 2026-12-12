@@ -780,6 +780,34 @@ export const SUITE_TOOLS: SuiteToolItem[] = [
     },
     keywords: ['photo resizer', 'signature', '50kb', '20kb', 'sso', 'shala darpan', 'फ़ोटो रीसाइज़'],
   },
+  {
+    id: 'form-10e-relief',
+    slug: 'form-10e-income-tax-relief-section-89-1',
+    sectionId: 'deductions',
+    format: 'CALC',
+    engine: 'slabs-salary',
+    preset: 'form-10e',
+    title: { en: 'Form 10E & Section 89(1) Arrear Tax Relief Calculator', hi: 'फॉर्म 10E एवं धारा 89(1) एरियर आयकर राहत कैलकुलेटर' },
+    description: {
+      en: 'Multi-year Table-A Annexure-I Section 89(1) income tax relief worksheet for Rajasthan DA, pay fixation & MACP arrears with instant PDF.',
+      hi: 'राजस्थान DA, वेतन स्थिरीकरण व MACP एरियर हेतु बहु-वर्षीय Table-A Annexure-I धारा 89(1) आयकर राहत कैलकुलेटर।',
+    },
+    keywords: ['form 10e', 'section 89(1)', 'arrear tax relief', 'annexure i', 'rajasthan teacher', 'फॉर्म 10E', 'धारा 89(1)'],
+  },
+  {
+    id: 'ga55-old-vs-new',
+    slug: 'ga-55-income-tax-calculator-old-vs-new-regime',
+    sectionId: 'deductions',
+    format: 'CALC',
+    engine: 'slabs-salary',
+    preset: 'ga55-compare',
+    title: { en: 'GA-55 Income Tax Calculator FY 2026-27 (Old vs New)', hi: 'GA-55 आयकर कैलकुलेटर FY 2026-27 (ओल्ड बनाम न्यू रिजीम)' },
+    description: {
+      en: 'Side-by-side Rajasthan GA-55 Old vs New Tax Regime calculator (₹75,000 Std Deduction, ₹12L 87A rebate, GPF/SI 80C, HRA & 24b) with PDF export.',
+      hi: 'राजस्थान GA-55 ओल्ड बनाम न्यू रिजीम आयकर तुलना कैलकुलेटर (₹75,000 मानक कटौती, ₹12L 87A रिबेट, 80C/HRA) व PDF।',
+    },
+    keywords: ['ga-55', 'income tax calculator', 'old vs new regime', 'fy 2026-27', '115bac', 'rajasthan teacher', 'आयकर कैलकुलेटर'],
+  },
 ];
 
 export type UtilitySubdomainId = Exclude<SubdomainId, 'main'>;
@@ -813,6 +841,8 @@ export const SUITE_TOOL_SUBDOMAIN_MAP: Record<string, UtilitySubdomainId> = {
   'da-60-63': 'teacher',
   'da-50-63-master': 'teacher',
   'ga55-income-tax': 'teacher',
+  'form-10e-relief': 'teacher',
+  'ga55-old-vs-new': 'teacher',
   'probation-confirmation-fitting': 'teacher',
   'macp-9-18-27': 'teacher',
   'pay-matrix-l1-l24': 'teacher',
@@ -858,8 +888,6 @@ export const LEGACY_SUITE_SLUG_REDIRECTS: Record<
   'salary-arrear-calculator-multi-month': { kind: 'workspace', id: 'fixation' },
   'surrender-arrear-difference-15-day-pl': { kind: 'workspace', id: 'form-surrender-arrear' },
   'ga-55-to-vetan-draw-income-tax-form': { kind: 'suite', slug: 'ga-55-income-tax-calculation-form' },
-  'ga-55-income-tax-calculator-old-vs-new-regime': { kind: 'suite', slug: 'ga-55-income-tax-calculation-form' },
-  'form-10e-income-tax-relief-section-89-1': { kind: 'suite', slug: 'ga-55-income-tax-calculation-form' },
   'annual-increment-order-generator-1st-july': { kind: 'workspace', id: 'increment' },
   'hra-sanction-office-order-generator': { kind: 'workspace', id: 'form-hra-sanction' },
   'pl-surrender-sanction-office-order': { kind: 'workspace', id: 'form-pl-surrender' },

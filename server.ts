@@ -20,7 +20,7 @@ import {
 } from './src/utils/siteManifest';
 import { getLegacyHtmlRedirectTarget, isKnownIndexablePath } from './src/utils/routes';
 
-const PORT = Number(process.env.PORT) || 3000;
+const PORT = 3000;
 const IS_PROD = process.env.NODE_ENV === 'production';
 const ROOT_DIR = process.cwd();
 const DATA_DIR = path.resolve(ROOT_DIR, '.data');
@@ -783,7 +783,7 @@ async function startServer() {
 
   if (!IS_PROD) {
     const vite = await createViteServer({
-      server: { middlewareMode: true },
+      server: { middlewareMode: true, hmr: false },
       appType: 'spa',
     });
 

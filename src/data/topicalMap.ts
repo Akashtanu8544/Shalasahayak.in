@@ -1,3 +1,4 @@
+import { BLOG_POSTS, getBlogPostBySlug, type BlogCategoryId } from './blogPosts';
 import { CIRCULARS, GUIDES } from './circularsAndGuides';
 import { OFFICIAL_FORM_CATALOG } from '../utils/officialFormPrint';
 import { COMPARISON_PAGES, getComparisonBySlug } from './comparisons';
@@ -16,6 +17,7 @@ import type {
   WorkspaceToolId,
 } from '../types/portal';
 import {
+  getBlogHref,
   getCalculatorHref,
   getCircularHref,
   getComparisonHref,
@@ -737,6 +739,14 @@ const WORKSPACE_TO_PILLAR: Record<WorkspaceToolId, { pillar: PillarSlug; subClus
   'formats-hub': { pillar: 'ifms-ddo-salary-audit-accounts', subClusterId: 'ddo-templates' },
   'calculators-hub': { pillar: 'rajasthan-7th-8th-cpc-salary-arrear', subClusterId: 'arrear-calcs' },
   'suggestions-hub': { pillar: 'shaladarpan-udise-digital-school-tools', subClusterId: 'letters-videos' },
+  'rte-age-calc': { pillar: 'shaladarpan-udise-digital-school-tools', subClusterId: 'sd-modules' },
+  'pension-gratuity': { pillar: 'rajasthan-7th-8th-cpc-salary-arrear', subClusterId: 'fixation-cpc' },
+  'shivira-working-days': { pillar: 'shivira-panchang-academic-calendar', subClusterId: 'shivira-calendar' },
+  'promotion-fixation': { pillar: 'rajasthan-7th-8th-cpc-salary-arrear', subClusterId: 'fixation-cpc' },
+  'tc-bonafide-maker': { pillar: 'peeo-principal-school-administration', subClusterId: 'office-orders' },
+  'marksheet-register': { pillar: 'rbse-board-local-exam-management', subClusterId: 'grading-prep' },
+  'hra-rate-checker': { pillar: 'rajasthan-7th-8th-cpc-salary-arrear', subClusterId: 'slabs-guides' },
+  'samagra-uc-maker': { pillar: 'ifms-ddo-salary-audit-accounts', subClusterId: 'sna-compliance' },
 };
 
 const CALCULATOR_TO_PILLAR: Record<CalculatorId, { pillar: PillarSlug; subClusterId: string }> = {
@@ -897,12 +907,44 @@ const WORKSPACE_LABELS: Record<WorkspaceToolId, { title: BilingualText; descript
     title: { en: 'Teacher Suggestions, Feedback & Tool Requests', hi: 'शिक्षक सुझाव, प्रतिक्रिया एवं नए टूल अनुरोध' },
     description: { en: 'Share suggestions, request new Rajasthan Education formats or calculators, and connect with fellow school staff.', hi: 'नए प्रपत्र या टूल का सुझाव दें और राजस्थान शिक्षा समुदाय के साथ अपने विचार साझा करें।' },
   },
+  'rte-age-calc': {
+    title: { en: 'Rajasthan RTE 25% Admission Age Calculator', hi: 'राजस्थान RTE 25% प्रवेश आयु कैलकुलेटर' },
+    description: { en: 'Check exact child DOB eligibility for PP3+, PP4+, PP5+ & Class 1 on rajpsp.nic.in with PDF report.', hi: 'PP3+, PP4+, PP5+ व कक्षा 1 हेतु सटीक RTE 25% आयु पात्रता गणना एवं PDF।' },
+  },
+  'pension-gratuity': {
+    title: { en: 'Rajasthan OPS Pension, DCRG Gratuity & Commutation Calculator', hi: 'राजस्थान OPS पेंशन, DCRG ग्रेच्युटी व कम्यूटेशन कैलकुलेटर' },
+    description: { en: 'Calculate 50% OPS Basic Pension (28 yrs), 40% Commutation, ₹25L DCRG Gratuity & 300-day PL encashment PDF.', hi: '28 वर्ष सेवा पर 50% OPS पेंशन, 40% कम्यूटेशन, ₹25 लाख DCRG व 300 दिन PL नकदीकरण PDF।' },
+  },
+  'shivira-working-days': {
+    title: { en: 'Shivira Panchang Working Days & Teaching Hours Counter', hi: 'शिविरा पंचांग कार्य दिवस एवं शिक्षण घंटे काउंटर' },
+    description: { en: 'Month-by-month 2026–27 working days counter with RTE 200/220 days & 800/1000 hours audit PDF.', hi: 'माहवार 2026–27 कार्य दिवस व RTE 200/220 दिवस शिक्षण घंटे सत्यापन PDF।' },
+  },
+  'promotion-fixation': {
+    title: { en: 'RSR Promotion / Transfer Pay Fixation Calculator (Rule 24/26)', hi: 'RSR पदोन्नति वेतन स्थिरीकरण कैलकुलेटर (नियम 24/26)' },
+    description: { en: 'Compare Promotion Date Option-I vs 1st July DNI Option-II Pay Matrix fixation & ACP overlap rules.', hi: 'पदोन्नति तिथि विकल्प-I बनाम 1 जुलाई DNI विकल्प-II पे-मैट्रिक्स स्थिरीकरण तुलना।' },
+  },
+  'tc-bonafide-maker': {
+    title: { en: 'School Transfer Certificate (TC) & Bonafide PDF Maker', hi: 'विद्यालय स्थानांतरण (TC) एवं बोनाफाइड प्रमाण-पत्र मेकर' },
+    description: { en: 'Generate bilingual printable TC, Bonafide, Character & DOB certificates with SR, UDISE+ & PEN/APAAR fields.', hi: 'SR, UDISE+ व PEN/APAAR सहित द्विभाषी TC, बोनाफाइड, चरित्र व जन्म तिथि प्रमाण-पत्र PDF।' },
+  },
+  'marksheet-register': {
+    title: { en: 'CCE / Local Exam Class Marksheet & Result Register Maker', hi: 'CCE / स्थानीय परीक्षा कक्षा मार्कशीट व परिणाम रजिस्टर मेकर' },
+    description: { en: 'Bulk CSV/Excel student marks to printable class result register, grades, rank & individual marksheet PDFs.', hi: 'बल्क CSV अंकों से कक्षा परिणाम रजिस्टर, CCE ग्रेड, रैंक व विद्यार्थी मार्कशीट PDF।' },
+  },
+  'hra-rate-checker': {
+    title: { en: 'Rajasthan HRA City Category & DA-Linked Slab Checker (10% / 20%)', hi: 'राजस्थान HRA शहर श्रेणी व DA स्लैब चेकर (10% / 20%)' },
+    description: { en: 'Check Y-class 20% vs Z-class 10% HRA across Rajasthan cities after 50% DA revision with PDF slip.', hi: '50% DA के बाद राजस्थान के Y-श्रेणी (20%) व Z-श्रेणी (10%) शहरों की HRA गणना।' },
+  },
+  'samagra-uc-maker': {
+    title: { en: 'Samagra Shiksha Composite Grant & PFMS/SNA UC Maker', hi: 'समग्र शिक्षा कम्पोजिट ग्रांट व PFMS/SNA UC रजिस्टर मेकर' },
+    description: { en: 'Auto enrollment slab (₹10k–₹1L), mandatory 10% Swachhta audit, SNA Cashbook & GFR-12A UC PDF.', hi: 'नामांकन स्लैब, 10% स्वच्छता ऑडिट, SNA कैशबुक व GFR-12A उपयोगिता प्रमाण-पत्र PDF।' },
+  },
   ...(Object.fromEntries(
     OFFICIAL_FORM_CATALOG.map((entry) => [
       entry.id,
       { title: entry.title, description: entry.description },
     ])
-  ) as Record<Exclude<WorkspaceToolId, 'data-hub' | 'timetable' | 'increment' | 'fixation' | 'class-teacher-order' | 'school-verification' | 'lesson-plan' | 'fixation-form' | 'eighth-cpc' | 'exam-board-seating' | 'exam-local-seating' | 'exam-duty-roster' | 'shivira-holidays' | 'shivira-activities' | 'sd-ict' | 'sd-attendance' | 'sd-marks' | 'sd-admission' | 'invitation-maker' | 'application-maker' | 'incharge-lado' | 'incharge-ftb' | 'incharge-udise' | 'work-incharge' | 'blogs-hub' | 'videos-hub' | 'employee-suite' | 'da-orders-ifms' | 'service-forms-kit' | 'mdm-shaladarpan-hub' | 'ddo-budget-tracker' | 'formats-hub' | 'calculators-hub' | 'suggestions-hub'>, { title: BilingualText; description: BilingualText }>),
+  ) as Record<Exclude<WorkspaceToolId, 'data-hub' | 'timetable' | 'increment' | 'fixation' | 'class-teacher-order' | 'school-verification' | 'lesson-plan' | 'fixation-form' | 'eighth-cpc' | 'exam-board-seating' | 'exam-local-seating' | 'exam-duty-roster' | 'shivira-holidays' | 'shivira-activities' | 'sd-ict' | 'sd-attendance' | 'sd-marks' | 'sd-admission' | 'invitation-maker' | 'application-maker' | 'incharge-lado' | 'incharge-ftb' | 'incharge-udise' | 'work-incharge' | 'blogs-hub' | 'videos-hub' | 'employee-suite' | 'da-orders-ifms' | 'service-forms-kit' | 'mdm-shaladarpan-hub' | 'ddo-budget-tracker' | 'formats-hub' | 'calculators-hub' | 'suggestions-hub' | 'rte-age-calc' | 'pension-gratuity' | 'shivira-working-days' | 'promotion-fixation' | 'tc-bonafide-maker' | 'marksheet-register' | 'hra-rate-checker' | 'samagra-uc-maker'>, { title: BilingualText; description: BilingualText }>),
 };
 
 function mapSuiteToolToPillar(toolId: string): { pillar: PillarSlug; subClusterId: string } {
@@ -992,10 +1034,11 @@ export function getAllSpokesByPillar(): Record<PillarSlug, ClusterSpokeLink[]> {
     });
   }
 
-  // 2. Interactive Workspaces
+  // 2. Interactive Workspaces (skip consolidated blogs-hub duplicate)
   for (const [id, target] of Object.entries(WORKSPACE_TO_PILLAR) as Array<
     [WorkspaceToolId, { pillar: PillarSlug; subClusterId: string }]
   >) {
+    if (id === 'blogs-hub') continue;
     const meta = WORKSPACE_LABELS[id];
     map[target.pillar].push({
       id: `ws-${id}`,
@@ -1096,6 +1139,31 @@ export function getAllSpokesByPillar(): Record<PillarSlug, ClusterSpokeLink[]> {
     });
   }
 
+  // 8. Editorial Rule-Cited Blog Guides (/blog/:slug)
+  const BLOG_CATEGORY_TO_PILLAR: Record<BlogCategoryId, PillarSlug> = {
+    'salary-da': 'rajasthan-7th-8th-cpc-salary-arrear',
+    'ifms-tax': 'ifms-ddo-salary-audit-accounts',
+    'shaladarpan-udise': 'shaladarpan-udise-digital-school-tools',
+    'peeo-orders': 'peeo-principal-school-administration',
+    'shivira-exams': 'shivira-panchang-academic-calendar',
+    'mdm-rsr': 'student-welfare-mdm-schemes-rsr-rules',
+  };
+  for (const post of BLOG_POSTS) {
+    const pillarSlug = BLOG_CATEGORY_TO_PILLAR[post.category];
+    const pillar = getPillarBySlug(pillarSlug);
+    const lastSubCluster = pillar.subClusters[pillar.subClusters.length - 1]?.id ?? 'general';
+    map[pillarSlug].push({
+      id: `blog-${post.slug}`,
+      href: getBlogHref(post.slug),
+      type: 'guide',
+      subClusterId: lastSubCluster,
+      title: { en: post.titleEn, hi: post.titleHi },
+      description: { en: post.metaDescriptionEn, hi: post.metaDescriptionHi },
+      badge: 'BLOG',
+      searchIntent: 'informational',
+    });
+  }
+
   cachedSpokesByPillar = map;
   return map;
 }
@@ -1103,6 +1171,15 @@ export function getAllSpokesByPillar(): Record<PillarSlug, ClusterSpokeLink[]> {
 export function getClusterSpokesForPillar(slug: PillarSlug): ClusterSpokeLink[] {
   return getAllSpokesByPillar()[slug] ?? [];
 }
+
+const BLOG_CAT_PILLAR_LOOKUP: Record<BlogCategoryId, PillarSlug> = {
+  'salary-da': 'rajasthan-7th-8th-cpc-salary-arrear',
+  'ifms-tax': 'ifms-ddo-salary-audit-accounts',
+  'shaladarpan-udise': 'shaladarpan-udise-digital-school-tools',
+  'peeo-orders': 'peeo-principal-school-administration',
+  'shivira-exams': 'shivira-panchang-academic-calendar',
+  'mdm-rsr': 'student-welfare-mdm-schemes-rsr-rules',
+};
 
 /**
  * Resolves the authoritative parent Pillar for ANY AppRoute so every page can
@@ -1114,6 +1191,10 @@ export function getPillarForRoute(route: AppRoute): PillarDefinition {
       return getPillarBySlug(route.slug);
     case 'comparison':
       return getPillarBySlug(getComparisonBySlug(route.slug).parentPillar);
+    case 'blog': {
+      const post = getBlogPostBySlug(route.slug);
+      return getPillarBySlug(post ? BLOG_CAT_PILLAR_LOOKUP[post.category] : 'student-welfare-mdm-schemes-rsr-rules');
+    }
     case 'subdomain':
       return getPillarBySlug(SUBDOMAIN_TO_PILLAR[route.id].pillar);
     case 'workspace':

@@ -3,6 +3,14 @@ import react from '@vitejs/plugin-react';
 import fs from 'fs';
 import path from 'path';
 import {defineConfig, type Plugin} from 'vite';
+import {
+  BLOG_CATEGORIES,
+  BLOG_POSTS,
+  estimateBlogWordCount,
+  getBlogCategoryMeta,
+  getBlogPostBySlug,
+  getBlogPostsForToolPath,
+} from './src/data/blogPosts';
 import {CIRCULARS, GUIDES} from './src/data/circularsAndGuides';
 import {COMPARISON_PAGES, getComparisonBySlug} from './src/data/comparisons';
 import {buildDirectAnswerText, getPageRichContent, getRouteBreadcrumb} from './src/data/pageSeoContent';
@@ -122,6 +130,7 @@ function buildPrerenderedRootHtml(
       `<a href="${escapeHtml(getWorkspaceHref('da-orders-ifms'))}">DA 60-63% &amp; IFMS 3.0</a>` +
       `<a href="${escapeHtml(getWorkspaceHref('service-forms-kit'))}">MACP &amp; 9-18-27 Forms</a>` +
       `<a href="${escapeHtml(getWorkspaceHref('timetable'))}">Timetable Maker</a>` +
+      `<a href="/blogs">Blogs &amp; Rule Guides</a>` +
       `<a href="${escapeHtml(getWorkspaceHref('employee-suite'))}">67+ Employee Suite</a>` +
       `<a href="${escapeHtml(getTopicalMapHref())}">Topical Map</a>` +
       '</nav>',
@@ -201,6 +210,121 @@ function buildPrerenderedRootHtml(
       ...legalNotesHtml,
       ...faqsHtml,
       ...legalLinksHtml,
+      '</article>',
+      '</main>',
+      ...footerHtml,
+      '</div>',
+    ].join('\n');
+  }
+
+  // 1b. Dedicated Rule-Cited Editorial Blog Article Template (/blog/:slug)
+  if (route.kind === 'blog') {
+    const post = getBlogPostBySlug(route.slug) ?? BLOG_POSTS[0];
+    const catMeta = getBlogCategoryMeta(post.category);
+    const otherPosts = BLOG_POSTS.filter((p) => p.slug !== post.slug).slice(0, 4);
+    const tableHtml = [
+      '<section aria-label="Worked Reference Table">',
+      `<h2>${escapeHtml(post.referenceTable.captionEn)}</h2>`,
+      '<table style="width:100%;border-collapse:collapse;margin:0.75rem 0;">',
+      `<thead><tr>${post.referenceTable.headersEn.map((h) => `<th style="border:1px solid #cbd5e1;padding:0.4rem;text-align:left;">${escapeHtml(h)}</th>`).join('')}</tr></thead>`,
+      '<tbody>',
+      ...post.referenceTable.rows.map(
+        (r) =>
+          `<tr>${r.map((cell) => `<td style="border:1px solid #cbd5e1;padding:0.4rem;">${escapeHtml(cell)}</td>`).join('')}</tr>`,
+      ),
+      '</tbody></table>',
+      '</section>',
+    ];
+    const sectionsHtml = post.sections.flatMap((sec) => [
+      '<section>',
+      `<h2>${escapeHtml(sec.headingEn)}</h2>`,
+      `<p>${escapeHtml(sec.bodyEn)}</p>`,
+      `<p lang="hi">${escapeHtml(sec.bodyHi)}</p>`,
+      ...(sec.bulletsEn && sec.bulletsEn.length > 0
+        ? ['<ul>', ...sec.bulletsEn.map((b) => `<li>${escapeHtml(b)}</li>`), '</ul>']
+        : []),
+      '</section>',
+    ]);
+    const toolWorkflowHtml = [
+      '<section aria-label="Related Interactive Tools">',
+      '<h2>Interactive Tools Used in This Workflow</h2>',
+      '<ul>',
+      ...post.relatedTools.map(
+        (t) =>
+          `<li><a href="${escapeHtml(t.href)}">${escapeHtml(t.titleEn)}</a> — ${escapeHtml(t.noteEn)}</li>`,
+      ),
+      '</ul>',
+      '</section>',
+    ];
+    const moreBlogsHtml = [
+      '<section aria-label="More Editorial Guides">',
+      '<h2>More Rajasthan Education Guides</h2>',
+      '<ul>',
+      ...otherPosts.map((p) => `<li><a href="/blog/${escapeHtml(p.slug)}">${escapeHtml(p.titleEn)}</a></li>`),
+      '<li><a href="/blogs">Browse All Rajasthan Education Blogs &amp; Rule Guides</a></li>',
+      '</ul>',
+      '</section>',
+    ];
+
+    return [
+      '<div class="ss-prerender" style="max-width:960px;margin:0 auto;padding:1.5rem 1rem;font-family:\'Plus Jakarta Sans\',system-ui,sans-serif;line-height:1.65;">',
+      ...headerHtml,
+      '<main>',
+      '<article>',
+      `<p style="font-size:0.82rem;font-weight:700;color:#0b453c;margin:0 0 0.35rem;">${escapeHtml(catMeta.labelEn)} · ${post.readMinutes} min read</p>`,
+      `<h1 style="font-size:1.65rem;font-weight:700;margin:0 0 0.5rem;">${escapeHtml(post.titleEn)}</h1>`,
+      `<p class="ss-byline" style="font-size:0.85rem;color:#475569;margin:0 0 0.9rem;">By <a rel="author" href="/about-us#editorial-desk">ShalaSahayak Editorial Desk</a> · Official Reference: ${escapeHtml(post.officialRef)} · Updated <time datetime="${escapeHtml(post.updatedISO)}">${escapeHtml(post.updatedISO)}</time></p>`,
+      `<section class="aeo-direct-answer" data-aeo="direct-answer" style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:10px;padding:0.9rem 1rem;margin-bottom:1rem;">`,
+      `<p style="margin:0 0 0.4rem;"><strong>Summary:</strong> ${escapeHtml(post.metaDescriptionEn)}</p>`,
+      `<p style="margin:0;"><a href="${escapeHtml(post.primaryTool.href)}" style="font-weight:700;color:#0b453c;">${escapeHtml(post.primaryTool.titleEn)} →</a> (${escapeHtml(post.primaryTool.noteEn)})</p>`,
+      '</section>',
+      ...tableHtml,
+      ...sectionsHtml,
+      ...toolWorkflowHtml,
+      ...faqsHtml,
+      ...moreBlogsHtml,
+      '</article>',
+      '</main>',
+      ...footerHtml,
+      '</div>',
+    ].join('\n');
+  }
+
+  // 1c. Dedicated Editorial Blog Hub Template (/blogs)
+  if (route.kind === 'subdomain' && route.id === 'blogs') {
+    const groupedHtml = BLOG_CATEGORIES.flatMap((cat) => {
+      const catPosts = BLOG_POSTS.filter((p) => p.category === cat.id);
+      if (catPosts.length === 0) return [];
+      return [
+        '<section>',
+        `<h2>${escapeHtml(cat.labelEn)} (${escapeHtml(cat.labelHi)})</h2>`,
+        '<ul>',
+        ...catPosts.map(
+          (p) =>
+            `<li><a href="/blog/${escapeHtml(p.slug)}"><strong>${escapeHtml(p.titleEn)}</strong></a> — ${escapeHtml(p.metaDescriptionEn)} (<a href="${escapeHtml(p.primaryTool.href)}">${escapeHtml(p.primaryTool.titleEn)}</a>)</li>`,
+        ),
+        '</ul>',
+        '</section>',
+      ];
+    });
+    return [
+      '<div class="ss-prerender" style="max-width:960px;margin:0 auto;padding:1.5rem 1rem;font-family:\'Plus Jakarta Sans\',system-ui,sans-serif;line-height:1.65;">',
+      ...headerHtml,
+      '<main>',
+      '<article>',
+      '<h1 style="font-size:1.65rem;font-weight:700;margin-bottom:0.5rem;">Rajasthan Education Blogs &amp; Rule-Cited Guides</h1>',
+      `<p class="ss-byline" style="font-size:0.85rem;color:#475569;margin:0 0 0.9rem;">Published by <a rel="author" href="/about-us#editorial-desk">ShalaSahayak Editorial Desk</a> · Last verified <time datetime="${escapeHtml(rich.updatedISO)}">${escapeHtml(rich.updatedISO)}</time></p>`,
+      `<p class="aeo-direct-answer" data-aeo="direct-answer">${escapeHtml(rich.seoDescription.en)}</p>`,
+      ...groupedHtml,
+      '<section aria-label="Departmental Handbooks">',
+      '<h2>Deep Departmental Handbooks &amp; Checklists</h2>',
+      '<ul>',
+      ...GUIDES.map(
+        (g) => `<li><a href="/guide/${escapeHtml(g.slug)}">${escapeHtml(g.title.en)}</a> — ${escapeHtml(g.summary.en)}</li>`,
+      ),
+      '</ul>',
+      '</section>',
+      ...faqsHtml,
       '</article>',
       '</main>',
       ...footerHtml,
@@ -414,6 +538,30 @@ function buildPrerenderedRootHtml(
         ]
       : [];
 
+  const supportingBlogsHtml = (() => {
+    if (
+      route.kind !== 'workspace' &&
+      route.kind !== 'suite-tool' &&
+      route.kind !== 'calculator' &&
+      route.kind !== 'comparison'
+    ) {
+      return [];
+    }
+    const matched = getBlogPostsForToolPath(getRoutePath(route), 3);
+    if (matched.length === 0) return [];
+    return [
+      '<section aria-label="Supporting Rule Guides and Walkthroughs">',
+      '<h2>Supporting Rule Guides &amp; Walkthroughs</h2>',
+      '<ul>',
+      ...matched.map(
+        (post) =>
+          `<li><a href="/blog/${escapeHtml(post.slug)}">${escapeHtml(post.titleEn)}</a> — ${escapeHtml(post.officialRef)}</li>`,
+      ),
+      '</ul>',
+      '</section>',
+    ];
+  })();
+
   return [
     '<div class="ss-prerender" style="max-width:960px;margin:0 auto;padding:1.5rem 1rem;font-family:\'Plus Jakarta Sans\',system-ui,sans-serif;line-height:1.65;">',
     ...headerHtml,
@@ -445,6 +593,7 @@ function buildPrerenderedRootHtml(
     ...stepsHtml,
     ...faqsHtml,
     ...rulesHtml,
+    ...supportingBlogsHtml,
     ...pillarClusterLinksHtml,
     ...relatedHtml,
     '</article>',
@@ -468,7 +617,11 @@ function buildStaticHtmlForRoute(templateHtml: string, route: AppRoute): string 
   const ogType = rich.schemaType === 'Article' ? 'article' : 'website';
 
   const prerenderedRoot = buildPrerenderedRootHtml(route, crumbs);
-  const wordCount = stripHtmlWordCount(prerenderedRoot);
+  const rawWordCount = stripHtmlWordCount(prerenderedRoot);
+  const wordCount =
+    route.kind === 'blog'
+      ? Math.max(rawWordCount, estimateBlogWordCount(getBlogPostBySlug(route.slug) ?? BLOG_POSTS[0]))
+      : rawWordCount;
 
   let html = templateHtml;
 

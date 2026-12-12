@@ -60,8 +60,7 @@
   ],
   "redirects": [
     { "source": "/comparison/:slug", "destination": "/compare/:slug", "permanent": true },
-    { "source": "/utility/ga-55-income-tax-calculator-old-vs-new-regime", "destination": "/utility/ga-55-income-tax-calculation-form", "permanent": true },
-    { "source": "/utility/form-10e-income-tax-relief-section-89-1", "destination": "/utility/ga-55-income-tax-calculation-form", "permanent": true },
+    { "source": "/helping-blogs-hub", "destination": "/blogs", "permanent": true },
     { "source": "/legal/privacy", "destination": "/privacy-policy", "permanent": true },
     { "source": "/legal/terms", "destination": "/terms-of-use", "permanent": true },
     { "source": "/legal/disclaimer", "destination": "/disclaimer", "permanent": true },

@@ -1,3 +1,4 @@
+import { isValidBlogSlug, type BlogPostSlug } from '../data/blogPosts';
 import { CIRCULAR_INDEX, GUIDE_INDEX } from '../data/contentIndex';
 import {
   getSuiteToolBySlug,
@@ -20,6 +21,7 @@ export type AppRoute =
   | { kind: 'topical-map' }
   | { kind: 'cluster-map' }
   | { kind: 'comparison'; slug: ComparisonSlug }
+  | { kind: 'blog'; slug: BlogPostSlug }
   | { kind: 'workspace'; id: WorkspaceToolId }
   | { kind: 'suite-tool'; slug: string }
   | { kind: 'calculator'; id: CalculatorId }
@@ -137,6 +139,14 @@ export const WORKSPACE_PATHS: Record<WorkspaceToolId, string> = {
   'formats-hub': '/formats',
   'calculators-hub': '/calculators',
   'suggestions-hub': '/suggestions',
+  'rte-age-calc': '/rte-admission-age-calculator',
+  'pension-gratuity': '/rajasthan-pension-gratuity-calculator',
+  'shivira-working-days': '/shivira-working-days-calculator',
+  'promotion-fixation': '/promotion-pay-fixation-calculator',
+  'tc-bonafide-maker': '/school-tc-bonafide-certificate-maker',
+  'marksheet-register': '/local-exam-marksheet-register-maker',
+  'hra-rate-checker': '/rajasthan-hra-rate-checker',
+  'samagra-uc-maker': '/samagra-shiksha-uc-register-maker',
 };
 
 export const WORKSPACE_PARENT_SUBDOMAIN: Record<WorkspaceToolId, SubdomainId> = {
@@ -193,6 +203,14 @@ export const WORKSPACE_PARENT_SUBDOMAIN: Record<WorkspaceToolId, SubdomainId> = 
   'formats-hub': 'office',
   'calculators-hub': 'teacher',
   'suggestions-hub': 'useful',
+  'rte-age-calc': 'tools',
+  'pension-gratuity': 'teacher',
+  'shivira-working-days': 'shivira',
+  'promotion-fixation': 'teacher',
+  'tc-bonafide-maker': 'peeo',
+  'marksheet-register': 'exam',
+  'hra-rate-checker': 'teacher',
+  'samagra-uc-maker': 'office',
 };
 
 export const CALCULATOR_PATHS: Record<CalculatorId, string> = {
@@ -257,6 +275,10 @@ export function getComparisonHref(slug: ComparisonSlug): string {
   return `/compare/${slug}`;
 }
 
+export function getBlogHref(slug: BlogPostSlug): string {
+  return `/blog/${slug}`;
+}
+
 export function getLegalHref(id: LegalSectionId): string {
   return LEGAL_PATHS[id];
 }
@@ -275,6 +297,8 @@ export function getRoutePath(route: AppRoute): string {
       return CLUSTER_MAP_PATH;
     case 'comparison':
       return getComparisonHref(route.slug);
+    case 'blog':
+      return getBlogHref(route.slug);
     case 'workspace':
       return WORKSPACE_PATHS[route.id];
     case 'suite-tool':
@@ -306,6 +330,8 @@ export function getRouteKey(route: AppRoute): string {
       return 'cluster-map';
     case 'comparison':
       return `comparison:${route.slug}`;
+    case 'blog':
+      return `blog:${route.slug}`;
     case 'workspace':
       return `workspace:${route.id}`;
     case 'suite-tool':
@@ -337,6 +363,8 @@ export function getParentSubdomainId(route: AppRoute): SubdomainId {
       return PILLAR_PARENT_SUBDOMAIN[route.slug];
     case 'comparison':
       return COMPARISON_PARENT_SUBDOMAIN[route.slug];
+    case 'blog':
+      return 'blogs';
     case 'workspace':
       return WORKSPACE_PARENT_SUBDOMAIN[route.id];
     case 'suite-tool': {
@@ -392,6 +420,11 @@ export function parseLocationToRoute(pathname: string, search = ''): AppRoute {
     if (id !== 'main' && path === routePath) {
       return { kind: 'subdomain', id };
     }
+  }
+
+  // 1b. Consolidated /helping-blogs-hub -> canonical /blogs editorial hub
+  if (path === '/helping-blogs-hub') {
+    return { kind: 'subdomain', id: 'blogs' };
   }
 
   // 2. Workspaces
@@ -466,6 +499,14 @@ export function parseLocationToRoute(pathname: string, search = ''): AppRoute {
     }
   }
 
+  // 6f. Editorial Blog Posts (/blog/:slug)
+  if (path.startsWith('/blog/')) {
+    const slug = path.replace(/^\/blog\//, '');
+    if (isValidBlogSlug(slug)) {
+      return { kind: 'blog', slug };
+    }
+  }
+
   return { kind: 'not-found', path: rawPath };
 }
 
@@ -491,6 +532,9 @@ export function getLegacyHtmlRedirectTarget(pathname: string): string | null {
     return getRoutePath(route);
   }
   const norm = normalizePath(cleaned);
+  if (norm === '/helping-blogs-hub') {
+    return '/blogs';
+  }
   if (norm.startsWith('/comparison/')) {
     const slug = norm.replace(/^\/comparison\//, '') as ComparisonSlug;
     if (slug in COMPARISON_PARENT_SUBDOMAIN) {

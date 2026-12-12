@@ -1,3 +1,4 @@
+import { BLOG_POSTS, getBlogPostBySlug, type BlogPostSlug } from './blogPosts';
 import { CIRCULARS, GUIDES } from './circularsAndGuides';
 import { COMPARISON_PAGES, getComparisonBySlug } from './comparisons';
 import { getSuiteSectionById, getSuiteToolBySlug, SUITE_TOOLS } from './employeeSuiteCatalog';
@@ -19,6 +20,7 @@ import type {
   WorkspaceToolId,
 } from '../types/portal';
 import {
+  getBlogHref,
   getCalculatorHref,
   getCircularHref,
   getClusterMapHref,
@@ -2356,7 +2358,7 @@ const WORKSPACE_SPECS: Record<WorkspaceToolId, TopicSpec> = {
       },
     ],
     related: [
-      { label: { en: 'Helping Blogs Library', hi: 'सहायक ब्लॉग लाइब्रेरी' }, href: getWorkspaceHref('blogs-hub'), tag: { en: 'Blogs', hi: 'ब्लॉग' } },
+      { label: { en: 'Editorial Blogs & Rule Guides', hi: 'संपादकीय ब्लॉग एवं गाइड' }, href: '/blogs', tag: { en: 'Blogs', hi: 'ब्लॉग' } },
       { label: { en: '8th Pay Salary Calculator', hi: '8वां वेतन कैलकुलेटर' }, href: getWorkspaceHref('eighth-cpc'), tag: { en: 'Teacher', hi: 'शिक्षक' } },
       { label: { en: 'Auto Fixation Arrear Maker', hi: 'वेतन एरियर मेकर' }, href: getWorkspaceHref('fixation'), tag: { en: 'Teacher', hi: 'शिक्षक' } },
       { label: { en: 'Main Hub Home', hi: 'मुख्य केंद्र' }, href: '/', tag: { en: 'Hub', hi: 'मुख्य' } },
@@ -3046,6 +3048,312 @@ const WORKSPACE_SPECS: Record<WorkspaceToolId, TopicSpec> = {
       { label: { en: 'All Calculators', hi: 'सभी कैलकुलेटर' }, href: getWorkspaceHref('calculators-hub'), tag: { en: 'Calc', hi: 'गणना' } },
     ],
   },
+  'rte-age-calc': {
+    title: {
+      en: 'Rajasthan RTE 25% Admission Age Calculator (PP3+ to Class 1)',
+      hi: 'राजस्थान RTE 25% प्रवेश आयु कैलकुलेटर (PP3+ से कक्षा 1)',
+    },
+    seoDesc: {
+      en: 'Check exact child DOB eligibility for Rajasthan RTE 25% free admission (PP3+, PP4+, PP5+ & Class 1) on rajpsp.nic.in with instant PDF report.',
+      hi: 'राजस्थान RTE 25% निःशुल्क प्रवेश (PP3+, PP4+, PP5+ व कक्षा 1) हेतु सटीक जन्म तिथि पात्रता कैलकुलेटर एवं PDF रिपोर्ट।',
+    },
+    schemaType: 'WebApplication',
+    departmentRef: {
+      en: 'Directorate of Elementary Education Bikaner — Rajasthan RTE 25% Guidelines',
+      hi: 'प्रारंभिक शिक्षा निदेशालय बीकानेर — राजस्थान RTE 25% प्रवेश दिशा-निर्देश',
+    },
+    overviewEn: [
+      'The Rajasthan RTE 25% Admission Age Calculator computes a child’s exact age in Years, Months, and Days as on the notified rajpsp.nic.in cut-off date (31 March or 31 July) and immediately maps eligibility across PP3+ (Nursery), PP4+ (LKG), PP5+ (UKG), and Class 1.',
+      'Even a single-day DOB mismatch leads to online rejection during school document verification. Parents, e-Mitra operators, and Rajasthan school admission desks can verify eligibility locally and print an official A4 RTE Eligibility & Document Checklist PDF.',
+    ],
+    overviewHi: [
+      'राजस्थान RTE 25% प्रवेश आयु कैलकुलेटर rajpsp.nic.in की निर्धारित कट-ऑफ तिथि (31 मार्च या 31 जुलाई) पर बालक की सटीक आयु (वर्ष, माह, दिन) की गणना कर PP3+, PP4+, PP5+ एवं कक्षा 1 की पात्रता तुरंत दर्शाता है।',
+    ],
+    prereqEn: ['Child Date of Birth from Birth Certificate / Jan Aadhaar', 'Notified session cut-off date (31 March or 31 July)'],
+    prereqHi: ['जन्म प्रमाण-पत्र / जन आधार से बालक की जन्म तिथि', 'सत्र की निर्धारित कट-ऑफ तिथि'],
+    steps: [
+      { heading: { en: 'Enter Child DOB & Cut-Off Date', hi: 'जन्म तिथि व कट-ऑफ तिथि दर्ज करें' }, body: { en: 'Select the child’s Date of Birth and choose 31 March or 31 July as per the active RTE notification.', hi: 'बालक की जन्म तिथि एवं सत्र की कट-ऑफ तिथि चुनें।' } },
+      { heading: { en: 'Verify Entry Class Eligibility Matrix', hi: 'प्रवेश कक्षा पात्रता तालिका जाँचें' }, body: { en: 'Review exact eligibility status for PP3+ (3–4 yrs), PP4+ (4–5 yrs), PP5+ (5–6 yrs), and Class 1 (6–7 yrs).', hi: 'PP3+, PP4+, PP5+ एवं कक्षा 1 हेतु पात्रता स्थिति देखें।' } },
+      { heading: { en: 'Export A4 Eligibility & Document PDF', hi: 'पात्रता एवं दस्तावेज़ सूची PDF डाउनलोड करें' }, body: { en: 'Print or save the verification sheet including the ₹2.50 Lakh income and catchment area document checklist.', hi: '₹2.50 लाख आय सीमा व दस्तावेज़ चेकलिस्ट सहित PDF सहेजें।' } },
+    ],
+    rulesEn: ['Family annual income ceiling under Rajasthan RTE Weaker Section is ₹2.50 Lakh.', 'Catchment priority applies to the same Urban Ward or Rural Gram Panchayat.'],
+    rulesHi: ['राजस्थान RTE दुर्बल वर्ग हेतु वार्षिक पारिवारिक आय सीमा ₹2.50 लाख है।', 'शहरी वार्ड या ग्रामीण ग्राम पंचायत कैचमेंट को प्राथमिकता मिलती है।'],
+    faqs: [
+      { question: { en: 'What is the minimum age for Class 1 under Rajasthan RTE?', hi: 'राजस्थान RTE में कक्षा 1 के लिए न्यूनतम आयु क्या है?' }, answer: { en: 'Under NEP 2020 norms followed in Rajasthan, a child must have completed 6 years and be under 7 years on the notified cut-off date for Class 1.', hi: 'NEP 2020 मानदंडों के अनुसार कक्षा 1 हेतु कट-ऑफ तिथि पर बालक की आयु 6 वर्ष पूर्ण व 7 वर्ष से कम होनी चाहिए।' } },
+      { question: { en: 'Which documents are needed for Rajasthan RTE 25% admission?', hi: 'राजस्थान RTE 25% प्रवेश हेतु कौनसे दस्तावेज़ आवश्यक हैं?' }, answer: { en: 'Child Birth Certificate, Caste/Category or Income Certificate (<= ₹2.50L), and Residence Proof (Jan Aadhaar/Ration Card/Voter ID) matching the school catchment area.', hi: 'जन्म प्रमाण-पत्र, जाति/आय प्रमाण-पत्र (<= ₹2.50 लाख) तथा कैचमेंट क्षेत्र का निवास प्रमाण-पत्र।' } },
+    ],
+    related: [
+      { label: { en: 'RTE 2026-27 Age & Docs Guide', hi: 'RTE 2026-27 आयु व दस्तावेज़ गाइड' }, href: '/blog/rajasthan-rte-admission-2026-27-age-limit-documents-guide', tag: { en: 'Blog', hi: 'ब्लॉग' } },
+      { label: { en: 'School TC & Bonafide PDF Maker', hi: 'TC व बोनाफाइड PDF मेकर' }, href: '/school-tc-bonafide-certificate-maker', tag: { en: 'School', hi: 'विद्यालय' } },
+    ],
+  },
+  'pension-gratuity': {
+    title: {
+      en: 'Rajasthan OPS Pension, DCRG Gratuity & Commutation Calculator',
+      hi: 'राजस्थान OPS पेंशन, DCRG ग्रेच्युटी व कम्यूटेशन कैलकुलेटर',
+    },
+    seoDesc: {
+      en: 'Calculate Rajasthan OPS 50% Basic Pension (28 years), 40% Commutation (8.194 factor), ₹25 Lakh DCRG Gratuity, and 300-day PL encashment with PDF.',
+      hi: 'राजस्थान OPS 50% मूल पेंशन (28 वर्ष सेवा), 40% कम्यूटेशन (8.194), ₹25 लाख DCRG ग्रेच्युटी एवं 300 दिन PL नकदीकरण कैलकुलेटर।',
+    },
+    schemaType: 'WebApplication',
+    departmentRef: {
+      en: 'Rajasthan Civil Services (Pension) Rules 1996 & OPS 28-Year Amendment',
+      hi: 'राजस्थान सिविल सेवा (पेंशन) नियम 1996 एवं 28-वर्षीय पूर्ण पेंशन संशोधन',
+    },
+    overviewEn: [
+      'This dedicated Rajasthan OPS Retirement Calculator computes your exact monthly Basic Pension (50% of Last Basic Pay at 28+ years qualifying service), Dearness Relief (DR 60%–63%), 40% Commutation lump-sum using the official Rajasthan Commutation Table (8.194 at age 61 next birthday), DCRG Gratuity up to the revised ₹25 Lakh ceiling, and 300-day Retirement PL Encashment.',
+      'All calculations run 100% locally in your browser with instant A4 PDF export for retirement planning and IFMS 3.0 e-Pension verification.',
+    ],
+    overviewHi: [
+      'यह राजस्थान OPS सेवानिवृत्ति कैलकुलेटर 28 वर्ष की अर्हकारी सेवा पर 50% मूल पेंशन, 63% DR, 40% कम्यूटेशन, ₹25 लाख सीमा तक DCRG ग्रेच्युटी तथा 300 दिन PL नकदीकरण की सटीक गणना करता है।',
+    ],
+    prereqEn: ['Last Drawn Basic Pay (7th CPC Pay Matrix)', 'Completed Qualifying Service Years & Accumulated PL Days (max 300)'],
+    prereqHi: ['अंतिम मूल वेतन (7वां वेतनमान)', 'पूर्ण अर्हकारी सेवा वर्ष एवं संचित PL दिवस (अधिकतम 300)'],
+    steps: [
+      { heading: { en: 'Enter Last Basic Pay, DR% & Qualifying Service', hi: 'अंतिम मूल वेतन, DR% व सेवा अवधि भरें' }, body: { en: 'Provide your Last Basic Pay, active DA/DR percentage (e.g., 63%), and total completed years of service.', hi: 'अंतिम मूल वेतन, वर्तमान DR% (63%) एवं कुल सेवा अवधि दर्ज करें।' } },
+      { heading: { en: 'Set Commutation % & PL Days', hi: 'कम्यूटेशन % व PL दिवस चुनें' }, body: { en: 'Choose up to 40% commutation, retirement age (default 60), and accumulated Privilege Leave days (up to 300).', hi: 'अधिकतम 40% कम्यूटेशन एवं संचित PL दिवस (अधिकतम 300) चुनें।' } },
+      { heading: { en: 'Export Retirement Corpus & Pension PDF', hi: 'सेवानिवृत्ति गणना शीट PDF डाउनलोड करें' }, body: { en: 'Review monthly pension before/after commutation and export a clean A4 summary sheet.', hi: 'मासिक पेंशन व कुल एकमुश्त राशि की A4 PDF शीट डाउनलोड करें।' } },
+    ],
+    rulesEn: ['Full 50% OPS Pension applies at 28+ years qualifying service in Rajasthan.', 'DCRG ceiling increased from ₹20 Lakh to ₹25 Lakh after DA crossed 50%.'],
+    rulesHi: ['राजस्थान में 28 वर्ष की अर्हकारी सेवा पर पूर्ण 50% OPS पेंशन देय है।', '50% DA पार होने के बाद DCRG की अधिकतम सीमा ₹25 लाख है।'],
+    faqs: [
+      { question: { en: 'How much Commutation can Rajasthan state employees opt for at retirement?', hi: 'राजस्थान राज्य कार्मिक सेवानिवृत्ति पर अधिकतम कितना कम्यूटेशन ले सकते हैं?' }, answer: { en: 'Rajasthan Government employees under OPS can commute up to 40% of their Basic Pension. The commuted portion is restored after 15 years while DR always continues on 100% Basic Pension.', hi: 'OPS के तहत कार्मिक मूल पेंशन का अधिकतम 40% कम्यूटेशन ले सकते हैं, जिसकी कटौती 15 वर्ष बाद बंद हो जाती है और DR सदैव पूर्ण मूल पेंशन पर मिलता है।' } },
+      { question: { en: 'Is 300-day retirement PL encashment taxable for Rajasthan teachers?', hi: 'क्या सेवानिवृत्ति पर 300 दिन PL नकदीकरण पर आयकर लगता है?' }, answer: { en: 'No. For state and central government employees, retirement leave encashment up to 300 days is 100% exempt under Section 10(10AA) of the Income Tax Act.', hi: 'नहीं, राजकीय कर्मचारियों के लिए सेवानिवृत्ति पर 300 दिन का PL नकदीकरण धारा 10(10AA) में पूर्णतः कर-मुक्त है।' } },
+    ],
+    related: [
+      { label: { en: 'Retirement OPS, DCRG & PL Guide', hi: 'सेवानिवृत्ति OPS, DCRG व PL गाइड' }, href: '/blog/rajasthan-teacher-retirement-pension-dcrg-pl-encashment-guide', tag: { en: 'Blog', hi: 'ब्लॉग' } },
+      { label: { en: '300-Day PL Encashment Form', hi: '300 दिन PL नकदीकरण फॉर्म' }, href: '/pl-retirement-encashment-order-maker', tag: { en: 'Form', hi: 'प्रपत्र' } },
+    ],
+  },
+  'shivira-working-days': {
+    title: {
+      en: 'Shivira Panchang Working Days & Teaching Hours Counter',
+      hi: 'शिविरा पंचांग कार्य दिवस एवं शिक्षण घंटे काउंटर',
+    },
+    seoDesc: {
+      en: 'Month-by-month Rajasthan Shivira Panchang 2026-27 working days counter subtracting Sundays, holidays & vacations with RTE 200/220 compliance PDF.',
+      hi: 'राजस्थान शिविरा पंचांग 2026-27 माहवार कार्य दिवस व शिक्षण घंटे कैलकुलेटर — RTE 200/220 दिवस सत्यापन एवं PDF निर्यात।',
+    },
+    schemaType: 'WebApplication',
+    departmentRef: {
+      en: 'Directorate of Secondary Education Bikaner — Shivira Panchang & RTE Act Schedule',
+      hi: 'माध्यमिक शिक्षा निदेशालय बीकानेर — शिविरा पंचांग एवं RTE अधिनियम मानदंड',
+    },
+    overviewEn: [
+      'The Shivira Working Days & Teaching Hours Counter tracks month-by-month Rajasthan school working days across the full academic session (July to June), automatically accounting for Sundays, gazetted holidays, Summer/Diwali/Winter vacations, and District Collector or Principal local holidays.',
+      'Instantly verify whether your school satisfies the mandatory RTE Act benchmarks (200 working days / 800 hours for Primary Classes 1–5; 220 working days / 1,000 hours for Upper Primary & Secondary Classes 6–12) and export an inspection-ready A4 PDF register.',
+    ],
+    overviewHi: [
+      'शिविरा कार्य दिवस एवं शिक्षण घंटे काउंटर संपूर्ण शैक्षणिक सत्र (जुलाई से जून) में रविवार, राजपत्रित अवकाश, मध्यावधि/शीतकालीन अवकाश व स्थानीय अवकाश घटाकर RTE 200/220 कार्य दिवस अनुपालना की जाँच करता है।',
+    ],
+    prereqEn: ['Active Rajasthan Shivira Panchang 2026–27 schedule', 'District Collector & Institutional local holiday counts'],
+    prereqHi: ['शिविरा पंचांग 2026–27 कैलेंडर', 'जिला कलेक्टर व संस्थाप्रधान स्थानीय अवकाश संख्या'],
+    steps: [
+      { heading: { en: 'Select School Category (Primary 1–5 or 6–12)', hi: 'विद्यालय स्तर चुनें (प्राथमिक 1–5 या 6–12)' }, body: { en: 'Toggle between Primary (200 days / 800 hrs) and Upper Primary/Secondary (220 days / 1,000 hrs) RTE norms.', hi: 'प्राथमिक (200 दिवस) अथवा उच्च प्राथमिक/माध्यमिक (220 दिवस) मानदंड चुनें।' } },
+      { heading: { en: 'Adjust Collector / Cold-Wave Local Holidays', hi: 'स्थानीय / शीतलहर अवकाश समायोजित करें' }, body: { en: 'Edit monthly gazetted, vacation, or local holidays to match your district orders.', hi: 'अपने जिले के स्थानीय व मौसम अवकाश के अनुसार माहवार संख्या संपादित करें।' } },
+      { heading: { en: 'Export Shivira Working Days PDF Register', hi: 'शिविरा कार्य दिवस रजिस्टर PDF डाउनलोड करें' }, body: { en: 'Download a clean A4 summary table for PEEO/CBEO inspection files.', hi: 'PEEO/CBEO निरीक्षण पंजिका हेतु A4 PDF प्रिंट करें।' } },
+    ],
+    rulesEn: ['Primary schools require min 200 working days & 800 instructional hours per session.', 'Upper Primary & Secondary schools require min 220 working days & 1,000 instructional hours.'],
+    rulesHi: ['प्राथमिक स्तर पर न्यूनतम 200 कार्य दिवस व 800 शिक्षण घंटे अनिवार्य हैं।', 'उच्च प्राथमिक व माध्यमिक स्तर पर न्यूनतम 220 कार्य दिवस व 1,000 घंटे अनिवार्य हैं।'],
+    faqs: [
+      { question: { en: 'Are Saturday No-Bag-Day sessions counted as Shivira working days?', hi: 'क्या शनिवार नो-बैग-डे को शिविरा कार्य दिवस में गिना जाता है?' }, answer: { en: 'Yes. Working Saturdays featuring the 5 No-Bag-Day themes are full instructional/activity working days under Shivira Panchang.', hi: 'हाँ, नो-बैग-डे वाले कार्यशील शनिवार शिविरा पंचांग के अनुसार पूर्ण कार्य दिवस माने जाते हैं।' } },
+    ],
+    related: [
+      { label: { en: 'Shivira 2026-27 Calendar Guide', hi: 'शिविरा 2026-27 कैलेंडर गाइड' }, href: '/blog/shivira-panchang-2026-27-working-days-holidays-no-bag-day', tag: { en: 'Blog', hi: 'ब्लॉग' } },
+      { label: { en: 'Shivira Annual Holidays PDF', hi: 'शिविरा वार्षिक अवकाश PDF' }, href: '/shivira-annual-holidays-pdf', tag: { en: 'Calendar', hi: 'पंचांग' } },
+    ],
+  },
+  'promotion-fixation': {
+    title: {
+      en: 'RSR Promotion Pay Fixation Calculator (Rule 24/26)',
+      hi: 'RSR पदोन्नति वेतन स्थिरीकरण कैलकुलेटर (नियम 24/26)',
+    },
+    seoDesc: {
+      en: 'Compare Rajasthan RSR Rule 24/26 Promotion Pay Fixation Option-I (Promotion Date) vs Option-II (1st July DNI) with ACP/MACP overlap check & PDF.',
+      hi: 'राजस्थान RSR नियम 24/26 पदोन्नति वेतन स्थिरीकरण विकल्प-I बनाम विकल्प-II (1 जुलाई DNI) तुलना व ACP ओवरलैप कैलकुलेटर।',
+    },
+    schemaType: 'WebApplication',
+    departmentRef: {
+      en: 'Rajasthan Civil Services (Revised Pay) Rules 2017 — Rule 14, Rule 15 & RSR Rule 24/26',
+      hi: 'राजस्थान सिविल सेवा (संशोधित वेतन) नियम 2017 एवं RSR नियम 24/26',
+    },
+    overviewEn: [
+      'When a Rajasthan teacher or state employee is promoted (e.g., Grade III L-10 to Senior Teacher L-11, or L-11 to School Lecturer L-12), choosing between Option-I (fixation from Date of Promotion) and Option-II (deferring fixation to 1st July DNI) permanently alters basic pay for the rest of their career.',
+      'This browser-local calculator evaluates both options side-by-side on the exact Rajasthan 7th CPC Pay Matrix (L-1 to L-24), flags ACP/MACP same-level overlap rules, and exports an A4 comparison worksheet PDF.',
+    ],
+    overviewHi: [
+      'पदोन्नति (जैसे L-10 से L-11 या L-11 से L-12) के समय RSR नियम 26 के तहत विकल्प-I (पदोन्नति तिथि) बनाम विकल्प-II (1 जुलाई DNI) की सटीक तुलना कर यह कैलकुलेटर अधिकतम स्थायी वेतन लाभ दर्शाता है।',
+    ],
+    prereqEn: ['Current Pay Level & Basic Pay Cell', 'Promoted Pay Level, Promotion Date & ACP/MACP status'],
+    prereqHi: ['वर्तमान पे-लेवल व मूल वेतन सेल', 'पदोन्नत पे-लेवल, पदोन्नति तिथि एवं पूर्व ACP/MACP स्थिति'],
+    steps: [
+      { heading: { en: 'Select Feeder Level, Basic Pay & Promoted Level', hi: 'वर्तमान व पदोन्नत पे-लेवल चुनें' }, body: { en: 'Choose your current Pay Matrix level/cell and target promotional level (e.g., L-10 → L-11).', hi: 'अपना वर्तमान पे-लेवल, मूल वेतन तथा पदोन्नत पे-लेवल चुनें।' } },
+      { heading: { en: 'Check ACP/MACP Overlap & Promotion Date', hi: 'ACP/MACP ओवरलैप व पदोन्नति तिथि जाँचें' }, body: { en: 'Indicate whether you already drew the promoted level via 9/18/27 ACP/MACP.', hi: 'यदि आप पूर्व में MACP/ACP से वही लेवल ले रहे हैं तो विकल्प सक्रिय करें।' } },
+      { heading: { en: 'Compare Option-I vs Option-II & Export PDF', hi: 'विकल्प-I व विकल्प-II तुलना कर PDF सहेजें' }, body: { en: 'Identify the winning option and export the comparison sheet before submitting your Option Form within 1 month.', hi: 'लाभदायक विकल्प पहचानें और 1 माह में ऑप्शन फॉर्म जमा करने हेतु PDF निकालें।' } },
+    ],
+    rulesEn: ['Under RSR Rule 26, Option Form must be submitted within 1 month of promotion order.', 'No extra notional increment is admissible if the same Pay Level was already granted under ACP/MACP.'],
+    rulesHi: ['RSR नियम 26 के अंतर्गत पदोन्नति आदेश के 1 माह के भीतर ऑप्शन फॉर्म देना अनिवार्य है।', 'यदि पूर्व में ACP/MACP से वही पे-लेवल मिल चुका है तो पुनः नोशनल इंक्रीमेंट देय नहीं होता।'],
+    faqs: [
+      { question: { en: 'When is Option-II (1st July DNI) better than Option-I on promotion?', hi: 'पदोन्नति पर विकल्प-II (1 जुलाई DNI) कब अधिक लाभकारी होता है?' }, answer: { en: 'Whenever promotion occurs between 2nd January and 30th June, Option-II grants both the 1st July annual increment and the promotional notional increment in the feeder level, resulting in one permanently higher cell.', hi: '2 जनवरी से 30 जून के मध्य पदोन्नति होने पर विकल्प-II चुनने से 1 जुलाई को वार्षिक व पदोन्नति दोनों वेतनवृद्धि का संयुक्त स्थायी लाभ मिलता है।' } },
+    ],
+    related: [
+      { label: { en: 'MACP 9-18-27 & Option Form Guide', hi: 'MACP 9-18-27 व ऑप्शन फॉर्म गाइड' }, href: '/blog/macp-9-18-27-option-form-pay-fixation-rules-rajasthan', tag: { en: 'Blog', hi: 'ब्लॉग' } },
+      { label: { en: 'Auto Fixation & Arrear Sheet', hi: 'ऑटो स्थिरीकरण व एरियर शीट' }, href: '/auto-fixation-arrear-calculator', tag: { en: 'Arrear', hi: 'एरियर' } },
+    ],
+  },
+  'tc-bonafide-maker': {
+    title: {
+      en: 'School Transfer Certificate (TC) & Bonafide PDF Maker',
+      hi: 'विद्यालय स्थानांतरण (TC) एवं बोनाफाइड प्रमाण-पत्र मेकर',
+    },
+    seoDesc: {
+      en: 'Generate bilingual printable Rajasthan School Transfer Certificate (TC), Bonafide, Character & DOB certificates with SR, UDISE+ & PEN/APAAR fields locally.',
+      hi: 'SR क्रमांक, UDISE+ एवं PEN/APAAR सहित राजस्थान विद्यालय टीसी (TC), बोनाफाइड, चरित्र व जन्म तिथि प्रमाण-पत्र PDF मेकर।',
+    },
+    schemaType: 'WebApplication',
+    departmentRef: {
+      en: 'Rajasthan School Education — Scholar Register (SR) & UDISE+ PEN/APAAR Standards',
+      hi: 'राजस्थान स्कूल शिक्षा — प्रवेशांक पंजिका (SR) एवं UDISE+ PEN/APAAR मानक',
+    },
+    overviewEn: [
+      'The School TC & Bonafide PDF Maker creates clean, print-ready A4 certificates for Rajasthan Government and private schools—supporting Transfer Certificate (TC), Bonafide/Study Certificate, Character Certificate, and Date of Birth Verification Certificate in English and Hindi.',
+      'Includes mandatory UDISE+ School Code, Scholar Register (SR) Number, 11-digit Student PEN, and 12-digit APAAR ID fields while keeping 100% of student PII strictly inside your browser.',
+    ],
+    overviewHi: [
+      'यह टूल राजस्थान विद्यालयों के लिए प्रवेशांक (SR), UDISE+ कोड, PEN व APAAR ID सहित स्वच्छ A4 स्थानांतरण प्रमाण-पत्र (TC), बोनाफाइड, चरित्र व जन्म तिथि प्रमाण-पत्र PDF बनाता है।',
+    ],
+    prereqEn: ['School Name, UDISE+ Code & Dispatch/TC Number', 'Student Name, Father/Mother Name, SR No., DOB & PEN/APAAR ID'],
+    prereqHi: ['विद्यालय का नाम, UDISE+ कोड व क्रमांक', 'विद्यार्थी का नाम, माता-पिता का नाम, SR नं., जन्म तिथि व PEN/APAAR ID'],
+    steps: [
+      { heading: { en: 'Choose Certificate Type (TC / Bonafide / Character / DOB)', hi: 'प्रमाण-पत्र का प्रकार चुनें' }, body: { en: 'Select the required school certificate template at the top of the workspace.', hi: 'TC, बोनाफाइड, चरित्र अथवा जन्म तिथि प्रमाण-पत्र चुनें।' } },
+      { heading: { en: 'Fill Student SR, PEN/APAAR & School Details', hi: 'विद्यार्थी SR, PEN/APAAR व विद्यालय विवरण भरें' }, body: { en: 'Verify Scholar Register number, DOB in words/digits, attendance, and promotion status.', hi: 'SR क्रमांक, जन्म तिथि, उपस्थिति व उत्तीर्ण स्थिति दर्ज करें।' } },
+      { heading: { en: 'Export Print-Ready A4 Certificate PDF', hi: 'प्रिंट-रेडी A4 प्रमाण-पत्र PDF डाउनलोड करें' }, body: { en: 'Generate a sharp bordered PDF ready for Principal signature and school seal.', hi: 'संस्थाप्रधान हस्ताक्षर व मोहर हेतु स्पष्ट A4 PDF डाउनलोड करें।' } },
+    ],
+    rulesEn: ['Always match Student Name & DOB strictly with Scholar Register (SR) and ShalaDarpan Prapatra-9.', 'Zero student data leaves your browser device.'],
+    rulesHi: ['विद्यार्थी का नाम व जन्म तिथि सदैव प्रवेशांक पंजिका (SR) व शाला दर्पण प्रपत्र-9 के अनुसार रखें।', 'कोई भी विद्यार्थी डेटा सर्वर पर अपलोड नहीं होता।'],
+    faqs: [
+      { question: { en: 'Does this TC Maker include UDISE+ PEN and APAAR ID fields?', hi: 'क्या इस TC मेकर में UDISE+ PEN और APAAR ID फ़ील्ड शामिल हैं?' }, answer: { en: 'Yes. Both the 11-digit National Code (PEN) and 12-digit APAAR ID are printed cleanly on the generated Transfer and Bonafide Certificates.', hi: 'हाँ, इसमें 11-अंकीय PEN और 12-अंकीय APAAR ID दोनों स्पष्ट रूप से प्रिंट होते हैं।' } },
+    ],
+    related: [
+      { label: { en: 'ShalaDarpan & APAAR/PEN Guide', hi: 'शाला दर्पण व APAAR/PEN गाइड' }, href: '/blog/shaladarpan-udise-plus-apaar-pen-krutidev-unicode-workflow', tag: { en: 'Blog', hi: 'ब्लॉग' } },
+      { label: { en: 'RTE Admission Age Calculator', hi: 'RTE प्रवेश आयु कैलकुलेटर' }, href: '/rte-admission-age-calculator', tag: { en: 'RTE', hi: 'RTE' } },
+    ],
+  },
+  'marksheet-register': {
+    title: {
+      en: 'CCE / Local Exam Marksheet & Result Register Maker',
+      hi: 'CCE / स्थानीय परीक्षा कक्षा मार्कशीट व परिणाम रजिस्टर मेकर',
+    },
+    seoDesc: {
+      en: 'Convert bulk student CSV marks into printable Rajasthan CCE/Local Exam Class Result Registers, grades (A+ to E), pass %, ranks & student marksheet PDFs.',
+      hi: 'बल्क CSV अंकों से राजस्थान स्थानीय परीक्षा कक्षा परिणाम रजिस्टर, CCE ग्रेड, रैंक एवं व्यक्तिगत विद्यार्थी मार्कशीट PDF बनाएँ।',
+    },
+    schemaType: 'WebApplication',
+    departmentRef: {
+      en: 'Directorate of Secondary Education Bikaner — Rajasthan Local Exam & CCE Grading Norms',
+      hi: 'माध्यमिक शिक्षा निदेशालय बीकानेर — स्थानीय परीक्षा एवं CCE ग्रेडिंग नियम',
+    },
+    overviewEn: [
+      'Built for Rajasthan school exam in-charges and class teachers, the CCE / Local Exam Marksheet & Result Register Maker transforms pasted CSV/Excel marks into an automatic class-wide Result Register with totals, percentages, Rajasthan CCE grades (A+, A, B, C, D, E), class rank, and subject averages.',
+      'Export the full landscape Class Result Register PDF or generate individual printable Student Progress Report Cards with one click—100% offline-capable in your browser.',
+    ],
+    overviewHi: [
+      'कक्षाध्यापकों व परीक्षा प्रभारियों के लिए निर्मित यह टूल CSV अंकों से स्वतः कक्षा परिणाम रजिस्टर, प्रतिशत, CCE ग्रेड (A+ से E), कक्षा रैंक व व्यक्तिगत विद्यार्थी मार्कशीट PDF तैयार करता है।',
+    ],
+    prereqEn: ['Class & Session details with Subject Max Marks', 'Student Roll No., Name & Subject Marks (manual edit or CSV paste)'],
+    prereqHi: ['कक्षा, सत्र व विषयवार पूर्णांक', 'विद्यार्थियों के रोल नंबर, नाम व विषयवार प्राप्तांक (CSV या मैनुअल)'],
+    steps: [
+      { heading: { en: 'Configure Class, Session & Subject Max Marks', hi: 'कक्षा, सत्र व पूर्णांक सेट करें' }, body: { en: 'Enter school name, class, session, and per-subject maximum marks (default 100).', hi: 'विद्यालय का नाम, कक्षा, सत्र व प्रति विषय पूर्णांक दर्ज करें।' } },
+      { heading: { en: 'Edit Student Grid or Paste Bulk CSV', hi: 'अंक दर्ज करें या बल्क CSV पेस्ट करें' }, body: { en: 'Type marks inline or import an entire class via CSV paste; totals, grades, and ranks update live.', hi: 'सीधे तालिका में अंक भरें या CSV पेस्ट करें—योग, प्रतिशत व ग्रेड स्वतः बनेंगे।' } },
+      { heading: { en: 'Export Class Result Register & Marksheet PDFs', hi: 'कक्षा रजिस्टर व मार्कशीट PDF डाउनलोड करें' }, body: { en: 'Download landscape Class Result Register PDF or individual Student Marksheets for distribution.', hi: 'संपूर्ण कक्षा परिणाम रजिस्टर PDF या व्यक्तिगत छात्र मार्कशीट प्रिंट करें।' } },
+    ],
+    rulesEn: ['Grades follow standard Rajasthan CCE slabs: A+ (>=91%), A (76–90%), B (61–75%), C (41–60%), D (33–40%), E (<33%).', 'All student marks stay strictly on your local device.'],
+    rulesHi: ['राजस्थान CCE ग्रेड मानक: A+ (>=91%), A (76–90%), B (61–75%), C (41–60%), D (33–40%), E (<33%)।', 'विद्यार्थियों के अंक केवल आपके ब्राउज़र में रहते हैं।'],
+    faqs: [
+      { question: { en: 'Can I paste student marks directly from Excel or ShalaDarpan CSV?', hi: 'क्या मैं एक्सेल या शाला दर्पण CSV से सीधे अंक पेस्ट कर सकता हूँ?' }, answer: { en: 'Yes. Paste Roll, Name, and 6 subject marks as comma-separated lines into the Bulk CSV box to populate the entire class instantly.', hi: 'हाँ, बल्क CSV बॉक्स में कॉमा-सेपरेटेड पंक्तियाँ पेस्ट कर पूरी कक्षा के अंक एक साथ भरे जा सकते हैं।' } },
+    ],
+    related: [
+      { label: { en: 'CCE Grade & Percentage Calculator', hi: 'CCE ग्रेड व प्रतिशत कैलकुलेटर' }, href: '/exam-percentage-cce-grade-calculator', tag: { en: 'Exam', hi: 'परीक्षा' } },
+      { label: { en: 'Shivira 2026-27 Exam Calendar Guide', hi: 'शिविरा 2026-27 परीक्षा गाइड' }, href: '/blog/shivira-panchang-2026-27-working-days-holidays-no-bag-day', tag: { en: 'Blog', hi: 'ब्लॉग' } },
+    ],
+  },
+  'hra-rate-checker': {
+    title: {
+      en: 'Rajasthan HRA City Rate Checker (10% / 20% Slab)',
+      hi: 'राजस्थान HRA शहर श्रेणी एवं DA स्लैब चेकर (10% / 20%)',
+    },
+    seoDesc: {
+      en: 'Check Rajasthan Y-class (20%) vs Z-class (10%) HRA city classification after 50% DA revision across Jaipur, Jodhpur, Kota, Ajmer, Bikaner & rural postings.',
+      hi: '50% DA के बाद राजस्थान के Y-श्रेणी (20%) व Z-श्रेणी (10%) शहरों की HRA दर व मासिक/वार्षिक HRA अंतर की जाँच करें।',
+    },
+    schemaType: 'WebApplication',
+    departmentRef: {
+      en: 'Rajasthan Finance Department — 7th CPC HRA Rules (DA >= 50% Revision: 10% / 20%)',
+      hi: 'राजस्थान वित्त विभाग — 7वां वेतनमान HRA नियम (50% DA के बाद 10% / 20%)',
+    },
+    overviewEn: [
+      'Under Rajasthan 7th Pay Commission House Rent Allowance (HRA) rules, rates automatically revised upward from 9%/18% to 10%/20% once Dearness Allowance crossed 50%. The Rajasthan HRA City Category Checker lets employees search their posting city or district to verify Y-Class (20%: Jaipur, Jodhpur, Kota, Ajmer, Bikaner) vs Z-Class (10%: all other towns and rural schools).',
+      'Enter your Basic Pay to calculate exact monthly HRA, annual HRA, and compare pre-50% DA (9%/18%) vs post-50% DA (10%/20%) monthly gains with PDF export.',
+    ],
+    overviewHi: [
+      'राजस्थान में 50% DA पार होने के बाद HRA दरें 9%/18% से बढ़कर 10%/20% हो गई हैं। इस टूल से अपने पदस्थापन शहर की Y-श्रेणी (20%) या Z-श्रेणी (10%) जाँचें व मासिक HRA गणना करें।',
+    ],
+    prereqEn: ['Posting City / District / Rural Block', 'Current 7th CPC Basic Pay & Active DA %'],
+    prereqHi: ['पदस्थापन शहर / जिला / ग्रामीण ब्लॉक', 'वर्तमान 7वां वेतनमान मूल वेतन व DA %'],
+    steps: [
+      { heading: { en: 'Search Your Rajasthan Posting City', hi: 'अपना पदस्थापन शहर खोजें' }, body: { en: 'Filter by city name to confirm Y-Class (Jaipur, Jodhpur, Kota, Ajmer, Bikaner) or Z-Class status.', hi: 'शहर का नाम खोजकर Y-श्रेणी (20%) या Z-श्रेणी (10%) की पुष्टि करें।' } },
+      { heading: { en: 'Enter Basic Pay & Active DA %', hi: 'मूल वेतन व वर्तमान DA % दर्ज करें' }, body: { en: 'View live monthly HRA, annual HRA, and exact difference over the old 9%/18% slab.', hi: 'मासिक HRA, वार्षिक HRA तथा पुराने 9%/18% स्लैब से अंतर देखें।' } },
+      { heading: { en: 'Export HRA Calculation Slip PDF', hi: 'HRA गणना स्लिप PDF डाउनलोड करें' }, body: { en: 'Print the reference slip for DDO salary bill verification or HRA sanction orders.', hi: 'DDO वेतन बिल सत्यापन हेतु संदर्भ स्लिप PDF सहेजें।' } },
+    ],
+    rulesEn: ['Only 5 Rajasthan cities (Jaipur, Jodhpur, Kota, Ajmer, Bikaner) fall in Y-Class (20% HRA at DA >= 50%).', 'All remaining Rajasthan districts, towns, and rural postings fall in Z-Class (10% HRA at DA >= 50%).'],
+    rulesHi: ['राजस्थान के 5 शहर (जयपुर, जोधपुर, कोटा, अजमेर, बीकानेर) Y-श्रेणी (20% HRA) में आते हैं।', 'अन्य सभी जिले, कस्बे व ग्रामीण विद्यालय Z-श्रेणी (10% HRA) में आते हैं।'],
+    faqs: [
+      { question: { en: 'Is Udaipur in Y-Class (20%) or Z-Class (10%) for Rajasthan State Govt HRA?', hi: 'क्या उदयपुर राजस्थान राज्य कर्मियों के HRA के लिए Y-श्रेणी (20%) में आता है?' }, answer: { en: 'Under Rajasthan Finance Department 7th CPC HRA classification, only Jaipur, Jodhpur, Kota, Ajmer, and Bikaner are notified as Y-Class (20%); Udaipur falls in Z-Class (10%) unless reclassified by a fresh Finance Dept order.', hi: 'राजस्थान वित्त विभाग की वर्तमान सूची में जयपुर, जोधपुर, कोटा, अजमेर व बीकानेर Y-श्रेणी (20%) में हैं; उदयपुर Z-श्रेणी (10%) में वर्गीकृत है।' } },
+    ],
+    related: [
+      { label: { en: 'HRA Sanction Order Format', hi: 'HRA स्वीकृति आदेश फॉर्मेट' }, href: '/hra-sanction-order-maker', tag: { en: 'Order', hi: 'आदेश' } },
+      { label: { en: 'DA 60% to 63% Arrear Guide', hi: 'DA 60% से 63% एरियर गाइड' }, href: '/blog/rajasthan-da-arrear-60-to-63-ifms-3-bill-process', tag: { en: 'Blog', hi: 'ब्लॉग' } },
+    ],
+  },
+  'samagra-uc-maker': {
+    title: {
+      en: 'Samagra Shiksha CSG & PFMS/SNA UC Register Maker',
+      hi: 'समग्र शिक्षा कम्पोजिट ग्रांट व PFMS/SNA UC रजिस्टर मेकर',
+    },
+    seoDesc: {
+      en: 'Compute Rajasthan Samagra Shiksha Composite School Grant slab (₹10k–₹1L), verify 10% Swachhta norm, maintain PFMS/SNA Cashbook & print GFR-12A UC PDF.',
+      hi: 'समग्र शिक्षा कम्पोजिट स्कूल ग्रांट स्लैब (₹10k–₹1L), 10% स्वच्छता ऑडिट, PFMS/SNA कैशबुक व GFR-12A उपयोगिता प्रमाण-पत्र PDF बनाएँ।',
+    },
+    schemaType: 'WebApplication',
+    departmentRef: {
+      en: 'Rajasthan Council of School Education (RCScE) — Samagra Shiksha PFMS/SNA & GFR-12A',
+      hi: 'राजस्थान स्कूल शिक्षा परिषद (RCScE) — समग्र शिक्षा PFMS/SNA एवं GFR-12A',
+    },
+    overviewEn: [
+      'The Samagra Shiksha Composite Grant & PFMS/SNA UC Maker automates annual Composite School Grant (CSG) accounting for Rajasthan Government schools. Enter your school enrollment to auto-detect the official Samagra Shiksha slab (₹10,000 to ₹1,00,000) and mandatory 10% Swachhta Action Plan floor.',
+      'Record PFMS Print Payment Advice (PPA) vouchers, audit Swachhta compliance in real time, and export a formatted GFR-12A Utilization Certificate (UC) & SNA Cashbook Register PDF.',
+    ],
+    overviewHi: [
+      'यह टूल विद्यालय नामांकन के अनुसार समग्र शिक्षा कम्पोजिट ग्रांट स्लैब (₹10,000 से ₹1,00,000) और अनिवार्य 10% स्वच्छता व्यय की जाँच कर PFMS/SNA कैशबुक व GFR-12A उपयोगिता प्रमाण-पत्र PDF तैयार करता है।',
+    ],
+    prereqEn: ['School UDISE+ Code, Session & Student Enrollment', 'PFMS PPA Voucher Numbers, Vendor Names, Dates & Amounts'],
+    prereqHi: ['विद्यालय UDISE+ कोड, सत्र व कुल नामांकन', 'PFMS PPA वाउचर क्रमांक, फर्म का नाम, दिनांक व राशि'],
+    steps: [
+      { heading: { en: 'Enter School Enrollment & Grant Sanction', hi: 'विद्यालय नामांकन व अनुदान स्लैब जाँचें' }, body: { en: 'Auto-calculate the applicable Composite School Grant slab and mandatory 10% Swachhta minimum.', hi: 'नामांकन भरते ही अनुदान स्लैब व 10% स्वच्छता न्यूनतम सीमा स्वतः दिखाई देगी।' } },
+      { heading: { en: 'Log PFMS/SNA PPA Vouchers by Head', hi: 'मदवार PFMS/SNA वाउचर प्रविष्टि करें' }, body: { en: 'Add Swachhta, Teaching Aids, Minor Repairs, and Lab/Sports expenditure rows.', hi: 'स्वच्छता, शिक्षण सामग्री, लघु मरम्मत व खेल/लैब व्यय वाउचर जोड़ें।' } },
+      { heading: { en: 'Print GFR-12A UC & Cashbook Register PDF', hi: 'GFR-12A उपयोगिता प्रमाण-पत्र व कैशबुक PDF निकालें' }, body: { en: 'Export an audit-ready PDF with Principal/SMC Secretary signature blocks.', hi: 'संस्थाप्रधान व SMC सचिव हस्ताक्षर सहित ऑडिट-रेडी PDF डाउनलोड करें।' } },
+    ],
+    rulesEn: ['Minimum 10% of Composite School Grant must be spent on Swachhta Action Plan.', 'Retain signed SDMC/SMC resolution, GST invoice, SR-5/6/7 entry, and PFMS PPA with every voucher.'],
+    rulesHi: ['कम्पोजिट स्कूल ग्रांट की कम से कम 10% राशि स्वच्छता एक्शन प्लान पर व्यय अनिवार्य है।', 'प्रत्येक वाउचर के साथ SDMC प्रस्ताव, पक्का बिल, स्टॉक इंद्राज व PFMS PPA संलग्न रखें।'],
+    faqs: [
+      { question: { en: 'What are the Samagra Shiksha Composite School Grant enrollment slabs?', hi: 'समग्र शिक्षा कम्पोजिट स्कूल ग्रांट के नामांकन स्लैब क्या हैं?' }, answer: { en: '1–30 students: ₹10,000; 31–100: ₹25,000; 101–250: ₹50,000; 251–1000: ₹75,000; and >1000 students: ₹1,00,000 per financial year.', hi: '1–30 नामांकन: ₹10,000; 31–100: ₹25,000; 101–250: ₹50,000; 251–1000: ₹75,000; तथा 1000 से अधिक: ₹1,00,000 प्रतिवर्ष।' } },
+    ],
+    related: [
+      { label: { en: 'MDM & Composite Grant UC Guide', hi: 'MDM व समग्र ग्रांट UC गाइड' }, href: '/blog/pm-poshan-mdm-rajasthan-cooking-cost-2026-register-guide', tag: { en: 'Blog', hi: 'ब्लॉग' } },
+      { label: { en: 'DDO Budget & SNA Tracker', hi: 'DDO बजट एवं SNA ट्रैकर' }, href: '/ddo-budget-allotment-tracker', tag: { en: 'DDO', hi: 'DDO' } },
+    ],
+  },
   ...(Object.fromEntries(
     OFFICIAL_FORM_CATALOG.map((entry) => [entry.id, buildOfficialFormTopicSpec(entry)])
   ) as Record<
@@ -3085,6 +3393,14 @@ const WORKSPACE_SPECS: Record<WorkspaceToolId, TopicSpec> = {
       | 'formats-hub'
       | 'calculators-hub'
       | 'suggestions-hub'
+      | 'rte-age-calc'
+      | 'pension-gratuity'
+      | 'shivira-working-days'
+      | 'promotion-fixation'
+      | 'tc-bonafide-maker'
+      | 'marksheet-register'
+      | 'hra-rate-checker'
+      | 'samagra-uc-maker'
     >,
     TopicSpec
   >),
@@ -3649,20 +3965,72 @@ function buildSubdomainContent(id: SubdomainId): PageRichContent {
     });
   }
 
-  // Dedicated rich content for each of the 10 Subdomain Desks
-  const workflowLinks: RelatedPageLink[] = desk.workflows
-    .filter((w) => w.actionType !== 'external')
-    .slice(0, 4)
-    .map((w) => ({
-      label: w.title,
-      href:
-        w.actionType === 'workspace'
-          ? getWorkspaceHref(w.targetId as WorkspaceToolId)
-          : w.actionType === 'calculator'
-            ? getCalculatorHref(w.targetId as CalculatorId)
-            : getGuideHref(GUIDES.find((g) => g.id === w.targetId)?.slug ?? w.targetId),
-      tag: desk.navLabel,
-    }));
+  // Dedicated rich content for each of the Subdomain Desks (skip deprecated blogs-hub target)
+  const workflowLinks: RelatedPageLink[] =
+    id === 'blogs'
+      ? BLOG_POSTS.slice(0, 4).map((post) => ({
+          label: { en: post.titleEn, hi: post.titleHi },
+          href: getBlogHref(post.slug),
+          tag: { en: 'Blog', hi: 'ब्लॉग' },
+        }))
+      : desk.workflows
+          .filter((w) => w.actionType !== 'external' && w.targetId !== 'blogs-hub')
+          .slice(0, 4)
+          .map((w) => ({
+            label: w.title,
+            href:
+              w.actionType === 'workspace'
+                ? getWorkspaceHref(w.targetId as WorkspaceToolId)
+                : w.actionType === 'calculator'
+                  ? getCalculatorHref(w.targetId as CalculatorId)
+                  : getGuideHref(GUIDES.find((g) => g.id === w.targetId)?.slug ?? w.targetId),
+            tag: desk.navLabel,
+          }));
+
+  if (id === 'blogs') {
+    return buildContentFromSpec({
+      title: {
+        en: 'Rajasthan Education Blogs & Rule-Cited Guides',
+        hi: 'राजस्थान शिक्षा ब्लॉग एवं विभागीय नियम गाइड',
+      },
+      seoDesc: {
+        en: 'Rule-cited Rajasthan teacher & DDO blogs on DA 60%–63% arrears, IFMS 3.0 GA-55, Form 10E, 8th CPC, RTE 2026-27, OPS Pension, MACP, Shivira & MDM.',
+        hi: 'राजस्थान शिक्षकों व DDO हेतु DA 60%–63% एरियर, IFMS 3.0 GA-55, फॉर्म 10E, 8वां वेतनमान, RTE 2026-27, OPS पेंशन, MACP व शिविरा पर प्रामाणिक ब्लॉग।',
+      },
+      schemaType: 'CollectionPage',
+      departmentRef: { en: 'ShalaSahayak Editorial Desk — Rajasthan Education Guides', hi: 'शाला सहायक संपादकीय डेस्क — राजस्थान शिक्षा गाइड' },
+      overviewEn: [
+        'Explore ShalaSahayak’s curated editorial hub of official-rule-cited guides for Rajasthan Government teachers, Principals, PEEOs, and DDOs—filtered across Salary & Arrears, IFMS 3.0 & Tax, ShalaDarpan & UDISE+, PEEO Orders, Shivira & Exams, and MDM & RSR Rules.',
+        'Every article includes worked Rajasthan Pay Matrix tables, Finance Department / DSE Bikaner citations, FAQs, and direct launch links to our browser-local interactive calculators and PDF makers.',
+      ],
+      overviewHi: [
+        'राजस्थान राजकीय विद्यालयों के शिक्षकों, प्रधानाचार्यों, PEEO एवं DDO हेतु वित्त विभाग व शिक्षा निदेशालय नियमों पर आधारित प्रामाणिक ब्लॉग व टूल मार्गदर्शिकाएँ पढ़ें।',
+      ],
+      prereqEn: ['Browse by category tab or instant keyword search above.'],
+      prereqHi: ['ऊपर श्रेणी टैब या त्वरित खोज बॉक्स से अपना विषय चुनें।'],
+      steps: BLOG_POSTS.slice(0, 5).map((p) => ({
+        heading: { en: p.titleEn, hi: p.titleHi },
+        body: { en: p.metaDescriptionEn, hi: p.metaDescriptionHi },
+      })),
+      rulesEn: [
+        'All articles are reviewed by the ShalaSahayak Editorial Desk against Rajasthan Finance Dept, DSE Bikaner, and CBDT notifications.',
+        'Every guide pairs directly with free client-side calculators with instant A4 PDF export.',
+      ],
+      rulesHi: [
+        'सभी लेख राजस्थान वित्त विभाग, शिक्षा निदेशालय बीकानेर व आयकर नियमों के अनुसार सत्यापित हैं।',
+      ],
+      faqs: [
+        {
+          question: { en: 'Are ShalaSahayak blog guides updated for FY 2026–27 & 63% DA?', hi: 'क्या शाला सहायक के ब्लॉग FY 2026–27 और 63% DA के अनुसार अपडेट हैं?' },
+          answer: {
+            en: 'Yes. Every guide on /blogs covers 2026–27 Rajasthan rules including 60%→63% DA arrears, FY 2026–27 Old vs New Tax Regime, 28-year OPS Pension, ₹25L DCRG, and Shivira Panchang 2026–27.',
+            hi: 'हाँ, /blogs के सभी लेख 60%→63% DA एरियर, FY 2026–27 आयकर स्लैब, 28-वर्षीय OPS पेंशन, ₹25L DCRG व शिविरा 2026–27 के अनुसार अद्यतन हैं।',
+          },
+        },
+      ],
+      related: workflowLinks,
+    });
+  }
 
   return buildContentFromSpec({
     title: desk.title,
@@ -3836,7 +4204,7 @@ function buildCircularContent(id: string): PageRichContent {
             },
           ]
         : []),
-      { label: { en: 'Helping Blogs Library', hi: 'सहायक ब्लॉग' }, href: getWorkspaceHref('blogs-hub'), tag: { en: 'Blogs', hi: 'ब्लॉग' } },
+      { label: { en: 'Editorial Blogs & Guides', hi: 'संपादकीय ब्लॉग व गाइड' }, href: '/blogs', tag: { en: 'Blogs', hi: 'ब्लॉग' } },
       { label: { en: 'Main Hub Home', hi: 'मुख्य केंद्र' }, href: '/', tag: { en: 'Hub', hi: 'मुख्य' } },
     ],
   });
@@ -3927,7 +4295,7 @@ function buildGuideContent(slug: string): PageRichContent {
             },
           ]
         : []),
-      { label: { en: 'All Helping Blogs & Guides', hi: 'सभी ब्लॉग एवं गाइड' }, href: getWorkspaceHref('blogs-hub'), tag: { en: 'Blogs', hi: 'ब्लॉग' } },
+      { label: { en: 'All Editorial Blogs & Guides', hi: 'सभी ब्लॉग एवं गाइड' }, href: '/blogs', tag: { en: 'Blogs', hi: 'ब्लॉग' } },
       { label: { en: 'Main Hub Home', hi: 'मुख्य केंद्र' }, href: '/', tag: { en: 'Hub', hi: 'मुख्य' } },
     ],
   });
@@ -4341,7 +4709,7 @@ function buildSuiteToolContent(slug: string): PageRichContent {
   const tool = getSuiteToolBySlug(slug) ?? SUITE_TOOLS[0];
   const section = getSuiteSectionById(tool.sectionId);
   const schemaType: PageRichContent['schemaType'] =
-    tool.sectionId === 'deductions' ||
+    (tool.sectionId === 'deductions' && tool.format !== 'CALC') ||
     tool.id === 'pay-matrix-full' ||
     tool.id === 'departments-directory'
       ? 'Dataset'
@@ -4875,11 +5243,87 @@ function buildNotFoundContent(missingPath: string): PageRichContent {
   };
 }
 
+function buildBlogContent(slug: BlogPostSlug): PageRichContent {
+  const post = getBlogPostBySlug(slug) ?? BLOG_POSTS[0];
+  return {
+    seoTitle: {
+      en: `${post.seoTitleEn} | ShalaSahayak`,
+      hi: `${post.titleHi} | शाला सहायक`,
+    },
+    seoDescription: {
+      en: post.metaDescriptionEn,
+      hi: post.metaDescriptionHi,
+    },
+    schemaType: 'Article',
+    readMinutes: post.readMinutes,
+    updatedISO: post.updatedISO,
+    blogHeadline: {
+      en: post.titleEn,
+      hi: post.titleHi,
+    },
+    overviewParagraphs: {
+      en: [post.metaDescriptionEn, ...post.sections.map((s) => s.bodyEn)],
+      hi: [post.metaDescriptionHi, ...post.sections.map((s) => s.bodyHi)],
+    },
+    prerequisites: {
+      en: [post.officialRef],
+      hi: [post.officialRef],
+    },
+    steps: post.sections.map((s) => ({
+      heading: { en: s.headingEn, hi: s.headingHi },
+      body: { en: s.bodyEn, hi: s.bodyHi },
+    })),
+    rulesAndNotes: {
+      en: [
+        `Official Rule Reference: ${post.officialRef}`,
+        'All paired ShalaSahayak calculators run 100% locally in your browser with instant A4 PDF export.',
+      ],
+      hi: [
+        `आधिकारिक संदर्भ: ${post.officialRef}`,
+        'सभी संबद्ध शाला सहायक कैलकुलेटर 100% आपके ब्राउज़र में चलते हैं व A4 PDF देते हैं।',
+      ],
+    },
+    faqs: post.faqs.map((f) => ({
+      question: { en: f.qEn, hi: f.qHi },
+      answer: { en: f.aEn, hi: f.aHi },
+    })),
+    seedComments: [],
+    relatedLinks: [
+      {
+        label: { en: post.primaryTool.titleEn, hi: post.primaryTool.titleHi },
+        href: post.primaryTool.href,
+        tag: { en: 'Primary Tool', hi: 'मुख्य टूल' },
+      },
+      ...post.relatedTools.map((t) => ({
+        label: { en: t.titleEn, hi: t.titleHi },
+        href: t.href,
+        tag: { en: 'Tool', hi: 'टूल' },
+      })),
+      {
+        label: { en: 'All Rajasthan Education Blogs', hi: 'सभी शिक्षा ब्लॉग' },
+        href: '/blogs',
+        tag: { en: 'Blogs', hi: 'ब्लॉग' },
+      },
+    ],
+  };
+}
+
 const HOME_TITLE_EN = 'ShalaSahayak — Rajasthan Teacher, IFMS & ShalaDarpan Tools';
 const HOME_DESC_EN =
   'Free Rajasthan Education Department tools for teachers, Principals & PEEOs: 7th/8th CPC salary, DA arrear (60–63%), IFMS 3.0, ShalaDarpan & Shivira PDFs.';
 
 const SEO_TITLE_OVERRIDES: Record<string, string> = {
+  '/blogs': 'Rajasthan Education Blogs & Guides | ShalaSahayak',
+  '/utility/form-10e-income-tax-relief-section-89-1': 'Form 10E & Section 89(1) Calculator | ShalaSahayak',
+  '/utility/ga-55-income-tax-calculator-old-vs-new-regime': 'GA-55 Income Tax FY 2026-27 Calc | ShalaSahayak',
+  '/rte-admission-age-calculator': 'Rajasthan RTE 25% Age Calculator | ShalaSahayak',
+  '/rajasthan-pension-gratuity-calculator': 'Rajasthan OPS Pension & DCRG Calc | ShalaSahayak',
+  '/shivira-working-days-calculator': 'Shivira Working Days & Hours Counter | ShalaSahayak',
+  '/promotion-pay-fixation-calculator': 'RSR Promotion Pay Fixation Calc | ShalaSahayak',
+  '/school-tc-bonafide-certificate-maker': 'School TC & Bonafide PDF Maker | ShalaSahayak',
+  '/local-exam-marksheet-register-maker': 'CCE Exam Marksheet & Register Maker | ShalaSahayak',
+  '/rajasthan-hra-rate-checker': 'Rajasthan HRA Rate Checker 10%/20% | ShalaSahayak',
+  '/samagra-shiksha-uc-register-maker': 'Samagra Shiksha CSG & SNA UC Maker | ShalaSahayak',
   '/topical-map': 'Topical Map & 7 Education Pillars | ShalaSahayak',
   '/cluster-map': 'Semantic Cluster Map & SEO Audit | ShalaSahayak',
   '/shivira-annual-holidays-pdf': 'Shivira Annual Holidays 2026-27 PDF | ShalaSahayak',
@@ -5106,6 +5550,9 @@ export function getPageRichContent(route: AppRoute): PageRichContent {
     case 'comparison':
       raw = buildComparisonContent(route.slug);
       break;
+    case 'blog':
+      raw = buildBlogContent(route.slug);
+      break;
     case 'legal':
       raw = buildLegalContent(route.id);
       break;
@@ -5160,6 +5607,21 @@ export function getRouteBreadcrumb(route: AppRoute, lang: Language): Array<{ nam
       {
         name: comp.shortTitle[lang],
         path: getComparisonHref(comp.slug),
+      },
+    ];
+  }
+
+  if (route.kind === 'blog') {
+    const post = getBlogPostBySlug(route.slug) ?? BLOG_POSTS[0];
+    return [
+      home,
+      {
+        name: lang === 'hi' ? 'ब्लॉग एवं गाइड' : 'Blogs & Guides',
+        path: '/blogs',
+      },
+      {
+        name: lang === 'hi' ? post.titleHi : post.titleEn,
+        path: getBlogHref(post.slug),
       },
     ];
   }

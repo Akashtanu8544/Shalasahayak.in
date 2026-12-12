@@ -1,3 +1,4 @@
+import { BLOG_POSTS } from '../data/blogPosts';
 import { CIRCULARS, GUIDES } from '../data/circularsAndGuides';
 import { COMPARISON_PAGES } from '../data/comparisons';
 import { SUITE_TOOLS } from '../data/employeeSuiteCatalog';
@@ -114,6 +115,8 @@ export function getAllIndexableRoutes(): AppRoute[] {
     }
   }
   for (const id of Object.keys(WORKSPACE_PATHS) as WorkspaceToolId[]) {
+    // /helping-blogs-hub is consolidated via 301 into canonical /blogs
+    if (id === 'blogs-hub') continue;
     routes.push({ kind: 'workspace', id });
   }
   for (const id of Object.keys(CALCULATOR_PATHS) as CalculatorId[]) {
@@ -121,6 +124,9 @@ export function getAllIndexableRoutes(): AppRoute[] {
   }
   for (const tool of SUITE_TOOLS) {
     routes.push({ kind: 'suite-tool', slug: tool.slug });
+  }
+  for (const post of BLOG_POSTS) {
+    routes.push({ kind: 'blog', slug: post.slug });
   }
   for (const circular of CIRCULARS) {
     routes.push({ kind: 'circular', id: circular.id });
@@ -326,6 +332,7 @@ export function buildRssXml(origin = DEFAULT_SITE_ORIGIN): string {
   const routes = getAllIndexableRoutes().filter(
     (r) =>
       r.kind === 'pillar' ||
+      r.kind === 'blog' ||
       r.kind === 'guide' ||
       r.kind === 'circular' ||
       r.kind === 'workspace' ||
@@ -415,6 +422,13 @@ export function buildLlmsTxt(origin = DEFAULT_SITE_ORIGIN): string {
     }
     lines.push('');
   }
+
+  lines.push('## Editorial Rule Guides & Tool Walkthroughs (/blogs)');
+  lines.push('');
+  for (const post of BLOG_POSTS) {
+    lines.push(`- [${post.titleEn}](${base}/blog/${post.slug}): ${post.metaDescriptionEn} (Primary Tool: ${base}${post.primaryTool.href})`);
+  }
+  lines.push('');
 
   lines.push('## Optional / Legal & Policy Pages');
   lines.push('');
@@ -572,6 +586,18 @@ export function buildLlmsFullTxt(origin = DEFAULT_SITE_ORIGIN): string {
       `### ${comp.title.en}`,
       `- **Canonical URL**: ${base}/compare/${comp.slug}`,
       `- **Executive Verdict**: ${comp.executiveVerdict.en}`,
+      '',
+    ]),
+    '---',
+    '',
+    '## Editorial Rule-Cited Blog Guides (/blogs)',
+    '',
+    ...BLOG_POSTS.flatMap((post) => [
+      `### ${post.titleEn}`,
+      `- **Canonical URL**: ${base}/blog/${post.slug}`,
+      `- **Official Reference**: ${post.officialRef}`,
+      `- **Primary Tool**: ${base}${post.primaryTool.href}`,
+      `- **Summary**: ${post.metaDescriptionEn}`,
       '',
     ]),
     '---',

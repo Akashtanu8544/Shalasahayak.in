@@ -9,5 +9,5 @@
 /legal/about                                               /about-us                                    301
 
 /comparison/*                                              /compare/:splat                              301
-/utility/ga-55-income-tax-calculator-old-vs-new-regime     /utility/ga-55-income-tax-calculation-form   301
-/utility/form-10e-income-tax-relief-section-89-1           /utility/ga-55-income-tax-calculation-form   301
+/helping-blogs-hub                                         /blogs                                       301
+

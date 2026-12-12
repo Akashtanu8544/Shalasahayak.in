@@ -70,14 +70,8 @@
   force = true
 
 [[redirects]]
-  from = "/utility/ga-55-income-tax-calculator-old-vs-new-regime"
-  to = "/utility/ga-55-income-tax-calculation-form"
-  status = 301
-  force = true
-
-[[redirects]]
-  from = "/utility/form-10e-income-tax-relief-section-89-1"
-  to = "/utility/ga-55-income-tax-calculation-form"
+  from = "/helping-blogs-hub"
+  to = "/blogs"
   status = 301
   force = true
 

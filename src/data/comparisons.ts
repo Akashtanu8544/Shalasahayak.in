@@ -402,12 +402,12 @@ export const COMPARISON_PAGES: ComparisonPageData[] = [
     },
     primaryCta: {
       label: { en: 'Compare Both Regimes in GA-55 Tax Calculator', hi: 'GA-55 आयकर कैलकुलेटर में दोनों रिजीम तुलना करें' },
-      href: '/utility/ga-55-income-tax-calculation-form',
+      href: '/utility/ga-55-income-tax-calculator-old-vs-new-regime',
       helper: { en: 'Instant side-by-side Old vs New Regime tax saving calculation with PDF export.', hi: 'PDF डाउनलोड के साथ पुराने बनाम नए रिजीम की तुरंत कर-बचत गणना।' },
     },
     secondaryCta: {
-      label: { en: 'Open GA-55 FY 2026-27 Excel Tax Sheet', hi: 'GA-55 FY 2026-27 एक्सेल आयकर शीट खोलें' },
-      href: '/utility/excel-ga-55-income-tax-fy-2026-27-xlsx',
+      label: { en: 'Calculate Form 10E & Section 89(1) Arrear Relief', hi: 'फॉर्म 10E एवं धारा 89(1) एरियर राहत गणना करें' },
+      href: '/utility/form-10e-income-tax-relief-section-89-1',
     },
     aggregateRating: { ratingValue: '4.9', reviewCount: 245 },
     citations: [

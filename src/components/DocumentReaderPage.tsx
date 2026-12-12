@@ -160,11 +160,11 @@ export function DocumentReaderPage({
         {!isCircular && (
           <>
             <a
-              href={getWorkspaceHref('blogs-hub')}
+              href="/blogs"
               onClick={(e) => {
                 if (isPlainLeftClick(e)) {
                   e.preventDefault();
-                  onNavigatePath(getWorkspaceHref('blogs-hub'));
+                  onNavigatePath('/blogs');
                 }
               }}
               className="font-medium text-[var(--text-secondary)] hover:text-[var(--accent-primary)] hover:underline"

@@ -7,6 +7,7 @@ import {
   FileDown,
   HelpCircle,
 } from 'lucide-react';
+import { getBlogPostsForToolPath } from '../data/blogPosts';
 import { CIRCULARS, GUIDES } from '../data/circularsAndGuides';
 import { buildDirectAnswerText, getPageRichContent } from '../data/pageSeoContent';
 import {
@@ -149,6 +150,17 @@ export function PageSeoContentSection({
     return [...content.faqs, ...extras];
   }, [content.faqs, route]);
   const directAnswer = useMemo(() => buildDirectAnswerText(content, lang), [content, lang]);
+  const supportingBlogs = useMemo(() => {
+    if (
+      route.kind === 'workspace' ||
+      route.kind === 'suite-tool' ||
+      route.kind === 'calculator' ||
+      route.kind === 'comparison'
+    ) {
+      return getBlogPostsForToolPath(pagePath, 3);
+    }
+    return [];
+  }, [pagePath, route.kind]);
 
   const isHub = route.kind === 'hub';
   const isSuggestionsHub = route.kind === 'workspace' && route.id === 'suggestions-hub';
@@ -307,6 +319,52 @@ export function PageSeoContentSection({
                   <ArrowRight className="h-3.5 w-3.5 shrink-0 text-[var(--text-muted)]" aria-hidden="true" />
                 </a>
               ))}
+            </div>
+          )}
+          {supportingBlogs.length > 0 && (
+            <div className="mt-3 border-t border-[var(--border-subtle)] pt-3">
+              <div className="mb-2 flex items-center justify-between gap-2">
+                <h3 className="text-xs font-bold tracking-wide text-[var(--text-secondary)]">
+                  {isHi ? 'संबद्ध विभागीय नियम गाइड एवं ब्लॉग' : 'Supporting Rule Guides & Walkthroughs'}
+                </h3>
+                <a
+                  href="/blogs"
+                  onClick={(e) => {
+                    if (isPlainLeftClick(e)) {
+                      e.preventDefault();
+                      onNavigatePath('/blogs');
+                    }
+                  }}
+                  className="text-[11px] font-semibold text-[var(--accent-primary)] hover:underline"
+                >
+                  {isHi ? 'सभी ब्लॉग देखें →' : 'All Editorial Guides →'}
+                </a>
+              </div>
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+                {supportingBlogs.map((post) => (
+                  <a
+                    key={post.slug}
+                    href={`/blog/${post.slug}`}
+                    onClick={(e) => {
+                      if (isPlainLeftClick(e)) {
+                        e.preventDefault();
+                        onNavigatePath(`/blog/${post.slug}`);
+                      }
+                    }}
+                    className="group flex items-start justify-between gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 py-2 text-xs transition-colors hover:border-[var(--accent-primary)]"
+                  >
+                    <span className="min-w-0">
+                      <span className="line-clamp-2 font-semibold text-[var(--text-primary)] group-hover:text-[var(--accent-primary)]">
+                        {isHi ? post.titleHi : post.titleEn}
+                      </span>
+                      <span className="mt-0.5 block truncate text-[10.5px] text-[var(--text-muted)]">
+                        {post.officialRef}
+                      </span>
+                    </span>
+                    <ArrowRight className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--text-muted)] group-hover:text-[var(--accent-primary)]" aria-hidden="true" />
+                  </a>
+                ))}
+              </div>
             </div>
           )}
         </section>

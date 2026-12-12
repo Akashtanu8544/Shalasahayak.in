@@ -136,6 +136,42 @@ const LeaveServiceFormsWorkspace = lazy(() =>
 const StoreTransportFormsWorkspace = lazy(() =>
   import('./components/forms/StoreTransportFormsWorkspace').then((m) => ({ default: m.StoreTransportFormsWorkspace }))
 );
+const Form10eReliefCalculator = lazy(() =>
+  import('./components/tools/TaxReliefCalculators').then((m) => ({ default: m.Form10eReliefCalculator }))
+);
+const Ga55OldVsNewTaxCalculator = lazy(() =>
+  import('./components/tools/TaxReliefCalculators').then((m) => ({ default: m.Ga55OldVsNewTaxCalculator }))
+);
+const RteAdmissionAgeCalculator = lazy(() =>
+  import('./components/tools/ServicePayCalculators').then((m) => ({ default: m.RteAdmissionAgeCalculator }))
+);
+const PensionGratuityCalculator = lazy(() =>
+  import('./components/tools/ServicePayCalculators').then((m) => ({ default: m.PensionGratuityCalculator }))
+);
+const ShiviraWorkingDaysCalculator = lazy(() =>
+  import('./components/tools/ServicePayCalculators').then((m) => ({ default: m.ShiviraWorkingDaysCalculator }))
+);
+const PromotionPayFixationCalculator = lazy(() =>
+  import('./components/tools/ServicePayCalculators').then((m) => ({ default: m.PromotionPayFixationCalculator }))
+);
+const TcBonafideCertificateMaker = lazy(() =>
+  import('./components/tools/SchoolCertificatesAndMarks').then((m) => ({ default: m.TcBonafideCertificateMaker }))
+);
+const LocalExamMarksheetMaker = lazy(() =>
+  import('./components/tools/SchoolCertificatesAndMarks').then((m) => ({ default: m.LocalExamMarksheetMaker }))
+);
+const HraRateChecker = lazy(() =>
+  import('./components/tools/HraAndSamagraTools').then((m) => ({ default: m.HraRateChecker }))
+);
+const SamagraShikshaUcMaker = lazy(() =>
+  import('./components/tools/HraAndSamagraTools').then((m) => ({ default: m.SamagraShikshaUcMaker }))
+);
+const BlogArticlePage = lazy(() =>
+  import('./components/BlogArticlePage').then((m) => ({ default: m.BlogArticlePage }))
+);
+const BlogsEditorialHub = lazy(() =>
+  import('./components/BlogsEditorialHub').then((m) => ({ default: m.BlogsEditorialHub }))
+);
 
 /**
  * First appearance defaults strictly to Hindi ('hi'); users can toggle to English ('en') anytime.
@@ -694,12 +730,13 @@ function AppShell() {
           />
         );
       case 'blogs-hub':
+        return <BlogsEditorialHub lang={lang} onNavigatePath={navigateToPath} />;
       case 'videos-hub':
         return (
           <ResourcesWorkspace
             key={workspaceId}
             lang={lang}
-            initialTab={workspaceId === 'blogs-hub' ? 'blogs' : 'videos'}
+            initialTab="videos"
             onBack={handleBackFromWorkspace}
             onNavigatePath={navigateToPath}
           />
@@ -786,6 +823,70 @@ function AppShell() {
             onBack={handleBackFromWorkspace}
           />
         );
+      case 'rte-age-calc':
+        return (
+          <RteAdmissionAgeCalculator
+            lang={lang}
+            onBack={handleBackFromWorkspace}
+            onNavigatePath={navigateToPath}
+          />
+        );
+      case 'pension-gratuity':
+        return (
+          <PensionGratuityCalculator
+            lang={lang}
+            onBack={handleBackFromWorkspace}
+            onNavigatePath={navigateToPath}
+          />
+        );
+      case 'shivira-working-days':
+        return (
+          <ShiviraWorkingDaysCalculator
+            lang={lang}
+            onBack={handleBackFromWorkspace}
+            onNavigatePath={navigateToPath}
+          />
+        );
+      case 'promotion-fixation':
+        return (
+          <PromotionPayFixationCalculator
+            lang={lang}
+            onBack={handleBackFromWorkspace}
+            onNavigatePath={navigateToPath}
+          />
+        );
+      case 'tc-bonafide-maker':
+        return (
+          <TcBonafideCertificateMaker
+            lang={lang}
+            onBack={handleBackFromWorkspace}
+            onNavigatePath={navigateToPath}
+          />
+        );
+      case 'marksheet-register':
+        return (
+          <LocalExamMarksheetMaker
+            lang={lang}
+            onBack={handleBackFromWorkspace}
+            onNavigatePath={navigateToPath}
+          />
+        );
+      case 'hra-rate-checker':
+        return (
+          <HraRateChecker
+            lang={lang}
+            onBack={handleBackFromWorkspace}
+            onNavigatePath={navigateToPath}
+          />
+        );
+      case 'samagra-uc-maker':
+        return (
+          <SamagraShikshaUcMaker
+            lang={lang}
+            onBack={handleBackFromWorkspace}
+            onNavigatePath={navigateToPath}
+          />
+        );
     }
   };
 
@@ -861,6 +962,9 @@ function AppShell() {
           />
         );
       case 'subdomain':
+        if (route.id === 'blogs') {
+          return <BlogsEditorialHub lang={lang} onNavigatePath={navigateToPath} />;
+        }
         return (
           <SubdomainView
             subdomain={getSubdomainById(route.id)}
@@ -885,6 +989,14 @@ function AppShell() {
           route.id === 'blogs-hub' ||
           route.id === 'videos-hub' ||
           route.id === 'employee-suite' ||
+          route.id === 'rte-age-calc' ||
+          route.id === 'pension-gratuity' ||
+          route.id === 'shivira-working-days' ||
+          route.id === 'promotion-fixation' ||
+          route.id === 'tc-bonafide-maker' ||
+          route.id === 'marksheet-register' ||
+          route.id === 'hra-rate-checker' ||
+          route.id === 'samagra-uc-maker' ||
           route.id.startsWith('form-');
 
         if (hasOwnWizard) {
@@ -918,6 +1030,24 @@ function AppShell() {
         );
       }
       case 'suite-tool':
+        if (route.slug === 'form-10e-income-tax-relief-section-89-1') {
+          return (
+            <Form10eReliefCalculator
+              lang={lang}
+              onBack={() => handleSelectSubdomain(activeSubdomainId)}
+              onNavigatePath={navigateToPath}
+            />
+          );
+        }
+        if (route.slug === 'ga-55-income-tax-calculator-old-vs-new-regime') {
+          return (
+            <Ga55OldVsNewTaxCalculator
+              lang={lang}
+              onBack={() => handleSelectSubdomain(activeSubdomainId)}
+              onNavigatePath={navigateToPath}
+            />
+          );
+        }
         return (
           <EmployeeUtilitySuite
             lang={lang}
@@ -980,6 +1110,14 @@ function AppShell() {
       case 'comparison':
         return (
           <ComparisonPage
+            slug={route.slug}
+            lang={lang}
+            onNavigatePath={navigateToPath}
+          />
+        );
+      case 'blog':
+        return (
+          <BlogArticlePage
             slug={route.slug}
             lang={lang}
             onNavigatePath={navigateToPath}
@@ -1058,7 +1196,7 @@ function AppShell() {
           {renderPrimaryPage()}
         </Suspense>
 
-        {deferredReady && route.kind !== 'not-found' && (
+        {deferredReady && route.kind !== 'not-found' && route.kind !== 'blog' && (
           <Suspense fallback={null}>
             <div className="defer-paint">
               <PageSeoContentSection
