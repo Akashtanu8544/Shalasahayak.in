@@ -167,13 +167,39 @@ function createGeminiClient(): GoogleGenAI | null {
 async function startServer() {
   const app = express();
   app.disable('x-powered-by');
-  app.use((_req, res, next) => {
+  app.set('trust proxy', true);
+  app.use((req, res, next) => {
+    // Enforce HTTPS & apex host in production deployments for shalasahayak.in
+    if (IS_PROD && (req.method === 'GET' || req.method === 'HEAD')) {
+      const host = (req.headers.host ?? '').toLowerCase();
+      const proto = String(req.headers['x-forwarded-proto'] ?? req.protocol).split(',')[0].trim();
+      if (host === 'www.shalasahayak.in' || (host === 'shalasahayak.in' && proto === 'http')) {
+        res.redirect(301, `https://shalasahayak.in${req.originalUrl}`);
+        return;
+      }
+    }
     res.setHeader('X-Content-Type-Options', 'nosniff');
     res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
     res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
     next();
   });
   app.use(express.json({ limit: '96kb' }));
+
+  // Serve real binary favicon.ico with image/x-icon (never fall through to HTML)
+  app.get('/favicon.ico', (_req, res) => {
+    const prodIcon = path.resolve(ROOT_DIR, 'dist', 'favicon.ico');
+    const pubIcon = path.resolve(ROOT_DIR, 'public', 'favicon.ico');
+    const iconFile = fs.existsSync(prodIcon) ? prodIcon : pubIcon;
+    if (fs.existsSync(iconFile)) {
+      res
+        .status(200)
+        .setHeader('Content-Type', 'image/x-icon')
+        .setHeader('Cache-Control', 'public, max-age=86400')
+        .sendFile(iconFile);
+      return;
+    }
+    res.status(404).type('text/plain').send('Not Found');
+  });
 
   // =========================================================================
   // 0. Automatic Search Engine & AI Discovery (Google, Bing, RSS, LLMs, IndexNow)
@@ -188,8 +214,7 @@ async function startServer() {
     res
       .status(200)
       .setHeader('Content-Type', 'application/xml; charset=utf-8')
-      .setHeader('X-Content-Type-Options', 'nosniff')
-      .setHeader('Cache-Control', 'public, max-age=3600')
+      .setHeader('Cache-Control', 'public, max-age=3600, s-maxage=3600')
       .send(buildSitemapXml(resolveSiteOrigin()));
   });
 
@@ -197,8 +222,7 @@ async function startServer() {
     res
       .status(200)
       .setHeader('Content-Type', 'application/xml; charset=utf-8')
-      .setHeader('X-Content-Type-Options', 'nosniff')
-      .setHeader('Cache-Control', 'public, max-age=3600')
+      .setHeader('Cache-Control', 'public, max-age=3600, s-maxage=3600')
       .send(buildSitemapIndexXml(resolveSiteOrigin()));
   });
 
@@ -206,8 +230,7 @@ async function startServer() {
     res
       .status(200)
       .setHeader('Content-Type', 'text/plain; charset=utf-8')
-      .setHeader('X-Content-Type-Options', 'nosniff')
-      .setHeader('Cache-Control', 'public, max-age=3600')
+      .setHeader('Cache-Control', 'public, max-age=3600, s-maxage=3600')
       .send(buildRobotsTxt(resolveSiteOrigin()));
   });
 
@@ -215,8 +238,7 @@ async function startServer() {
     res
       .status(200)
       .setHeader('Content-Type', 'text/plain; charset=utf-8')
-      .setHeader('X-Content-Type-Options', 'nosniff')
-      .setHeader('Cache-Control', 'public, max-age=3600')
+      .setHeader('Cache-Control', 'public, max-age=3600, s-maxage=3600')
       .send(buildAdsTxt());
   });
 
@@ -224,8 +246,7 @@ async function startServer() {
     res
       .status(200)
       .setHeader('Content-Type', 'application/rss+xml; charset=utf-8')
-      .setHeader('X-Content-Type-Options', 'nosniff')
-      .setHeader('Cache-Control', 'public, max-age=3600')
+      .setHeader('Cache-Control', 'public, max-age=3600, s-maxage=3600')
       .send(buildRssXml(resolveSiteOrigin()));
   });
 
@@ -233,8 +254,7 @@ async function startServer() {
     res
       .status(200)
       .setHeader('Content-Type', 'text/plain; charset=utf-8')
-      .setHeader('X-Content-Type-Options', 'nosniff')
-      .setHeader('Cache-Control', 'public, max-age=3600')
+      .setHeader('Cache-Control', 'public, max-age=3600, s-maxage=3600')
       .send(buildLlmsTxt(resolveSiteOrigin()));
   });
 
@@ -242,8 +262,7 @@ async function startServer() {
     res
       .status(200)
       .setHeader('Content-Type', 'text/plain; charset=utf-8')
-      .setHeader('X-Content-Type-Options', 'nosniff')
-      .setHeader('Cache-Control', 'public, max-age=3600')
+      .setHeader('Cache-Control', 'public, max-age=3600, s-maxage=3600')
       .send(buildLlmsFullTxt(resolveSiteOrigin()));
   });
 
@@ -251,8 +270,7 @@ async function startServer() {
     res
       .status(200)
       .setHeader('Content-Type', 'application/json; charset=utf-8')
-      .setHeader('X-Content-Type-Options', 'nosniff')
-      .setHeader('Cache-Control', 'public, max-age=3600')
+      .setHeader('Cache-Control', 'public, max-age=3600, s-maxage=3600')
       .send(buildAiCatalogJson(resolveSiteOrigin()));
   });
 
@@ -275,8 +293,7 @@ async function startServer() {
       res
         .status(200)
         .setHeader('Content-Type', 'text/plain; charset=utf-8')
-        .setHeader('X-Content-Type-Options', 'nosniff')
-        .setHeader('Cache-Control', 'public, max-age=3600')
+        .setHeader('Cache-Control', 'public, max-age=3600, s-maxage=3600')
         .send(keyToken);
     });
   }
@@ -817,7 +834,7 @@ async function startServer() {
         extensions: ['html'],
         setHeaders: (res, filePath) => {
           if (filePath.endsWith('.html')) {
-            res.setHeader('Cache-Control', 'public, max-age=0, must-revalidate');
+            res.setHeader('Cache-Control', 'public, max-age=300, s-maxage=3600, stale-while-revalidate=86400');
             res.setHeader(
               'Link',
               '</llms.txt>; rel="alternate"; type="text/plain", </ai-catalog.json>; rel="alternate"; type="application/json", </sitemap.xml>; rel="sitemap"; type="application/xml"'

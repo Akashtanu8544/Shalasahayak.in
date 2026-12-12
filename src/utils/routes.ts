@@ -52,6 +52,22 @@ export const COMPARISON_PARENT_SUBDOMAIN: Record<ComparisonSlug, Exclude<Subdoma
 
 export const COMPARISON_SLUGS = Object.keys(COMPARISON_PARENT_SUBDOMAIN) as ComparisonSlug[];
 
+/**
+ * Off-topic legacy utilities kept accessible for direct visitors but excluded from sitemap.xml
+ * and marked noindex, follow so Rajasthan school/teacher/IFMS topical authority stays focused.
+ */
+export const NOINDEX_SUITE_SLUGS = new Set<string>([
+  'pm-fasal-bima-yojana-pmfby-portal-guidelines',
+  'ras-test-series-syllabus-portal',
+  'rajasthan-latest-govt-jobs-vacancies-portal',
+]);
+
+export function isNoindexRoute(route: AppRoute): boolean {
+  if (route.kind === 'not-found') return true;
+  if (route.kind === 'suite-tool' && NOINDEX_SUITE_SLUGS.has(route.slug)) return true;
+  return false;
+}
+
 export const SUBDOMAIN_PATHS: Record<SubdomainId, string> = {
   main: '/',
   peeo: '/peeo-desk',
@@ -442,9 +458,9 @@ export function parseLocationToRoute(pathname: string, search = ''): AppRoute {
     }
   }
 
-  // 6e. Comparison Pages (/compare/:slug)
-  if (path.startsWith('/compare/')) {
-    const slug = path.replace(/^\/compare\//, '') as ComparisonSlug;
+  // 6e. Comparison Pages (/compare/:slug) and legacy /comparison/:slug alias
+  if (path.startsWith('/compare/') || path.startsWith('/comparison/')) {
+    const slug = path.replace(/^\/(?:compare|comparison)\//, '') as ComparisonSlug;
     if (slug in COMPARISON_PARENT_SUBDOMAIN) {
       return { kind: 'comparison', slug };
     }
@@ -454,7 +470,7 @@ export function parseLocationToRoute(pathname: string, search = ''): AppRoute {
 }
 
 /**
- * Checks whether a pathname matches one of ShalaSahayak's 141 canonical indexable routes.
+ * Checks whether a pathname matches one of ShalaSahayak's canonical routes.
  */
 export function isKnownIndexablePath(pathname: string): boolean {
   const route = parseLocationToRoute(pathname);
@@ -462,8 +478,9 @@ export function isKnownIndexablePath(pathname: string): boolean {
 }
 
 /**
- * If a request hits a legacy `.html` URL (e.g. `/cluster-map.html`) OR a deduplicated legacy `/utility/<old-slug>` URL,
- * returns its canonical target path for a permanent 301 redirect. Otherwise returns null.
+ * If a request hits a legacy `.html` URL (e.g. `/cluster-map.html`), a legacy `/comparison/:slug` URL,
+ * or a deduplicated legacy `/utility/<old-slug>` URL, returns its canonical target path for a
+ * permanent 301 redirect. Otherwise returns null.
  */
 export function getLegacyHtmlRedirectTarget(pathname: string): string | null {
   const cleaned = pathname.split('#')[0].split('?')[0].trim();
@@ -474,6 +491,12 @@ export function getLegacyHtmlRedirectTarget(pathname: string): string | null {
     return getRoutePath(route);
   }
   const norm = normalizePath(cleaned);
+  if (norm.startsWith('/comparison/')) {
+    const slug = norm.replace(/^\/comparison\//, '') as ComparisonSlug;
+    if (slug in COMPARISON_PARENT_SUBDOMAIN) {
+      return getComparisonHref(slug);
+    }
+  }
   if (norm.startsWith('/utility/')) {
     const slug = norm.replace(/^\/utility\//, '');
     if (slug in LEGACY_SUITE_SLUG_REDIRECTS) {

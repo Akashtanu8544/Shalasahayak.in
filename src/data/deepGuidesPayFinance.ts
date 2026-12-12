@@ -521,7 +521,7 @@ export const DEEP_GUIDES_PAY_FINANCE: GuideItem[] = [
     pairedLinks: [
       { label: { en: 'DDO Budget Allotment & Expenditure Tracker', hi: 'DDO बजट आवंटन एवं व्यय ट्रैकर' }, href: '/ddo-budget-allotment-tracker' },
       { label: { en: 'New Joinee First Salary Bill 24-Point Checklist', hi: 'प्रथम वेतन बिल 24-बिंदु चैक लिस्ट' }, href: '/new-joinee-first-bill-checklist' },
-      { label: { en: 'IFMS 3.0 vs PayManager Complete Comparison', hi: 'IFMS 3.0 बनाम पे-मैनेजर तुलना गाइड' }, href: '/comparison/ifms-3-vs-paymanager-rajasthan' },
+      { label: { en: 'IFMS 3.0 vs PayManager Complete Comparison', hi: 'IFMS 3.0 बनाम पे-मैनेजर तुलना गाइड' }, href: '/compare/ifms-3-vs-paymanager-rajasthan' },
     ],
     relatedToolId: 'salary',
     officialPortalUrl: 'https://sso.rajasthan.gov.in/',

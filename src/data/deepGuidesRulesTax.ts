@@ -457,7 +457,7 @@ export const DEEP_GUIDES_RULES_TAX: GuideItem[] = [
     ],
     pairedLinks: [
       { label: { en: 'GA-55 Income Tax Calculation Form FY 2026-27', hi: 'GA-55 आयकर गणना प्रपत्र FY 2026-27 मेकर' }, href: '/utility/ga-55-income-tax-calculation-form' },
-      { label: { en: 'Old vs New Tax Regime Teacher Comparison', hi: 'पुरानी बनाम नई आयकर व्यवस्था तुलना' }, href: '/comparison/old-tax-regime-vs-new-tax-regime-rajasthan-teachers' },
+      { label: { en: 'Old vs New Tax Regime Teacher Comparison', hi: 'पुरानी बनाम नई आयकर व्यवस्था तुलना' }, href: '/compare/old-tax-regime-vs-new-tax-regime-rajasthan-teachers' },
       { label: { en: 'GA-55 Annual Salary Audit Tool', hi: 'GA-55 वार्षिक वेतन ऑडिट टूल' }, href: '/utility/salary-audit-ga-55' },
     ],
     relatedToolId: 'salary',

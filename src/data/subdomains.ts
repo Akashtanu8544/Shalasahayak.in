@@ -30,8 +30,8 @@ export const SUBDOMAINS: SubdomainConfig[] = [
   // 1. PEEO / Principal Module
   {
     id: 'peeo',
-    host: 'peeo.shalasahayak.in',
-    url: 'https://peeo.shalasahayak.in/',
+    host: 'shalasahayak.in/peeo-desk',
+    url: 'https://shalasahayak.in/peeo-desk',
     icon: 'school',
     tone: 'emerald',
     navLabel: { en: 'PEEO / Principal', hi: 'पीईईओ / प्रधानाचार्य' },
@@ -90,8 +90,8 @@ export const SUBDOMAINS: SubdomainConfig[] = [
   // 1b. Office / DDO / Accounts & Audits Module
   {
     id: 'office',
-    host: 'office.shalasahayak.in',
-    url: 'https://office.shalasahayak.in/',
+    host: 'shalasahayak.in/office-desk',
+    url: 'https://shalasahayak.in/office-desk',
     icon: 'landmark',
     tone: 'indigo',
     navLabel: { en: 'Office / DDO', hi: 'कार्यालय / डीडीओ' },
@@ -151,8 +151,8 @@ export const SUBDOMAINS: SubdomainConfig[] = [
   // 2. Teacher Module
   {
     id: 'teacher',
-    host: 'teacher.shalasahayak.in',
-    url: 'https://teacher.shalasahayak.in/',
+    host: 'shalasahayak.in/teacher-desk',
+    url: 'https://shalasahayak.in/teacher-desk',
     icon: 'graduation',
     tone: 'amber',
     navLabel: { en: 'Teacher', hi: 'शिक्षक' },
@@ -202,8 +202,8 @@ export const SUBDOMAINS: SubdomainConfig[] = [
   // 3. Exam Module
   {
     id: 'exam',
-    host: 'exam.shalasahayak.in',
-    url: 'https://exam.shalasahayak.in/',
+    host: 'shalasahayak.in/exam-desk',
+    url: 'https://shalasahayak.in/exam-desk',
     icon: 'award',
     tone: 'rose',
     navLabel: { en: 'Exam', hi: 'परीक्षा' },
@@ -253,8 +253,8 @@ export const SUBDOMAINS: SubdomainConfig[] = [
   // 4. Shala Sahayak / Shivira Calendar Module
   {
     id: 'shivira',
-    host: 'shivira.shalasahayak.in',
-    url: 'https://shivira.shalasahayak.in/',
+    host: 'shalasahayak.in/shivira-calendar',
+    url: 'https://shalasahayak.in/shivira-calendar',
     icon: 'calendar',
     tone: 'sky',
     navLabel: { en: 'Shivira', hi: 'शिविरा' },
@@ -304,8 +304,8 @@ export const SUBDOMAINS: SubdomainConfig[] = [
   // 8. Tools (ShalaDarpan Auto Scripts & Digital Utilities)
   {
     id: 'tools',
-    host: 'tools.shalasahayak.in',
-    url: 'https://tools.shalasahayak.in/',
+    host: 'shalasahayak.in/shaladarpan-tools',
+    url: 'https://shalasahayak.in/shaladarpan-tools',
     icon: 'cpu',
     tone: 'indigo',
     navLabel: { en: 'SD Tools', hi: 'शालादर्पण टूल्स' },
@@ -364,8 +364,8 @@ export const SUBDOMAINS: SubdomainConfig[] = [
   // 9. Useful Tools
   {
     id: 'useful',
-    host: 'useful.shalasahayak.in',
-    url: 'https://useful.shalasahayak.in/',
+    host: 'shalasahayak.in/useful-tools',
+    url: 'https://shalasahayak.in/useful-tools',
     icon: 'wrench',
     tone: 'orange',
     navLabel: { en: 'Useful Tools', hi: 'उपयोगी टूल्स' },
@@ -406,8 +406,8 @@ export const SUBDOMAINS: SubdomainConfig[] = [
   // 10. Incharge Module
   {
     id: 'incharge',
-    host: 'incharge.shalasahayak.in',
-    url: 'https://incharge.shalasahayak.in/',
+    host: 'shalasahayak.in/incharge-desk',
+    url: 'https://shalasahayak.in/incharge-desk',
     icon: 'briefcase',
     tone: 'teal',
     navLabel: { en: 'Incharge', hi: 'कार्य प्रभारी' },
@@ -475,8 +475,8 @@ export const SUBDOMAINS: SubdomainConfig[] = [
   // 7. MDM Module
   {
     id: 'mdm',
-    host: 'mdm.shalasahayak.in',
-    url: 'https://mdm.shalasahayak.in/',
+    host: 'shalasahayak.in/mdm-desk',
+    url: 'https://shalasahayak.in/mdm-desk',
     icon: 'utensils',
     tone: 'teal',
     navLabel: { en: 'MDM', hi: 'एमडीएम' },
@@ -517,8 +517,8 @@ export const SUBDOMAINS: SubdomainConfig[] = [
   // 5. Blogs — Helping
   {
     id: 'blogs',
-    host: 'blogs.shalasahayak.in',
-    url: 'https://blogs.shalasahayak.in/',
+    host: 'shalasahayak.in/blogs',
+    url: 'https://shalasahayak.in/blogs',
     icon: 'book',
     tone: 'emerald',
     navLabel: { en: 'Blogs', hi: 'ब्लॉग' },
@@ -568,8 +568,8 @@ export const SUBDOMAINS: SubdomainConfig[] = [
   // 6. YouTube — Video Section
   {
     id: 'videos',
-    host: 'videos.shalasahayak.in',
-    url: 'https://videos.shalasahayak.in/',
+    host: 'shalasahayak.in/videos',
+    url: 'https://shalasahayak.in/videos',
     icon: 'youtube',
     tone: 'rose',
     navLabel: { en: 'YouTube', hi: 'यूट्यूब वीडियो' },

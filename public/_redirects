@@ -1,11 +1,13 @@
-# Cloudflare Workers Static Assets _redirects
-# Note: Configure HTTPS enforcement (SSL/TLS -> Always Use HTTPS) and
-# www -> apex (Rules -> Redirect Rules) in the Cloudflare Dashboard.
-# Static files (ads.txt, robots.txt, sitemap.xml, llms.txt, IndexNow keys)
-# and extensionless HTML routes are served automatically by Cloudflare Static Assets.
+# Cloudflare Pages / Workers Static Assets _redirects
+# Unknown routes automatically serve dist/404.html with HTTP 404 (never SPA 200 fallback).
+# Configure HTTPS enforcement (SSL/TLS -> Always Use HTTPS) and www -> apex (Rules -> Redirect Rules) in Cloudflare Dashboard.
 
-/legal/privacy                  /privacy-policy                 301
-/legal/terms                    /terms-of-use                   301
-/legal/disclaimer               /disclaimer                     301
-/legal/contact                  /contact-us                     301
-/legal/about                    /about-us                       301
+/legal/privacy                                             /privacy-policy                              301
+/legal/terms                                               /terms-of-use                                301
+/legal/disclaimer                                          /disclaimer                                  301
+/legal/contact                                             /contact-us                                  301
+/legal/about                                               /about-us                                    301
+
+/comparison/*                                              /compare/:splat                              301
+/utility/ga-55-income-tax-calculator-old-vs-new-regime     /utility/ga-55-income-tax-calculation-form   301
+/utility/form-10e-income-tax-relief-section-89-1           /utility/ga-55-income-tax-calculation-form   301

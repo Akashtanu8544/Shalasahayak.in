@@ -26,6 +26,7 @@ import {
   getGuideHref,
   getLegalHref,
   getPillarHref,
+  getRoutePath,
   getSubdomainHref,
   getSuiteToolHref,
   getTopicalMapHref,
@@ -111,8 +112,8 @@ function buildContentFromSpec(spec: TopicSpec): PageRichContent {
     readMinutes: Math.max(4, Math.min(8, spec.steps.length + 1)),
     updatedISO: '2026-12-04',
     blogHeadline: {
-      en: `Complete Step-by-Step Guide: ${spec.title.en}`,
-      hi: `संपूर्ण चरणबद्ध मार्गदर्शिका: ${spec.title.hi}`,
+      en: spec.title.en,
+      hi: spec.title.hi,
     },
     overviewParagraphs: {
       en: spec.overviewEn,
@@ -3933,119 +3934,407 @@ function buildGuideContent(slug: string): PageRichContent {
 }
 
 function buildLegalContent(id: LegalSectionId): PageRichContent {
-  const titles: Record<LegalSectionId, BilingualText> = {
-    about: { en: 'About ShalaSahayak & Editorial Policy', hi: 'शाला सहायक के बारे में एवं संपादकीय नीति' },
-    privacy: { en: 'Privacy Policy & AdSense Cookie Disclosure', hi: 'गोपनीयता नीति एवं कुकी प्रकटीकरण' },
-    terms: { en: 'Terms of Use & Reference Policy', hi: 'उपयोग की शर्तें एवं संदर्भ नीति' },
-    disclaimer: { en: 'Unofficial & Independent Platform Disclaimer', hi: 'अनाधिकारिक एवं स्वतंत्र मंच अस्वीकरण' },
-    contact: { en: 'Contact Us & Editorial Corrections Desk', hi: 'संपर्क एवं संपादकीय सुधार डेस्क' },
-  };
-  const descriptions: Record<LegalSectionId, BilingualText> = {
+  const legalSpecs: Record<LegalSectionId, TopicSpec> = {
     about: {
-      en: 'Learn about ShalaSahayak.in, our Rajasthan Education editorial desk, verification standards against Finance Dept & Shivira orders, and zero-upload privacy.',
-      hi: 'ShalaSahayak.in, हमारे राजस्थान शिक्षा संपादकीय डेस्क, विभागीय सत्यापन प्रक्रिया और 100% ब्राउज़र-लोकल गोपनीयता मॉडल के बारे में जानें।',
+      title: { en: 'About ShalaSahayak & Editorial Policy', hi: 'शाला सहायक के बारे में एवं संपादकीय नीति' },
+      seoDesc: {
+        en: 'Learn about ShalaSahayak.in, our Rajasthan Education editorial desk, verification standards against Finance Dept & Shivira orders, and zero-upload privacy.',
+        hi: 'ShalaSahayak.in, हमारे राजस्थान शिक्षा संपादकीय डेस्क, विभागीय सत्यापन प्रक्रिया और 100% ब्राउज़र-लोकल गोपनीयता मॉडल के बारे में जानें।',
+      },
+      schemaType: 'WebPage',
+      departmentRef: { en: 'ShalaSahayak Editorial Standards & Mission', hi: 'शाला सहायक संपादकीय मानक एवं उद्देश्य' },
+      overviewEn: [
+        'ShalaSahayak (shalasahayak.in) is an independent bilingual (English and Hindi) educational technology and administrative utility platform built specifically for Rajasthan Government school teachers, Principals, PEEOs, DDOs, Ministerial Staff, and state employees.',
+        'Every pay matrix table, DA arrear formula (60% to 63%), HRA rule (9%/18%), RGHS/GPF/SI slab, PM POSHAN cooking cost rate, RBSE examination seating chart, and Shivira Panchang 2026-27 schedule is reviewed by the ShalaSahayak Editorial Desk against published circulars from the Finance Department (Rules Division), Directorate of Secondary Education (Bikaner), RBSE (Ajmer), and Mid-Day Meal Commissionerate.',
+      ],
+      overviewHi: [
+        'शाला सहायक (shalasahayak.in) राजस्थान के राजकीय विद्यालयों के शिक्षकों, प्रधानाचार्यों, पीईईओ, डीडीओ एवं राज्य कर्मचारियों के लिए निर्मित एक स्वतंत्र द्विभाषी (हिंदी व अंग्रेज़ी) शैक्षणिक उपयोगिता मंच है।',
+        'सभी पे-मैट्रिक्स, DA एरियर सूत्र, RGHS/GPF/SI स्लैब, पीएम पोषण दरें एवं शिविरा पंचांग 2026-27 का मिलान वित्त विभाग (राजस्थान), शिक्षा निदेशालय (बीकानेर) व आरबीएसई के प्रकाशित परिपत्रों से किया जाता है।',
+      ],
+      prereqEn: [
+        '100% free access for all Rajasthan school staff with no account registration or SSO login required.',
+        'Every utility displays its last-reviewed date and links directly to official *.rajasthan.gov.in portals.',
+      ],
+      prereqHi: [
+        'राजस्थान के सभी विद्यालय कार्मिकों के लिए पूर्णतः निःशुल्क, बिना किसी पंजीकरण या SSO लॉगिन के।',
+        'प्रत्येक टूल पर अंतिम सत्यापन तिथि एवं आधिकारिक *.rajasthan.gov.in पोर्टल संदर्भ दिया जाता है।',
+      ],
+      steps: [
+        {
+          heading: { en: 'Editorial Review & Source Verification Process', hi: 'संपादकीय समीक्षा एवं स्रोत सत्यापन प्रक्रिया' },
+          body: {
+            en: 'Before publishing or updating any calculator, circular digest, or guide, our editorial team cross-checks order numbers, effective dates, pay matrix cells, and calculation formulas against official Rajasthan Finance Department and Directorate of Secondary Education notifications.',
+            hi: 'किसी भी कैलकुलेटर, परिपत्र सारांश या गाइड के प्रकाशन से पूर्व हमारी संपादकीय टीम आदेश क्रमांक, प्रभावी तिथि, पे-मैट्रिक्स सेल और गणना सूत्रों का आधिकारिक विभागीय अधिसूचनाओं से मिलान करती है।',
+          },
+        },
+        {
+          heading: { en: 'Corrections & Rapid Rate Updates', hi: 'सुधार एवं त्वरित दर अद्यतन नीति' },
+          body: {
+            en: 'When a new DA percentage, PM POSHAN conversion rate, income tax slab, or Shivira holiday amendment is issued, educators can flag updates at support@shalasahayak.in and affected tools are revised promptly.',
+            hi: 'जब कोई नई DA दर, पीएम पोषण कन्वर्जन लागत, आयकर स्लैब या शिविरा संशोधन जारी होता है, तो शिक्षक support@shalasahayak.in पर सूचित कर सकते हैं और संबंधित टूल शीघ्र अद्यतन किए जाते हैं।',
+          },
+        },
+        {
+          heading: { en: 'Browser-Local Privacy First Design', hi: 'ब्राउज़र-लोकल गोपनीयता-प्रथम डिज़ाइन' },
+          body: {
+            en: 'All salary estimations, Excel/CSV staff imports, exam seating charts, and PDF/DOCX exports run strictly inside your browser memory so confidential school and employee records never touch external servers.',
+            hi: 'सभी वेतन गणनाएँ, एक्सेल/CSV स्टाफ़ आयात, परीक्षा बैठक चार्ट और PDF/DOCX निर्यात पूर्णतः आपके ब्राउज़र में चलते हैं ताकि गोपनीय विद्यालय डेटा बाहरी सर्वर तक न जाए।',
+          },
+        },
+      ],
+      rulesEn: [
+        'Editorial Desk: ShalaSahayak Rajasthan Education & Payroll Editorial Desk (Jaipur, Rajasthan).',
+        'Editorial Corrections Contact: support@shalasahayak.in.',
+      ],
+      rulesHi: [
+        'संपादकीय डेस्क: शाला सहायक राजस्थान शिक्षा एवं वेतन संपादकीय डेस्क (जयपुर, राजस्थान)।',
+        'संपादकीय सुधार संपर्क: support@shalasahayak.in।',
+      ],
+      faqs: [
+        {
+          question: { en: 'Who maintains and verifies calculators on ShalaSahayak.in?', hi: 'ShalaSahayak.in के कैलकुलेटर और गाइड का सत्यापन कौन करता है?' },
+          answer: {
+            en: 'The ShalaSahayak Editorial Desk reviews formulas, pay matrix tables, and circular summaries against published Rajasthan Finance Department, DSE Bikaner, and RBSE orders.',
+            hi: 'शाला सहायक संपादकीय डेस्क राजस्थान वित्त विभाग, शिक्षा निदेशालय बीकानेर व आरबीएसई के प्रकाशित आदेशों के आधार पर सभी सूत्रों व तालिकाओं की समीक्षा करता है।',
+          },
+        },
+        {
+          question: { en: 'How is ShalaSahayak kept free for Rajasthan teachers?', hi: 'राजस्थान के शिक्षकों के लिए शाला सहायक निःशुल्क कैसे संचालित होता है?' },
+          answer: {
+            en: 'ShalaSahayak is independently funded through non-intrusive Google AdSense advertising so every calculator, PDF order maker, and reference guide remains 100% free with zero paywalls.',
+            hi: 'शाला सहायक गैर-दखलंदाज़ी Google AdSense विज्ञापनों द्वारा संचालित होता है जिससे सभी कैलकुलेटर, PDF मेकर और गाइड 100% निःशुल्क रहते हैं।',
+          },
+        },
+      ],
+      related: [
+        { label: { en: 'Privacy Policy', hi: 'गोपनीयता नीति' }, href: getLegalHref('privacy'), tag: { en: 'Policy', hi: 'नीति' } },
+        { label: { en: 'Terms of Use', hi: 'उपयोग की शर्तें' }, href: getLegalHref('terms'), tag: { en: 'Terms', hi: 'शर्तें' } },
+        { label: { en: 'Platform Disclaimer', hi: 'अस्वीकरण' }, href: getLegalHref('disclaimer'), tag: { en: 'Notice', hi: 'सूचना' } },
+        { label: { en: 'Contact Editorial Desk', hi: 'संपर्क डेस्क' }, href: getLegalHref('contact'), tag: { en: 'Contact', hi: 'संपर्क' } },
+      ],
     },
     privacy: {
-      en: 'ShalaSahayak.in Privacy Policy: 100% client-side browser processing, zero employee/student PII uploads, Google Analytics & Google AdSense cookie opt-out details.',
-      hi: 'ShalaSahayak.in गोपनीयता नीति: 100% ब्राउज़र-लोकल प्रोसेसिंग, Google Analytics व Google AdSense कुकीज़ और ऑप्ट-आउट विकल्पों की संपूर्ण जानकारी।',
+      title: { en: 'Privacy Policy & AdSense Cookie Disclosure', hi: 'गोपनीयता नीति एवं कुकी प्रकटीकरण' },
+      seoDesc: {
+        en: 'ShalaSahayak.in Privacy Policy: 100% client-side browser processing, zero employee/student PII uploads, Google Analytics & Google AdSense cookie opt-out details.',
+        hi: 'ShalaSahayak.in गोपनीयता नीति: 100% ब्राउज़र-लोकल प्रोसेसिंग, Google Analytics व Google AdSense कुकीज़ और ऑप्ट-आउट विकल्पों की संपूर्ण जानकारी।',
+      },
+      schemaType: 'WebPage',
+      departmentRef: { en: 'ShalaSahayak Data Privacy & Cookie Policy', hi: 'शाला सहायक डेटा गोपनीयता एवं कुकी नीति' },
+      overviewEn: [
+        'ShalaSahayak.in is built on a zero-upload, client-side architecture. Every salary calculator, DA arrear estimator, exam seating planner, Local Data Hub Excel/CSV parser, and PDF/DOCX generator executes entirely inside your web browser—we never collect, transmit, or store employee IDs, bank details, ShalaDarpan passwords, SSO credentials, or student records on our servers.',
+        'This Privacy Policy explains what limited technical data (such as anonymized Google Analytics usage metrics and Google AdSense advertising cookies) may be processed when you visit shalasahayak.in, and how you can control or opt out at any time.',
+      ],
+      overviewHi: [
+        'ShalaSahayak.in शून्य-अपलोड क्लाइंट-साइड संरचना पर आधारित है। सभी वेतन कैलकुलेटर, लोकल डेटाबेस एक्सेल/CSV पार्सर और PDF/DOCX जनरेटर पूर्णतः आपके ब्राउज़र में चलते हैं—कोई भी कार्मिक आईडी, बैंक विवरण, शाला दर्पण पासवर्ड या विद्यार्थी डेटा हमारे सर्वर पर संग्रहीत नहीं होता।',
+        'यह गोपनीयता नीति स्पष्ट करती है कि वेबसाइट पर Google Analytics एवं Google AdSense कुकीज़ का उपयोग कैसे होता है और आप उन्हें कभी भी कैसे नियंत्रित कर सकते हैं।',
+      ],
+      prereqEn: [
+        'No user registration, SSO ID, or ShalaDarpan login is ever required or requested.',
+        'Uploaded CSV/Excel files in Local Data Hub stay inside your device browser localStorage and can be wiped in one click.',
+      ],
+      prereqHi: [
+        'वेबसाइट पर कभी भी कोई पंजीकरण, SSO ID या शाला दर्पण पासवर्ड नहीं माँगा जाता।',
+        'लोकल डेटाबेस में अपलोड फ़ाइलें केवल आपके ब्राउज़र के localStorage में रहती हैं और एक क्लिक में हटाई जा सकती हैं।',
+      ],
+      steps: [
+        {
+          heading: { en: '1. Zero-Upload Client-Side Processing', hi: '1. शून्य-अपलोड ब्राउज़र-लोकल प्रोसेसिंग' },
+          body: {
+            en: 'All interactive calculators, spreadsheet imports, and printable PDF/DOCX exports run strictly on your own device. Only interface preferences (language, light/dark theme, cookie notice acknowledgment) and optional Local Data Hub records are stored in your browser localStorage.',
+            hi: 'सभी कैलकुलेटर, स्प्रेडशीट इम्पोर्ट और प्रिंटेबल PDF/DOCX निर्यात केवल आपके उपकरण पर चलते हैं। केवल भाषा, थीम व लोकल डेटाबेस सेटिंग्स आपके ब्राउज़र localStorage में सहेजी जाती हैं।',
+          },
+        },
+        {
+          heading: { en: '2. Google AdSense & Third-Party Advertising Cookies', hi: '2. Google AdSense एवं तृतीय-पक्ष विज्ञापन कुकीज़' },
+          body: {
+            en: 'ShalaSahayak displays ads via Google AdSense (Publisher ID: ca-pub-9282190735069880). Third-party vendors, including Google, use cookies to serve ads based on your prior visits to shalasahayak.in or other websites. You may opt out of personalized advertising anytime via Google Ads Settings (https://adssettings.google.com/) or https://www.aboutads.info/choices/.',
+            hi: 'शाला सहायक Google AdSense (ca-pub-9282190735069880) द्वारा विज्ञापन दिखाता है। Google सहित तृतीय-पक्ष विक्रेता विज्ञापन कुकीज़ का उपयोग कर सकते हैं। आप https://adssettings.google.com/ या https://www.aboutads.info/choices/ से वैयक्तिकृत विज्ञापन बंद कर सकते हैं।',
+          },
+        },
+        {
+          heading: { en: '3. Google Analytics (GA4) & Public Comments', hi: '3. Google Analytics (GA4) एवं सार्वजनिक टिप्पणियाँ' },
+          body: {
+            en: 'We use Google Analytics 4 (Measurement ID: G-WCZHVBY8C7) to measure aggregate page traffic and improve school utilities without identifying individuals. If you voluntarily submit a public suggestion or question, please avoid posting Aadhaar numbers, PAN, phone numbers, or private student PII.',
+            hi: 'हम समग्र पेज ट्रैफ़िक समझने हेतु Google Analytics 4 (G-WCZHVBY8C7) का उपयोग करते हैं। कृपया सार्वजनिक सुझाव/टिप्पणी में आधार, पैन, मोबाइल नंबर या निजी छात्र विवरण न लिखें।',
+          },
+        },
+        {
+          heading: { en: '4. Children’s Privacy & Data Removal Requests', hi: '4. बाल गोपनीयता एवं डेटा हटाने का अनुरोध' },
+          body: {
+            en: 'ShalaSahayak is built exclusively for adult educators, school heads, and government employees—not children under 13. To request removal of any voluntary public comment or ask a privacy question, email support@shalasahayak.in.',
+            hi: 'शाला सहायक केवल वयस्क शिक्षकों, संस्थाप्रधानों व राजकीय कर्मचारियों के लिए निर्मित है। किसी सार्वजनिक टिप्पणी को हटवाने या गोपनीयता प्रश्न हेतु support@shalasahayak.in पर ईमेल करें।',
+          },
+        },
+      ],
+      rulesEn: [
+        'Authorized Digital Sellers file is published at https://shalasahayak.in/ads.txt (ca-pub-9282190735069880).',
+        'Privacy inquiries and comment removal requests are handled at support@shalasahayak.in within 48 working hours.',
+      ],
+      rulesHi: [
+        'सत्यापित ads.txt फ़ाइल https://shalasahayak.in/ads.txt पर प्रकाशित है।',
+        'गोपनीयता प्रश्न एवं टिप्पणी हटाने के अनुरोध support@shalasahayak.in पर 48 कार्य घंटों में निस्तारित किए जाते हैं।',
+      ],
+      faqs: [
+        {
+          question: { en: 'Does ShalaSahayak upload my school Excel files or employee data to any server?', hi: 'क्या शाला सहायक मेरी विद्यालय एक्सेल फ़ाइल या कर्मचारी डेटा सर्वर पर सहेजता है?' },
+          answer: {
+            en: 'Never. All CSV/Excel parsing, salary sheets, exam seating plans, and PDF exports execute 100% locally inside your web browser with zero server-side PII upload.',
+            hi: 'कभी नहीं। सभी CSV/एक्सेल पार्सिंग, वेतन शीट, परीक्षा बैठक प्लान और PDF निर्माण पूर्णतः आपके ब्राउज़र में स्थानीय रूप से होते हैं।',
+          },
+        },
+        {
+          question: { en: 'How can I opt out of personalized Google AdSense cookies?', hi: 'मैं वैयक्तिकृत Google AdSense कुकीज़ को कैसे बंद कर सकता हूँ?' },
+          answer: {
+            en: 'Visit Google Ads Settings at https://adssettings.google.com/ to turn off ad personalization, or manage/block third-party cookies directly in your browser privacy settings.',
+            hi: 'Google विज्ञापन सेटिंग्स (https://adssettings.google.com/) पर जाकर वैयक्तिकृत विज्ञापन बंद करें, अथवा अपने ब्राउज़र की गोपनीयता सेटिंग से तृतीय-पक्ष कुकीज़ नियंत्रित करें।',
+          },
+        },
+      ],
+      related: [
+        { label: { en: 'About ShalaSahayak', hi: 'हमारे बारे में' }, href: getLegalHref('about'), tag: { en: 'About', hi: 'परिचय' } },
+        { label: { en: 'Terms of Use', hi: 'उपयोग की शर्तें' }, href: getLegalHref('terms'), tag: { en: 'Terms', hi: 'शर्तें' } },
+        { label: { en: 'Platform Disclaimer', hi: 'अस्वीकरण' }, href: getLegalHref('disclaimer'), tag: { en: 'Notice', hi: 'सूचना' } },
+        { label: { en: 'Contact Us', hi: 'संपर्क करें' }, href: getLegalHref('contact'), tag: { en: 'Support', hi: 'संपर्क' } },
+      ],
     },
     terms: {
-      en: 'Terms of Use for ShalaSahayak.in covering Rajasthan teacher calculators, DA arrear sheets, PEEO PDF makers, educational fair use, and official portal verification.',
-      hi: 'ShalaSahayak.in उपयोग की शर्तें — राजस्थान शिक्षक कैलकुलेटर, DA एरियर शीट, पीईईओ PDF मेकर और विभागीय सत्यापन संबंधी नियम।',
+      title: { en: 'Terms of Use & Reference Policy', hi: 'उपयोग की शर्तें एवं संदर्भ नीति' },
+      seoDesc: {
+        en: 'Terms of Use for ShalaSahayak.in covering Rajasthan teacher calculators, DA arrear sheets, PEEO PDF makers, educational fair use, and official portal verification.',
+        hi: 'ShalaSahayak.in उपयोग की शर्तें — राजस्थान शिक्षक कैलकुलेटर, DA एरियर शीट, पीईईओ PDF मेकर और विभागीय सत्यापन संबंधी नियम।',
+      },
+      schemaType: 'WebPage',
+      departmentRef: { en: 'ShalaSahayak Terms of Service & Fair Use', hi: 'शाला सहायक सेवा शर्तें एवं उचित उपयोग' },
+      overviewEn: [
+        'By accessing or using shalasahayak.in, you agree to these Terms of Use. All calculators, pay fixation worksheets, DA arrear estimators, exam seating tools, school timetable makers, and bilingual PDF/DOCX order generators are provided free of charge strictly as planning and administrative convenience aids.',
+        'Users, Drawing & Disbursing Officers (DDOs), Principals, and teachers remain responsible for verifying calculated outputs against original Government of Rajasthan notifications, Treasury rules, and official portal records before formal submission.',
+      ],
+      overviewHi: [
+        'shalasahayak.in का उपयोग करने पर आप इन उपयोग की शर्तों से सहमत होते हैं। सभी कैलकुलेटर, वेतन निर्धारण शीट, DA एरियर टूल, परीक्षा बैठक प्लान और PDF/DOCX आदेश मेकर केवल शैक्षणिक व प्रशासनिक सुविधा हेतु निःशुल्क उपलब्ध कराए गए हैं।',
+        'आधिकारिक बिल या कार्यालय आदेश प्रस्तुत करने से पूर्व सभी आँकड़ों का मूल राजस्थान सरकार अधिसूचना एवं आधिकारिक पोर्टल से सत्यापन करना उपयोगकर्ता / DDO का दायित्व है।',
+      ],
+      prereqEn: [
+        'Tools are licensed for free non-commercial educational and school administrative use.',
+        'Automated scraping, republishing entire tool datasets, or framing shalasahayak.in commercially without written consent is prohibited.',
+      ],
+      prereqHi: [
+        'ये सभी टूल्स गैर-व्यावसायिक शैक्षणिक व विद्यालय प्रशासनिक उपयोग हेतु निःशुल्क हैं।',
+        'बिना लिखित अनुमति के वेबसाइट सामग्री की व्यावसायिक पुनर्प्रकाशन या स्वचालित स्क्रैपिंग निषिद्ध है।',
+      ],
+      steps: [
+        {
+          heading: { en: '1. Educational & Planning Use Only', hi: '1. केवल शैक्षणिक एवं योजना उपयोग' },
+          body: {
+            en: 'ShalaSahayak provides reference calculations, format builders, and plain-language summaries of Rajasthan Education Department workflows. Outputs generated by any tool are estimates and drafts until signed and verified by the competent school or DDO authority.',
+            hi: 'शाला सहायक राजस्थान शिक्षा विभाग के कार्यों हेतु संदर्भ गणनाएँ व प्रारूप उपलब्ध कराता है। किसी भी टूल से प्राप्त परिणाम सक्षम अधिकारी/DDO द्वारा सत्यापन व हस्ताक्षर के बाद ही आधिकारिक होते हैं।',
+          },
+        },
+        {
+          heading: { en: '2. Official Circular Verification Responsibility', hi: '2. आधिकारिक परिपत्र सत्यापन दायित्व' },
+          body: {
+            en: 'Because Finance Department DA percentages, HRA classifications, RGHS/GPF/SI slabs, PM POSHAN rates, and Shivira holiday dates change periodically, users must confirm current rates on official *.rajasthan.gov.in notifications before filing treasury bills or official orders.',
+            hi: 'चूँकि वित्त विभाग के DA प्रतिशत, HRA श्रेणी, RGHS/GPF/SI स्लैब, पीएम पोषण दरें व शिविरा तिथियाँ समय-समय पर संशोधित होती हैं, अतः कोषागार बिल या आदेश से पूर्व आधिकारिक *.rajasthan.gov.in आदेश अवश्य जाँचें।',
+          },
+        },
+        {
+          heading: { en: '3. Intellectual Property & Permitted School Sharing', hi: '3. बौद्धिक संपदा एवं अनुमत विद्यालय साझाकरण' },
+          body: {
+            en: 'Teachers, PEEOs, and schools are welcome to print, download, and share generated PDFs, DOCX orders, and timetables internally for school administration. Repackaging or mirroring ShalaSahayak source code or editorial guides on third-party sites without attribution and permission is not permitted.',
+            hi: 'शिक्षक, पीईईओ व विद्यालय अपनी प्रशासनिक आवश्यकता हेतु तैयार PDF, DOCX आदेश व समय-सारणी निःसंकोच प्रिंट व साझा कर सकते हैं, परंतु वेबसाइट के कोड या संपादकीय लेखों की अनधिकृत नकल वर्जित है।',
+          },
+        },
+      ],
+      rulesEn: [
+        'Limitation of Liability: ShalaSahayak is provided on an "as-is" basis without warranty for treasury audit objections or external portal downtime.',
+        'Questions regarding permitted educational reuse can be emailed to support@shalasahayak.in.',
+      ],
+      rulesHi: [
+        'दायित्व सीमा: शाला सहायक "जैसा है" आधार पर प्रदान किया जाता है; कोषागार आपत्ति या बाहरी पोर्टल अवरोध हेतु मंच उत्तरदायी नहीं होगा।',
+        'शैक्षणिक उपयोग संबंधी प्रश्नों के लिए support@shalasahayak.in पर संपर्क करें।',
+      ],
+      faqs: [
+        {
+          question: { en: 'Can schools print and submit PDFs generated on ShalaSahayak for office records?', hi: 'क्या विद्यालय कार्यालय रिकॉर्ड हेतु शाला सहायक से बने PDF प्रिंट कर सकते हैं?' },
+          answer: {
+            en: 'Yes. Schools, PEEOs, and teachers may freely print and use generated timetables, seating charts, lesson plans, and calculation worksheets after verifying all figures against official circulars.',
+            hi: 'हाँ। विद्यालय, पीईईओ व शिक्षक सभी आँकड़ों का आधिकारिक परिपत्र से मिलान करने के बाद तैयार समय-सारणी, बैठक चार्ट, पाठ योजना व गणना शीट निःशुल्क उपयोग कर सकते हैं।',
+          },
+        },
+        {
+          question: { en: 'Are calculation outputs legally binding as Government orders?', hi: 'क्या कैलकुलेटर से प्राप्त गणनाएँ कानूनी रूप से सरकारी आदेश मानी जाएँगी?' },
+          answer: {
+            en: 'No. Outputs are reference estimates prepared for convenience; official Rajasthan Finance Department and Directorate orders always supersede third-party tools.',
+            hi: 'नहीं। ये केवल सुविधा हेतु संदर्भ अनुमान हैं; सदैव राजस्थान वित्त विभाग व शिक्षा निदेशालय के मूल आदेश ही मान्य होते हैं।',
+          },
+        },
+      ],
+      related: [
+        { label: { en: 'Platform Disclaimer', hi: 'अस्वीकरण' }, href: getLegalHref('disclaimer'), tag: { en: 'Notice', hi: 'सूचना' } },
+        { label: { en: 'Privacy Policy', hi: 'गोपनीयता नीति' }, href: getLegalHref('privacy'), tag: { en: 'Policy', hi: 'नीति' } },
+        { label: { en: 'About ShalaSahayak', hi: 'हमारे बारे में' }, href: getLegalHref('about'), tag: { en: 'About', hi: 'परिचय' } },
+        { label: { en: 'Contact Us', hi: 'संपर्क करें' }, href: getLegalHref('contact'), tag: { en: 'Support', hi: 'संपर्क' } },
+      ],
     },
     disclaimer: {
-      en: 'Independent platform disclaimer: ShalaSahayak.in is not affiliated with the Government of Rajasthan, NIC, ShalaDarpan, or IFMS 3.0. Verify figures on official orders.',
-      hi: 'स्वतंत्र मंच अस्वीकरण: ShalaSahayak.in राजस्थान सरकार, NIC, शाला दर्पण या IFMS 3.0 से संबद्ध नहीं है। अंतिम प्रविष्टि आधिकारिक आदेशों से सत्यापित करें।',
+      title: { en: 'Unofficial & Independent Platform Disclaimer', hi: 'अनाधिकारिक एवं स्वतंत्र मंच अस्वीकरण' },
+      seoDesc: {
+        en: 'Independent platform disclaimer: ShalaSahayak.in is not affiliated with the Government of Rajasthan, NIC, ShalaDarpan, or IFMS 3.0. Verify figures on official orders.',
+        hi: 'स्वतंत्र मंच अस्वीकरण: ShalaSahayak.in राजस्थान सरकार, NIC, शाला दर्पण या IFMS 3.0 से संबद्ध नहीं है। अंतिम प्रविष्टि आधिकारिक आदेशों से सत्यापित करें।',
+      },
+      schemaType: 'WebPage',
+      departmentRef: { en: 'Non-Affiliation & Official Portal Verification Notice', hi: 'गैर-संबद्धता एवं आधिकारिक पोर्टल सत्यापन सूचना' },
+      overviewEn: [
+        'ShalaSahayak (https://shalasahayak.in) is a strictly independent, privately operated educational reference and productivity website. It is NOT an official portal of, nor affiliated with, endorsed by, or sponsored by the Government of Rajasthan, Department of School Education Rajasthan, Directorate of Secondary Education (Bikaner), National Informatics Centre (NIC), ShalaDarpan, IFMS 3.0, PayManager, SIPF, or UDISE+.',
+        'All departmental portal names and trademarks referenced on this website belong to their respective Government authorities and are cited solely to help teachers navigate to official *.rajasthan.gov.in and *.gov.in websites.',
+      ],
+      overviewHi: [
+        'शाला सहायक (https://shalasahayak.in) एक पूर्णतः स्वतंत्र एवं निजी रूप से संचालित शैक्षणिक संदर्भ वेबसाइट है। यह राजस्थान सरकार, स्कूल शिक्षा विभाग राजस्थान, माध्यमिक शिक्षा निदेशालय (बीकानेर), NIC, शाला दर्पण, IFMS 3.0, पे-मैनेजर, SIPF अथवा UDISE+ का आधिकारिक पोर्टल नहीं है।',
+        'वेबसाइट पर उल्लिखित सभी सरकारी पोर्टल नाम उनके संबंधित विभागों की संपत्ति हैं और केवल शिक्षकों को आधिकारिक *.rajasthan.gov.in व *.gov.in वेबसाइटों तक पहुँचने में सहायता हेतु दिए गए हैं।',
+      ],
+      prereqEn: [
+        'Always verify salary bills, DA arrears, income tax filings, and office orders against original signed Government circulars.',
+        'Only enter Rajasthan SSO IDs or ShalaDarpan passwords on verified *.rajasthan.gov.in domains.',
+      ],
+      prereqHi: [
+        'वेतन बिल, DA एरियर, आयकर व कार्यालय आदेश सदैव मूल हस्ताक्षरित सरकारी परिपत्रों से मिलान करें।',
+        'अपनी SSO ID या शाला दर्पण पासवर्ड केवल आधिकारिक *.rajasthan.gov.in वेबसाइटों पर ही दर्ज करें।',
+      ],
+      steps: [
+        {
+          heading: { en: '1. No Government Affiliation', hi: '1. किसी सरकारी विभाग से संबद्धता नहीं' },
+          body: {
+            en: 'ShalaSahayak operates independently as a helper utility hub for Rajasthan teachers, Principals, and PEEOs. Nothing on this domain constitutes official legal, financial, tax, or departmental advice.',
+            hi: 'शाला सहायक शिक्षकों, प्रधानाचार्यों व पीईईओ की सहायता हेतु स्वतंत्र रूप से संचालित है। इस वेबसाइट की कोई भी सामग्री आधिकारिक विधिक, कर या विभागीय आदेश नहीं है।',
+          },
+        },
+        {
+          heading: { en: '2. External Official Portal Links', hi: '2. बाहरी आधिकारिक पोर्टल लिंक' },
+          body: {
+            en: 'Quick portal buttons direct users straight to authentic government domains such as rajshaladarpan.rajasthan.gov.in, ifms.rajasthan.gov.in, sso.rajasthan.gov.in, paymanager.rajasthan.gov.in, and udiseplus.gov.in. ShalaSahayak has no control over uptime, content, or policies of external portals.',
+            hi: 'त्वरित पोर्टल लिंक सीधे वास्तविक सरकारी डोमेन जैसे rajshaladarpan.rajasthan.gov.in, ifms.rajasthan.gov.in, sso.rajasthan.gov.in और udiseplus.gov.in पर ले जाते हैं। बाहरी पोर्टलों की उपलब्धता या नीति पर हमारा नियंत्रण नहीं है।',
+          },
+        },
+        {
+          heading: { en: '3. Accuracy & Reporting Discrepancies', hi: '3. सटीकता एवं त्रुटि सुधार सूचना' },
+          body: {
+            en: 'While every formula and summary is checked carefully against published Finance Department and DSE Bikaner orders, inadvertent typographical errors or newly issued amendments can occur. Report any discrepancy to support@shalasahayak.in for immediate correction.',
+            hi: 'यद्यपि प्रत्येक सूत्र व सारांश का वित्त विभाग व शिक्षा निदेशालय के आदेशों से सावधानीपूर्वक मिलान किया जाता है, फिर भी किसी नए संशोधन या त्रुटि की सूचना तुरंत support@shalasahayak.in पर दें।',
+          },
+        },
+      ],
+      rulesEn: [
+        'Official Rajasthan Finance Orders: https://finance.rajasthan.gov.in/',
+        'Official ShalaDarpan Portal: https://rajshaladarpan.rajasthan.gov.in/',
+      ],
+      rulesHi: [
+        'आधिकारिक राजस्थान वित्त विभाग आदेश: https://finance.rajasthan.gov.in/',
+        'आधिकारिक शाला दर्पण पोर्टल: https://rajshaladarpan.rajasthan.gov.in/',
+      ],
+      faqs: [
+        {
+          question: { en: 'Is shalasahayak.in affiliated with ShalaDarpan or the Government of Rajasthan?', hi: 'क्या shalasahayak.in शाला दर्पण या राजस्थान सरकार से संबद्ध है?' },
+          answer: {
+            en: 'No. ShalaSahayak is an independent educational utility website created to assist Rajasthan school staff; it has no affiliation with the Government of Rajasthan, NIC, or ShalaDarpan.',
+            hi: 'नहीं। शाला सहायक राजस्थान विद्यालय स्टाफ़ की सुविधा हेतु निर्मित एक स्वतंत्र मंच है और राजस्थान सरकार, NIC या शाला दर्पण से संबद्ध नहीं है।',
+          },
+        },
+        {
+          question: { en: 'Where should I verify final DA, HRA, or service rule orders?', hi: 'अंतिम DA, HRA या सेवा नियम आदेश कहाँ सत्यापित करने चाहिए?' },
+          answer: {
+            en: 'Always verify final statutory orders on official Government websites including finance.rajasthan.gov.in, education.rajasthan.gov.in, and your DDO / CBEO office circulars.',
+            hi: 'अंतिम वैधानिक आदेश सदैव finance.rajasthan.gov.in, education.rajasthan.gov.in तथा अपने DDO/CBEO कार्यालय परिपत्रों से सत्यापित करें।',
+          },
+        },
+      ],
+      related: [
+        { label: { en: 'About ShalaSahayak', hi: 'हमारे बारे में' }, href: getLegalHref('about'), tag: { en: 'About', hi: 'परिचय' } },
+        { label: { en: 'Terms of Use', hi: 'उपयोग की शर्तें' }, href: getLegalHref('terms'), tag: { en: 'Terms', hi: 'शर्तें' } },
+        { label: { en: 'Privacy Policy', hi: 'गोपनीयता नीति' }, href: getLegalHref('privacy'), tag: { en: 'Policy', hi: 'नीति' } },
+        { label: { en: 'Contact Editorial Desk', hi: 'संपर्क डेस्क' }, href: getLegalHref('contact'), tag: { en: 'Support', hi: 'संपर्क' } },
+      ],
     },
     contact: {
-      en: 'Contact ShalaSahayak.in editorial desk at support@shalasahayak.in to report Rajasthan DA/MDM rate updates, circular corrections, or request school utility tools.',
-      hi: 'राजस्थान DA/MDM दर अपडेट, परिपत्र सुधार या नए विद्यालय टूल अनुरोध हेतु support@shalasahayak.in पर शाला सहायक संपादकीय डेस्क से संपर्क करें।',
+      title: { en: 'Contact Us & Editorial Corrections Desk', hi: 'संपर्क एवं संपादकीय सुधार डेस्क' },
+      seoDesc: {
+        en: 'Contact ShalaSahayak.in editorial desk at support@shalasahayak.in to report Rajasthan DA/MDM rate updates, circular corrections, or request school utility tools.',
+        hi: 'राजस्थान DA/MDM दर अपडेट, परिपत्र सुधार या नए विद्यालय टूल अनुरोध हेतु support@shalasahayak.in पर शाला सहायक संपादकीय डेस्क से संपर्क करें।',
+      },
+      schemaType: 'WebPage',
+      departmentRef: { en: 'ShalaSahayak Educator Support & Feedback Desk', hi: 'शाला सहायक शिक्षक सहायता एवं सुझाव डेस्क' },
+      overviewEn: [
+        'Have a newly issued Rajasthan Finance Department DA order, Shivira Panchang update, circular correction, bug report, or request for a new school office PDF tool? Reach the ShalaSahayak Editorial Desk directly at support@shalasahayak.in.',
+        'Our Rajasthan educator support desk reviews incoming corrections and tool suggestions every working day and typically responds within 24 to 48 working hours.',
+      ],
+      overviewHi: [
+        'यदि आपके पास राजस्थान वित्त विभाग का नया DA आदेश, शिविरा पंचांग अपडेट, परिपत्र सुधार, तकनीकी समस्या या किसी नए विद्यालय PDF टूल का सुझाव है, तो सीधे support@shalasahayak.in पर शाला सहायक संपादकीय डेस्क से संपर्क करें।',
+        'हमारी टीम प्रत्येक कार्यदिवस पर प्राप्त सुधारों व सुझावों की समीक्षा करती है और सामान्यतः 24 से 48 कार्य घंटों के भीतर उत्तर देती है।',
+      ],
+      prereqEn: [
+        'Include the page URL and official order number (if reporting a circular or calculation rate update) for faster verification.',
+        'Do not attach confidential employee bank statements, Aadhaar numbers, or student PII in support emails.',
+      ],
+      prereqHi: [
+        'शीघ्र सत्यापन हेतु संबंधित पृष्ठ का URL तथा आधिकारिक आदेश क्रमांक अवश्य लिखें।',
+        'कृपया सहायता ईमेल में गोपनीय बैंक विवरण, आधार संख्या या छात्र व्यक्तिगत डेटा संलग्न न करें।',
+      ],
+      steps: [
+        {
+          heading: { en: '1. Editorial Corrections & Rate Updates', hi: '1. संपादकीय सुधार एवं दर अद्यतन' },
+          body: {
+            en: 'Email support@shalasahayak.in with subject "Rate/Circular Update" and mention the official order number, date, and affected calculator URL. Verified updates are prioritized and pushed across affected calculators and guides.',
+            hi: 'support@shalasahayak.in पर "Rate/Circular Update" विषय के साथ आधिकारिक आदेश संख्या, तिथि व संबंधित टूल URL भेजें। सत्यापित अद्यतन प्राथमिकता से लागू किए जाते हैं।',
+          },
+        },
+        {
+          heading: { en: '2. Request a New School or DDO Tool', hi: '2. नए विद्यालय या DDO टूल का अनुरोध' },
+          body: {
+            en: 'Teachers, PEEOs, and ministerial staff can suggest new bilingual order formats, Excel utilities, or exam helpers via email or the Suggestions Hub (/suggestions).',
+            hi: 'शिक्षक, पीईईओ व कार्यालय कार्मिक ईमेल या सुझाव केंद्र (/suggestions) के माध्यम से नए द्विभाषी आदेश प्रारूप या एक्सेल टूल का अनुरोध कर सकते हैं।',
+          },
+        },
+        {
+          heading: { en: '3. Privacy, Copyright & AdSense Compliance Inquiries', hi: '3. गोपनीयता, कॉपीराइट एवं अनुपालन पूछताछ' },
+          body: {
+            en: 'For comment removal requests, copyright attribution queries, or partner compliance notices, write directly to support@shalasahayak.in.',
+            hi: 'टिप्पणी हटाने के अनुरोध, कॉपीराइट या नीति अनुपालन संबंधी किसी भी विषय के लिए सीधे support@shalasahayak.in पर लिखें।',
+          },
+        },
+      ],
+      rulesEn: [
+        'Official Support Email: support@shalasahayak.in',
+        'Editorial Hours: Monday to Saturday, 10:00 AM – 6:00 PM IST (Response SLA: 24–48 working hours).',
+      ],
+      rulesHi: [
+        'आधिकारिक सहायता ईमेल: support@shalasahayak.in',
+        'संपादकीय समय: सोमवार से शनिवार, प्रातः 10:00 से सायं 6:00 बजे तक (उत्तर समय: 24–48 कार्य घंटे)।',
+      ],
+      faqs: [
+        {
+          question: { en: 'How quickly does ShalaSahayak respond to correction emails?', hi: 'शाला सहायक सुधार ईमेल का उत्तर कितनी जल्दी देता है?' },
+          answer: {
+            en: 'Our editorial desk reviews messages daily and typically replies within 24–48 working hours; urgent DA, Shivira, or exam format corrections are prioritized immediately.',
+            hi: 'हमारा संपादकीय डेस्क प्रतिदिन संदेशों की समीक्षा करता है और सामान्यतः 24–48 कार्य घंटों में उत्तर देता है; आवश्यक DA या शिविरा सुधार प्राथमिकता से किए जाते हैं।',
+          },
+        },
+        {
+          question: { en: 'Can ShalaSahayak help reset my ShalaDarpan or SSO Rajasthan password?', hi: 'क्या शाला सहायक मेरा शाला दर्पण या SSO पासवर्ड रीसेट कर सकता है?' },
+          answer: {
+            en: 'No. Because ShalaSahayak is an independent portal with no access to government accounts, password resets and locked IDs must be resolved directly through sso.rajasthan.gov.in or your Block/District ShalaDarpan helpdesk.',
+            hi: 'नहीं। शाला सहायक एक स्वतंत्र मंच है और सरकारी खातों तक इसकी कोई पहुँच नहीं है। पासवर्ड रीसेट हेतु सीधे sso.rajasthan.gov.in या अपने ब्लॉक/जिला शाला दर्पण हेल्पडेस्क से संपर्क करें।',
+          },
+        },
+      ],
+      related: [
+        { label: { en: 'About ShalaSahayak', hi: 'हमारे बारे में' }, href: getLegalHref('about'), tag: { en: 'About', hi: 'परिचय' } },
+        { label: { en: 'Privacy Policy', hi: 'गोपनीयता नीति' }, href: getLegalHref('privacy'), tag: { en: 'Policy', hi: 'नीति' } },
+        { label: { en: 'Platform Disclaimer', hi: 'अस्वीकरण' }, href: getLegalHref('disclaimer'), tag: { en: 'Notice', hi: 'सूचना' } },
+        { label: { en: 'Suggestions Hub', hi: 'सुझाव केंद्र' }, href: getWorkspaceHref('suggestions-hub'), tag: { en: 'Feedback', hi: 'सुझाव' } },
+      ],
     },
   };
-  return buildContentFromSpec({
-    title: titles[id],
-    seoDesc: descriptions[id],
-    schemaType: 'WebPage',
-    departmentRef: { en: 'ShalaSahayak Trust, Editorial & AdSense Compliance', hi: 'शाला सहायक विश्वास, संपादकीय एवं अनुपालन नीति' },
-    overviewEn: [
-      id === 'about'
-        ? 'ShalaSahayak (shalasahayak.in) is an independent bilingual (English and Hindi) educational technology and administrative utility platform built specifically for Rajasthan Government school teachers, Principals, PEEOs, DDOs, and state employees. Every calculator, pay fixation sheet, exam seating planner, and step-by-step guide is verified against published Rajasthan Finance Department rules, Directorate of Secondary Education (Bikaner) Shivira circulars, RBSE examination norms, and PM POSHAN guidelines.'
-        : 'ShalaSahayak operates with complete transparency for Rajasthan educators, search engines, and advertising partners including Google AdSense (ca-pub-9282190735069880). All interactive calculators, PDF/DOCX order generators, and local spreadsheet parsers execute 100% inside your browser with zero server-side collection of confidential staff or student records.',
-    ],
-    overviewHi: [
-      id === 'about'
-        ? 'शाला सहायक (shalasahayak.in) राजस्थान के राजकीय विद्यालयों के शिक्षकों, प्रधानाचार्यों, पीईईओ, डीडीओ एवं राज्य कर्मचारियों के लिए निर्मित एक स्वतंत्र द्विभाषी (हिंदी व अंग्रेज़ी) शैक्षणिक उपयोगिता मंच है। सभी कैलकुलेटर व गाइड राजस्थान वित्त विभाग, शिक्षा निदेशालय (बीकानेर), आरबीएसई व पीएम पोषण निर्देशों के अनुसार सत्यापित किए जाते हैं।'
-        : 'शाला सहायक राजस्थान के शिक्षकों, संस्थाप्रधानों व उपयोगकर्ताओं के लिए पूर्ण पारदर्शिता के साथ संचालित होता है। सभी कैलकुलेटर, PDF मेकर व लोकल डेटा पार्सर पूर्णतः आपके ब्राउज़र में स्थानीय रूप से चलते हैं।',
-    ],
-    prereqEn: [
-      'No registration, SSO ID, or ShalaDarpan password is ever requested on shalasahayak.in.',
-      'Users can manage or opt out of personalized Google AdSense cookies anytime via Google Ads Settings.',
-    ],
-    prereqHi: [
-      'shalasahayak.in पर कभी भी कोई खाता, SSO ID या शाला दर्पण पासवर्ड नहीं माँगा जाता।',
-      'उपयोगकर्ता Google विज्ञापन सेटिंग्स के माध्यम से कभी भी वैयक्तिकृत विज्ञापन कुकीज़ नियंत्रित कर सकते हैं।',
-    ],
-    steps: [
-      {
-        heading: { en: '100% Browser-Local Privacy Architecture', hi: '100% ब्राउज़र-लोकल गोपनीयता संरचना' },
-        body: {
-          en: 'All salary calculations, Excel/CSV imports, and PDF/DOCX exports run locally on your device. Uploaded school spreadsheets stay in your browser localStorage and can be cleared in one click.',
-          hi: 'सभी वेतन गणनाएँ, एक्सेल/CSV आयात और PDF/DOCX निर्यात सीधे आपके उपकरण पर होते हैं और एक क्लिक में साफ़ किए जा सकते हैं।',
-        },
-      },
-      {
-        heading: { en: 'Google AdSense & Analytics Cookie Transparency', hi: 'Google AdSense एवं Analytics कुकी पारदर्शिता' },
-        body: {
-          en: 'Third-party vendors including Google use cookies to serve relevant ads and measure anonymized traffic. Visitors can opt out of personalized advertising at https://adssettings.google.com/ or https://www.aboutads.info/choices/.',
-          hi: 'Google सहित तृतीय-पक्ष भागीदार मानक विज्ञापन व विश्लेषण कुकीज़ का उपयोग कर सकते हैं। उपयोगकर्ता https://adssettings.google.com/ पर वैयक्तिकृत विज्ञापन बंद कर सकते हैं।',
-        },
-      },
-      {
-        heading: { en: 'Direct Links to Official Rajasthan Portals', hi: 'आधिकारिक राजस्थान पोर्टलों के सीधे लिंक' },
-        body: {
-          en: 'Official portal shortcuts route exclusively to authentic *.rajasthan.gov.in and *.gov.in government websites. Always confirm statutory submissions against original department orders.',
-          hi: 'पोर्टल शॉर्टकट सीधे वास्तविक *.rajasthan.gov.in व *.gov.in वेबसाइटों पर ले जाते हैं। अंतिम प्रविष्टि सदैव मूल विभागीय आदेश से मिलान करें।',
-        },
-      },
-    ],
-    rulesEn: [
-      'Editorial & Corrections Desk: support@shalasahayak.in (typical response within 24–48 working hours).',
-      'Verified ads.txt publisher entry is published at https://shalasahayak.in/ads.txt.',
-    ],
-    rulesHi: [
-      'संपादकीय एवं सुधार डेस्क: support@shalasahayak.in (सामान्यतः 24–48 कार्य घंटों में उत्तर)।',
-      'सत्यापित ads.txt प्रविष्टि https://shalasahayak.in/ads.txt पर प्रकाशित है।',
-    ],
-    faqs: [
-      {
-        question: { en: 'Is shalasahayak.in an official Government of Rajasthan website?', hi: 'क्या shalasahayak.in राजस्थान सरकार की आधिकारिक वेबसाइट है?' },
-        answer: {
-          en: 'No. ShalaSahayak is an independent educational utility and reference portal built to help Rajasthan teachers, Principals, PEEOs, and DDOs save administrative time.',
-          hi: 'नहीं। शाला सहायक राजस्थान के शिक्षकों, संस्थाप्रधानों व पीईईओ कार्यालयों की सहायता हेतु निर्मित एक स्वतंत्र शैक्षणिक उपयोगिता मंच है।',
-        },
-      },
-      {
-        question: { en: 'How does Google AdSense use cookies on ShalaSahayak?', hi: 'शाला सहायक पर Google AdSense कुकीज़ का उपयोग कैसे करता है?' },
-        answer: {
-          en: 'Google, as a third-party vendor, uses advertising cookies to serve ads based on prior visits to shalasahayak.in or other websites. You can opt out of personalized advertising anytime through Google Ads Settings (adssettings.google.com).',
-          hi: 'तृतीय-पक्ष विक्रेता के रूप में Google विज्ञापन कुकीज़ का उपयोग कर सकता है। आप कभी भी Google विज्ञापन सेटिंग्स (adssettings.google.com) में जाकर वैयक्तिकृत विज्ञापन बंद कर सकते हैं।',
-        },
-      },
-      {
-        question: { en: 'Does ShalaSahayak store my school Excel files or employee data on any server?', hi: 'क्या शाला सहायक मेरी विद्यालय एक्सेल फ़ाइल या कर्मचारी डेटा किसी सर्वर पर सहेजता है?' },
-        answer: {
-          en: 'Never. All calculators, Local Data Hub CSV/Excel imports, and PDF/DOCX exports run 100% locally inside your browser with zero external PII upload.',
-          hi: 'कभी नहीं। सभी कैलकुलेटर, लोकल डेटाबेस आयात और PDF/DOCX निर्माण पूर्णतः आपके ब्राउज़र में स्थानीय रूप से चलते हैं।',
-        },
-      },
-    ],
-    related: [
-      { label: { en: 'About ShalaSahayak', hi: 'हमारे बारे में' }, href: getLegalHref('about'), tag: { en: 'Trust', hi: 'परिचय' } },
-      { label: { en: 'Privacy Policy', hi: 'गोपनीयता नीति' }, href: getLegalHref('privacy'), tag: { en: 'Policy', hi: 'नीति' } },
-      { label: { en: 'Contact Editorial Desk', hi: 'संपर्क डेस्क' }, href: getLegalHref('contact'), tag: { en: 'Support', hi: 'संपर्क' } },
-      { label: { en: 'Main Hub Home', hi: 'मुख्य केंद्र' }, href: '/', tag: { en: 'Hub', hi: 'मुख्य' } },
-    ],
-  });
+
+  return buildContentFromSpec(legalSpecs[id]);
 }
 
 function buildSuiteToolContent(slug: string): PageRichContent {
@@ -4590,12 +4879,35 @@ const HOME_TITLE_EN = 'ShalaSahayak — Rajasthan Teacher, IFMS & ShalaDarpan To
 const HOME_DESC_EN =
   'Free Rajasthan Education Department tools for teachers, Principals & PEEOs: 7th/8th CPC salary, DA arrear (60–63%), IFMS 3.0, ShalaDarpan & Shivira PDFs.';
 
+const SEO_TITLE_OVERRIDES: Record<string, string> = {
+  '/topical-map': 'Topical Map & 7 Education Pillars | ShalaSahayak',
+  '/cluster-map': 'Semantic Cluster Map & SEO Audit | ShalaSahayak',
+  '/shivira-annual-holidays-pdf': 'Shivira Annual Holidays 2026-27 PDF | ShalaSahayak',
+  '/school-timetable-maker': 'Rajasthan School Time Table Maker PDF | ShalaSahayak',
+  '/macp-9-18-27-selection-grade-forms': 'MACP 9-18-27 Fixation & Option Forms | ShalaSahayak',
+  '/pillar/rajasthan-7th-8th-cpc-salary-arrear': 'Rajasthan 7th/8th CPC & DA Arrear Hub | ShalaSahayak',
+  '/pillar/peeo-principal-school-administration': 'PEEO & Principal School Admin Tools | ShalaSahayak',
+  '/pillar/ifms-ddo-salary-audit-accounts': 'IFMS 3.0, DDO Accounts & GA-55 Audits | ShalaSahayak',
+  '/pillar/rbse-board-local-exam-management': 'RBSE Board Exam Seating & Duty Tools | ShalaSahayak',
+  '/pillar/shivira-panchang-academic-calendar': 'Shivira Panchang 2026-27 Calendar Hub | ShalaSahayak',
+  '/pillar/shaladarpan-udise-digital-school-tools': 'ShalaDarpan, UDISE+ & PDF Tools | ShalaSahayak',
+  '/pillar/student-welfare-mdm-schemes-rsr-rules': 'MDM, Student Schemes & RSR 1951 Hub | ShalaSahayak',
+  '/guide/shivira-panchang-monthly-school-planning': 'Shivira Panchang Monthly Plan Guide | ShalaSahayak',
+  '/guide/rajasthan-service-rules-rsr-1951-retirement-ops-leave-guide': 'Rajasthan Service Rules (RSR 1951) | ShalaSahayak',
+  '/about-us': 'About ShalaSahayak & Editorial Policy | ShalaSahayak',
+  '/privacy-policy': 'Privacy Policy & Cookie Disclosure | ShalaSahayak',
+  '/terms-of-use': 'Terms of Use & Reference Policy | ShalaSahayak',
+  '/disclaimer': 'Independent Platform Disclaimer | ShalaSahayak',
+  '/contact-us': 'Contact Us & Editorial Support Desk | ShalaSahayak',
+};
+
 const BRAND_SUFFIX_RE = /\s*(?:[|–—-])\s*ShalaSahayak(?:\.in)?\s*$/gi;
-const DANGLING_TAIL_WORDS_RE = /\s+(?:&|and|or|for|of|to|in|on|with|by|the|a|an|vs\.?|from)$/i;
+const DANGLING_TAIL_WORDS_RE =
+  /\s+(?:&|and|or|for|of|to|in|on|with|by|the|a|an|vs\.?|from|complete|all|monthly|full|duty|official|free|best|using|how|step|new)$/i;
 
 /**
  * Normalizes any English <title> to <= 60 characters with a single "| ShalaSahayak" brand suffix,
- * clean word-boundary trimming, and zero duplicate brand names.
+ * clean phrase-boundary trimming (never slicing mid-clause), and zero duplicate brand names.
  */
 function formatSeoTitleEn(rawTitle: string): string {
   const cleaned = rawTitle
@@ -4611,27 +4923,46 @@ function formatSeoTitleEn(rawTitle: string): string {
     return `${cleaned}${suffix}`;
   }
 
-  // Prefer natural concise prefix before parentheticals or subtitles if still descriptive
-  let candidate = cleaned
-    .replace(/\s*\([^)]*\)/g, '')
-    .replace(/\s*:\s*.*$/, '')
-    .trim();
+  // Prefer natural concise clause before subtitle separators (: / — / –) or parentheticals
+  const clauseVariants = [
+    cleaned.replace(/\s*[:—–]\s*.*$/, '').trim(),
+    cleaned.replace(/\s*\([^)]*\)/g, '').replace(/\s*[:—–]\s*.*$/, '').trim(),
+    cleaned.replace(/\s*\([^)]*\)/g, '').trim(),
+  ];
 
-  if (candidate.length < 18 || candidate.length > maxCore) {
-    candidate = cleaned;
+  for (const variant of clauseVariants) {
+    if (variant.length >= 20 && variant.length <= maxCore) {
+      const tidied = variant
+        .replace(/[:;,–—\-/|(\[]+$/, '')
+        .replace(DANGLING_TAIL_WORDS_RE, '')
+        .replace(/[:;,–—\-/|(\[]+$/, '')
+        .trim();
+      if (tidied.length >= 18) return `${tidied}${suffix}`;
+    }
   }
 
+  // Try breaking cleanly at a comma or ampersand boundary within [22, maxCore]
+  let candidate = cleaned.replace(/\s*\([^)]*\)/g, '').trim();
   if (candidate.length > maxCore) {
-    const slice = candidate.slice(0, maxCore + 1);
-    const lastSpace = slice.lastIndexOf(' ');
-    candidate = (lastSpace >= 16 ? slice.slice(0, lastSpace) : candidate.slice(0, maxCore)).trim();
+    const within = candidate.slice(0, maxCore + 1);
+    const sepPos = Math.max(within.lastIndexOf(','), within.lastIndexOf(' & '));
+    if (sepPos >= 22) {
+      candidate = within.slice(0, sepPos).trim();
+    } else {
+      const lastSpace = within.lastIndexOf(' ');
+      candidate = (lastSpace >= 18 ? within.slice(0, lastSpace) : candidate.slice(0, maxCore)).trim();
+    }
   }
 
-  candidate = candidate
-    .replace(/[:;,–—\-/|(\[]+$/, '')
-    .replace(DANGLING_TAIL_WORDS_RE, '')
-    .replace(/[:;,–—\-/|(\[]+$/, '')
-    .trim();
+  for (let i = 0; i < 3; i += 1) {
+    const next = candidate
+      .replace(/[:;,–—\-/|(\[]+$/, '')
+      .replace(DANGLING_TAIL_WORDS_RE, '')
+      .replace(/[:;,–—\-/|(\[]+$/, '')
+      .trim();
+    if (next === candidate) break;
+    candidate = next;
+  }
 
   return `${candidate}${suffix}`;
 }
@@ -4718,11 +5049,14 @@ function finalizeSeoContent(raw: PageRichContent, route: AppRoute): PageRichCont
     };
   }
 
+  const routePath = getRoutePath(route);
+  const overrideTitle = SEO_TITLE_OVERRIDES[routePath];
+
   return {
     ...raw,
     seoTitle: {
       ...raw.seoTitle,
-      en: formatSeoTitleEn(raw.seoTitle.en),
+      en: overrideTitle ?? formatSeoTitleEn(raw.seoTitle.en),
     },
     seoDescription: {
       ...raw.seoDescription,

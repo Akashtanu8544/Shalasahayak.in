@@ -130,6 +130,18 @@ export function ComparisonPage({ slug, lang, onNavigatePath }: ComparisonPagePro
               {data.title[lang]}
             </h1>
 
+            <p className="mt-2 flex flex-wrap items-center gap-1.5 text-xs text-emerald-100/90">
+              <span>{lang === 'hi' ? 'संपादित एवं सत्यापित:' : 'Reviewed by'}</span>
+              <a
+                rel="author"
+                href="/about-us#editorial-desk"
+                onClick={(e) => handleNav(e, '/about-us#editorial-desk')}
+                className="font-semibold text-amber-200 underline decoration-amber-200/50 underline-offset-2 hover:text-white"
+              >
+                {lang === 'hi' ? 'शाला सहायक संपादकीय डेस्क' : 'ShalaSahayak Editorial Desk'}
+              </a>
+            </p>
+
             <p className="mt-3 rounded-xl border border-white/15 bg-white/10 p-3.5 text-sm leading-relaxed text-emerald-50">
               <strong className="text-amber-300">
                 {lang === 'hi' ? 'त्वरित निष्कर्ष: ' : 'Quick Verdict: '}

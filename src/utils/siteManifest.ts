@@ -23,6 +23,7 @@ import {
   getRoutePath,
   getTopicalMapHref,
   getWorkspaceHref,
+  isNoindexRoute,
   type AppRoute,
 } from './routes';
 
@@ -131,7 +132,7 @@ export function getAllIndexableRoutes(): AppRoute[] {
     routes.push({ kind: 'legal', id });
   }
 
-  return routes;
+  return routes.filter((route) => !isNoindexRoute(route));
 }
 
 const MAX_URLS_PER_SITEMAP = 50_000;
@@ -154,14 +155,11 @@ export function buildSitemapXml(origin = DEFAULT_SITE_ORIGIN): string {
     const lastmod = normalizeW3cDate(rich.updatedISO, todayISO);
 
     const escapedLoc = escapeXml(loc);
-    // Clean modern Sitemaps.org XML: clean extensionless URLs, omits deprecated <priority> & <changefreq> tags
+    // Clean modern Sitemaps.org XML: clean extensionless canonical URLs (no redundant single-URL hreflang loops)
     urls.push(
       [
         '  <url>',
         `    <loc>${escapedLoc}</loc>`,
-        `    <xhtml:link rel="alternate" hreflang="en-IN" href="${escapedLoc}" />`,
-        `    <xhtml:link rel="alternate" hreflang="hi-IN" href="${escapedLoc}" />`,
-        `    <xhtml:link rel="alternate" hreflang="x-default" href="${escapedLoc}" />`,
         `    <lastmod>${escapeXml(lastmod)}</lastmod>`,
         '    <image:image>',
         `      <image:loc>${escapeXml(ogImageUrl)}</image:loc>`,
@@ -174,7 +172,6 @@ export function buildSitemapXml(origin = DEFAULT_SITE_ORIGIN): string {
   return [
     '<?xml version="1.0" encoding="UTF-8"?>',
     '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"',
-    '        xmlns:xhtml="http://www.w3.org/1999/xhtml"',
     '        xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">',
     ...urls,
     '</urlset>',
@@ -394,7 +391,7 @@ export function buildLlmsTxt(origin = DEFAULT_SITE_ORIGIN): string {
     `- [Interactive Cluster Map & Live SEO/GEO Audit](${base}${getClusterMapHref()}): Visual Hub-and-Spoke SVG graph, 84+ expanded keyword clusters, and 7x7 internal link matrix.`,
     `- [Full AI Knowledge Digest (llms-full.txt)](${base}/llms-full.txt): Complete answer-first pillar summaries, Rajasthan rule references, and FAQs.`,
     `- [Structured JSON Catalog (ai-catalog.json)](${base}/ai-catalog.json): Machine-readable Pillar-Cluster graph with search intents and URLs.`,
-    `- [XML Sitemap](${base}/sitemap.xml): All ${allRoutes.length} indexable URLs with bilingual en-IN / hi-IN hreflang.`,
+    `- [XML Sitemap](${base}/sitemap.xml): All ${allRoutes.length} indexable extensionless canonical URLs.`,
     `- [RSS Feed](${base}/rss.xml): Latest circulars, guides, and utility updates.`,
     '',
     '## Authority Pillars (Topical Hubs)',

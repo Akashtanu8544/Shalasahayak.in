@@ -313,7 +313,7 @@ export function PageSeoContentSection({
       )}
 
       {/* 4. Always-Visible Publisher Summary & Verified Statutory Note (Guarantees AdSense Value Compliance) */}
-      {!isHub && (
+      {!isHub && route.kind !== 'legal' && (
         <section
           aria-label={isHi ? 'टूल परिचय एवं विभागीय नियम सारांश' : 'Tool Overview & Rule Summary'}
           className="mt-4 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-4 shadow-[var(--tile-shadow)] sm:px-5"
@@ -322,9 +322,28 @@ export function PageSeoContentSection({
             <h2 className="text-sm font-bold text-[var(--text-primary)]">
               {content.blogHeadline[lang]}
             </h2>
-            <span className="font-mono-tabular text-[11px] text-[var(--text-muted)]">
-              {isHi ? `अद्यतन: ${content.updatedISO}` : `Updated: ${content.updatedISO}`}
-            </span>
+            <div className="flex flex-wrap items-center gap-2 text-[11px] text-[var(--text-muted)]">
+              <span>
+                {isHi ? 'सत्यापित:' : 'Reviewed by'}{' '}
+                <a
+                  rel="author"
+                  href="/about-us#editorial-desk"
+                  onClick={(e) => {
+                    if (isPlainLeftClick(e)) {
+                      e.preventDefault();
+                      onNavigatePath('/about-us#editorial-desk');
+                    }
+                  }}
+                  className="font-semibold text-[var(--accent-primary)] hover:underline"
+                >
+                  {isHi ? 'शाला सहायक संपादकीय डेस्क' : 'ShalaSahayak Editorial Desk'}
+                </a>
+              </span>
+              <span aria-hidden="true">·</span>
+              <time dateTime={content.updatedISO} className="font-mono-tabular">
+                {isHi ? `अद्यतन: ${content.updatedISO}` : `Updated: ${content.updatedISO}`}
+              </time>
+            </div>
           </div>
           <p className="aeo-direct-answer mt-1.5 text-xs leading-relaxed text-[var(--text-secondary)] sm:text-[13px]" data-aeo="direct-answer">
             {directAnswer}

@@ -234,6 +234,22 @@ export function DocumentReaderPage({
               <span className="font-medium text-white">{guideItem.statutoryRef[lang]}</span>
             </p>
           )}
+          <p className="mt-2 flex flex-wrap items-center gap-1.5 text-xs text-emerald-100/90">
+            <span>{lang === 'hi' ? 'संपादित एवं सत्यापित:' : 'Reviewed by'}</span>
+            <a
+              rel="author"
+              href="/about-us#editorial-desk"
+              onClick={(e) => {
+                if (isPlainLeftClick(e)) {
+                  e.preventDefault();
+                  onNavigatePath('/about-us#editorial-desk');
+                }
+              }}
+              className="font-semibold text-amber-200 underline decoration-amber-200/50 underline-offset-2 hover:text-white"
+            >
+              {lang === 'hi' ? 'शाला सहायक संपादकीय डेस्क' : 'ShalaSahayak Editorial Desk'}
+            </a>
+          </p>
         </div>
 
         <div className="flex shrink-0 flex-wrap items-center gap-2">

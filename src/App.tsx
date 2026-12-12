@@ -26,6 +26,7 @@ import {
   getRoutePath,
   getTopicalMapHref,
   getWorkspaceHref,
+  isNoindexRoute,
   isPlainLeftClick,
   parseLocationToRoute,
   type AppRoute,
@@ -345,7 +346,8 @@ function AppShell() {
       const rich = getPageRichContent(route);
       const path = getRoutePath(route);
       const breadcrumb = getRouteBreadcrumb(route, lang);
-      const parentPillar = route.kind !== 'not-found' ? getPillarForRoute(route) : null;
+      const isLegal = route.kind === 'legal';
+      const parentPillar = route.kind !== 'not-found' && !isLegal ? getPillarForRoute(route) : null;
 
       const itemList =
         route.kind === 'pillar'
@@ -387,15 +389,50 @@ function AppShell() {
         .split(/\s+/)
         .filter(Boolean).length;
 
-      const gscKeywords = getSeoKeywordsForRoute(route);
-      const gscEntities = getSeoEntitiesForRoute(route);
-      const interlinkUrls = getSemanticInterlinksForRoute(route, 8).map((item) => item.href);
-      const gscFaqs = getGscIntentFaqsForRoute(route);
+      const legalMetaBySection: Record<
+        LegalSectionId,
+        { entities: string[]; keywords: string[] }
+      > = {
+        about: {
+          entities: ['ShalaSahayak Editorial Desk', 'Rajasthan Education Utilities', 'Browser-Local Privacy'],
+          keywords: ['about shalasahayak', 'editorial policy', 'rajasthan teacher tools'],
+        },
+        privacy: {
+          entities: ['ShalaSahayak Privacy Policy', 'Client-Side Browser Processing', 'Google AdSense Cookie Disclosure'],
+          keywords: ['privacy policy', 'google adsense cookies', 'zero upload browser privacy'],
+        },
+        terms: {
+          entities: ['ShalaSahayak Terms of Use', 'Educational Fair Use Policy', 'Official Circular Verification'],
+          keywords: ['terms of use', 'educational reference policy', 'shalasahayak terms'],
+        },
+        disclaimer: {
+          entities: ['Independent Platform Disclaimer', 'Non-Affiliation Notice', 'Official Rajasthan Government Portals'],
+          keywords: ['disclaimer', 'unofficial portal notice', 'shalasahayak disclaimer'],
+        },
+        contact: {
+          entities: ['ShalaSahayak Editorial Support Desk', 'Corrections Policy', 'Rajasthan Educator Feedback'],
+          keywords: ['contact shalasahayak', 'editorial corrections', 'support@shalasahayak.in'],
+        },
+      };
+
+      const gscKeywords = isLegal ? legalMetaBySection[route.id].keywords : getSeoKeywordsForRoute(route);
+      const gscEntities = isLegal ? legalMetaBySection[route.id].entities : getSeoEntitiesForRoute(route);
+      const interlinkUrls = isLegal
+        ? []
+        : getSemanticInterlinksForRoute(route, 8).map((item) => item.href);
+      const gscFaqs = isLegal ? [] : getGscIntentFaqsForRoute(route);
       const seenFaqQuestions = new Set(rich.faqs.map((f) => f.question.en.toLowerCase()));
       const combinedFaqs = [
         ...rich.faqs,
         ...gscFaqs.filter((f) => !seenFaqQuestions.has(f.question.en.toLowerCase())),
       ];
+
+      const robotsMode =
+        route.kind === 'not-found'
+          ? 'noindex-nofollow'
+          : isNoindexRoute(route)
+            ? 'noindex-follow'
+            : 'index';
 
       syncPageSeo(
         {
@@ -405,7 +442,7 @@ function AppShell() {
           canonicalUrl: `https://shalasahayak.in${path === '/' ? '/' : path}`,
           breadcrumb,
           schemaType: rich.schemaType,
-          modifiedTime: '2026-12-11',
+          modifiedTime: rich.updatedISO || '2026-12-11',
           articleSection: parentPillar?.shortTitle[lang],
           aboutEntities: Array.from(
             new Set([...gscEntities, ...(parentPillar?.statutoryEntities ?? [])])
@@ -416,9 +453,10 @@ function AppShell() {
           relatedToolUrls: interlinkUrls,
           itemList,
           wordCount,
-          noindex: route.kind === 'not-found',
+          noindex: robotsMode !== 'index',
+          robotsMode,
           faqs:
-            route.kind !== 'not-found'
+            robotsMode === 'index'
               ? combinedFaqs.map((f) => ({
                   question: f.question[lang],
                   answer: f.answer[lang],

@@ -1,21 +1,21 @@
 <!doctype html>
-<html lang="hi">
+<html lang="en-IN">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="google-adsense-account" content="ca-pub-9282190735069880" />
-    <!-- Deferred analytics & AdSense loader so slow connections paint interactive UI first -->
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-WCZHVBY8C7"></script>
     <script>
       window.dataLayer = window.dataLayer || [];
       function gtag(){dataLayer.push(arguments);}
       gtag('js', new Date());
+      gtag('config', 'G-WCZHVBY8C7');
+    </script>
+    <!-- Deferred AdSense loader so slow connections paint interactive UI first -->
+    <script>
       window.addEventListener('load', function () {
-        var loadThirdParty = function () {
-          var gtm = document.createElement('script');
-          gtm.async = true;
-          gtm.src = 'https://www.googletagmanager.com/gtm.js?id=G-WCZHVBY8C7';
-          document.head.appendChild(gtm);
-
+        var loadAds = function () {
           if (document.querySelector('meta[name="google-adsense-account"]') && document.querySelector('meta[name="robots"][content*="noindex"]') === null) {
             var ads = document.createElement('script');
             ads.async = true;
@@ -25,9 +25,9 @@
           }
         };
         if ('requestIdleCallback' in window) {
-          window.requestIdleCallback(loadThirdParty, { timeout: 2500 });
+          window.requestIdleCallback(loadAds, { timeout: 2500 });
         } else {
-          window.setTimeout(loadThirdParty, 1200);
+          window.setTimeout(loadAds, 1200);
         }
       }, { once: true });
     </script>
@@ -40,12 +40,10 @@
       name="keywords"
       content="ShalaDarpan Staff Window, IFMS 3.0 Rajasthan, Shivira Panchang 2026-27, DA Order 60 to 63 Rajasthan PDF, 8th Pay Commission Calculator Rajasthan, RGHS Slab, GPF 2004 Slab, GA-55 Income Tax, MDM Cooking Cost 2026, MACP 9 18 27, RSR 1951"
     />
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
     <link rel="icon" type="image/jpeg" href="/assets/aistudio/images_ed79f2c5.jpeg" />
     <link rel="apple-touch-icon" href="/assets/aistudio/images_ed79f2c5.jpeg" />
     <link rel="canonical" href="https://shalasahayak.in/" />
-    <link rel="alternate" hreflang="en-IN" href="https://shalasahayak.in/" />
-    <link rel="alternate" hreflang="hi-IN" href="https://shalasahayak.in/" />
-    <link rel="alternate" hreflang="x-default" href="https://shalasahayak.in/" />
     <link rel="sitemap" type="application/xml" title="Sitemap" href="/sitemap.xml" />
     <link rel="alternate" type="application/rss+xml" title="ShalaSahayak Updates RSS" href="/rss.xml" />
     <link rel="alternate" type="text/plain" title="LLMs Directory" href="/llms.txt" />

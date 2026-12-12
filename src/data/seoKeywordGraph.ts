@@ -188,7 +188,7 @@ export const SEO_CLUSTERS: SeoClusterDefinition[] = [
       '/sr-5-6-7-unserviceable-store-register',
       '/utility/sna-single-nodal-account-tracker',
       '/utility/docx-ddo-sanction-increment-relieving-templates',
-      '/comparison/ifms-3-vs-paymanager-rajasthan',
+      '/compare/ifms-3-vs-paymanager-rajasthan',
       '/guide/ifms-3-rajasthan-salary-slip-bill-status-guide',
       '/pillar/ifms-ddo-salary-audit-accounts',
     ],
@@ -233,7 +233,7 @@ export const SEO_CLUSTERS: SeoClusterDefinition[] = [
         },
       },
       {
-        href: '/comparison/ifms-3-vs-paymanager-rajasthan',
+        href: '/compare/ifms-3-vs-paymanager-rajasthan',
         anchor: {
           en: 'IFMS 3.0 vs PayManager Rajasthan Complete Guide',
           hi: 'IFMS 3.0 बनाम पे-मैनेजर राजस्थान तुलना गाइड',
@@ -339,7 +339,7 @@ export const SEO_CLUSTERS: SeoClusterDefinition[] = [
       '/rajasthan-7th-pay-salary-calculator',
       '/utility/7th-cpc-pay-matrix-table-l1-to-l24',
       '/utility/rajasthan-departments-posts-pay-level-directory',
-      '/comparison/7th-cpc-vs-8th-cpc-rajasthan',
+      '/compare/7th-cpc-vs-8th-cpc-rajasthan',
       '/calculators',
       '/teacher-desk',
       '/guide/8th-pay-commission-rajasthan-teacher-salary-guide',
@@ -487,7 +487,7 @@ export const SEO_CLUSTERS: SeoClusterDefinition[] = [
       '/utility/excel-ga-55-income-tax-fy-2026-27-xlsx',
       '/utility/salary-audit-ga-55',
       '/utility/income-tax-fy-2026-27-new-vs-old-regime-guide',
-      '/comparison/old-tax-regime-vs-new-tax-regime-rajasthan-teachers',
+      '/compare/old-tax-regime-vs-new-tax-regime-rajasthan-teachers',
       '/guide/ga-55-download-income-tax-fy-2026-27-old-vs-new-regime',
     ],
     keywords: [
@@ -515,7 +515,7 @@ export const SEO_CLUSTERS: SeoClusterDefinition[] = [
         },
       },
       {
-        href: '/comparison/old-tax-regime-vs-new-tax-regime-rajasthan-teachers',
+        href: '/compare/old-tax-regime-vs-new-tax-regime-rajasthan-teachers',
         anchor: {
           en: 'Old vs New Tax Regime Comparison for Rajasthan Teachers',
           hi: 'राजस्थान शिक्षकों हेतु पुरानी बनाम नई आयकर व्यवस्था तुलना',
@@ -987,9 +987,6 @@ export const SEO_CLUSTERS: SeoClusterDefinition[] = [
       '/useful-tools',
       '/utility/krutidev-010-to-unicode-mangal-converter',
       '/utility/pdf-utility-suite-merge-split-compress-100kb',
-      '/utility/pm-fasal-bima-yojana-pmfby-portal-guidelines',
-      '/utility/rajasthan-latest-govt-jobs-vacancies-portal',
-      '/utility/ras-test-series-syllabus-portal',
       '/suggestions',
       '/blogs',
       '/videos',
@@ -998,14 +995,12 @@ export const SEO_CLUSTERS: SeoClusterDefinition[] = [
       'finance rajasthan gov in fontconvert',
       'krutidev 010 to unicode mangal converter',
       'pdf compress 100kb shala darpan',
-      'pmfby guidelines 2026 pdf download',
-      'fasal bima portal rajasthan',
       'shala sahayak tools',
       'rajasthan teacher helper tools',
     ],
     entities: [
       'KrutiDev-010 to Unicode Mangal Hindi Converter',
-      'PMFBY Crop Insurance Rajasthan Guidelines 2026',
+      'ShalaDarpan PDF Merge & 100KB Compressor',
     ],
     primaryLinks: [
       {
@@ -1020,13 +1015,6 @@ export const SEO_CLUSTERS: SeoClusterDefinition[] = [
         anchor: {
           en: 'PDF Merge, Split & Compress (<100KB for ShalaDarpan/SSO)',
           hi: 'PDF मर्ज, स्प्लिट व 100KB कंप्रेसर (शाला दर्पण/SSO हेतु)',
-        },
-      },
-      {
-        href: '/utility/pm-fasal-bima-yojana-pmfby-portal-guidelines',
-        anchor: {
-          en: 'PM Fasal Bima Yojana (PMFBY) Rajasthan 2026 Guidelines',
-          hi: 'प्रधानमंत्री फसल बीमा योजना (PMFBY) राजस्थान 2026 गाइड',
         },
       },
     ],

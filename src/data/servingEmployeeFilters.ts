@@ -257,7 +257,7 @@ export const SERVING_EMPLOYEE_GROUPS: ServingFilterGroup[] = [
       '/utility/excel-ga-55-income-tax-fy-2026-27-xlsx',
       '/utility/salary-audit-ga-55',
       '/utility/income-tax-fy-2026-27-new-vs-old-regime-guide',
-      '/comparison/old-tax-regime-vs-new-tax-regime-rajasthan-teachers',
+      '/compare/old-tax-regime-vs-new-tax-regime-rajasthan-teachers',
       '/guide/ga-55-download-income-tax-fy-2026-27-old-vs-new-regime',
       '/guide/ifms-3-rajasthan-salary-slip-bill-status-guide',
       '/ga-90-absentee-statement-maker',
@@ -705,7 +705,7 @@ export const SERVING_EMPLOYEE_GROUPS: ServingFilterGroup[] = [
     highlightedPaths: [
       '/utility/ga-55-income-tax-calculation-form',
       '/guide/ga-55-download-income-tax-fy-2026-27-old-vs-new-regime',
-      '/comparison/old-tax-regime-vs-new-tax-regime-rajasthan-teachers',
+      '/compare/old-tax-regime-vs-new-tax-regime-rajasthan-teachers',
       '/utility/salary-audit-ga-55',
       '/pl-retirement-encashment-order-maker',
       '/guide/ifms-3-rajasthan-salary-slip-bill-status-guide',
@@ -742,7 +742,7 @@ export const SERVING_EMPLOYEE_GROUPS: ServingFilterGroup[] = [
       },
       {
         id: 'ret-tax-compare',
-        href: '/comparison/old-tax-regime-vs-new-tax-regime-rajasthan-teachers',
+        href: '/compare/old-tax-regime-vs-new-tax-regime-rajasthan-teachers',
         kindLabel: { hi: 'तुलना तालिका', en: 'Comparison' },
         title: { hi: 'ओल्ड बनाम न्यू टैक्स रिजीम सटीक तुलना', en: 'Old vs New Tax Regime Side-by-Side Comparison' },
         subtitle: { hi: 'पेंशन आय पर किस व्यवस्था में अधिक बचत?', en: 'Which regime saves more on pension income?' },

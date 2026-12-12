@@ -16,6 +16,7 @@ export interface PageSeoMetadata {
   articleSection?: string;
   schemaType?: 'WebApplication' | 'Article' | 'CollectionPage' | 'WebPage' | 'Dataset';
   noindex?: boolean;
+  robotsMode?: 'index' | 'noindex-follow' | 'noindex-nofollow';
 }
 
 const SITE_ORIGIN = 'https://shalasahayak.in';
@@ -131,7 +132,7 @@ function buildHomeGraphSchema(): Record<string, unknown> {
  */
 export function syncPageSeo(meta: PageSeoMetadata, lang: Language): void {
   document.title = meta.title;
-  document.documentElement.lang = lang;
+  document.documentElement.lang = lang === 'hi' ? 'hi-IN' : 'en-IN';
 
   const setMeta = (selector: string, content: string) => {
     let el = document.querySelector<HTMLMetaElement>(selector);
@@ -146,18 +147,29 @@ export function syncPageSeo(meta: PageSeoMetadata, lang: Language): void {
     if (el) el.content = content;
   };
 
+  const removeMeta = (selector: string) => {
+    const el = document.querySelector<HTMLMetaElement>(selector);
+    if (el) el.remove();
+  };
+
   const cleanPath = meta.path === '/' ? '/' : meta.path.replace(/\.html$/i, '');
   const liveUrl = `${SITE_ORIGIN}${cleanPath}`;
   const ogType = meta.schemaType === 'Article' ? 'article' : 'website';
-  const robotsValue = meta.noindex
-    ? 'noindex, nofollow'
-    : 'index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1';
+  const effectiveRobotsMode =
+    meta.robotsMode ?? (meta.noindex ? 'noindex-nofollow' : 'index');
+  const isNoindex = effectiveRobotsMode !== 'index';
+  const robotsValue =
+    effectiveRobotsMode === 'noindex-nofollow'
+      ? 'noindex, nofollow'
+      : effectiveRobotsMode === 'noindex-follow'
+        ? 'noindex, follow'
+        : 'index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1';
 
   setMeta('meta[name="robots"]', robotsValue);
   setMeta('meta[name="googlebot"]', robotsValue);
   setMeta('meta[name="bingbot"]', robotsValue);
   setMeta('meta[name="description"]', meta.description);
-  if (meta.keywords && meta.keywords.length > 0 && !meta.noindex) {
+  if (meta.keywords && meta.keywords.length > 0 && !isNoindex) {
     setMeta('meta[name="keywords"]', meta.keywords.slice(0, 12).join(', '));
   }
 
@@ -173,11 +185,21 @@ export function syncPageSeo(meta: PageSeoMetadata, lang: Language): void {
   setMeta('meta[property="og:image:height"]', '630');
   setMeta('meta[property="og:image:alt"]', meta.title);
 
-  if (meta.articleSection && !meta.noindex) {
-    setMeta('meta[property="article:section"]', meta.articleSection);
-  }
-  if (meta.modifiedTime && !meta.noindex) {
-    setMeta('meta[property="article:modified_time"]', `${meta.modifiedTime}T00:00:00+05:30`);
+  // Only emit OpenGraph article:* tags when og:type is 'article'
+  if (ogType === 'article' && !isNoindex) {
+    if (meta.articleSection) {
+      setMeta('meta[property="article:section"]', meta.articleSection);
+    } else {
+      removeMeta('meta[property="article:section"]');
+    }
+    if (meta.modifiedTime) {
+      setMeta('meta[property="article:modified_time"]', `${meta.modifiedTime}T00:00:00+05:30`);
+    } else {
+      removeMeta('meta[property="article:modified_time"]');
+    }
+  } else {
+    removeMeta('meta[property="article:section"]');
+    removeMeta('meta[property="article:modified_time"]');
   }
 
   setMeta('meta[name="twitter:card"]', 'summary_large_image');
@@ -191,15 +213,6 @@ export function syncPageSeo(meta: PageSeoMetadata, lang: Language): void {
     canonicalEl.href = liveUrl;
   }
 
-  for (const hreflang of ['en-IN', 'hi-IN', 'x-default']) {
-    const altEl = document.querySelector<HTMLLinkElement>(
-      `link[rel="alternate"][hreflang="${hreflang}"]`
-    );
-    if (altEl) {
-      altEl.href = liveUrl;
-    }
-  }
-
   // Remove any legacy deprecated script IDs if present
   upsertJsonLd('ld-howto', null);
   upsertJsonLd('ld-product-rating', null);
@@ -207,13 +220,13 @@ export function syncPageSeo(meta: PageSeoMetadata, lang: Language): void {
   upsertJsonLd('ld-website', null);
 
   // 0. Root @graph (Organization + WebSite) on homepage ONLY
-  if (cleanPath === '/' && !meta.noindex) {
+  if (cleanPath === '/' && !isNoindex) {
     upsertJsonLd('ld-graph', buildHomeGraphSchema());
   } else {
     upsertJsonLd('ld-graph', null);
   }
 
-  if (meta.noindex) {
+  if (isNoindex) {
     upsertJsonLd('ld-breadcrumb', null);
     upsertJsonLd('ld-page-schema', null);
     upsertJsonLd('ld-itemlist', null);
@@ -295,7 +308,12 @@ export function syncPageSeo(meta: PageSeoMetadata, lang: Language): void {
       ...(meta.articleSection ? { articleSection: meta.articleSection } : {}),
       ...(meta.modifiedTime ? { datePublished: meta.modifiedTime, dateModified: meta.modifiedTime } : {}),
       ...(meta.wordCount ? { wordCount: meta.wordCount } : {}),
-      author: { '@id': ORG_ID },
+      author: {
+        '@type': 'Organization',
+        '@id': ORG_ID,
+        name: 'ShalaSahayak Editorial Desk',
+        url: `${SITE_ORIGIN}/about-us#editorial-desk`,
+      },
       publisher: { '@id': ORG_ID },
       isPartOf: { '@id': WEBSITE_ID },
     });

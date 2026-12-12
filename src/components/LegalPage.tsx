@@ -328,7 +328,11 @@ export function LegalPage({
 
       <article className="mt-4 space-y-6 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 shadow-[var(--tile-shadow)] sm:p-8">
         {activeDoc.sections.map((block, blockIdx) => (
-          <section key={blockIdx} className="space-y-3">
+          <section
+            key={blockIdx}
+            id={section === 'about' && blockIdx === 1 ? 'editorial-desk' : undefined}
+            className="space-y-3 scroll-mt-20"
+          >
             <h2 className="text-base font-bold tracking-tight text-[var(--text-primary)] sm:text-lg">
               {block.heading[lang]}
             </h2>

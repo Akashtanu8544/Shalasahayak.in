@@ -25,6 +25,7 @@ import {
   getSubdomainHref,
   getSuiteToolHref,
   getWorkspaceHref,
+  NOINDEX_SUITE_SLUGS,
   type AppRoute,
 } from '../utils/routes';
 
@@ -986,7 +987,7 @@ export function getAllSpokesByPillar(): Record<PillarSlug, ClusterSpokeLink[]> {
       subClusterId: target.subClusterId,
       title: desk.title,
       description: desk.tagline,
-      badge: desk.host.replace('.shalasahayak.in', '').toUpperCase(),
+      badge: desk.id.toUpperCase(),
       searchIntent: 'navigational',
     });
   }
@@ -1023,8 +1024,9 @@ export function getAllSpokesByPillar(): Record<PillarSlug, ClusterSpokeLink[]> {
     });
   }
 
-  // 4. All 67 Employee & School Suite Tools
+  // 4. All Indexable Employee & School Suite Tools (exclude off-topic noindex routes)
   for (const tool of SUITE_TOOLS) {
+    if (NOINDEX_SUITE_SLUGS.has(tool.slug)) continue;
     const target = mapSuiteToolToPillar(tool.id);
     map[target.pillar].push({
       id: `suite-${tool.id}`,

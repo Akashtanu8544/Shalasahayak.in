@@ -858,6 +858,8 @@ export const LEGACY_SUITE_SLUG_REDIRECTS: Record<
   'salary-arrear-calculator-multi-month': { kind: 'workspace', id: 'fixation' },
   'surrender-arrear-difference-15-day-pl': { kind: 'workspace', id: 'form-surrender-arrear' },
   'ga-55-to-vetan-draw-income-tax-form': { kind: 'suite', slug: 'ga-55-income-tax-calculation-form' },
+  'ga-55-income-tax-calculator-old-vs-new-regime': { kind: 'suite', slug: 'ga-55-income-tax-calculation-form' },
+  'form-10e-income-tax-relief-section-89-1': { kind: 'suite', slug: 'ga-55-income-tax-calculation-form' },
   'annual-increment-order-generator-1st-july': { kind: 'workspace', id: 'increment' },
   'hra-sanction-office-order-generator': { kind: 'workspace', id: 'form-hra-sanction' },
   'pl-surrender-sanction-office-order': { kind: 'workspace', id: 'form-pl-surrender' },
