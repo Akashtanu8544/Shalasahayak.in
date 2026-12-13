@@ -1,25 +1,19 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowUpRight,
-  Bookmark,
   BookOpen,
-  Check,
   ChevronRight,
-  Copy,
   Flame,
   Globe,
-  MessageCircle,
   Pin,
   Search,
-  Send,
-  Share2,
   Sparkles,
   X,
 } from 'lucide-react';
 import { useSchoolData } from '../context/SchoolDataContext';
 import { useUserPrefs } from '../context/UserPrefsContext';
+import { BLOG_POSTS } from '../data/blogPosts';
 import { CIRCULAR_INDEX, GUIDE_INDEX } from '../data/contentIndex';
-import { formatDateLocalized } from '../data/i18n';
 import { SUBDOMAINS } from '../data/subdomains';
 import {
   ALL_UNIFIED_TOOLS,
@@ -43,7 +37,6 @@ import {
   getWorkspaceHref,
   isPlainLeftClick,
 } from '../utils/routes';
-import { AdSlot } from './AdSlot';
 import { IconTile } from './IconTile';
 import { OfficialPortalLogo } from './OfficialPortalLogo';
 import { PinnedToolsStrip } from './PinnedToolsStrip';
@@ -76,13 +69,11 @@ export function MainHubView({
 }: MainHubViewProps) {
   const isHi = lang === 'hi';
   const { employees, students } = useSchoolData();
-  const { pinnedToolKeys, isPinned, togglePin, siteBookmarked, toggleSiteBookmark } = useUserPrefs();
+  const { pinnedToolKeys, isPinned, togglePin } = useUserPrefs();
 
   const [portalTab, setPortalTab] = useState<PortalTabId>('all');
   const [query, setQuery] = useState(searchQuery);
   const [dropdownOpen, setDropdownOpen] = useState(Boolean(searchQuery));
-  const [copiedLink, setCopiedLink] = useState(false);
-  const [bookmarkHint, setBookmarkHint] = useState(false);
 
   const searchBoxRef = useRef<HTMLDivElement>(null);
   const searchInputRef = useRef<HTMLInputElement>(null);
@@ -295,60 +286,15 @@ export function MainHubView({
   );
 
   const suggestedReading = useMemo(
-    () => [
-      ...GUIDE_INDEX.slice(0, 2).map((g) => ({
-        id: `guide-${g.id}`,
-        title: g.title[lang],
-        meta: `${g.readMinutes} ${isHi ? 'मिनट' : 'min'}`,
-        href: getGuideHref(g.slug),
+    () =>
+      BLOG_POSTS.slice(0, 4).map((post) => ({
+        id: `blog-${post.slug}`,
+        title: isHi ? post.titleHi : post.titleEn,
+        meta: `${post.readMinutes} ${isHi ? 'मिनट' : 'min'}`,
+        href: `/blog/${post.slug}`,
       })),
-      ...CIRCULAR_INDEX.slice(0, 2).map((c) => ({
-        id: `circ-${c.id}`,
-        title: c.title[lang],
-        meta: formatDateLocalized(c.dateISO, lang),
-        href: getCircularHref(c.id),
-      })),
-    ],
-    [isHi, lang]
+    [isHi]
   );
-
-  const shareUrl = 'https://shalasahayak.in/';
-  const shareTitle = isHi
-    ? 'शाला सहायक — राजस्थान विद्यालय, पीईईओ, डीडीओ व शिक्षक टूल्स'
-    : 'ShalaSahayak.in — Rajasthan School, PEEO, DDO & Teacher Tools';
-
-  const whatsappUrl = `https://api.whatsapp.com/send?text=${encodeURIComponent(`${shareTitle}\n${shareUrl}`)}`;
-  const telegramUrl = `https://t.me/share/url?url=${encodeURIComponent(shareUrl)}&text=${encodeURIComponent(shareTitle)}`;
-  const facebookUrl = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(shareUrl)}`;
-  const xShareUrl = `https://twitter.com/intent/tweet?text=${encodeURIComponent(shareTitle)}&url=${encodeURIComponent(shareUrl)}`;
-
-  const handleCopySiteLink = async () => {
-    try {
-      await navigator.clipboard.writeText(shareUrl);
-      setCopiedLink(true);
-      setTimeout(() => setCopiedLink(false), 2000);
-    } catch {
-      setCopiedLink(false);
-    }
-  };
-
-  const handleNativeShare = async () => {
-    if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
-      try {
-        await navigator.share({ title: shareTitle, url: shareUrl });
-        return;
-      } catch {
-        // fallback to copy
-      }
-    }
-    handleCopySiteLink();
-  };
-
-  const handleBookmarkSite = () => {
-    toggleSiteBookmark();
-    setBookmarkHint(true);
-    setTimeout(() => setBookmarkHint(false), 3200);
-  };
 
   return (
     <div className="mx-auto w-full max-w-[1440px] px-3 pt-3 sm:px-7 sm:pt-6 lg:px-10">
@@ -711,126 +657,8 @@ export function MainHubView({
         </div>
       </section>
 
-      {/* 6. PIN TO FAVOURITE WEBSITE & SOCIAL MEDIA SHARING STRIP */}
-      <section
-        aria-label={isHi ? 'पसंदीदा वेबसाइट एवं शेयर करें' : 'Pin Website & Share'}
-        className="mt-4 flex flex-wrap items-center justify-between gap-2.5 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-2.5 shadow-[var(--tile-shadow)] sm:mt-5 sm:px-4 sm:py-3"
-      >
-        <div className="flex items-center gap-2">
-          <button
-            type="button"
-            onClick={handleBookmarkSite}
-            className={`inline-flex h-8.5 items-center gap-1.5 rounded-xl border px-3 text-xs font-bold whitespace-nowrap transition-colors sm:h-9 sm:gap-2 sm:px-3.5 ${
-              siteBookmarked
-                ? 'border-[var(--accent-primary)] bg-[var(--accent-primary)] text-white dark:text-slate-950'
-                : 'border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-[var(--text-primary)] hover:border-[var(--accent-primary)] hover:text-[var(--accent-primary)]'
-            }`}
-          >
-            <Bookmark
-              className={`h-3.5 w-3.5 ${siteBookmarked ? 'fill-current' : ''}`}
-              aria-hidden="true"
-            />
-            <span className="sm:hidden">
-              {siteBookmarked ? (isHi ? 'पसंदीदा में सहेजा' : 'Bookmarked') : isHi ? 'पसंदीदा में पिन' : 'Pin Website'}
-            </span>
-            <span className="hidden sm:inline">
-              {siteBookmarked
-                ? isHi
-                  ? 'पसंदीदा वेबसाइट में सहेजा गया'
-                  : 'Pinned to Favourites'
-                : isHi
-                  ? 'वेबसाइट को पसंदीदा में पिन करें'
-                  : 'Pin to Favourite Website'}
-            </span>
-          </button>
-
-          {bookmarkHint && (
-            <span className="hidden text-[11px] font-medium text-[var(--accent-primary)] sm:inline">
-              {siteBookmarked
-                ? isHi
-                  ? 'ब्राउज़र बुकमार्क के लिए Ctrl+D दबाएँ'
-                  : 'Press Ctrl+D to bookmark in browser'
-                : isHi
-                  ? 'हटाया गया'
-                  : 'Removed'}
-            </span>
-          )}
-        </div>
-
-        <div className="flex items-center gap-1.5">
-          <span className="mr-0.5 hidden text-[11px] font-semibold text-[var(--text-muted)] sm:inline">
-            {isHi ? 'शेयर करें:' : 'Share:'}
-          </span>
-          <a
-            href={whatsappUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label="WhatsApp"
-            title="WhatsApp"
-            className="inline-flex h-8 items-center gap-1.5 rounded-xl bg-[#25D366] px-2.5 text-xs font-bold text-white transition-opacity hover:opacity-90"
-          >
-            <MessageCircle className="h-3.5 w-3.5" aria-hidden="true" />
-            <span className="hidden sm:inline">WhatsApp</span>
-          </a>
-          <a
-            href={telegramUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label="Telegram"
-            title="Telegram"
-            className="inline-flex h-8 items-center gap-1.5 rounded-xl bg-[#229ED9] px-2.5 text-xs font-bold text-white transition-opacity hover:opacity-90"
-          >
-            <Send className="h-3.5 w-3.5" aria-hidden="true" />
-            <span className="hidden sm:inline">Telegram</span>
-          </a>
-          <a
-            href={facebookUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label="Facebook"
-            title="Facebook"
-            className="hidden h-8 items-center rounded-xl bg-[#1877F2] px-2.5 text-xs font-bold text-white transition-opacity hover:opacity-90 sm:inline-flex"
-          >
-            FB
-          </a>
-          <a
-            href={xShareUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label="X"
-            title="Share on X"
-            className="hidden h-8 items-center rounded-xl bg-slate-900 px-2.5 text-xs font-bold text-white transition-opacity hover:opacity-90 dark:bg-slate-700 sm:inline-flex"
-          >
-            X
-          </a>
-          <button
-            type="button"
-            onClick={handleCopySiteLink}
-            aria-label={isHi ? 'लिंक कॉपी करें' : 'Copy Link'}
-            title={isHi ? 'लिंक कॉपी करें' : 'Copy Link'}
-            className="hidden h-8 items-center gap-1 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2.5 text-xs font-semibold text-[var(--text-primary)] hover:border-[var(--accent-primary)] hover:text-[var(--accent-primary)] sm:inline-flex"
-          >
-            {copiedLink ? (
-              <Check className="h-3.5 w-3.5 text-emerald-600" aria-hidden="true" />
-            ) : (
-              <Copy className="h-3.5 w-3.5" aria-hidden="true" />
-            )}
-            <span>{copiedLink ? (isHi ? 'कॉपी' : 'Copied') : isHi ? 'लिंक' : 'Link'}</span>
-          </button>
-          <button
-            type="button"
-            onClick={handleNativeShare}
-            aria-label={isHi ? 'अन्य शेयर' : 'More Share'}
-            title={isHi ? 'अन्य शेयर' : 'Share'}
-            className="flex h-8 w-8 items-center justify-center rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-[var(--text-secondary)] hover:border-[var(--accent-primary)] hover:text-[var(--accent-primary)]"
-          >
-            <Share2 className="h-3.5 w-3.5" aria-hidden="true" />
-          </button>
-        </div>
-      </section>
-
-      {/* 7. SUGGESTED TOOLS & SUGGESTED READING */}
-      <section aria-labelledby="suggested-tools-heading" className="mt-5 sm:mt-6">
+      {/* 6. SUGGESTED TOOLS & LATEST GUIDES */}
+      <section aria-labelledby="suggested-tools-heading" className="mt-6 sm:mt-8">
         <div className="mb-2.5 flex items-center justify-between gap-2 sm:mb-3">
           <h2
             id="suggested-tools-heading"
@@ -881,15 +709,15 @@ export function MainHubView({
         </div>
       </section>
 
-      {/* Suggested Reading (Concise 2-col strip) */}
-      <section aria-labelledby="suggested-reading-hub-heading" className="mt-5">
+      {/* Latest Rule-Cited Guides (Clean 2-col strip pointing to /blog/*) */}
+      <section aria-labelledby="suggested-reading-hub-heading" className="mt-6">
         <div className="mb-2.5 flex items-center justify-between gap-2">
           <h2
             id="suggested-reading-hub-heading"
             className="flex items-center gap-1.5 text-xs font-bold tracking-wide text-[var(--text-secondary)]"
           >
             <BookOpen className="h-3.5 w-3.5 text-[var(--accent-heritage)]" aria-hidden="true" />
-            <span>{isHi ? 'सुझाई गई पठन सामग्री' : 'Suggested Reading'}</span>
+            <span>{isHi ? 'नवीनतम विभागीय ब्लॉग एवं गाइड' : 'Latest Rule-Cited Guides'}</span>
           </h2>
           <a
             href={getSubdomainHref('blogs')}
@@ -908,17 +736,17 @@ export function MainHubView({
 
         <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
           {suggestedReading.map((item) => (
-              <a
-                key={item.id}
-                href={item.href}
-                onClick={(e) => {
-                  if (isPlainLeftClick(e) && onNavigatePath) {
-                    e.preventDefault();
-                    onNavigatePath(item.href);
-                  }
-                }}
-                className="group flex items-center justify-between gap-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3.5 py-2.5 transition-colors hover:border-[var(--accent-primary)]"
-              >
+            <a
+              key={item.id}
+              href={item.href}
+              onClick={(e) => {
+                if (isPlainLeftClick(e) && onNavigatePath) {
+                  e.preventDefault();
+                  onNavigatePath(item.href);
+                }
+              }}
+              className="group flex items-center justify-between gap-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3.5 py-2.5 transition-colors hover:border-[var(--accent-primary)]"
+            >
               <span className="truncate text-xs font-semibold text-[var(--text-primary)] group-hover:text-[var(--accent-primary)] sm:text-[13px]">
                 {item.title}
               </span>
@@ -930,9 +758,6 @@ export function MainHubView({
           ))}
         </div>
       </section>
-
-      {/* CLS-Safe AdSense Slot */}
-      <AdSlot slotId="shalasahayak-hub-mid-01" lang={lang} />
     </div>
   );
 }

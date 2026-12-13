@@ -1,9 +1,7 @@
 import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
-import { GlobalTopStrips } from './components/GlobalTopStrips';
 import { Footer, Header, type PrimaryNavId } from './components/layout';
 import { MainHubView } from './components/MainHubView';
 import { ScrollProgressBar } from './components/ScrollProgressBar';
-import { UniformToolPatternBar } from './components/ui/StepWizard';
 import { SchoolDataProvider } from './context/SchoolDataContext';
 import { UserPrefsProvider, useUserPrefs } from './context/UserPrefsContext';
 import { getSubdomainById } from './data/subdomains';
@@ -225,14 +223,9 @@ function AppShell() {
   const [theme, setTheme] = useState<ThemeMode>(readInitialTheme);
   const [route, setRoute] = useState<AppRoute>(readInitialRoute);
   const [urlSearchQuery, setUrlSearchQuery] = useState<string>(readQueryParamQ);
-  const [inlineToolStep, setInlineToolStep] = useState(0);
   const { recordToolUse } = useUserPrefs();
 
   const activeSubdomainId = getParentSubdomainId(route);
-
-  useEffect(() => {
-    setInlineToolStep(0);
-  }, [route]);
 
   const navigateToRoute = useCallback(
     (nextRoute: AppRoute) => {
@@ -977,58 +970,8 @@ function AppShell() {
             onOpenGuide={handleOpenGuide}
           />
         );
-      case 'workspace': {
-        const hasOwnWizard =
-          route.id === 'timetable' ||
-          route.id === 'increment' ||
-          route.id === 'fixation' ||
-          route.id === 'ddo-budget-tracker' ||
-          route.id === 'formats-hub' ||
-          route.id === 'calculators-hub' ||
-          route.id === 'suggestions-hub' ||
-          route.id === 'blogs-hub' ||
-          route.id === 'videos-hub' ||
-          route.id === 'employee-suite' ||
-          route.id === 'rte-age-calc' ||
-          route.id === 'pension-gratuity' ||
-          route.id === 'shivira-working-days' ||
-          route.id === 'promotion-fixation' ||
-          route.id === 'tc-bonafide-maker' ||
-          route.id === 'marksheet-register' ||
-          route.id === 'hra-rate-checker' ||
-          route.id === 'samagra-uc-maker' ||
-          route.id.startsWith('form-');
-
-        if (hasOwnWizard) {
-          return renderWorkspace(route.id);
-        }
-
-        return (
-          <>
-            <UniformToolPatternBar
-              toolKey={`ws:${route.id}`}
-              lang={lang}
-              activeStepIndex={inlineToolStep}
-              onStepClick={(idx) => {
-                setInlineToolStep(idx);
-                if (typeof window !== 'undefined') {
-                  const mainEl = document.getElementById('main-content');
-                  if (mainEl) {
-                    const topOffset =
-                      idx === 0
-                        ? 0
-                        : idx === 1
-                          ? Math.min(360, mainEl.scrollHeight * 0.25)
-                          : Math.min(820, mainEl.scrollHeight * 0.55);
-                    window.scrollTo({ top: topOffset, behavior: 'smooth' });
-                  }
-                }
-              }}
-            />
-            {renderWorkspace(route.id)}
-          </>
-        );
-      }
+      case 'workspace':
+        return renderWorkspace(route.id);
       case 'suite-tool':
         if (route.slug === 'form-10e-income-tax-relief-section-89-1') {
           return (
@@ -1169,7 +1112,9 @@ function AppShell() {
       >
         {lang === 'hi' ? 'मुख्य सामग्री पर जाएँ' : 'Skip to main content'}
       </a>
-      <ScrollProgressBar routeKey={getRouteKey(route)} lang={lang} />
+      {(route.kind === 'blog' || route.kind === 'guide' || route.kind === 'circular') && (
+        <ScrollProgressBar routeKey={getRouteKey(route)} lang={lang} />
+      )}
       <Header
         lang={lang}
         theme={theme}
@@ -1182,12 +1127,6 @@ function AppShell() {
         onOpenCalculator={handleOpenCalculator}
         onOpenWorkspace={handleOpenWorkspace}
         onOpenSuiteTool={handleOpenSuiteTool}
-        onNavigatePath={navigateToPath}
-      />
-
-      <GlobalTopStrips
-        route={route}
-        lang={lang}
         onNavigatePath={navigateToPath}
       />
 
