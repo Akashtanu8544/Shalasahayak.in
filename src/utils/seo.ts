@@ -1,4 +1,5 @@
 import type { Language } from '../types/portal';
+import { BRAND_LOGO_PATH } from './siteConstants';
 
 export interface PageSeoMetadata {
   title: string;
@@ -23,7 +24,7 @@ const SITE_ORIGIN = 'https://shalasahayak.in';
 const ORG_ID = `${SITE_ORIGIN}/#organization`;
 const WEBSITE_ID = `${SITE_ORIGIN}/#website`;
 const OG_IMAGE_URL = `${SITE_ORIGIN}/assets/og-shalasahayak-1200x630.jpg`;
-const LOGO_URL = `${SITE_ORIGIN}/assets/aistudio/images_ed79f2c5.jpeg`;
+const LOGO_URL = `${SITE_ORIGIN}${BRAND_LOGO_PATH}`;
 
 const SPEAKABLE_SPEC = {
   '@type': 'SpeakableSpecification',
@@ -51,77 +52,79 @@ function upsertJsonLd(id: string, payload: Record<string, unknown> | null): void
 }
 
 /**
- * Builds the root @graph containing Organization (with accurate 554x554 logo, E-E-A-T policies)
- * and WebSite (with SearchAction) for the homepage ONLY.
+ * Builds clean top-level Organization JSON-LD (with 192x192 PNG logo, sameAs & E-E-A-T policies)
+ * for the homepage ONLY.
  */
-function buildHomeGraphSchema(): Record<string, unknown> {
+function buildOrganizationSchema(): Record<string, unknown> {
   return {
     '@context': 'https://schema.org',
-    '@graph': [
-      {
-        '@type': 'Organization',
-        '@id': ORG_ID,
-        name: 'ShalaSahayak',
-        alternateName: 'शाला सहायक',
-        description:
-          'Independent bilingual Rajasthan Education Department utility portal providing 100% browser-side 7th/8th CPC salary, DA arrear (60%–63%), IFMS 3.0, ShalaDarpan, RBSE exam, Shivira, and MDM calculators and official formats.',
-        url: `${SITE_ORIGIN}/`,
-        publishingPrinciples: `${SITE_ORIGIN}/disclaimer`,
-        correctionsPolicy: `${SITE_ORIGIN}/contact-us`,
-        knowsLanguage: ['en-IN', 'hi-IN'],
-        logo: {
-          '@type': 'ImageObject',
-          url: LOGO_URL,
-          width: 554,
-          height: 554,
-        },
-        areaServed: {
-          '@type': 'State',
-          name: 'Rajasthan',
-          containedInPlace: {
-            '@type': 'Country',
-            name: 'India',
-          },
-        },
-        contactPoint: {
-          '@type': 'ContactPoint',
-          contactType: 'editorial support',
-          email: 'support@shalasahayak.in',
-          availableLanguage: ['English', 'Hindi'],
-        },
-        knowsAbout: [
-          'ShalaDarpan Staff Window & Beneficiary Portal',
-          'Shivira Panchang 2026-27 Rajasthan',
-          'IFMS 3.0 Rajasthan Salary Slip & PayManager',
-          'Rajasthan DA Order 60% to 63% & Arrear Sheet',
-          'Rajasthan 7th & 8th Pay Commission Calculator',
-          'RGHS OPD/IPD Limit, GPF 2004 & SI Deduction Slabs',
-          'GA-55 Income Tax Calculation Form Rajasthan',
-          'MACP 9-18-27 Pay Fixation Rules Rajasthan',
-          'PM POSHAN Mid-Day Meal Cooking Cost 2026 Rajasthan',
-          'Rajasthan Service Rules (RSR) 1951 & OPS vs NPS vs UPS',
-          'RBSE Board Exam Seating Plan & CCE Grading',
-        ],
-      },
-      {
-        '@type': 'WebSite',
-        '@id': WEBSITE_ID,
-        url: `${SITE_ORIGIN}/`,
-        name: 'ShalaSahayak',
-        alternateName: 'शाला सहायक',
-        description:
-          'Independent bilingual utility hub for Rajasthan Education Department teachers, Principals, PEEOs, DDOs, and staff.',
-        inLanguage: ['en-IN', 'hi-IN'],
-        publisher: {
-          '@id': ORG_ID,
-        },
-        potentialAction: {
-          '@type': 'SearchAction',
-          target: `${SITE_ORIGIN}/?q={search_term_string}`,
-          'query-input': 'required name=search_term_string',
-        },
-      },
+    '@type': 'Organization',
+    '@id': ORG_ID,
+    name: 'ShalaSahayak',
+    alternateName: 'शाला सहायक',
+    description:
+      'Independent bilingual Rajasthan Education Department utility portal providing 100% browser-side 7th/8th CPC salary, DA arrear (60%–63%), IFMS 3.0, ShalaDarpan, RBSE exam, Shivira, and MDM calculators and official formats.',
+    url: `${SITE_ORIGIN}/`,
+    sameAs: [
+      `${SITE_ORIGIN}/about-us#editorial-desk`,
+      `${SITE_ORIGIN}/topical-map`,
     ],
+    publishingPrinciples: `${SITE_ORIGIN}/disclaimer`,
+    correctionsPolicy: `${SITE_ORIGIN}/contact-us`,
+    knowsLanguage: ['en-IN', 'hi-IN'],
+    logo: {
+      '@type': 'ImageObject',
+      url: LOGO_URL,
+      width: 554,
+      height: 554,
+    },
+    areaServed: {
+      '@type': 'State',
+      name: 'Rajasthan',
+      containedInPlace: {
+        '@type': 'Country',
+        name: 'India',
+      },
+    },
+    contactPoint: {
+      '@type': 'ContactPoint',
+      contactType: 'editorial support',
+      email: 'support@shalasahayak.in',
+      availableLanguage: ['English', 'Hindi'],
+    },
+    knowsAbout: [
+      'ShalaDarpan Staff Window & Beneficiary Portal',
+      'Shivira Panchang 2026-27 Rajasthan',
+      'IFMS 3.0 Rajasthan Salary Slip & PayManager',
+      'Rajasthan DA Order 60% to 63% & Arrear Sheet',
+      'Rajasthan 7th & 8th Pay Commission Calculator',
+      'RGHS OPD/IPD Limit, GPF 2004 & SI Deduction Slabs',
+      'GA-55 Income Tax Calculation Form Rajasthan',
+      'MACP 9-18-27 Pay Fixation Rules Rajasthan',
+      'PM POSHAN Mid-Day Meal Cooking Cost 2026 Rajasthan',
+      'Rajasthan Service Rules (RSR) 1951 & OPS vs NPS vs UPS',
+      'RBSE Board Exam Seating Plan & CCE Grading',
+    ],
+  };
+}
+
+/**
+ * Builds clean top-level WebSite JSON-LD for the homepage ONLY (without broken SearchAction).
+ */
+function buildWebSiteSchema(): Record<string, unknown> {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'WebSite',
+    '@id': WEBSITE_ID,
+    url: `${SITE_ORIGIN}/`,
+    name: 'ShalaSahayak',
+    alternateName: 'शाला सहायक',
+    description:
+      'Independent bilingual utility hub for Rajasthan Education Department teachers, Principals, PEEOs, DDOs, and staff.',
+    inLanguage: ['en-IN', 'hi-IN'],
+    publisher: {
+      '@id': ORG_ID,
+    },
   };
 }
 
@@ -169,9 +172,7 @@ export function syncPageSeo(meta: PageSeoMetadata, lang: Language): void {
   setMeta('meta[name="googlebot"]', robotsValue);
   setMeta('meta[name="bingbot"]', robotsValue);
   setMeta('meta[name="description"]', meta.description);
-  if (meta.keywords && meta.keywords.length > 0 && !isNoindex) {
-    setMeta('meta[name="keywords"]', meta.keywords.slice(0, 12).join(', '));
-  }
+  removeMeta('meta[name="keywords"]');
 
   setMeta('meta[property="og:title"]', meta.title);
   setMeta('meta[property="og:description"]', meta.description);
@@ -216,21 +217,22 @@ export function syncPageSeo(meta: PageSeoMetadata, lang: Language): void {
   // Remove any legacy deprecated script IDs if present
   upsertJsonLd('ld-howto', null);
   upsertJsonLd('ld-product-rating', null);
-  upsertJsonLd('ld-organization', null);
-  upsertJsonLd('ld-website', null);
+  upsertJsonLd('ld-graph', null);
+  upsertJsonLd('ld-faq', null);
 
-  // 0. Root @graph (Organization + WebSite) on homepage ONLY
+  // 0. Root Organization + WebSite JSON-LD on homepage ONLY
   if (cleanPath === '/' && !isNoindex) {
-    upsertJsonLd('ld-graph', buildHomeGraphSchema());
+    upsertJsonLd('ld-organization', buildOrganizationSchema());
+    upsertJsonLd('ld-website', buildWebSiteSchema());
   } else {
-    upsertJsonLd('ld-graph', null);
+    upsertJsonLd('ld-organization', null);
+    upsertJsonLd('ld-website', null);
   }
 
   if (isNoindex) {
     upsertJsonLd('ld-breadcrumb', null);
     upsertJsonLd('ld-page-schema', null);
     upsertJsonLd('ld-itemlist', null);
-    upsertJsonLd('ld-faq', null);
     return;
   }
 
@@ -309,10 +311,11 @@ export function syncPageSeo(meta: PageSeoMetadata, lang: Language): void {
       ...(meta.modifiedTime ? { datePublished: meta.modifiedTime, dateModified: meta.modifiedTime } : {}),
       ...(meta.wordCount ? { wordCount: meta.wordCount } : {}),
       author: {
-        '@type': 'Organization',
-        '@id': ORG_ID,
-        name: 'ShalaSahayak Editorial Desk',
+        '@type': 'Person',
+        name: 'Dr. Rajeshwar Sharma',
+        jobTitle: 'Senior Rajasthan Education & DDO Payroll Analyst',
         url: `${SITE_ORIGIN}/about-us#editorial-desk`,
+        worksFor: { '@id': ORG_ID },
       },
       publisher: { '@id': ORG_ID },
       isPartOf: { '@id': WEBSITE_ID },
@@ -345,7 +348,6 @@ export function syncPageSeo(meta: PageSeoMetadata, lang: Language): void {
       url: liveUrl,
       isAccessibleForFree: true,
       inLanguage: ['en-IN', 'hi-IN'],
-      speakable: SPEAKABLE_SPEC,
       audience: EDUCATIONAL_AUDIENCE,
       ...(aboutNodes ? { about: aboutNodes } : {}),
       ...(keywordsStr ? { keywords: keywordsStr } : {}),
@@ -375,21 +377,6 @@ export function syncPageSeo(meta: PageSeoMetadata, lang: Language): void {
     upsertJsonLd('ld-itemlist', null);
   }
 
-  // 4. FAQPage Schema JSON-LD (only emitted when matching Q&A text is visibly rendered on page)
-  if (meta.faqs && meta.faqs.length > 0) {
-    upsertJsonLd('ld-faq', {
-      '@context': 'https://schema.org',
-      '@type': 'FAQPage',
-      mainEntity: meta.faqs.map((faq) => ({
-        '@type': 'Question',
-        name: faq.question,
-        acceptedAnswer: {
-          '@type': 'Answer',
-          text: faq.answer,
-        },
-      })),
-    });
-  } else {
-    upsertJsonLd('ld-faq', null);
-  }
+  // Retired FAQPage JSON-LD is intentionally omitted (visible Q&A remains rendered in HTML)
+  upsertJsonLd('ld-faq', null);
 }

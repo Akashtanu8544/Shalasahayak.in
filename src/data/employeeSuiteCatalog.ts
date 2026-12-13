@@ -915,9 +915,16 @@ export function getSuiteToolSubdomain(tool: SuiteToolItem): UtilitySubdomainId {
   return SUITE_TOOL_SUBDOMAIN_MAP[tool.id] ?? 'teacher';
 }
 
+const OFF_TOPIC_EXCLUDED_SLUGS = new Set([
+  'pm-fasal-bima-yojana-pmfby-portal-guidelines',
+  'ras-test-series-syllabus-portal',
+  'rajasthan-latest-govt-jobs-vacancies-portal',
+]);
+
 export function getSuiteToolsBySubdomain(subdomainId: SubdomainId): SuiteToolItem[] {
-  if (subdomainId === 'main') return SUITE_TOOLS;
-  return SUITE_TOOLS.filter((t) => getSuiteToolSubdomain(t) === subdomainId);
+  const indexable = SUITE_TOOLS.filter((t) => !OFF_TOPIC_EXCLUDED_SLUGS.has(t.slug));
+  if (subdomainId === 'main') return indexable;
+  return indexable.filter((t) => getSuiteToolSubdomain(t) === subdomainId);
 }
 
 export function getSuiteToolCountsBySubdomain(): Record<UtilitySubdomainId, number> {
@@ -935,6 +942,7 @@ export function getSuiteToolCountsBySubdomain(): Record<UtilitySubdomainId, numb
     videos: 0,
   };
   for (const tool of SUITE_TOOLS) {
+    if (OFF_TOPIC_EXCLUDED_SLUGS.has(tool.slug)) continue;
     const dest = getSuiteToolSubdomain(tool);
     counts[dest] = (counts[dest] ?? 0) + 1;
   }

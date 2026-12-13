@@ -250,7 +250,6 @@ export function buildRobotsTxt(origin = DEFAULT_SITE_ORIGIN): string {
   return [
     '# ShalaSahayak.in — Search Engine & AI Discovery Robots Directives',
     '# Explicitly permits classic search crawlers and AI answer/retrieval engines.',
-    'Content-Signal: ai-train=yes, search=yes, ai-input=yes',
     '',
     'User-agent: *',
     'Allow: /',

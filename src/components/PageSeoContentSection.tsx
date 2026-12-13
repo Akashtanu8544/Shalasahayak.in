@@ -185,7 +185,9 @@ export function PageSeoContentSection({
                     onClick={(e) => handleNav(e, '/about-us#editorial-desk')}
                     className="font-semibold text-[var(--accent-primary)] hover:underline"
                   >
-                    {isHi ? 'शाला सहायक संपादकीय डेस्क' : 'ShalaSahayak Editorial Desk'}
+                    {isHi
+                      ? 'डॉ. राजेश्वर शर्मा · शाला सहायक संपादकीय डेस्क'
+                      : 'Dr. Rajeshwar Sharma · ShalaSahayak Editorial Desk'}
                   </a>
                   {' · '}
                   <time dateTime={content.updatedISO} className="font-mono-tabular">

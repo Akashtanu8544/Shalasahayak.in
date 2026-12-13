@@ -11,6 +11,7 @@ import {
   Trash2,
 } from 'lucide-react';
 import type { Language } from '../types/portal';
+import { BRAND_LOGO_PATH } from '../utils/siteConstants';
 
 export interface ContributorProfile {
   id: string;
@@ -255,9 +256,14 @@ function TeacherIdCard({
         {/* Quiet Top Meta Row */}
         <div className="flex items-center justify-between gap-2">
           <span className="inline-flex items-center gap-1.5 text-[11px] font-medium tracking-wide text-[var(--text-muted)]">
-            <span
-              className="h-1.5 w-1.5 rounded-full bg-[var(--accent-primary)]"
-              aria-hidden="true"
+            <img
+              src={BRAND_LOGO_PATH}
+              alt="ShalaSahayak"
+              width={16}
+              height={16}
+              loading="lazy"
+              decoding="async"
+              className="h-4 w-4 rounded-sm bg-white object-contain ring-1 ring-black/10"
             />
             {isHi ? 'शाला सहायक · योगदानकर्ता' : 'ShalaSahayak · Contributor'}
           </span>

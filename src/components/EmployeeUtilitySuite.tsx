@@ -32,7 +32,7 @@ import {
 } from '../data/servingEmployeeFilters';
 import type { Language, WorkspaceToolId } from '../types/portal';
 import { exportTablePdf } from '../utils/pdfExport';
-import { getSuiteToolHref, isPlainLeftClick } from '../utils/routes';
+import { getSuiteToolHref, isPlainLeftClick, NOINDEX_SUITE_SLUGS } from '../utils/routes';
 import { DaAndSalaryArrearStudio } from './suite/DaAndSalaryArrearStudio';
 import { PayFixationOrdersStudio } from './suite/PayFixationOrdersStudio';
 import { SchoolShiviraUtilitiesStudio } from './suite/SchoolShiviraUtilitiesStudio';
@@ -174,6 +174,7 @@ export function EmployeeUtilitySuite({
   const baseFilteredTools = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     return SUITE_TOOLS.filter((tool) => {
+      if (NOINDEX_SUITE_SLUGS.has(tool.slug)) return false;
       if (selectedSection !== 'all' && tool.sectionId !== selectedSection) return false;
       if (!q) return true;
       return (
@@ -265,7 +266,7 @@ export function EmployeeUtilitySuite({
     const globalToolKey = `suite:${activeTool.slug}`;
     const isPinned = pinnedIds.includes(activeTool.id) || isGlobalPinned(globalToolKey);
     const siblingTools = SUITE_TOOLS.filter(
-      (t) => t.sectionId === activeTool.sectionId && t.id !== activeTool.id
+      (t) => t.sectionId === activeTool.sectionId && t.id !== activeTool.id && !NOINDEX_SUITE_SLUGS.has(t.slug)
     );
 
     const renderToolEngine = () => {

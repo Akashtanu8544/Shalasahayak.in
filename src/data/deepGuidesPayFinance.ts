@@ -22,7 +22,7 @@ export const DEEP_GUIDES_PAY_FINANCE: GuideItem[] = [
       hi: 'राजस्थान महंगाई भत्ता (DA) आदेश 60% से 63% व 58% से 60%: संपूर्ण देय-आहरित एरियर, GPF-2004 जमा एवं IFMS 3.0 बिल गाइड',
     },
     summary: {
-      en: 'Learn exactly how Rajasthan Finance Department Dearness Allowance (DA) revisions from 58% to 60% and 60% to 63% work, how to calculate monthly Due–Drawn arrears with 1st July increment splits, how GPF-2004 vs Cash disbursement is applied, and how DDOs process arrear bills on IFMS 3.0 without treasury objections.',
+      en: 'Learn how Rajasthan Finance Department DA hikes (58%→60% and 60%→63%) work, plus monthly Due–Drawn arrear formulas, GPF/OPS splits & PDF sheets.',
       hi: 'राजस्थान वित्त विभाग द्वारा महंगाई भत्ता (DA) 58% से 60% तथा 60% से 63% वृद्धि की सटीक गणना, 1 जुलाई वार्षिक वेतन वृद्धि सहित देय-आहरित (Due-Drawn) एरियर शीट निर्माण, GPF-2004 बनाम नकद भुगतान नियम एवं IFMS 3.0 पर त्रुटिरहित एरियर बिल प्रक्रिया की संपूर्ण मार्गदर्शिका।',
     },
     introParagraphs: {

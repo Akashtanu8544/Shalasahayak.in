@@ -740,16 +740,25 @@ async function startServer() {
   });
 
   // =========================================================================
-  // 3. Permanent 301 Redirects for Legacy .html Routes & Real HTTP 404s
+  // 3. Permanent 301 Redirects for /index.html, Trailing Slashes & Legacy Routes
   // =========================================================================
   app.use((req, res, next) => {
     if (req.method !== 'GET' && req.method !== 'HEAD') {
       next();
       return;
     }
+    const qs = req.originalUrl.includes('?') ? req.originalUrl.slice(req.originalUrl.indexOf('?')) : '';
+    if (req.path === '/index.html') {
+      res.redirect(301, `/${qs}`);
+      return;
+    }
+    if (req.path.length > 1 && req.path.endsWith('/')) {
+      const stripped = req.path.replace(/\/+$/, '') || '/';
+      res.redirect(301, `${stripped}${qs}`);
+      return;
+    }
     const redirectTarget = getLegacyHtmlRedirectTarget(req.path);
     if (redirectTarget) {
-      const qs = req.originalUrl.includes('?') ? req.originalUrl.slice(req.originalUrl.indexOf('?')) : '';
       res.redirect(301, `${redirectTarget}${qs}`);
       return;
     }
@@ -832,9 +841,11 @@ async function startServer() {
     app.use(
       express.static(distDir, {
         extensions: ['html'],
+        redirect: false,
         setHeaders: (res, filePath) => {
           if (filePath.endsWith('.html')) {
-            res.setHeader('Cache-Control', 'public, max-age=300, s-maxage=3600, stale-while-revalidate=86400');
+            res.setHeader('Content-Type', 'text/html; charset=utf-8');
+            res.setHeader('Cache-Control', 'public, max-age=300, s-maxage=86400, stale-while-revalidate=604800');
             res.setHeader(
               'Link',
               '</llms.txt>; rel="alternate"; type="text/plain", </ai-catalog.json>; rel="alternate"; type="application/json", </sitemap.xml>; rel="sitemap"; type="application/xml"'

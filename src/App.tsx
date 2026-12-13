@@ -1,6 +1,7 @@
 import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
 import { Footer, Header, type PrimaryNavId } from './components/layout';
 import { MainHubView } from './components/MainHubView';
+import { OfficialPortalsBar } from './components/OfficialPortalsBar';
 import { ScrollProgressBar } from './components/ScrollProgressBar';
 import { SchoolDataProvider } from './context/SchoolDataContext';
 import { UserPrefsProvider, useUserPrefs } from './context/UserPrefsContext';
@@ -456,10 +457,11 @@ function AppShell() {
         ...gscFaqs.filter((f) => !seenFaqQuestions.has(f.question.en.toLowerCase())),
       ];
 
+      const hasSearchParam = route.kind === 'hub' && Boolean(urlSearchQuery);
       const robotsMode =
         route.kind === 'not-found'
           ? 'noindex-nofollow'
-          : isNoindexRoute(route)
+          : hasSearchParam || isNoindexRoute(route)
             ? 'noindex-follow'
             : 'index';
 
@@ -504,7 +506,7 @@ function AppShell() {
       cancelled = true;
       window.clearTimeout(timer);
     };
-  }, [route, lang]);
+  }, [route, lang, urlSearchQuery]);
 
   const handleSelectSubdomain = useCallback(
     (id: SubdomainId) => {
@@ -1129,6 +1131,8 @@ function AppShell() {
         onOpenSuiteTool={handleOpenSuiteTool}
         onNavigatePath={navigateToPath}
       />
+
+      <OfficialPortalsBar lang={lang} />
 
       <main id="main-content" className="flex-1">
         <Suspense fallback={<WorkspaceLoadingFallback lang={lang} />}>

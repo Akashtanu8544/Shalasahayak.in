@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 280" width="960" height="280" role="img" aria-label="Rajasthan 7th and 8th CPC Payroll, DA Arrear and IFMS 3.0 Workflow">
+  <defs>
+    <linearGradient id="g1" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#06281E"/>
+      <stop offset="100%" stop-color="#0A4537"/>
+    </linearGradient>
+  </defs>
+  <rect width="960" height="280" rx="18" fill="url(#g1)"/>
+  <text x="40" y="54" fill="#FCD34D" font-family="system-ui,sans-serif" font-size="14" font-weight="700" letter-spacing="1.2">RAJASTHAN PAYROLL &amp; IFMS 3.0 WORKFLOW</text>
+  <text x="40" y="92" fill="#FFFFFF" font-family="system-ui,sans-serif" font-size="28" font-weight="700">7th / 8th CPC Pay Matrix · DA 60%→63% · GA-55 &amp; Form 10E</text>
+  <g transform="translate(40,126)">
+    <rect width="205" height="114" rx="12" fill="#FFFFFF" fill-opacity="0.09" stroke="#34D399" stroke-opacity="0.35"/>
+    <text x="18" y="34" fill="#A7F3D0" font-family="system-ui,sans-serif" font-size="12" font-weight="700">STEP 1 · PAY MATRIX</text>
+    <text x="18" y="64" fill="#FFFFFF" font-family="system-ui,sans-serif" font-size="20" font-weight="700">L-1 to L-24</text>
+    <text x="18" y="92" fill="#D1FAE5" font-family="system-ui,sans-serif" font-size="12">Basic Pay + 1 July Increment</text>
+  </g>
+  <g transform="translate(265,126)">
+    <rect width="205" height="114" rx="12" fill="#FFFFFF" fill-opacity="0.09" stroke="#FCD34D" stroke-opacity="0.4"/>
+    <text x="18" y="34" fill="#FDE68A" font-family="system-ui,sans-serif" font-size="12" font-weight="700">STEP 2 · ALLOWANCES</text>
+    <text x="18" y="64" fill="#FFFFFF" font-family="system-ui,sans-serif" font-size="20" font-weight="700">DA 63% · HRA</text>
+    <text x="18" y="92" fill="#FEF3C7" font-family="system-ui,sans-serif" font-size="12">Due–Drawn Arrear &amp; 10%/20% HRA</text>
+  </g>
+  <g transform="translate(490,126)">
+    <rect width="205" height="114" rx="12" fill="#FFFFFF" fill-opacity="0.09" stroke="#34D399" stroke-opacity="0.35"/>
+    <text x="18" y="34" fill="#A7F3D0" font-family="system-ui,sans-serif" font-size="12" font-weight="700">STEP 3 · DEDUCTIONS</text>
+    <text x="18" y="64" fill="#FFFFFF" font-family="system-ui,sans-serif" font-size="20" font-weight="700">GPF · SI · RGHS</text>
+    <text x="18" y="92" fill="#D1FAE5" font-family="system-ui,sans-serif" font-size="12">GA-55 Old vs New Tax Slabs</text>
+  </g>
+  <g transform="translate(715,126)">
+    <rect width="205" height="114" rx="12" fill="#FCD34D" fill-opacity="0.16" stroke="#FCD34D" stroke-opacity="0.6"/>
+    <text x="18" y="34" fill="#FCD34D" font-family="system-ui,sans-serif" font-size="12" font-weight="700">STEP 4 · EXPORT</text>
+    <text x="18" y="64" fill="#FFFFFF" font-family="system-ui,sans-serif" font-size="20" font-weight="700">A4 PDF Sheet</text>
+    <text x="18" y="92" fill="#FEF3C7" font-family="system-ui,sans-serif" font-size="12">100% Browser-Local · DDO Ready</text>
+  </g>
+</svg>

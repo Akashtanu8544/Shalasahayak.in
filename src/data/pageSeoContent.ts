@@ -4705,6 +4705,19 @@ function buildLegalContent(id: LegalSectionId): PageRichContent {
   return buildContentFromSpec(legalSpecs[id]);
 }
 
+const OFF_TOPIC_NOINDEX_SLUGS = new Set([
+  'pm-fasal-bima-yojana-pmfby-portal-guidelines',
+  'ras-test-series-syllabus-portal',
+  'rajasthan-latest-govt-jobs-vacancies-portal',
+]);
+
+const DIGITAL_FILE_TOOL_SLUGS = new Set([
+  'krutidev-010-to-unicode-mangal-converter',
+  'pdf-utility-suite-merge-split-compress-100kb',
+  'shala-darpan-sso-photo-signature-resizer',
+  'qr-code-barcode-generator-school-id',
+]);
+
 function buildSuiteToolContent(slug: string): PageRichContent {
   const tool = getSuiteToolBySlug(slug) ?? SUITE_TOOLS[0];
   const section = getSuiteSectionById(tool.sectionId);
@@ -4718,34 +4731,307 @@ function buildSuiteToolContent(slug: string): PageRichContent {
         : 'WebApplication';
 
   const siblingTools = SUITE_TOOLS.filter(
-    (t) => t.sectionId === tool.sectionId && t.slug !== tool.slug
+    (t) =>
+      t.sectionId === tool.sectionId &&
+      t.slug !== tool.slug &&
+      !OFF_TOPIC_NOINDEX_SLUGS.has(t.slug)
   ).slice(0, 3);
 
+  const isDigitalFileTool =
+    DIGITAL_FILE_TOOL_SLUGS.has(tool.slug) || tool.sectionId === 'other';
+  const isShiviraTool = tool.sectionId === 'shivira';
+  const isSchoolAdminTool =
+    tool.sectionId === 'school' ||
+    tool.slug.includes('timetable') ||
+    tool.slug.includes('certificate') ||
+    tool.slug.includes('attendance') ||
+    tool.slug.includes('udise');
+  const isGuideOrBlogTool = tool.sectionId === 'blogs';
+  const isPayrollTool =
+    !isDigitalFileTool && !isShiviraTool && !isSchoolAdminTool && !isGuideOrBlogTool;
+
+  const related = [
+    {
+      label: { en: 'All Rajasthan Education & Office Tools', hi: 'सभी राजस्थान शिक्षा एवं कार्यालय टूल्स' },
+      href: getWorkspaceHref('employee-suite'),
+      tag: { en: 'Directory', hi: 'डायरेक्टरी' },
+    },
+    ...siblingTools.map((sib) => ({
+      label: sib.title,
+      href: getSuiteToolHref(sib.slug),
+      tag: { en: `Sec ${section.number}`, hi: `भाग ${section.number}` },
+    })),
+  ];
+
+  if (isDigitalFileTool) {
+    return buildContentFromSpec({
+      title: {
+        en: `${tool.title.en} — Browser Utility`,
+        hi: `${tool.title.hi} — ऑनलाइन विद्यालय यूटिलिटी`,
+      },
+      seoDesc: {
+        en: `${tool.description.en} Runs 100% locally in your browser with zero file uploads for Rajasthan schools, ShalaDarpan & SSO portals.`,
+        hi: `${tool.description.hi} राजस्थान विद्यालय, शाला दर्पण व SSO पोर्टल हेतु 100% ब्राउज़र में बिना अपलोड कार्य करने वाला निःशुल्क टूल।`,
+      },
+      schemaType,
+      departmentRef: {
+        en: `${section.title.en} · ShalaDarpan & SSO Digital Document Standards`,
+        hi: `${section.title.hi} · शाला दर्पण एवं SSO डिजिटल दस्तावेज़ मानक`,
+      },
+      overviewEn: [
+        `${tool.title.en} helps Rajasthan school staff, computer operators, and teachers prepare compliant text, PDF, image, and office files directly inside the web browser. ${tool.description.en}`,
+        'Because all processing executes locally via client-side Web APIs, sensitive student records, official orders, and passport photos never leave your computer or phone.',
+      ],
+      overviewHi: [
+        `${tool.title.hi} राजस्थान के शिक्षकों, विद्यालय कार्यालयों और शाला दर्पण ऑपरेटरों को सीधे ब्राउज़र में सटीक दस्तावेज़, फ़ॉन्ट व फ़ाइलें तैयार करने में मदद करता है। ${tool.description.hi}`,
+        'संपूर्ण प्रोसेसिंग आपके डिवाइस के ब्राउज़र में लोकल होती है—कोई भी फ़ाइल या व्यक्तिगत डेटा किसी बाहरी सर्वर पर अपलोड नहीं होता।',
+      ],
+      prereqEn: [
+        `Keep your source text, image, or PDF ready on your device before opening ${tool.title.en}.`,
+        'Check the target upload limit (e.g., 20 KB–50 KB for SSO/ShalaDarpan photos or under 100 KB for PDFs) before saving.',
+      ],
+      prereqHi: [
+        `${tool.title.hi} का उपयोग करने से पहले अपनी मूल टेक्स्ट, फ़ोटो या PDF फ़ाइल डिवाइस में तैयार रखें।`,
+        'डाउनलोड करने से पहले संबंधित पोर्टल (जैसे SSO/शाला दर्पण हेतु 20–50 KB या PDF हेतु 100 KB) की अधिकतम साइज सीमा जांच लें।',
+      ],
+      steps: [
+        {
+          heading: { en: `Step 1: Add Your Text or File in ${tool.title.en}`, hi: `चरण 1: ${tool.title.hi} में टेक्स्ट या फ़ाइल जोड़ें` },
+          body: {
+            en: 'Paste your source content or select your local image/PDF document in the workspace above. No account login or software installation is required.',
+            hi: 'ऊपर दिए कार्यक्षेत्र में अपना टेक्स्ट पेस्ट करें या डिवाइस से फ़ोटो/PDF चुनें। किसी लॉगिन या अतिरिक्त सॉफ्टवेयर की आवश्यकता नहीं है।',
+          },
+        },
+        {
+          heading: { en: 'Step 2: Adjust Output Format, Size or Quality', hi: 'चरण 2: आउटपुट फ़ॉर्मेट, साइज या गुणवत्ता चुनें' },
+          body: {
+            en: 'Pick the exact portal requirement—such as Unicode Mangal vs KrutiDev-010 conversion, target KB compression, or pixel dimensions—and preview the result live.',
+            hi: 'पोर्टल की आवश्यकता अनुसार विकल्प चुनें—जैसे यूनिकोड मंगल/कृतिदेव रूपांतरण, लक्षित KB कम्प्रेशन या पिक्सल आकार—और लाइव प्रिव्यू देखें।',
+          },
+        },
+        {
+          heading: { en: 'Step 3: Copy or Download Clean Output File', hi: 'चरण 3: तैयार फ़ाइल कॉपी या डाउनलोड करें' },
+          body: {
+            en: 'Download the processed file or copy the converted text in one click for immediate upload to ShalaDarpan, UDISE+, or Rajasthan SSO.',
+            hi: 'तैयार फ़ाइल या रूपांतरित टेक्स्ट को एक क्लिक में कॉपी/डाउनलोड करें और सीधे शाला दर्पण, UDISE+ या SSO पर अपलोड करें।',
+          },
+        },
+      ],
+      rulesEn: [
+        '100% browser-local execution: files and text stay in local memory and are never uploaded to remote servers.',
+        'Optimized for ShalaDarpan, UDISE+, RBSE, and Rajasthan SSO portal file size and Hindi Unicode (UTF-8) guidelines.',
+      ],
+      rulesHi: [
+        '100% ब्राउज़र-लोकल प्रोसेसिंग: आपकी फ़ाइलें और टेक्स्ट कभी किसी बाहरी सर्वर पर नहीं भेजे जाते।',
+        'शाला दर्पण, UDISE+, RBSE और राजस्थान SSO पोर्टल के फ़ाइल आकार व हिंदी यूनिकोड (UTF-8) मानकों के अनुकूल।',
+      ],
+      faqs: [
+        {
+          question: {
+            en: `Are my files uploaded to a server when using ${tool.title.en}?`,
+            hi: `क्या ${tool.title.hi} का उपयोग करते समय मेरी फ़ाइलें किसी सर्वर पर अपलोड होती हैं?`,
+          },
+          answer: {
+            en: 'No. Every conversion, resize, merge, or compression runs completely inside your browser memory so school documents and photos remain 100% private.',
+            hi: 'नहीं। प्रत्येक रूपांतरण, रीसाइज़ या PDF प्रोसेसिंग पूर्णतः आपके ब्राउज़र में होती है, जिससे विद्यालय के दस्तावेज़ व फ़ोटो सुरक्षित रहते हैं।',
+          },
+        },
+        {
+          question: {
+            en: `Does ${tool.title.en} work on mobile phones and slow school internet?`,
+            hi: `क्या ${tool.title.hi} मोबाइल फ़ोन और धीमे इंटरनेट पर भी काम करता है?`,
+          },
+          answer: {
+            en: 'Yes. Once the page loads, processing requires zero server round-trips and works reliably on Android phones, school desktops, and low-bandwidth connections.',
+            hi: 'हाँ। पेज लोड होने के बाद टूल बिना सर्वर प्रतीक्षा के सीधे मोबाइल और स्कूल कंप्यूटर पर तेज़ी से कार्य करता है।',
+          },
+        },
+      ],
+      related,
+    });
+  }
+
+  if (isShiviraTool || isSchoolAdminTool) {
+    return buildContentFromSpec({
+      title: {
+        en: `${tool.title.en} — Rajasthan School Tool`,
+        hi: `${tool.title.hi} — राजस्थान विद्यालय प्रबंधन टूल`,
+      },
+      seoDesc: {
+        en: `${tool.description.en} Built for Rajasthan government schools, Principals, PEEOs & teachers per Bikaner Directorate Shivira guidelines.`,
+        hi: `${tool.description.hi} माध्यमिक शिक्षा निदेशालय बीकानेर के शिविरा पंचांग व विद्यालय प्रबंधन दिशानिर्देशों के अनुरूप।`,
+      },
+      schemaType,
+      departmentRef: {
+        en: `${section.title.en} · Directorate of Secondary Education, Rajasthan (Bikaner)`,
+        hi: `${section.title.hi} · माध्यमिक शिक्षा निदेशालय, राजस्थान (बीकानेर)`,
+      },
+      overviewEn: [
+        `${tool.title.en} streamlines day-to-day academic planning and school office registers for Rajasthan government schools. ${tool.description.en}`,
+        'Aligned with Directorate of Secondary Education (Bikaner) Shivira Panchang norms, RTE 2009 working-day standards, and bilingual Hindi/English school register formats.',
+      ],
+      overviewHi: [
+        `${tool.title.hi} राजस्थान के राजकीय विद्यालयों के दैनिक शैक्षणिक नियोजन एवं कार्यालय रजिस्टरों को सरल बनाता है। ${tool.description.hi}`,
+        'यह टूल माध्यमिक शिक्षा निदेशालय (बीकानेर) के शिविरा पंचांग, RTE 2009 कार्यदिवस मानकों व द्विभाषी विद्यालय प्रपत्रों के अनुरूप है।',
+      ],
+      prereqEn: [
+        'Keep your school name, UDISE/ShalaDarpan code, session (2026-27), and class or staff schedule details ready.',
+        'Cross-check district-specific local holidays (Collector declared) against your district calendar before printing.',
+      ],
+      prereqHi: [
+        'विद्यालय का नाम, UDISE/शाला दर्पण कोड, सत्र (2026-27) और कक्षा/स्टाफ विवरण साथ रखें।',
+        'प्रिंट करने से पहले जिला कलेक्टर द्वारा घोषित दो स्थानीय अवकाशों का मिलान अपने जिले के आदेश से अवश्य करें।',
+      ],
+      steps: [
+        {
+          heading: { en: `Step 1: Configure School & Academic Inputs in ${tool.title.en}`, hi: `चरण 1: ${tool.title.hi} में विद्यालय व शैक्षणिक विवरण भरें` },
+          body: {
+            en: 'Enter your school details, class sections, periods, or monthly calendar parameters in the form above. Updates reflect immediately without page reloads.',
+            hi: 'ऊपर दिए फॉर्म में विद्यालय का नाम, कक्षा/वर्ग, कालांश अथवा मासिक पंचांग विवरण भरें। बदलाव तुरंत लाइव दिखाई देते हैं।',
+          },
+        },
+        {
+          heading: { en: 'Step 2: Verify Shivira & Clash-Free Compliance', hi: 'चरण 2: शिविरा मानक एवं त्रुटि-मुक्त जांच करें' },
+          body: {
+            en: 'Check working-day totals, No-Bag Day Saturday schedules, or teacher period allocations to ensure zero overlaps and full RTE compliance.',
+            hi: 'कार्यदिवस योग, नो-बैग-डे शनिवार गतिविधियाँ अथवा शिक्षक कालांश आवंटन जांचें ताकि कोई टकराव न रहे।',
+          },
+        },
+        {
+          heading: { en: 'Step 3: Print or Export A4 Bilingual PDF', hi: 'चरण 3: A4 द्विभाषी PDF प्रिंट या डाउनलोड करें' },
+          body: {
+            en: 'Preview your formatted register, timetable, or planner in Hindi or English and export a clean A4 PDF ready for notice boards and PEEO inspection files.',
+            hi: 'हिंदी या अंग्रेज़ी में प्रिव्यू देखकर नोटिस बोर्ड व PEEO निरीक्षण फ़ाइल हेतु साफ़ A4 PDF डाउनलोड करें।',
+          },
+        },
+      ],
+      rulesEn: [
+        'Follows Directorate of Secondary Education (Bikaner) Shivira Panchang 2026-27 and RTE Act minimum instructional norms (200 days Primary / 220 days Upper Primary).',
+        'All school, teacher, and student inputs stay strictly in your browser—nothing is stored on external servers.',
+      ],
+      rulesHi: [
+        'माध्यमिक शिक्षा निदेशालय (बीकानेर) के शिविरा पंचांग 2026-27 तथा RTE अधिनियम (200 प्राथमिक / 220 उच्च प्राथमिक कार्यदिवस) के अनुरूप।',
+        'विद्यालय, शिक्षक और विद्यार्थी डेटा केवल आपके ब्राउज़र में रहता है—बाहरी सर्वर पर अपलोड नहीं होता।',
+      ],
+      faqs: [
+        {
+          question: {
+            en: `Is ${tool.title.en} updated for the Rajasthan 2026-27 academic session?`,
+            hi: `क्या ${tool.title.hi} राजस्थान सत्र 2026-27 के अनुसार अद्यतन है?`,
+          },
+          answer: {
+            en: 'Yes. Schedules, Saturday No-Bag Day themes, and school register layouts reflect the 2026-27 Rajasthan Education Department academic calendar, with editable fields for local district holidays.',
+            hi: 'हाँ। सभी तिथियाँ, शनिवार नो-बैग-डे थीम व विद्यालय प्रपत्र सत्र 2026-27 के अनुसार हैं और आप स्थानीय जिला अवकाश भी संपादित कर सकते हैं।',
+          },
+        },
+        {
+          question: {
+            en: `Can I print ${tool.title.en} output in Hindi A4 PDF for the school notice board?`,
+            hi: `क्या मैं ${tool.title.hi} का आउटपुट विद्यालय नोटिस बोर्ड हेतु हिंदी A4 PDF में प्रिंट कर सकता हूँ?`,
+          },
+          answer: {
+            en: 'Yes. Switch the header toggle to Hindi or English and click Export PDF to generate a clean, print-ready A4 sheet with Principal/PEEO signature lines.',
+            hi: 'हाँ। ऊपर दिए भाषा टॉगल से हिंदी या अंग्रेज़ी चुनें और प्रधानाचार्य/PEEO हस्ताक्षर स्थान सहित साफ़ A4 PDF डाउनलोड करें।',
+          },
+        },
+      ],
+      related,
+    });
+  }
+
+  if (isGuideOrBlogTool) {
+    return buildContentFromSpec({
+      title: {
+        en: `${tool.title.en} — Rajasthan Reference Guide`,
+        hi: `${tool.title.hi} — राजस्थान विभागीय नियम गाइड`,
+      },
+      seoDesc: {
+        en: `${tool.description.en} Official Rajasthan Finance & Education Department rule reference and checklists on ShalaSahayak.in.`,
+        hi: `${tool.description.hi} राजस्थान वित्त एवं शिक्षा विभाग के आधिकारिक नियमों व चेकलिस्ट पर आधारित मार्गदर्शिका।`,
+      },
+      schemaType,
+      departmentRef: {
+        en: `${section.title.en} · Rajasthan Service Rules (RSR 1951) & Finance Dept`,
+        hi: `${section.title.hi} · राजस्थान सेवा नियम (RSR 1951) एवं वित्त विभाग`,
+      },
+      overviewEn: [
+        `${tool.title.en} summarizes key Rajasthan government rules, eligibility conditions, and office procedures in clear bilingual language. ${tool.description.en}`,
+        'Every rule citation is written for quick reference by teachers, PEEOs, Principals, and DDO clerks before submitting official orders or portal entries.',
+      ],
+      overviewHi: [
+        `${tool.title.hi} राजस्थान सरकार के महत्वपूर्ण सेवा नियमों, पात्रता शर्तों व कार्यालय प्रक्रियाओं को सरल द्विभाषी रूप में प्रस्तुत करता है। ${tool.description.hi}`,
+        'यह संदर्भ शिक्षकों, पीईईओ, प्रधानाचार्यों एवं DDO सहायकों के त्वरित सत्यापन हेतु तैयार किया गया है।',
+      ],
+      prereqEn: [
+        'Keep your Service Book entries, joining/confirmation dates, and relevant circular numbers handy while checking rule applicability.',
+      ],
+      prereqHi: [
+        'नियम की पात्रता जांचते समय अपनी सेवा पुस्तिका, कार्यग्रहण/स्थायीकरण तिथि और संबंधित परिपत्र संख्या साथ रखें।',
+      ],
+      steps: [
+        {
+          heading: { en: 'Step 1: Read Applicable Rule Clause & Eligibility', hi: 'चरण 1: लागू नियम धारा एवं पात्रता शर्तें पढ़ें' },
+          body: {
+            en: 'Review the summarized Rajasthan Service Rules (RSR 1951), Finance Department notification, or portal checklist relevant to your cadre.',
+            hi: 'अपने संवर्ग हेतु लागू राजस्थान सेवा नियम (RSR 1951), वित्त विभाग अधिसूचना या पोर्टल चेकलिस्ट का अध्ययन करें।',
+          },
+        },
+        {
+          heading: { en: 'Step 2: Cross-Verify with Companion Calculators', hi: 'चरण 2: संबद्ध कैलकुलेटर से गणना का मिलान करें' },
+          body: {
+            en: 'Use the linked interactive calculators on ShalaSahayak to test figures, leave balances, or pay fixation outcomes before filing your office application.',
+            hi: 'कार्यालय आवेदन प्रस्तुत करने से पहले शाला सहायक के संबद्ध कैलकुलेटर से अपनी गणना या अवकाश शेष का मिलान करें।',
+          },
+        },
+      ],
+      rulesEn: [
+        'Prepared as an independent educational reference; always verify against the latest Gazette notification or official Rajasthan Finance/Education Department order.',
+      ],
+      rulesHi: [
+        'यह एक स्वतंत्र शैक्षणिक संदर्भ है; अंतिम निर्णय हेतु सदैव नवीनतम राजपत्र अधिसूचना या विभागीय आदेश का मिलान करें।',
+      ],
+      faqs: [
+        {
+          question: {
+            en: `Where can I verify official Rajasthan orders referenced in ${tool.title.en}?`,
+            hi: `${tool.title.hi} में उल्लिखित आधिकारिक राजस्थान आदेश कहाँ सत्यापित करें?`,
+          },
+          answer: {
+            en: 'Verify official rules on finance.rajasthan.gov.in (Rules Division), rajshaladarpan.rajasthan.gov.in, and education.rajasthan.gov.in before final DDO sanction.',
+            hi: 'अंतिम DDO स्वीकृति से पहले finance.rajasthan.gov.in (नियम प्रभाग), rajshaladarpan.rajasthan.gov.in व education.rajasthan.gov.in पर मूल आदेश देखें।',
+          },
+        },
+      ],
+      related,
+    });
+  }
+
+  // Payroll, IFMS 3.0, Arrear, Fixation, Income Tax & Statutory Deduction Tools
   return buildContentFromSpec({
     title: {
       en: `${tool.title.en} — Rajasthan Govt Utility`,
       hi: `${tool.title.hi} — राजस्थान राज्य कर्मचारी यूटिलिटी`,
     },
     seoDesc: {
-      en: `${tool.description.en} Free bilingual ${tool.format} tool on ShalaSahayak.in for Rajasthan 7th CPC, IFMS 3.0, RSR 1951 & School Education staff.`,
-      hi: `${tool.description.hi} राजस्थान 7वां वेतन आयोग, IFMS 3.0, RSR 1951 व शिक्षा विभाग कार्मिकों हेतु निःशुल्क ${tool.format} टूल — ShalaSahayak.in।`,
+      en: `${tool.description.en} Free bilingual ${tool.format} tool on ShalaSahayak.in for Rajasthan 7th CPC, IFMS 3.0 & DDO payroll verification.`,
+      hi: `${tool.description.hi} राजस्थान 7वां वेतन आयोग, IFMS 3.0 व DDO वेतन सत्यापन हेतु निःशुल्क ${tool.format} टूल — ShalaSahayak.in।`,
     },
     schemaType,
     departmentRef: {
-      en: `${section.title.en} · Rajasthan Finance & Education Department`,
-      hi: `${section.title.hi} · राजस्थान वित्त एवं शिक्षा विभाग`,
+      en: `${section.title.en} · Rajasthan Finance Department (IFMS 3.0 & 7th CPC)`,
+      hi: `${section.title.hi} · राजस्थान वित्त विभाग (IFMS 3.0 एवं 7वां वेतन आयोग)`,
     },
     overviewEn: [
       `${tool.title.en} is part of the ${section.title.en} (Section ${section.number}) on ShalaSahayak.in. ${tool.description.en}`,
-      `Designed specifically for Rajasthan government school teachers, PEEOs, DDOs, and state employees under 7th CPC, IFMS 3.0, and RSR 1951 rules, this interactive utility runs 100% locally in your browser with instant bilingual PDF preview and ${tool.format} output.`,
+      `Built specifically for Rajasthan government teachers, PEEOs, DDOs, and state employees under RCS (Revised Pay) Rules 2017 and IFMS 3.0 billing workflows, this interactive ${isPayrollTool ? 'payroll ' : ''}utility runs 100% locally in your browser with instant bilingual PDF export.`,
     ],
     overviewHi: [
       `${tool.title.hi} शाला सहायक पोर्टल के ${section.title.hi} (अनुभाग ${section.number}) का एक प्रमुख टूल है। ${tool.description.hi}`,
-      `राजस्थान सरकार के शिक्षकों, पीईईओ, डीडीओ एवं राज्य कर्मचारियों के लिए 7वें वेतन आयोग, IFMS 3.0 व RSR 1951 नियमों के अनुरूप निर्मित यह टूल बिना किसी सर्वर अपलोड के सीधे आपके ब्राउज़र में हिंदी/अंग्रेज़ी PDF प्रिव्यू व ${tool.format} आउटपुट देता है।`,
+      `राजस्थान सरकार के शिक्षकों, पीईईओ, डीडीओ एवं राज्य कर्मचारियों के लिए आरसीएस (पुनरीक्षित वेतन) नियम 2017 व IFMS 3.0 बिलिंग प्रक्रिया के अनुरूप यह टूल सीधे आपके ब्राउज़र में हिंदी/अंग्रेज़ी PDF व ${tool.format} आउटपुट देता है।`,
     ],
     prereqEn: [
       `Keep relevant service details handy (Employee ID, Pay Matrix Level L-1 to L-24, Basic Pay, DA/HRA rate, or effective order date) to complete ${tool.title.en} accurately.`,
-      'Verify final figures against your IFMS 3.0 Pay Slip / GA-55 statement and the latest Rajasthan Finance Department circular.',
+      'Cross-verify final figures against your IFMS 3.0 Pay Slip / GA-55 statement and the latest Rajasthan Finance Department circular.',
     ],
     prereqHi: [
       `${tool.title.hi} के सटीक उपयोग हेतु संबंधित सेवा विवरण (एम्प्लॉयी आईडी, पे-मैट्रिक्स लेवल L-1 से L-24, मूल वेतन, DA/HRA दर या प्रभावी तिथि) साथ रखें।`,
@@ -4754,12 +5040,12 @@ function buildSuiteToolContent(slug: string): PageRichContent {
     steps: [
       {
         heading: {
-          en: `Step 1: Enter Inputs in ${tool.title.en}`,
-          hi: `चरण 1: ${tool.title.hi} में विवरण दर्ज करें`,
+          en: `Step 1: Enter Pay Matrix & Service Inputs in ${tool.title.en}`,
+          hi: `चरण 1: ${tool.title.hi} में पे-मैट्रिक्स व सेवा विवरण दर्ज करें`,
         },
         body: {
-          en: 'Select the applicable Rajasthan 7th CPC Pay Level (L-1 to L-24), Basic Pay, dates, or slab parameters in the interactive form above. Calculations update immediately in real time.',
-          hi: 'ऊपर दिए गए इंटरैक्टिव फॉर्म में लागू राजस्थान 7वां पे-मैट्रिक्स लेवल (L-1 से L-24), मूल वेतन, तिथियाँ या स्लैब विकल्प चुनें। गणना तुरंत लाइव अपडेट होती है।',
+          en: 'Select the applicable Rajasthan 7th CPC Pay Level (L-1 to L-24), Basic Pay, effective dates, or slab parameters in the interactive form above. Calculations update immediately.',
+          hi: 'ऊपर दिए गए फॉर्म में लागू राजस्थान 7वां पे-मैट्रिक्स लेवल (L-1 से L-24), मूल वेतन, प्रभावी तिथियाँ या स्लैब चुनें। गणना तुरंत लाइव अपडेट होती है।',
         },
       },
       {
@@ -4768,8 +5054,8 @@ function buildSuiteToolContent(slug: string): PageRichContent {
           hi: 'चरण 2: वैधानिक गणना विवरण एवं सत्यापन जांचें',
         },
         body: {
-          en: 'Inspect the rupee breakdown, statutory slab mapping, or audit PASS/MISMATCH highlights to ensure full compliance with Rajasthan Finance Department & RSR rules.',
-          hi: 'रुपये का माहवार/घटकवार विवरण, वैधानिक स्लैब मैपिंग अथवा ऑडिट PASS/MISMATCH संकेत जांचें ताकि राजस्थान वित्त विभाग व RSR नियमों का पूर्ण पालन सुनिश्चित हो।',
+          en: 'Inspect the rupee breakdown, statutory deduction mapping, or Due–Drawn differences to confirm alignment with Rajasthan Finance Department rules.',
+          hi: 'रुपये का माहवार/घटकवार विवरण, वैधानिक कटौती स्लैब अथवा देय-आहरित अंतर जांचें।',
         },
       },
       {
@@ -4778,14 +5064,14 @@ function buildSuiteToolContent(slug: string): PageRichContent {
           hi: `चरण 3: हिंदी/अंग्रेज़ी PDF${tool.format === 'XLSX' ? ', Excel (.xlsx)' : ''}${tool.format === 'DOCX' ? ' या Word (.doc)' : ''} डाउनलोड करें`,
         },
         body: {
-          en: 'Click the Export / PDF Preview button to inspect your formatted print sheet in English or Hindi before downloading for DDO submission or office records.',
-          hi: 'DDO प्रस्तुति या कार्यालय रिकॉर्ड हेतु डाउनलोड करने से पहले अंग्रेज़ी या हिंदी में स्वरूपित प्रिंट शीट देखने के लिए PDF प्रिव्यू / एक्सपोर्ट बटन पर क्लिक करें।',
+          en: 'Click Export / PDF Preview to inspect your formatted print sheet in English or Hindi before downloading for DDO verification or office records.',
+          hi: 'DDO सत्यापन या कार्यालय रिकॉर्ड हेतु डाउनलोड करने से पहले अंग्रेज़ी या हिंदी में स्वरूपित प्रिंट शीट प्रिव्यू करें।',
         },
       },
     ],
     rulesEn: [
       'All rupee amounts are rounded to the nearest rupee per Rajasthan Finance Department payroll convention (Math.round).',
-      'Client-side computation guarantees complete privacy: employee details stay inside your browser session and are never transmitted to third-party servers.',
+      'Client-side computation guarantees complete privacy: employee IDs and salary figures stay inside your browser session and are never transmitted to external servers.',
     ],
     rulesHi: [
       'सभी वेतन व एरियर राशियाँ राजस्थान वित्त विभाग की पेरोल परंपरा (निकटतम रुपये में Math.round) के अनुसार पूर्णांकित की जाती हैं।',
@@ -4794,37 +5080,26 @@ function buildSuiteToolContent(slug: string): PageRichContent {
     faqs: [
       {
         question: {
-          en: `Can I preview and download ${tool.title.en} output in Hindi PDF?`,
-          hi: `क्या मैं ${tool.title.hi} का आउटपुट हिंदी PDF में प्रिव्यू और डाउनलोड कर सकता हूँ?`,
+          en: `Can I download ${tool.title.en} calculations as a bilingual PDF for DDO records?`,
+          hi: `क्या मैं ${tool.title.hi} की गणना DDO रिकॉर्ड हेतु द्विभाषी PDF में डाउनलोड कर सकता हूँ?`,
         },
         answer: {
-          en: 'Yes. Switch the portal language toggle in the top header between EN and HI at any time—the PDF preview automatically adapts to your selected website language before downloading.',
-          hi: 'हाँ। ऊपर दिए गए भाषा बटन से कभी भी EN या HI चुनें—PDF प्रिव्यू डाउनलोड से पहले स्वतः आपकी चुनी हुई भाषा में तैयार होता है।',
+          en: 'Yes. Toggle between English and Hindi in the header at any time—the print-ready A4 PDF export adapts automatically to your chosen language.',
+          hi: 'हाँ। ऊपर दिए गए भाषा बटन से कभी भी EN या HI चुनें—A4 PDF आउटपुट स्वतः आपकी चुनी हुई भाषा में तैयार होता है।',
         },
       },
       {
         question: {
-          en: 'Is this utility compliant with IFMS 3.0 and Rajasthan 7th CPC rules?',
-          hi: 'क्या यह यूटिलिटी IFMS 3.0 और राजस्थान 7वें वेतन आयोग नियमों के अनुरूप है?',
+          en: `Are ${tool.title.en} calculations aligned with Rajasthan 7th CPC & IFMS 3.0 rules?`,
+          hi: `क्या ${tool.title.hi} की गणना राजस्थान 7वें वेतन आयोग और IFMS 3.0 नियमों के अनुरूप है?`,
         },
         answer: {
-          en: 'Yes. Calculations follow the Rajasthan Civil Services (Revised Pay) Rules 2017 (Levels L-1 to L-24), latest DA rates up to 63%, and official RGHS/GPF/SI/HRA slabs. Always cross-check against fresh FD circulars for special cases.',
-          hi: 'हाँ। गणनाएँ राजस्थान सिविल सेवा (पुनरीक्षित वेतन) नियम 2017 (लेवल L-1 से L-24), 63% तक की अद्यतन DA दरों तथा आधिकारिक RGHS/GPF/SI/HRA स्लैब पर आधारित हैं।',
+          en: 'Yes. Payroll formulas follow RCS (Revised Pay) Rules 2017 (Levels L-1 to L-24), updated DA rates up to 63%, and official RGHS/GPF/SI/HRA slabs. Always cross-check fresh Finance Department circulars for special cases.',
+          hi: 'हाँ। पेरोल सूत्र आरसीएस (पुनरीक्षित वेतन) नियम 2017 (L-1 से L-24), 63% तक की अद्यतन DA दरों तथा आधिकारिक RGHS/GPF/SI/HRA स्लैब पर आधारित हैं।',
         },
       },
     ],
-    related: [
-      {
-        label: { en: 'All 67+ Employee Utilities Directory', hi: 'सभी 67+ कर्मचारी यूटिलिटी डायरेक्टरी' },
-        href: getWorkspaceHref('employee-suite'),
-        tag: { en: '67+ Suite', hi: '67+ सूट' },
-      },
-      ...siblingTools.map((sib) => ({
-        label: sib.title,
-        href: getSuiteToolHref(sib.slug),
-        tag: { en: `Sec ${section.number}`, hi: `भाग ${section.number}` },
-      })),
-    ],
+    related,
   });
 }
 
@@ -5314,6 +5589,7 @@ const HOME_DESC_EN =
 
 const SEO_TITLE_OVERRIDES: Record<string, string> = {
   '/blogs': 'Rajasthan Education Blogs & Guides | ShalaSahayak',
+  '/utility/da-arrear-calculator-60-to-63': 'DA Arrear Calculator (60→63% & Custom) | ShalaSahayak',
   '/utility/form-10e-income-tax-relief-section-89-1': 'Form 10E & Section 89(1) Calculator | ShalaSahayak',
   '/utility/ga-55-income-tax-calculator-old-vs-new-regime': 'GA-55 Income Tax FY 2026-27 Calc | ShalaSahayak',
   '/rte-admission-age-calculator': 'Rajasthan RTE 25% Age Calculator | ShalaSahayak',

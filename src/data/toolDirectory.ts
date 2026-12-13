@@ -194,33 +194,6 @@ export const OFFICIAL_GOVT_PORTALS: OfficialPortalIconItem[] = [
     tone: 'indigo',
     keywords: ['rajkaj', 'efile', 'apar', 'राजकाज'],
   },
-  {
-    id: 'education-dept',
-    name: { en: 'Edu Dept Raj', hi: 'शिक्षा विभाग' },
-    hostDisplay: 'education.rajasthan.gov.in',
-    url: 'https://education.rajasthan.gov.in',
-    icon: 'school',
-    tone: 'emerald',
-    keywords: ['education', 'bikaner', 'circular', 'order', 'शिक्षा विभाग'],
-  },
-  {
-    id: 'pm-poshan',
-    name: { en: 'MDM / Poshan', hi: 'MDM / पोषण' },
-    hostDisplay: 'mdm.rajasthan.gov.in',
-    url: 'https://rajshaladarpan.rajasthan.gov.in',
-    icon: 'utensils',
-    tone: 'teal',
-    keywords: ['mdm', 'pm poshan', 'mid day meal', 'पोषाहार'],
-  },
-  {
-    id: 'shala-siddhi',
-    name: { en: 'Shala Siddhi', hi: 'शाला सिद्धि' },
-    hostDisplay: 'shaalasiddhi.niepa.ac.in',
-    url: 'https://shaalasiddhi.niepa.ac.in',
-    icon: 'bar-chart',
-    tone: 'sky',
-    keywords: ['shala siddhi', 'niepa', 'evaluation', 'शाला सिद्धि'],
-  },
 ];
 
 export type UnifiedToolKind = 'workspace' | 'suite' | 'calculator';
@@ -829,8 +802,15 @@ function resolveSuitePrimaryCategory(tool: (typeof SUITE_TOOLS)[number]): ToolCa
   return getSuiteToolSubdomain(tool);
 }
 
-// All 40 Deduplicated Unique Employee & School Suite Tools
-const SUITE_UNIFIED: UnifiedToolItem[] = SUITE_TOOLS.map((tool) => {
+// All Indexable Unique Employee & School Suite Tools (excludes off-topic noindex legacy slugs)
+const EXCLUDED_OFF_TOPIC_SLUGS = new Set([
+  'pm-fasal-bima-yojana-pmfby-portal-guidelines',
+  'ras-test-series-syllabus-portal',
+  'rajasthan-latest-govt-jobs-vacancies-portal',
+]);
+const SUITE_UNIFIED: UnifiedToolItem[] = SUITE_TOOLS.filter(
+  (tool) => !EXCLUDED_OFF_TOPIC_SLUGS.has(tool.slug)
+).map((tool) => {
   const primaryCategory = resolveSuitePrimaryCategory(tool);
   const { icon, tone } = inferSuiteIconAndTone(tool.sectionId, tool.format);
   const shortEn = tool.title.en.length > 26 ? `${tool.title.en.slice(0, 24).trim()}…` : tool.title.en;
