@@ -251,28 +251,29 @@ export function EighthCpcCalculator({
   };
 
   return (
-    <div className="mx-auto w-full max-w-[1440px] space-y-5 px-4 py-6 sm:px-7 lg:px-10">
-      {/* Dark Emerald-Navy Header matching user's 8th CPC reference */}
-      <div className="desk-banner rounded-2xl p-5 sm:p-6">
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <div className="flex items-center gap-3.5">
+    <div className="mx-auto w-full max-w-[1440px] space-y-3.5 overflow-x-clip px-3 py-4 sm:space-y-5 sm:px-7 sm:py-6 lg:px-10">
+      {/* Compact Dark Emerald-Navy Header */}
+      <div className="desk-banner rounded-2xl p-3.5 sm:p-6">
+        <div className="flex flex-wrap items-center justify-between gap-3 sm:gap-4">
+          <div className="flex min-w-0 items-center gap-2.5 sm:gap-3.5">
             <button
               type="button"
               onClick={onBack}
-              className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/10 text-white transition hover:bg-white/20"
+              aria-label={lang === 'en' ? 'Back to Hub' : 'वापस जाएं'}
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white/10 text-white transition hover:bg-white/20 sm:h-10 sm:w-10"
             >
-              <ArrowLeft className="h-5 w-5" />
+              <ArrowLeft className="h-4 w-4 sm:h-5 sm:w-5" />
             </button>
-            <div>
-              <div className="flex flex-wrap items-center gap-2">
-                <Calculator className="h-5 w-5 text-[#f6c445]" />
-                <h1 className="text-lg font-bold text-[#f6c445] sm:text-xl">
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
+                <Calculator className="h-4 w-4 shrink-0 text-[#f6c445] sm:h-5 sm:w-5" />
+                <h1 className="text-base font-bold leading-snug text-[#f6c445] sm:text-xl">
                   {lang === 'en'
                     ? '8th CPC Salary Comparison Calculator'
                     : '8वां वेतन आयोग (8th CPC) वेतन तुलना कैलकुलेटर'}
                 </h1>
               </div>
-              <p className="mt-0.5 text-xs text-emerald-100/90">
+              <p className="mt-0.5 hidden text-xs text-emerald-100/90 sm:block">
                 {lang === 'en'
                   ? 'Compare current Rajasthan 7th CPC salary with projected 8th CPC fitment factors (1.92x–3.00x)'
                   : 'कस्टम इनपुट व चर्चित फ़िटमेंट फ़ैक्टर (1.92x से 3.00x) के साथ वर्तमान 7वें व संभावित 8वें वेतन की तुलना'}
@@ -280,39 +281,113 @@ export function EighthCpcCalculator({
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
             <button
               type="button"
               onClick={handleReset}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-white/10 px-3 py-2 text-xs font-semibold text-white hover:bg-white/20"
+              className="inline-flex items-center gap-1 rounded-xl bg-white/10 px-2.5 py-1.5 text-xs font-semibold text-white hover:bg-white/20 sm:gap-1.5 sm:px-3 sm:py-2"
             >
-              <RotateCcw className="h-4 w-4" />
+              <RotateCcw className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
               <span>{lang === 'en' ? 'Reset' : 'रीसेट'}</span>
             </button>
             <button
               type="button"
               onClick={() => exportComparisonPdf('download')}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-[#f6c445] px-3.5 py-2 text-xs font-bold text-slate-950 shadow-sm hover:bg-[#eab308]"
+              className="inline-flex items-center gap-1 rounded-xl bg-[#f6c445] px-3 py-1.5 text-xs font-bold text-slate-950 shadow-sm hover:bg-[#eab308] sm:gap-1.5 sm:px-3.5 sm:py-2"
             >
-              <FileDown className="h-4 w-4" />
-              <span>{lang === 'en' ? 'Download PDF' : 'तुलना PDF'}</span>
+              <FileDown className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+              <span>{lang === 'en' ? 'PDF' : 'PDF'}</span>
             </button>
             <button
               type="button"
               onClick={() => exportComparisonPdf('print')}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-white/12 px-3 py-2 text-xs font-semibold text-white hover:bg-white/20"
+              className="inline-flex items-center gap-1 rounded-xl bg-white/12 px-2.5 py-1.5 text-xs font-semibold text-white hover:bg-white/20 sm:gap-1.5 sm:px-3 sm:py-2"
             >
-              <Printer className="h-4 w-4" />
-              <span>{lang === 'en' ? 'Print Slip' : 'पर्ची प्रिंट'}</span>
+              <Printer className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+              <span>{lang === 'en' ? 'Print' : 'प्रिंट'}</span>
             </button>
           </div>
         </div>
       </div>
 
-      {/* Featured Snippet Direct Answer Box (40-50 words for Search & AI Overviews) */}
+      {/* Mobile Instant Live-Result Strip (keeps projected pay visible above fold on 390px screens) */}
+      <div className="grid grid-cols-3 gap-2 rounded-2xl border border-emerald-200 bg-emerald-50/80 p-2.5 shadow-sm lg:hidden dark:border-emerald-900/60 dark:bg-emerald-950/35">
+        <div className="min-w-0">
+          <p className="truncate text-[10px] font-semibold text-slate-600 dark:text-slate-300">
+            {lang === 'en' ? '7th Net' : '7वां नेट'}
+          </p>
+          <p className="font-mono-tabular text-sm font-extrabold text-slate-900 dark:text-white">
+            {formatInr(calc.net7)}
+          </p>
+        </div>
+        <div className="min-w-0">
+          <p className="truncate text-[10px] font-semibold text-emerald-800 dark:text-emerald-300">
+            {lang === 'en' ? `8th (${fitmentFactor}x)` : `8वां (${fitmentFactor}x)`}
+          </p>
+          <p className="font-mono-tabular text-sm font-extrabold text-emerald-800 dark:text-emerald-300">
+            {formatInr(calc.net8)}
+          </p>
+        </div>
+        <div className="min-w-0 text-right">
+          <p className="truncate text-[10px] font-semibold text-amber-800 dark:text-amber-300">
+            {lang === 'en' ? 'Monthly Gain' : 'मासिक वृद्धि'}
+          </p>
+          <p className="font-mono-tabular text-sm font-black text-amber-700 dark:text-amber-400">
+            +{formatInr(calc.monthlyGain)}
+          </p>
+        </div>
+      </div>
+
+      {/* Collapsible Formula & Local DB Helper on Mobile; Full Cards on Desktop */}
+      <details className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3.5 py-2.5 text-xs text-[var(--text-secondary)] sm:hidden">
+        <summary className="cursor-pointer font-semibold text-[var(--text-primary)]">
+          {lang === 'en'
+            ? '8th CPC Formula & Local DB Auto-Fill'
+            : '8वां वेतन सूत्र व लोकल डेटाबेस ऑटो-फ़िल'}
+        </summary>
+        <div className="mt-2.5 space-y-2.5 border-t border-[var(--border-subtle)] pt-2.5">
+          <p className="leading-relaxed">
+            {lang === 'en'
+              ? 'Multiply current 7th CPC Basic Pay (L-10 ₹33,800 or L-11 ₹37,800) by fitment factor (1.92–2.86), then add Rajasthan HRA (9%/18%) and starting DA.'
+              : 'वर्तमान 7वें बेसिक (L-10 ₹33,800 या L-11 ₹37,800) को फ़िटमेंट फ़ैक्टर (1.92–2.86) से गुणा कर HRA (9%/18%) व DA जोड़ें।'}
+          </p>
+          <div className="flex flex-wrap items-center gap-2">
+            <select
+              value={selectedEmpId}
+              onChange={(e) => handleSelectEmployee(e.target.value)}
+              className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs text-slate-800 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
+            >
+              <option value="">
+                {employees.length > 0
+                  ? lang === 'en'
+                    ? '— Pick Employee from Local DB —'
+                    : '— लोकल डेटाबेस से कार्मिक चुनें —'
+                  : lang === 'en'
+                    ? 'No local employees imported yet'
+                    : 'कोई कार्मिक डेटा इम्पोर्ट नहीं'}
+              </option>
+              {employees.map((emp) => (
+                <option key={emp.id} value={emp.id}>
+                  {emp.name || emp.empId} {emp.payLevel ? `(${emp.payLevel})` : ''}{' '}
+                  {emp.basicPay ? `₹${emp.basicPay}` : ''}
+                </option>
+              ))}
+            </select>
+            <button
+              type="button"
+              onClick={onOpenDataHub}
+              className="text-xs font-semibold text-[#0b453c] underline-offset-2 hover:underline dark:text-emerald-400"
+            >
+              {lang === 'en' ? 'Manage Local DB →' : 'डेटाबेस प्रबंधित करें →'}
+            </button>
+          </div>
+        </div>
+      </details>
+
+      {/* Featured Snippet Direct Answer Box (Desktop) */}
       <section
         aria-label={lang === 'en' ? 'Quick 8th CPC Summary' : '8वां वेतन आयोग त्वरित उत्तर'}
-        className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-3.5 text-xs leading-relaxed text-[var(--text-secondary)]"
+        className="hidden rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-3.5 text-xs leading-relaxed text-[var(--text-secondary)] sm:block"
       >
         <p>
           <strong className="text-[var(--text-primary)]">
@@ -326,8 +401,8 @@ export function EighthCpcCalculator({
         </p>
       </section>
 
-      {/* Optional Local DB Quick Employee Picker */}
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-3 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+      {/* Optional Local DB Quick Employee Picker (Desktop) */}
+      <div className="hidden flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-3 shadow-sm sm:flex dark:border-slate-800 dark:bg-slate-900">
         <div className="flex flex-wrap items-center gap-3">
           <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#0b453c] dark:text-emerald-400">
             <Database className="h-4 w-4" />
@@ -365,11 +440,11 @@ export function EighthCpcCalculator({
       </div>
 
       {/* Main 2-Column Comparison Grid */}
-      <div className="grid gap-5 lg:grid-cols-12">
+      <div className="grid w-full max-w-full gap-4 sm:gap-5 lg:grid-cols-12">
         {/* Left Controls */}
-        <div className="space-y-5 lg:col-span-5">
+        <div className="min-w-0 space-y-4 sm:space-y-5 lg:col-span-5">
           {/* Card 1: Current 7th CPC Inputs */}
-          <div className="space-y-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+          <div className="min-w-0 space-y-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5 dark:border-slate-800 dark:bg-slate-900">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-emerald-100 font-mono-tabular text-xs font-bold text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300">
@@ -518,7 +593,7 @@ export function EighthCpcCalculator({
               <span className="text-xs font-semibold text-slate-600 dark:text-slate-300">
                 {lang === 'en' ? 'Current Deductions (₹)' : 'वर्तमान कटौतियां (₹)'}
               </span>
-              <div className="grid grid-cols-4 gap-2">
+              <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
                 {[
                   { label: 'GPF-SAB', val: gpfDed, set: setGpfDed },
                   { label: 'SI', val: siDed, set: setSiDed },
@@ -665,7 +740,7 @@ export function EighthCpcCalculator({
         </div>
 
         {/* Right Projection Results & Breakdown */}
-        <div className="space-y-4 lg:col-span-7">
+        <div className="min-w-0 space-y-4 lg:col-span-7">
           {/* 2 Top Net Cards */}
           <div className="grid gap-3 sm:grid-cols-2">
             <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">

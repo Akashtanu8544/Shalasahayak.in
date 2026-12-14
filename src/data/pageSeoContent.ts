@@ -2,6 +2,7 @@ import { BLOG_POSTS, getBlogPostBySlug, type BlogPostSlug } from './blogPosts';
 import { CIRCULARS, GUIDES } from './circularsAndGuides';
 import { COMPARISON_PAGES, getComparisonBySlug } from './comparisons';
 import { getSuiteSectionById, getSuiteToolBySlug, SUITE_TOOLS } from './employeeSuiteCatalog';
+import { SUITE_TOOL_BESPOKE_CONTENT } from './suiteToolContentMap';
 import { CALCULATORS } from './portalsAndTools';
 import { getSubdomainById } from './subdomains';
 import {
@@ -2937,9 +2938,11 @@ const WORKSPACE_SPECS: Record<WorkspaceToolId, TopicSpec> = {
     },
     overviewEn: [
       'Access every automated Rajasthan Government school office format and statutory proforma in one icon-first hub—covering PL Retirement/Surrender, ACP/MACP Fixation, Hindi Increment, HRA Sanction, CCL, GA-141, GA-90, SR-5/6/7, and Transport Voucher packs.',
+      'All 19 bilingual PDF and Word/Excel templates execute 100% locally in your browser with automatic PEEO, Principal, and DDO signature blocks aligned to RSR, RPS-2017, and GF&AR office standards.',
     ],
     overviewHi: [
       'राजस्थान राजकीय विद्यालयों के सभी आधिकारिक प्रपत्र व कार्यालय आदेश एक स्थान पर आइकॉन मोड में उपलब्ध हैं—PL सेवानिवृत्ति/समर्पण, ACP/MACP, हिंदी वेतन वृद्धि, HRA, CCL, GA-141, GA-90, SR-5/6/7 व ट्रांसपोर्ट वाउचर सहित।',
+      'ये सभी 19 द्विभाषी प्रपत्र RSR, RPS-2017 व GF&AR मानकों के अनुरूप सीधे आपके ब्राउज़र में बिना लॉगिन स्वच्छ A4 PDF व Excel आउटपुट तैयार करते हैं।',
     ],
     prereqEn: ['Optionally load staff & student records once in School Settings for 1-click auto-fill.'],
     prereqHi: ['1-क्लिक ऑटो-फ़िल के लिए विद्यालय सेटिंग में स्टाफ व विद्यार्थी डेटा एक बार जोड़ें।'],
@@ -2982,9 +2985,11 @@ const WORKSPACE_SPECS: Record<WorkspaceToolId, TopicSpec> = {
     },
     overviewEn: [
       'Fast, accurate Rajasthan teacher and DDO calculators running 100% locally in your browser—from DA 60%→63% arrear sheets and 8th Pay Commission projections to MDM cooking cost, RSR retirement date, and RBSE grades.',
+      'Each statutory calculator uses updated RCS (Revised Pay) Rules 2017 Levels L-1 to L-24, RGHS/GPF/SI/HRA slabs, and Finance Department rounding rules with instant A4 PDF export.',
     ],
     overviewHi: [
       'राजस्थान के शिक्षकों व डीडीओ हेतु सटीक और तेज़ कैलकुलेटर—DA 60%→63% एरियर, 8वां वेतन आयोग, MDM पोषाहार राशि, 60 वर्ष सेवानिवृत्ति तिथि व परीक्षा ग्रेड।',
+      'प्रत्येक कैलकुलेटर आरसीएस 2017 पे-मैट्रिक्स (L-1 से L-24), RGHS/GPF/SI/HRA स्लैब और वित्त विभाग के पूर्णांकन नियमों पर आधारित होकर तुरंत A4 PDF देता है।',
     ],
     prereqEn: ['Keep your Basic Pay / Pay Matrix Level or student count ready for instant results.'],
     prereqHi: ['त्वरित गणना के लिए अपना मूल वेतन / पे-मैट्रिक्स लेवल या छात्र संख्या तैयार रखें।'],
@@ -3023,9 +3028,11 @@ const WORKSPACE_SPECS: Record<WorkspaceToolId, TopicSpec> = {
     },
     overviewEn: [
       'Share quick suggestions for new Rajasthan Education formats, DA/Pay updates, or workflow improvements directly with the ShalaSahayak team and community.',
+      'Teachers, PEEOs, Principals, and DDO clerks across all Rajasthan districts can report new Finance Department circulars, PM POSHAN rate revisions, or request custom bilingual PDF/Excel school tools without login.',
     ],
     overviewHi: [
       'नए राजस्थान शिक्षा प्रपत्र, DA/वेतन अपडेट या किसी भी टूल में सुधार हेतु सीधे अपना संक्षिप्त सुझाव दर्ज करें।',
+      'राजस्थान के सभी जिलों के शिक्षक, पीईईओ, प्रधानाचार्य व डीडीओ लिपिक बिना लॉगिन नवीनतम वित्त विभाग आदेश, पोषाहार दर संशोधन या नए द्विभाषी PDF/Excel प्रपत्र का अनुरोध कर सकते हैं।',
     ],
     prereqEn: ['No account or login required—simply enter your name and suggestion.'],
     prereqHi: ['किसी लॉगिन की आवश्यकता नहीं—केवल अपना नाम व सुझाव लिखें।'],
@@ -4763,6 +4770,8 @@ function buildSuiteToolContent(slug: string): PageRichContent {
     })),
   ];
 
+  const bespoke = SUITE_TOOL_BESPOKE_CONTENT[tool.slug];
+
   if (isDigitalFileTool) {
     return buildContentFromSpec({
       title: {
@@ -4774,15 +4783,15 @@ function buildSuiteToolContent(slug: string): PageRichContent {
         hi: `${tool.description.hi} राजस्थान विद्यालय, शाला दर्पण व SSO पोर्टल हेतु 100% ब्राउज़र में बिना अपलोड कार्य करने वाला निःशुल्क टूल।`,
       },
       schemaType,
-      departmentRef: {
+      departmentRef: bespoke?.departmentRef ?? {
         en: `${section.title.en} · ShalaDarpan & SSO Digital Document Standards`,
         hi: `${section.title.hi} · शाला दर्पण एवं SSO डिजिटल दस्तावेज़ मानक`,
       },
-      overviewEn: [
+      overviewEn: bespoke?.overviewEn ?? [
         `${tool.title.en} helps Rajasthan school staff, computer operators, and teachers prepare compliant text, PDF, image, and office files directly inside the web browser. ${tool.description.en}`,
         'Because all processing executes locally via client-side Web APIs, sensitive student records, official orders, and passport photos never leave your computer or phone.',
       ],
-      overviewHi: [
+      overviewHi: bespoke?.overviewHi ?? [
         `${tool.title.hi} राजस्थान के शिक्षकों, विद्यालय कार्यालयों और शाला दर्पण ऑपरेटरों को सीधे ब्राउज़र में सटीक दस्तावेज़, फ़ॉन्ट व फ़ाइलें तैयार करने में मदद करता है। ${tool.description.hi}`,
         'संपूर्ण प्रोसेसिंग आपके डिवाइस के ब्राउज़र में लोकल होती है—कोई भी फ़ाइल या व्यक्तिगत डेटा किसी बाहरी सर्वर पर अपलोड नहीं होता।',
       ],
@@ -4817,15 +4826,25 @@ function buildSuiteToolContent(slug: string): PageRichContent {
           },
         },
       ],
-      rulesEn: [
-        '100% browser-local execution: files and text stay in local memory and are never uploaded to remote servers.',
-        'Optimized for ShalaDarpan, UDISE+, RBSE, and Rajasthan SSO portal file size and Hindi Unicode (UTF-8) guidelines.',
-      ],
-      rulesHi: [
-        '100% ब्राउज़र-लोकल प्रोसेसिंग: आपकी फ़ाइलें और टेक्स्ट कभी किसी बाहरी सर्वर पर नहीं भेजे जाते।',
-        'शाला दर्पण, UDISE+, RBSE और राजस्थान SSO पोर्टल के फ़ाइल आकार व हिंदी यूनिकोड (UTF-8) मानकों के अनुकूल।',
-      ],
-      faqs: [
+      rulesEn: bespoke
+        ? [
+            bespoke.workedNoteEn,
+            '100% browser-local execution: files and text stay in local memory and are never uploaded to remote servers.',
+          ]
+        : [
+            '100% browser-local execution: files and text stay in local memory and are never uploaded to remote servers.',
+            'Optimized for ShalaDarpan, UDISE+, RBSE, and Rajasthan SSO portal file size and Hindi Unicode (UTF-8) guidelines.',
+          ],
+      rulesHi: bespoke
+        ? [
+            bespoke.workedNoteHi,
+            '100% ब्राउज़र-लोकल प्रोसेसिंग: आपकी फ़ाइलें और टेक्स्ट कभी किसी बाहरी सर्वर पर नहीं भेजे जाते।',
+          ]
+        : [
+            '100% ब्राउज़र-लोकल प्रोसेसिंग: आपकी फ़ाइलें और टेक्स्ट कभी किसी बाहरी सर्वर पर नहीं भेजे जाते।',
+            'शाला दर्पण, UDISE+, RBSE और राजस्थान SSO पोर्टल के फ़ाइल आकार व हिंदी यूनिकोड (UTF-8) मानकों के अनुकूल।',
+          ],
+      faqs: bespoke?.faqs ?? [
         {
           question: {
             en: `Are my files uploaded to a server when using ${tool.title.en}?`,
@@ -4862,15 +4881,15 @@ function buildSuiteToolContent(slug: string): PageRichContent {
         hi: `${tool.description.hi} माध्यमिक शिक्षा निदेशालय बीकानेर के शिविरा पंचांग व विद्यालय प्रबंधन दिशानिर्देशों के अनुरूप।`,
       },
       schemaType,
-      departmentRef: {
+      departmentRef: bespoke?.departmentRef ?? {
         en: `${section.title.en} · Directorate of Secondary Education, Rajasthan (Bikaner)`,
         hi: `${section.title.hi} · माध्यमिक शिक्षा निदेशालय, राजस्थान (बीकानेर)`,
       },
-      overviewEn: [
+      overviewEn: bespoke?.overviewEn ?? [
         `${tool.title.en} streamlines day-to-day academic planning and school office registers for Rajasthan government schools. ${tool.description.en}`,
         'Aligned with Directorate of Secondary Education (Bikaner) Shivira Panchang norms, RTE 2009 working-day standards, and bilingual Hindi/English school register formats.',
       ],
-      overviewHi: [
+      overviewHi: bespoke?.overviewHi ?? [
         `${tool.title.hi} राजस्थान के राजकीय विद्यालयों के दैनिक शैक्षणिक नियोजन एवं कार्यालय रजिस्टरों को सरल बनाता है। ${tool.description.hi}`,
         'यह टूल माध्यमिक शिक्षा निदेशालय (बीकानेर) के शिविरा पंचांग, RTE 2009 कार्यदिवस मानकों व द्विभाषी विद्यालय प्रपत्रों के अनुरूप है।',
       ],
@@ -4905,15 +4924,25 @@ function buildSuiteToolContent(slug: string): PageRichContent {
           },
         },
       ],
-      rulesEn: [
-        'Follows Directorate of Secondary Education (Bikaner) Shivira Panchang 2026-27 and RTE Act minimum instructional norms (200 days Primary / 220 days Upper Primary).',
-        'All school, teacher, and student inputs stay strictly in your browser—nothing is stored on external servers.',
-      ],
-      rulesHi: [
-        'माध्यमिक शिक्षा निदेशालय (बीकानेर) के शिविरा पंचांग 2026-27 तथा RTE अधिनियम (200 प्राथमिक / 220 उच्च प्राथमिक कार्यदिवस) के अनुरूप।',
-        'विद्यालय, शिक्षक और विद्यार्थी डेटा केवल आपके ब्राउज़र में रहता है—बाहरी सर्वर पर अपलोड नहीं होता।',
-      ],
-      faqs: [
+      rulesEn: bespoke
+        ? [
+            bespoke.workedNoteEn,
+            'Follows Directorate of Secondary Education (Bikaner) Shivira Panchang 2026-27 and RTE Act minimum instructional norms (200 days Primary / 220 days Upper Primary).',
+          ]
+        : [
+            'Follows Directorate of Secondary Education (Bikaner) Shivira Panchang 2026-27 and RTE Act minimum instructional norms (200 days Primary / 220 days Upper Primary).',
+            'All school, teacher, and student inputs stay strictly in your browser—nothing is stored on external servers.',
+          ],
+      rulesHi: bespoke
+        ? [
+            bespoke.workedNoteHi,
+            'माध्यमिक शिक्षा निदेशालय (बीकानेर) के शिविरा पंचांग 2026-27 तथा RTE अधिनियम (200 प्राथमिक / 220 उच्च प्राथमिक कार्यदिवस) के अनुरूप।',
+          ]
+        : [
+            'माध्यमिक शिक्षा निदेशालय (बीकानेर) के शिविरा पंचांग 2026-27 तथा RTE अधिनियम (200 प्राथमिक / 220 उच्च प्राथमिक कार्यदिवस) के अनुरूप।',
+            'विद्यालय, शिक्षक और विद्यार्थी डेटा केवल आपके ब्राउज़र में रहता है—बाहरी सर्वर पर अपलोड नहीं होता।',
+          ],
+      faqs: bespoke?.faqs ?? [
         {
           question: {
             en: `Is ${tool.title.en} updated for the Rajasthan 2026-27 academic session?`,
@@ -5017,17 +5046,17 @@ function buildSuiteToolContent(slug: string): PageRichContent {
       hi: `${tool.description.hi} राजस्थान 7वां वेतन आयोग, IFMS 3.0 व DDO वेतन सत्यापन हेतु निःशुल्क ${tool.format} टूल — ShalaSahayak.in।`,
     },
     schemaType,
-    departmentRef: {
+    departmentRef: bespoke?.departmentRef ?? {
       en: `${section.title.en} · Rajasthan Finance Department (IFMS 3.0 & 7th CPC)`,
       hi: `${section.title.hi} · राजस्थान वित्त विभाग (IFMS 3.0 एवं 7वां वेतन आयोग)`,
     },
-    overviewEn: [
-      `${tool.title.en} is part of the ${section.title.en} (Section ${section.number}) on ShalaSahayak.in. ${tool.description.en}`,
-      `Built specifically for Rajasthan government teachers, PEEOs, DDOs, and state employees under RCS (Revised Pay) Rules 2017 and IFMS 3.0 billing workflows, this interactive ${isPayrollTool ? 'payroll ' : ''}utility runs 100% locally in your browser with instant bilingual PDF export.`,
+    overviewEn: bespoke?.overviewEn ?? [
+      `${tool.title.en} computes verified Rajasthan government payroll and treasury schedules directly in your browser. ${tool.description.en}`,
+      `Engineered for Rajasthan teachers, PEEOs, DDOs, and state employees under RCS (Revised Pay) Rules 2017 and IFMS 3.0 billing rules, this ${isPayrollTool ? 'payroll ' : ''}tool exports print-ready bilingual PDFs locally with zero server upload.`,
     ],
-    overviewHi: [
-      `${tool.title.hi} शाला सहायक पोर्टल के ${section.title.hi} (अनुभाग ${section.number}) का एक प्रमुख टूल है। ${tool.description.hi}`,
-      `राजस्थान सरकार के शिक्षकों, पीईईओ, डीडीओ एवं राज्य कर्मचारियों के लिए आरसीएस (पुनरीक्षित वेतन) नियम 2017 व IFMS 3.0 बिलिंग प्रक्रिया के अनुरूप यह टूल सीधे आपके ब्राउज़र में हिंदी/अंग्रेज़ी PDF व ${tool.format} आउटपुट देता है।`,
+    overviewHi: bespoke?.overviewHi ?? [
+      `${tool.title.hi} राजस्थान राज्य कर्मचारियों व शिक्षकों हेतु सटीक वेतन एवं कोषागार गणना सीधे ब्राउज़र में तैयार करता है। ${tool.description.hi}`,
+      `आरसीएस (पुनरीक्षित वेतन) नियम 2017 व IFMS 3.0 बिलिंग प्रक्रिया के अनुरूप यह टूल हिंदी/अंग्रेज़ी PDF व ${tool.format} आउटपुट लोकल रूप से प्रदान करता है।`,
     ],
     prereqEn: [
       `Keep relevant service details handy (Employee ID, Pay Matrix Level L-1 to L-24, Basic Pay, DA/HRA rate, or effective order date) to complete ${tool.title.en} accurately.`,
@@ -5069,25 +5098,25 @@ function buildSuiteToolContent(slug: string): PageRichContent {
         },
       },
     ],
-    rulesEn: [
-      'All rupee amounts are rounded to the nearest rupee per Rajasthan Finance Department payroll convention (Math.round).',
-      'Client-side computation guarantees complete privacy: employee IDs and salary figures stay inside your browser session and are never transmitted to external servers.',
-    ],
-    rulesHi: [
-      'सभी वेतन व एरियर राशियाँ राजस्थान वित्त विभाग की पेरोल परंपरा (निकटतम रुपये में Math.round) के अनुसार पूर्णांकित की जाती हैं।',
-      'क्लाइंट-साइड गणना पूर्ण गोपनीयता सुनिश्चित करती है: कर्मचारी विवरण केवल आपके ब्राउज़र में ही रहते हैं।',
-    ],
-    faqs: [
-      {
-        question: {
-          en: `Can I download ${tool.title.en} calculations as a bilingual PDF for DDO records?`,
-          hi: `क्या मैं ${tool.title.hi} की गणना DDO रिकॉर्ड हेतु द्विभाषी PDF में डाउनलोड कर सकता हूँ?`,
-        },
-        answer: {
-          en: 'Yes. Toggle between English and Hindi in the header at any time—the print-ready A4 PDF export adapts automatically to your chosen language.',
-          hi: 'हाँ। ऊपर दिए गए भाषा बटन से कभी भी EN या HI चुनें—A4 PDF आउटपुट स्वतः आपकी चुनी हुई भाषा में तैयार होता है।',
-        },
-      },
+    rulesEn: bespoke
+      ? [
+          bespoke.workedNoteEn,
+          'All rupee amounts are rounded to the nearest rupee per Rajasthan Finance Department payroll convention (Math.round); inputs never leave your browser.',
+        ]
+      : [
+          'All rupee amounts are rounded to the nearest rupee per Rajasthan Finance Department payroll convention (Math.round).',
+          'Client-side computation guarantees complete privacy: employee IDs and salary figures stay inside your browser session and are never transmitted to external servers.',
+        ],
+    rulesHi: bespoke
+      ? [
+          bespoke.workedNoteHi,
+          'सभी राशियाँ राजस्थान वित्त विभाग की पेरोल परंपरा (निकटतम रुपये में Math.round) के अनुसार पूर्णांकित होती हैं तथा विवरण केवल आपके ब्राउज़र में रहते हैं।',
+        ]
+      : [
+          'सभी वेतन व एरियर राशियाँ राजस्थान वित्त विभाग की पेरोल परंपरा (निकटतम रुपये में Math.round) के अनुसार पूर्णांकित की जाती हैं।',
+          'क्लाइंट-साइड गणना पूर्ण गोपनीयता सुनिश्चित करती है: कर्मचारी विवरण केवल आपके ब्राउज़र में ही रहते हैं।',
+        ],
+    faqs: bespoke?.faqs ?? [
       {
         question: {
           en: `Are ${tool.title.en} calculations aligned with Rajasthan 7th CPC & IFMS 3.0 rules?`,
@@ -5225,7 +5254,7 @@ function buildTopicalMapContent(): PageRichContent {
     },
     schemaType: 'CollectionPage',
     readMinutes: 5,
-    updatedISO: '2026-04-25',
+    updatedISO: '2026-12-14',
     blogHeadline: {
       en: 'ShalaSahayak.in Topical Authority Architecture: 7 Pillars, Cluster Spokes & Internal Link Graph',
       hi: 'शाला सहायक टॉपिकल अथॉरिटी संरचना: 7 पिलर, क्लस्टर टूल्स व आंतरिक लिंक नेटवर्क',
@@ -5299,7 +5328,7 @@ function buildTopicalMapContent(): PageRichContent {
         role: { en: 'Senior Teacher & ICT Incharge', hi: 'वरिष्ठ अध्यापक एवं ICT प्रभारी' },
         district: 'Sikar',
         category: 'feedback',
-        dateISO: '2026-04-25',
+        dateISO: '2026-12-14',
         text: {
           en: 'The Topical Map makes it effortless to locate any Rajasthan school rule, DA arrear sheet, or ShalaDarpan tool within two clicks.',
           hi: 'टॉपिकल मैप की मदद से कोई भी राजस्थान विद्यालय नियम, DA एरियर शीट या शाला दर्पण टूल दो क्लिक में मिल जाता है।',
@@ -5416,7 +5445,7 @@ function buildClusterMapContent(): PageRichContent {
     },
     schemaType: 'CollectionPage',
     readMinutes: 5,
-    updatedISO: '2026-04-25',
+    updatedISO: '2026-12-14',
     blogHeadline: {
       en: 'ShalaSahayak.in Semantic Cluster Map, Internal Link Matrix & Technical SEO/GEO Verification',
       hi: 'शाला सहायक सेमेंटिक क्लस्टर मैप, आंतरिक लिंक मैट्रिक्स एवं तकनीकी SEO/GEO सत्यापन',
@@ -5852,31 +5881,39 @@ function formatSeoDescriptionHi(rawDesc: string): string {
  * from a page's primary overview and metadata for Featured Snippets, AI Overviews, and Voice Speakable.
  */
 export function buildDirectAnswerText(rich: PageRichContent, lang: Language): string {
-  const primary = (rich.overviewParagraphs[lang][0] || rich.seoDescription[lang] || '')
+  const p0 = (rich.overviewParagraphs[lang][0] || rich.seoDescription[lang] || '')
     .replace(/\s+/g, ' ')
     .trim();
-  if (!primary) return rich.seoDescription[lang];
+  const p1 = (rich.overviewParagraphs[lang][1] || '')
+    .replace(/\s+/g, ' ')
+    .trim();
+  if (!p0) return rich.seoDescription[lang];
 
-  const words = primary.split(/\s+/);
-  if (words.length <= 58) return primary;
+  let combined = p0;
+  if (p0.split(/\s+/).length < 42 && p1 && !p0.includes(p1)) {
+    combined = `${p0} ${p1}`;
+  }
 
-  // Prefer ending cleanly at the first or second sentence boundary within 32–58 words
-  const sentences = primary.split(/(?<=[.।?!])\s+/);
+  const words = combined.split(/\s+/);
+  if (words.length <= 76) return combined;
+
+  // Prefer ending cleanly at a sentence boundary within 40–74 words
+  const sentences = combined.split(/(?<=[.।?!])\s+/);
   let assembled = '';
   for (const s of sentences) {
     const candidate = assembled ? `${assembled} ${s}` : s;
     const count = candidate.split(/\s+/).length;
-    if (count <= 58) {
+    if (count <= 74) {
       assembled = candidate;
-      if (count >= 30) break;
+      if (count >= 42) break;
     } else {
       break;
     }
   }
-  if (assembled && assembled.split(/\s+/).length >= 22) {
+  if (assembled && assembled.split(/\s+/).length >= 38) {
     return assembled;
   }
-  return `${words.slice(0, 52).join(' ').replace(/[,;:\-]+$/, '')}.`;
+  return `${words.slice(0, 62).join(' ').replace(/[,;:\-]+$/, '')}.`;
 }
 
 function finalizeSeoContent(raw: PageRichContent, route: AppRoute): PageRichContent {

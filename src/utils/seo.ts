@@ -65,10 +65,7 @@ function buildOrganizationSchema(): Record<string, unknown> {
     description:
       'Independent bilingual Rajasthan Education Department utility portal providing 100% browser-side 7th/8th CPC salary, DA arrear (60%–63%), IFMS 3.0, ShalaDarpan, RBSE exam, Shivira, and MDM calculators and official formats.',
     url: `${SITE_ORIGIN}/`,
-    sameAs: [
-      `${SITE_ORIGIN}/about-us#editorial-desk`,
-      `${SITE_ORIGIN}/topical-map`,
-    ],
+    mainEntityOfPage: `${SITE_ORIGIN}/about-us#editorial-desk`,
     publishingPrinciples: `${SITE_ORIGIN}/disclaimer`,
     correctionsPolicy: `${SITE_ORIGIN}/contact-us`,
     knowsLanguage: ['en-IN', 'hi-IN'],
@@ -312,8 +309,18 @@ export function syncPageSeo(meta: PageSeoMetadata, lang: Language): void {
       ...(meta.wordCount ? { wordCount: meta.wordCount } : {}),
       author: {
         '@type': 'Person',
+        '@id': `${SITE_ORIGIN}/about-us#author-rajeshwar-sharma`,
+        honorificPrefix: 'Dr.',
         name: 'Dr. Rajeshwar Sharma',
         jobTitle: 'Senior Rajasthan Education & DDO Payroll Analyst',
+        description:
+          'Independent Rajasthan education administration & payroll reviewer specializing in RCS (Revised Pay) Rules 2017, RSR 1951, IFMS 3.0 DDO billing, and ShalaDarpan compliance.',
+        knowsAbout: [
+          'Rajasthan Civil Services (Revised Pay) Rules 2017',
+          'Rajasthan Service Rules (RSR) 1951',
+          'IFMS 3.0 & PayManager DDO Payroll',
+          'ShalaDarpan & Shivira Academic Administration',
+        ],
         url: `${SITE_ORIGIN}/about-us#editorial-desk`,
         worksFor: { '@id': ORG_ID },
       },

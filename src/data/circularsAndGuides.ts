@@ -15,12 +15,12 @@ export const CIRCULARS: CircularItem[] = [
     subdomainId: 'mdm',
     department: { en: 'Mid-Day Meal Commissionerate, Jaipur', hi: 'मिड-डे मील आयुक्तालय, जयपुर' },
     title: {
-      en: 'PM POSHAN Cooking Cost Rate Reminder & Monthly ShalaDarpan Reconciliation',
-      hi: 'पीएम पोषण कन्वर्जन राशि दरें (₹6.78 / ₹10.17) एवं मासिक शाला दर्पण मिलान निर्देश',
+      en: 'PM POSHAN Cooking Cost Rate Reminder (2025–26 Revised Rates Continuing in 2026–27) & Monthly ShalaDarpan Reconciliation',
+      hi: 'पीएम पोषण कन्वर्जन राशि दरें (2025–26 संशोधित, सत्र 2026–27 में प्रभावी: ₹6.78 / ₹10.17) एवं मासिक शाला दर्पण मिलान निर्देश',
     },
     summary: {
-      en: 'Schools must apply the revised ₹6.78 (Primary) and ₹10.17 (Upper Primary) rates and reconcile closing foodgrain balance by the 3rd of each month.',
-      hi: 'विद्यालयों को संशोधित ₹6.78 (प्राथमिक) व ₹10.17 (उच्च प्राथमिक) दर से बिल तैयार कर प्रत्येक माह की 3 तारीख तक खाद्यान्न शेष मिलान करना होगा।',
+      en: 'Schools must continue applying the 2025–26 revised ₹6.78 (Primary) and ₹10.17 (Upper Primary) rates for session 2026–27 and reconcile closing foodgrain balance by the 3rd of each month.',
+      hi: 'विद्यालयों को सत्र 2026–27 में भी 2025–26 से प्रभावी संशोधित ₹6.78 (प्राथमिक) व ₹10.17 (उच्च प्राथमिक) दर से बिल तैयार कर प्रत्येक माह की 3 तारीख तक खाद्यान्न शेष मिलान करना होगा।',
     },
     keyPoints: {
       en: [

@@ -44,24 +44,22 @@ export function CookieConsentBanner({ lang, onOpenLegal }: CookieConsentBannerPr
     <div
       role="region"
       aria-label={lang === 'hi' ? 'गोपनीयता एवं कुकी सूचना' : 'Privacy and Cookie Notice'}
-      className="fixed bottom-2.5 left-2.5 right-2.5 z-40 mx-auto max-w-[920px] rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]/95 p-3 shadow-lg backdrop-blur-md sm:bottom-4 sm:left-4 sm:right-4 sm:px-5 sm:py-4"
+      className="mx-auto my-3 w-full max-w-[1440px] px-4 sm:px-7 lg:px-10"
     >
-      <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
-        <div className="flex items-start gap-2 text-[11.5px] leading-snug text-[var(--text-secondary)] sm:gap-2.5 sm:text-xs sm:leading-relaxed">
+      <div className="flex flex-col gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3.5 py-2.5 shadow-sm sm:flex-row sm:items-center sm:justify-between sm:gap-3 sm:px-4">
+        <div className="flex items-start gap-2 text-[11.5px] leading-snug text-[var(--text-secondary)] sm:items-center sm:text-xs">
           <ShieldCheck
-            className="mt-0.5 h-4 w-4 shrink-0 text-[var(--accent-primary)]"
+            className="mt-0.5 h-4 w-4 shrink-0 text-[var(--accent-primary)] sm:mt-0"
             aria-hidden="true"
           />
           <p>
             {lang === 'hi' ? (
               <>
-                <span className="sm:hidden">हम बेहतर अनुभव व AdSense हेतु मानक कुकीज़ उपयोग करते हैं। </span>
-                <span className="hidden sm:inline">शाला सहायक पर सभी कैलकुलेटर 100% आपके ब्राउज़र में चलते हैं। वेबसाइट अनुभव, विश्लेषण (Google Analytics) और Google AdSense विज्ञापनों हेतु मानक कुकीज़ का उपयोग होता है। विवरण हेतु </span>
+                <span>सभी टूल्स 100% आपके ब्राउज़र में चलते हैं; प्राथमिकता व AdSense हेतु मानक कुकीज़ उपयोग होती हैं। </span>
               </>
             ) : (
               <>
-                <span className="sm:hidden">We use standard cookies for preferences &amp; AdSense. </span>
-                <span className="hidden sm:inline">ShalaSahayak runs all tools 100% locally in your browser. We use standard cookies for preferences, Google Analytics, and Google AdSense ads. Read our </span>
+                <span>All tools run 100% locally in your browser; we use standard cookies for preferences &amp; AdSense. </span>
               </>
             )}
             <a
@@ -77,7 +75,7 @@ export function CookieConsentBanner({ lang, onOpenLegal }: CookieConsentBannerPr
               {lang === 'hi' ? 'गोपनीयता नीति' : 'Privacy Policy'}
             </a>
             <span className="hidden sm:inline">
-              {lang === 'hi' ? ' एवं ' : ' or '}
+              {lang === 'hi' ? ' · ' : ' · '}
               <a
                 href="https://adssettings.google.com/"
                 target="_blank"
@@ -87,22 +85,21 @@ export function CookieConsentBanner({ lang, onOpenLegal }: CookieConsentBannerPr
                 {lang === 'hi' ? 'Google विज्ञापन सेटिंग्स' : 'Google Ad Settings'}
               </a>
             </span>
-            .
           </p>
         </div>
 
-        <div className="flex shrink-0 items-center justify-end gap-1.5 sm:gap-2">
+        <div className="flex shrink-0 items-center justify-end gap-1.5">
           <button
             type="button"
             onClick={() => dismiss('essential')}
-            className="h-8 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2.5 text-xs font-semibold text-[var(--text-secondary)] transition-colors hover:border-[var(--accent-primary)] hover:text-[var(--text-primary)] sm:px-3"
+            className="h-7 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2.5 text-[11px] font-semibold text-[var(--text-secondary)] transition-colors hover:border-[var(--accent-primary)] hover:text-[var(--text-primary)]"
           >
             {lang === 'hi' ? 'केवल आवश्यक' : 'Essential'}
           </button>
           <button
             type="button"
             onClick={() => dismiss('accepted')}
-            className="h-8 rounded-lg bg-[var(--accent-primary)] px-3 text-xs font-bold text-white transition-opacity hover:opacity-90 dark:text-slate-950 sm:px-3.5"
+            className="h-7 rounded-lg bg-[var(--accent-primary)] px-3 text-[11px] font-bold text-white transition-opacity hover:opacity-90 dark:text-slate-950"
           >
             {lang === 'hi' ? 'स्वीकार करें' : 'Accept'}
           </button>
@@ -110,9 +107,9 @@ export function CookieConsentBanner({ lang, onOpenLegal }: CookieConsentBannerPr
             type="button"
             onClick={() => dismiss('essential')}
             aria-label={lang === 'hi' ? 'बंद करें' : 'Close notice'}
-            className="flex h-8 w-8 items-center justify-center rounded-lg text-[var(--text-muted)] hover:bg-[var(--bg-canvas)] hover:text-[var(--text-primary)]"
+            className="flex h-7 w-7 items-center justify-center rounded-lg text-[var(--text-muted)] hover:bg-[var(--bg-canvas)] hover:text-[var(--text-primary)]"
           >
-            <X className="h-4 w-4" aria-hidden="true" />
+            <X className="h-3.5 w-3.5" aria-hidden="true" />
           </button>
         </div>
       </div>

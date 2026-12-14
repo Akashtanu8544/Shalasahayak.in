@@ -102,6 +102,14 @@
     -webkit-tap-highlight-color: transparent;
   }
 
+  .grid > div,
+  .grid > section,
+  .grid > article,
+  .grid > main,
+  .grid > aside {
+    min-width: 0;
+  }
+
   a,
   button,
   input,

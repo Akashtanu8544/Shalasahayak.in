@@ -351,10 +351,10 @@ export function EmployeeUtilitySuite({
         </div>
 
         {/* Tool Header Banner (Theme-consistent .desk-banner) */}
-        <div className="desk-banner rounded-2xl p-5 shadow-md sm:p-6">
-          <div className="flex flex-wrap items-center gap-2 text-[11px] font-semibold text-[var(--banner-subtitle)]">
+        <div className="desk-banner rounded-2xl p-3.5 shadow-md sm:p-6">
+          <div className="flex flex-wrap items-center gap-1.5 text-[10.5px] font-semibold text-[var(--banner-subtitle)] sm:gap-2 sm:text-[11px]">
             <span className="rounded-md bg-white/15 px-2 py-0.5 font-mono-tabular">
-              Section {sectionMeta.number} · {sectionMeta.title[lang]}
+              Sec {sectionMeta.number} · {sectionMeta.shortLabel[lang]}
             </span>
             <span className="rounded-md bg-white/15 px-2 py-0.5 font-mono-tabular">
               {activeTool.format}
@@ -365,16 +365,16 @@ export function EmployeeUtilitySuite({
               </span>
             )}
           </div>
-          <h1 className="mt-2 text-lg font-bold tracking-tight text-[var(--banner-title)] sm:text-2xl">
+          <h1 className="mt-1.5 text-base font-bold leading-snug tracking-tight text-[var(--banner-title)] sm:mt-2 sm:text-2xl">
             {activeTool.title[lang]}
           </h1>
-          <p className="mt-1 text-xs leading-relaxed text-[var(--banner-subtitle)]/90 sm:text-sm">
+          <p className="mt-1 hidden text-xs leading-relaxed text-[var(--banner-subtitle)]/90 sm:block sm:text-sm">
             {activeTool.description[lang]}
           </p>
         </div>
 
         {/* Unified Step-by-Step Pattern Bar */}
-        <div className="mt-4">
+        <div className="mt-2.5 sm:mt-4">
           <StepWizardBar
             steps={SUITE_TOOL_STEPS}
             currentStep={suiteStep}
@@ -398,7 +398,7 @@ export function EmployeeUtilitySuite({
         {/* Interactive Engine Surface */}
         <div
           id="suite-tool-engine-surface"
-          className="mt-4 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 shadow-[var(--tile-shadow)] sm:p-6"
+          className="mt-2.5 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3.5 shadow-[var(--tile-shadow)] sm:mt-4 sm:p-6"
         >
           <h2 className="sr-only">
             {lang === 'hi' ? `${activeTool.title.hi} — इंटरैक्टिव कार्यक्षेत्र` : `${activeTool.title.en} — Interactive Workspace`}

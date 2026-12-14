@@ -13,6 +13,7 @@ import {
 import {CIRCULARS, GUIDES} from './src/data/circularsAndGuides';
 import {COMPARISON_PAGES, getComparisonBySlug} from './src/data/comparisons';
 import {buildDirectAnswerText, getPageRichContent, getRouteBreadcrumb} from './src/data/pageSeoContent';
+import {getSsrReferenceTableForRoute} from './src/data/ssrReferenceTables';
 import {
   getClusterSpokesForPillar,
   getInternalLinkContextForRoute,
@@ -364,7 +365,21 @@ function buildPrerenderedRootHtml(
       '<h1 style="font-size:1.65rem;font-weight:700;margin-bottom:0.5rem;">Rajasthan Education Blogs &amp; Rule-Cited Guides</h1>',
       `<p class="ss-byline" style="font-size:0.85rem;color:#475569;margin:0 0 0.9rem;">Published by <a rel="author" href="/about-us#editorial-desk">Dr. Rajeshwar Sharma · ShalaSahayak Editorial Desk</a> · Last verified <time datetime="${escapeHtml(rich.updatedISO)}">${escapeHtml(rich.updatedISO)}</time></p>`,
       ...diagramHtml,
-      `<p class="aeo-direct-answer" data-aeo="direct-answer">${escapeHtml(rich.seoDescription.en)}</p>`,
+      '<section class="aeo-direct-answer" data-aeo="direct-answer" aria-label="Summary" style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:10px;padding:0.9rem 1rem;margin-bottom:1rem;">',
+      `<p style="margin:0 0 0.4rem;"><strong>Quick Summary:</strong> ${escapeHtml(buildDirectAnswerText(rich, 'en'))}</p>`,
+      `<p lang="hi" style="margin:0;font-size:0.92rem;"><strong>संक्षिप्त सारांश:</strong> ${escapeHtml(buildDirectAnswerText(rich, 'hi'))}</p>`,
+      '</section>',
+      '<section aria-label="Rajasthan Education Blog Index Table">',
+      '<h2>Complete Rajasthan Education Blog &amp; Rule Guide Index</h2>',
+      '<table style="width:100%;border-collapse:collapse;margin:0.75rem 0;">',
+      '<thead><tr><th style="border:1px solid #cbd5e1;padding:0.4rem;text-align:left;">Guide Topic</th><th style="border:1px solid #cbd5e1;padding:0.4rem;text-align:left;">Official Rule Reference</th><th style="border:1px solid #cbd5e1;padding:0.4rem;text-align:left;">Companion Tool</th></tr></thead>',
+      '<tbody>',
+      ...BLOG_POSTS.map(
+        (p) =>
+          `<tr><td style="border:1px solid #cbd5e1;padding:0.4rem;"><a href="/blog/${escapeHtml(p.slug)}">${escapeHtml(p.titleEn)}</a></td><td style="border:1px solid #cbd5e1;padding:0.4rem;">${escapeHtml(p.officialRef)}</td><td style="border:1px solid #cbd5e1;padding:0.4rem;"><a href="${escapeHtml(p.primaryTool.href)}">${escapeHtml(p.primaryTool.titleEn)}</a></td></tr>`,
+      ),
+      '</tbody></table>',
+      '</section>',
       ...groupedHtml,
       '<section aria-label="Departmental Handbooks">',
       '<h2>Deep Departmental Handbooks &amp; Checklists</h2>',
@@ -493,6 +508,27 @@ function buildPrerenderedRootHtml(
           ];
         })()
       : [];
+
+  const ssrRefTable = getSsrReferenceTableForRoute(route);
+  const ssrRefTableHtml = ssrRefTable
+    ? [
+        '<section aria-label="Statutory Reference Table" data-geo="reference-table">',
+        `<h2>${escapeHtml(ssrRefTable.captionEn)}</h2>`,
+        `<p lang="hi" style="font-size:0.88rem;color:#475569;margin:0 0 0.5rem;">${escapeHtml(ssrRefTable.captionHi)}</p>`,
+        '<div style="overflow-x:auto;">',
+        '<table style="width:100%;border-collapse:collapse;margin:0.5rem 0;">',
+        `<thead><tr>${ssrRefTable.headersEn.map((h) => `<th style="border:1px solid #cbd5e1;padding:0.45rem;text-align:left;background:#f8fafc;">${escapeHtml(h)}</th>`).join('')}</tr></thead>`,
+        '<tbody>',
+        ...ssrRefTable.rows.map(
+          (r) =>
+            `<tr>${r.map((cell) => `<td style="border:1px solid #cbd5e1;padding:0.45rem;">${escapeHtml(cell)}</td>`).join('')}</tr>`,
+        ),
+        '</tbody></table>',
+        '</div>',
+        `<p style="font-size:0.8rem;color:#475569;margin-top:0.35rem;">${escapeHtml(ssrRefTable.sourceNoteEn)}</p>`,
+        '</section>',
+      ]
+    : [];
 
   const pillarClusterLinksHtml =
     route.kind === 'pillar'
@@ -641,6 +677,7 @@ function buildPrerenderedRootHtml(
     ...circularSourceHtml,
     ...guideDeepSectionsHtml,
     ...comparisonTableHtml,
+    ...ssrRefTableHtml,
     ...stepsHtml,
     ...faqsHtml,
     ...rulesHtml,
@@ -843,8 +880,18 @@ function buildStaticHtmlForRoute(templateHtml: string, route: AppRoute): string 
               keywords: keywordsStr,
               author: {
                 '@type': 'Person',
+                '@id': `${SITE_ORIGIN}/about-us#author-rajeshwar-sharma`,
+                honorificPrefix: 'Dr.',
                 name: 'Dr. Rajeshwar Sharma',
                 jobTitle: 'Senior Rajasthan Education & DDO Payroll Analyst',
+                description:
+                  'Independent Rajasthan education administration & payroll reviewer specializing in RCS (Revised Pay) Rules 2017, RSR 1951, IFMS 3.0 DDO billing, and ShalaDarpan compliance.',
+                knowsAbout: [
+                  'Rajasthan Civil Services (Revised Pay) Rules 2017',
+                  'Rajasthan Service Rules (RSR) 1951',
+                  'IFMS 3.0 & PayManager DDO Payroll',
+                  'ShalaDarpan & Shivira Academic Administration',
+                ],
                 url: `${SITE_ORIGIN}/about-us#editorial-desk`,
                 worksFor: {'@id': ORG_ID},
               },

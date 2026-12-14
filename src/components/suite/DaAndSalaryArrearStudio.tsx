@@ -454,10 +454,10 @@ export function DaAndSalaryArrearStudio({ preset, lang }: DaAndSalaryArrearStudi
 
   // Reusable Employee Quick-Pick Strip (Autofills from Local Data Hub)
   const renderEmployeeHeader = () => (
-    <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-4">
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+    <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-3 sm:p-4">
+      <div className="grid grid-cols-2 gap-2.5 sm:gap-3 lg:grid-cols-4">
         {employees.length > 0 && (
-          <label className="block sm:col-span-2 lg:col-span-4">
+          <label className="col-span-2 block lg:col-span-4">
             <span className="text-[11px] font-semibold text-[var(--accent-primary)]">
               {lang === 'hi' ? 'लोकल डेटाबेस से कार्मिक चुनें (ऑटो-फ़िल)' : 'Pick Employee from Local Data Hub (Auto-Fill)'}
             </span>
@@ -477,31 +477,7 @@ export function DaAndSalaryArrearStudio({ preset, lang }: DaAndSalaryArrearStudi
         )}
         <label className="block">
           <span className="text-[11px] font-semibold text-[var(--text-secondary)]">
-            {lang === 'hi' ? 'कार्मिक नाम' : 'Employee Name'}
-          </span>
-          <input
-            type="text"
-            value={empName}
-            onChange={(e) => setEmpName(e.target.value)}
-            placeholder={lang === 'hi' ? 'उदा. राजेंद्र कुमार शर्मा' : 'e.g. Rajendra Sharma'}
-            className="mt-1 h-9 w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 text-xs text-[var(--text-primary)]"
-          />
-        </label>
-        <label className="block">
-          <span className="text-[11px] font-semibold text-[var(--text-secondary)]">
-            {lang === 'hi' ? 'एम्प्लॉई आईडी (RJ...)' : 'Employee ID (RJ...)'}
-          </span>
-          <input
-            type="text"
-            value={empId}
-            onChange={(e) => setEmpId(e.target.value)}
-            placeholder="RJJP2018..."
-            className="mt-1 h-9 w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 font-mono-tabular text-xs text-[var(--text-primary)]"
-          />
-        </label>
-        <label className="block">
-          <span className="text-[11px] font-semibold text-[var(--text-secondary)]">
-            {lang === 'hi' ? 'पे-मैट्रिक्स लेवल (L-1 से L-24)' : 'Pay Matrix Level (L-1 to L-24)'}
+            {lang === 'hi' ? 'पे-मैट्रिक्स लेवल' : 'Pay Matrix Level'}
           </span>
           <select
             value={payLevel}
@@ -530,6 +506,30 @@ export function DaAndSalaryArrearStudio({ preset, lang }: DaAndSalaryArrearStudi
             value={basicPay}
             onChange={(e) => setBasicPay(Math.max(0, Number(e.target.value) || 0))}
             className="mt-1 h-9 w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 font-mono-tabular text-xs font-semibold text-[var(--text-primary)]"
+          />
+        </label>
+        <label className="block">
+          <span className="text-[11px] font-semibold text-[var(--text-secondary)]">
+            {lang === 'hi' ? 'कार्मिक नाम (वैकल्पिक)' : 'Employee Name (Opt.)'}
+          </span>
+          <input
+            type="text"
+            value={empName}
+            onChange={(e) => setEmpName(e.target.value)}
+            placeholder={lang === 'hi' ? 'उदा. राजेंद्र शर्मा' : 'e.g. Rajendra Sharma'}
+            className="mt-1 h-9 w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 text-xs text-[var(--text-primary)]"
+          />
+        </label>
+        <label className="block">
+          <span className="text-[11px] font-semibold text-[var(--text-secondary)]">
+            {lang === 'hi' ? 'एम्प्लॉई आईडी (RJ...)' : 'Employee ID (RJ...)'}
+          </span>
+          <input
+            type="text"
+            value={empId}
+            onChange={(e) => setEmpId(e.target.value)}
+            placeholder="RJJP2018..."
+            className="mt-1 h-9 w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 font-mono-tabular text-xs text-[var(--text-primary)]"
           />
         </label>
       </div>

@@ -344,7 +344,7 @@ export function buildRssXml(origin = DEFAULT_SITE_ORIGIN): string {
     const path = getRoutePath(route);
     const link = `${base}${path}`;
     const rich = getPageRichContent(route);
-    const pubDate = new Date(`${rich.updatedISO || '2026-04-25'}T00:00:00Z`).toUTCString();
+    const pubDate = new Date(`${rich.updatedISO || '2026-12-14'}T00:00:00Z`).toUTCString();
     return [
       '    <item>',
       `      <title>${escapeXml(rich.seoTitle.en)}</title>`,

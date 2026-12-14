@@ -60,7 +60,7 @@ export const COMPARISON_PAGES: ComparisonPageData[] = [
     slug: '7th-cpc-vs-8th-cpc-rajasthan',
     kind: 'vs',
     parentPillar: 'rajasthan-7th-8th-cpc-salary-arrear',
-    updatedISO: '2026-04-25',
+    updatedISO: '2026-12-14',
     title: {
       en: 'Rajasthan 7th CPC vs 8th Pay Commission: Fitment Factor, DA Merger & Net Pay Matrix',
       hi: 'राजस्थान 7वां बनाम 8वां वेतन आयोग: फ़िटमेंट फ़ैक्टर, DA मर्जर एवं शुद्ध वेतन तुलना',
@@ -186,7 +186,7 @@ export const COMPARISON_PAGES: ComparisonPageData[] = [
     slug: 'ifms-3-vs-paymanager-rajasthan',
     kind: 'vs',
     parentPillar: 'ifms-ddo-salary-audit-accounts',
-    updatedISO: '2026-04-25',
+    updatedISO: '2026-12-14',
     title: {
       en: 'IFMS 3.0 vs PayManager Rajasthan: DDO Salary Bills, GA-55, Arrears & Workflow Comparison',
       hi: 'IFMS 3.0 बनाम पे-मैनेजर राजस्थान: DDO वेतन बिल, GA-55, एरियर एवं कार्यप्रणाली तुलना',
@@ -312,7 +312,7 @@ export const COMPARISON_PAGES: ComparisonPageData[] = [
     slug: 'old-tax-regime-vs-new-tax-regime-rajasthan-teachers',
     kind: 'vs',
     parentPillar: 'rajasthan-7th-8th-cpc-salary-arrear',
-    updatedISO: '2026-04-25',
+    updatedISO: '2026-12-14',
     title: {
       en: 'Old Tax Regime vs New Tax Regime (FY 2026–27) for Rajasthan Govt Teachers & Staff',
       hi: 'पुराना बनाम नया आयकर रिजीम (FY 2026–27): राजस्थान शिक्षकों एवं कर्मचारियों हेतु तुलना',
@@ -429,7 +429,7 @@ export const COMPARISON_PAGES: ComparisonPageData[] = [
     slug: 'shalasahayak-vs-manual-excel-alternatives',
     kind: 'alternatives',
     parentPillar: 'peeo-principal-school-administration',
-    updatedISO: '2026-04-25',
+    updatedISO: '2026-12-14',
     title: {
       en: 'ShalaSahayak.in vs Manual Excel Sheets & Offline Alternatives for Rajasthan Schools',
       hi: 'शाला सहायक बनाम मैनुअल एक्सेल शीट एवं ऑफ़लाइन विकल्प: राजस्थान विद्यालय प्रबंधन तुलना',
