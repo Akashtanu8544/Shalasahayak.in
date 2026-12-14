@@ -16,7 +16,8 @@ export type BlogPostSlug =
   | 'macp-9-18-27-option-form-pay-fixation-rules-rajasthan'
   | 'shivira-panchang-2026-27-working-days-holidays-no-bag-day'
   | 'pm-poshan-mdm-rajasthan-cooking-cost-2026-register-guide'
-  | 'shaladarpan-udise-plus-apaar-pen-krutidev-unicode-workflow';
+  | 'shaladarpan-udise-plus-apaar-pen-krutidev-unicode-workflow'
+  | 'ifms-3-rajasthan-login-salary-slip-tax-declaration-guide';
 
 export interface BlogCategoryMeta {
   id: BlogCategoryId;

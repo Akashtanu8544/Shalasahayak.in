@@ -3,7 +3,7 @@
 > Independent bilingual (English & Hindi) utility portal for Rajasthan Government school teachers, principals, PEEOs, DDOs, and state employees covering 7th/8th CPC salary, DA Arrear (60%→63%), IFMS 3.0 audits, ShalaDarpan, RBSE exams, Shivira Panchang 2026–27, MDM, and RSR 1951 rules.
 
 - **Canonical Origin**: https://shalasahayak.in/
-- **Topical Architecture**: 7 Authority Pillars · 152 Cluster Pages · 100% Route Coverage · 0 Orphan Pages
+- **Topical Architecture**: 7 Authority Pillars · 153 Cluster Pages · 100% Route Coverage · 0 Orphan Pages
 - **Privacy Model**: 100% client-side browser computation (zero employee or student data uploaded to external servers).
 
 ## Discovery & Machine-Readable Endpoints
@@ -12,7 +12,7 @@
 - [Interactive Cluster Map & Live SEO/GEO Audit](https://shalasahayak.in/cluster-map): Visual Hub-and-Spoke SVG graph, 84+ expanded keyword clusters, and 7x7 internal link matrix.
 - [Full AI Knowledge Digest (llms-full.txt)](https://shalasahayak.in/llms-full.txt): Complete answer-first pillar summaries, Rajasthan rule references, and FAQs.
 - [Structured JSON Catalog (ai-catalog.json)](https://shalasahayak.in/ai-catalog.json): Machine-readable Pillar-Cluster graph with search intents and URLs.
-- [XML Sitemap](https://shalasahayak.in/sitemap.xml): All 167 indexable extensionless canonical URLs.
+- [XML Sitemap](https://shalasahayak.in/sitemap.xml): All 168 indexable extensionless canonical URLs.
 - [RSS Feed](https://shalasahayak.in/rss.xml): Latest circulars, guides, and utility updates.
 
 ## Authority Pillars (Topical Hubs)
@@ -136,6 +136,7 @@
 - [GA-55 Annual Salary Statement & Income Tax Ganana Prapatra FY 2026-27: Old vs New Tax Regime Complete Guide for Rajasthan Teachers](https://shalasahayak.in/guide/ga-55-download-income-tax-fy-2026-27-old-vs-new-regime): Understand what GA-55 stands for, how to download GA-55 from IFMS 3.0, how March-to-February salary accounting works for Rajasthan employees, and a clear numerical breakeven comparison of the New Tax Regime (with ₹75,000 Standard Deduction & Section 87A rebate) versus the Old Tax Regime (HRA, 80C GPF/SI, 80D RGHS, 24b Home Loan).
 - [IFMS 3.0 vs PayManager Rajasthan: DDO Salary Bills, GA-55, Arrears & Workflow Comparison](https://shalasahayak.in/compare/ifms-3-vs-paymanager-rajasthan): IFMS 3.0 is Rajasthan’s active unified payroll and treasury platform featuring automated monthly salary generation, SSO-based maker-checker-approver workflow, and Aadhaar e-Sign. Legacy PayManager remains useful strictly for downloading older pre-migration GA-55 records, historical payslips, and past arrear verification.
 - [IFMS 3.0 GA-55 Download, FY 2026-27 Income Tax & Form 10E Arrear Relief](https://shalasahayak.in/blog/ifms-3-ga-55-download-income-tax-form-10e-guide): Download GA-55 annual salary statement from IFMS 3.0 ESS, compare FY 2026-27 Old vs New Tax Regime, and claim Section 89(1) arrear relief via Form 10E.
+- [IFMS 3.0 Rajasthan Login, Salary Slip Download, Pay Status & FY 2026-27 Tax Declaration](https://shalasahayak.in/blog/ifms-3-rajasthan-login-salary-slip-tax-declaration-guide): Step-by-step IFMS 3.0 Rajasthan SSO ESS login guide: download monthly salary slip, check salary bill status, and submit FY 2026-27 Income Tax Declaration.
 
 ## Pillar 04: Exam & Seating
 
@@ -231,6 +232,7 @@
 - [Shivira Panchang 2026-27: Working Days, Vacations, Exams & No-Bag Day](https://shalasahayak.in/blog/shivira-panchang-2026-27-working-days-holidays-no-bag-day): Month-by-month Rajasthan Shivira Panchang 2026-27 guide covering 220+ RTE working days, summer/Diwali/winter breaks, Saturday No-Bag Day themes, and local exam dates. (Primary Tool: https://shalasahayak.in/shivira-working-days-calculator)
 - [PM POSHAN (MDM) Rajasthan 2026: Cooking Cost, Grain Norms & UC Register](https://shalasahayak.in/blog/pm-poshan-mdm-rajasthan-cooking-cost-2026-register-guide): Updated Rajasthan PM POSHAN MDM 2026 cooking cost per child (Balvatika/Primary & Upper Primary), daily wheat/rice gram norms, ShalaDarpan SMS reporting, and SNA UC rules. (Primary Tool: https://shalasahayak.in/mdm-pm-poshan-calculator)
 - [ShalaDarpan, UDISE+ APAAR/PEN Sync & KrutiDev to Unicode Office Workflow](https://shalasahayak.in/blog/shaladarpan-udise-plus-apaar-pen-krutidev-unicode-workflow): Fix ShalaDarpan and UDISE+ APAAR/PEN student data mismatches, convert legacy KrutiDev 010 Hindi notices to Unicode Mangal, and issue clean TC/Bonafide PDFs. (Primary Tool: https://shalasahayak.in/utility/krutidev-010-to-unicode-mangal-converter)
+- [IFMS 3.0 Rajasthan Login, Salary Slip Download, Pay Status & FY 2026-27 Tax Declaration](https://shalasahayak.in/blog/ifms-3-rajasthan-login-salary-slip-tax-declaration-guide): Step-by-step IFMS 3.0 Rajasthan SSO ESS login guide: download monthly salary slip, check salary bill status, and submit FY 2026-27 Income Tax Declaration. (Primary Tool: https://shalasahayak.in/utility/salary-audit-ga-55)
 
 ## Optional / Legal & Policy Pages
 

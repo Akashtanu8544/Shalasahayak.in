@@ -40,12 +40,12 @@
     "rss": "https://shalasahayak.in/rss.xml"
   },
   "coverage": {
-    "totalIndexableRoutes": 167,
+    "totalIndexableRoutes": 168,
     "totalPillars": 7,
-    "totalClusterSpokes": 152,
+    "totalClusterSpokes": 153,
     "coveragePercent": 100,
     "orphanCount": 0,
-    "bidirectionalLinksCount": 1244
+    "bidirectionalLinksCount": 1252
   },
   "verifiedQuickAnswers": [
     {
@@ -1778,6 +1778,21 @@
                 "en": "Download GA-55 annual salary statement from IFMS 3.0 ESS, compare FY 2026-27 Old vs New Tax Regime, and claim Section 89(1) arrear relief via Form 10E.",
                 "hi": "IFMS 3.0 ESS से GA-55 वार्षिक वेतन विवरण डाउनलोड करें, FY 2026-27 ओल्ड बनाम न्यू रिजीम तुलना करें व फॉर्म 10E से धारा 89(1) राहत लें।"
               }
+            },
+            {
+              "id": "blog-ifms-3-rajasthan-login-salary-slip-tax-declaration-guide",
+              "url": "https://shalasahayak.in/blog/ifms-3-rajasthan-login-salary-slip-tax-declaration-guide",
+              "type": "guide",
+              "badge": "BLOG",
+              "searchIntent": "informational",
+              "title": {
+                "en": "IFMS 3.0 Rajasthan Login, Salary Slip Download, Pay Status & FY 2026-27 Tax Declaration",
+                "hi": "IFMS 3.0 राजस्थान लॉगिन व सैलरी स्लिप: वेतन बिल स्थिति और FY 2026-27 आयकर घोषणा गाइड"
+              },
+              "description": {
+                "en": "Step-by-step IFMS 3.0 Rajasthan SSO ESS login guide: download monthly salary slip, check salary bill status, and submit FY 2026-27 Income Tax Declaration.",
+                "hi": "SSO ID से IFMS 3.0 राजस्थान ESS लॉगिन कर मासिक सैलरी स्लिप डाउनलोड करने, वेतन बिल स्थिति जाँचने व FY 2026-27 आयकर घोषणा (Tax Declaration) भरने की गाइड।"
+              }
             }
           ]
         }
@@ -2964,8 +2979,8 @@
       "url": "https://shalasahayak.in/topical-map",
       "kind": "topical-map",
       "title": "Topical Map & 7 Education Pillars | ShalaSahayak",
-      "description": "Explore ShalaSahayak.in's complete Pillar-Cluster topical map covering all 7 Rajasthan Education pillars, 152 cluster tools/guides, 0 orphan pages.",
-      "directAnswer": "ShalaSahayak.in organizes every Rajasthan government school administration tool, 7th & 8th CPC payroll calculator, IFMS 3.0 audit sheet, RBSE exam utility, Shivira Panchang calendar, and departmental guide into 7 authoritative Pillar Pages and 152 Cluster Spokes. Every cluster page maintains bidirectional internal links: upward to its parent Pillar Hub, laterally to 6 related sibling resources, and across adjacent Pillars—guaranteeing 100% topical coverage, zero orphan pages, and shallow crawl depth (≤ 2 clicks from the home hub).",
+      "description": "Explore ShalaSahayak.in's complete Pillar-Cluster topical map covering all 7 Rajasthan Education pillars, 153 cluster tools/guides, 0 orphan pages.",
+      "directAnswer": "ShalaSahayak.in organizes every Rajasthan government school administration tool, 7th & 8th CPC payroll calculator, IFMS 3.0 audit sheet, RBSE exam utility, Shivira Panchang calendar, and departmental guide into 7 authoritative Pillar Pages and 153 Cluster Spokes. Every cluster page maintains bidirectional internal links: upward to its parent Pillar Hub, laterally to 6 related sibling resources, and across adjacent Pillars—guaranteeing 100% topical coverage, zero orphan pages, and shallow crawl depth (≤ 2 clicks from the home hub).",
       "schemaType": "CollectionPage",
       "faqCount": 2,
       "updatedISO": "2026-12-14"
@@ -3005,7 +3020,7 @@
       "kind": "pillar",
       "title": "IFMS 3.0, DDO Accounts & GA-55 Audits | ShalaSahayak",
       "description": "Complete Rajasthan DDO & Office Staff pillar: 8 Salary Audit tools (GA-55, IFMS Inner Sheet, RGHS, GPF, March SI, April GIS), 10 XLSX/PDF/DOCX packs.",
-      "directAnswer": "Dedicated audit and accounts hub for Rajasthan DDOs, UDCs, LDCs, and establishment clerks—covering all 8 IFMS 3.0 statutory audits, 10 client-side Excel/PDF/Word DDO template packs, and Samagra Shiksha SNA grant compliance. This Pillar Hub organizes 30 verified Rajasthan Education Department utilities, interactive workspaces, calculators, departmental circulars, and bilingual guides across 3 structured sub-clusters for DDOs, Senior/Junior Assistants (UDC/LDC), Accounts & Establishment Clerks.",
+      "directAnswer": "Dedicated audit and accounts hub for Rajasthan DDOs, UDCs, LDCs, and establishment clerks—covering all 8 IFMS 3.0 statutory audits, 10 client-side Excel/PDF/Word DDO template packs, and Samagra Shiksha SNA grant compliance. This Pillar Hub organizes 31 verified Rajasthan Education Department utilities, interactive workspaces, calculators, departmental circulars, and bilingual guides across 3 structured sub-clusters for DDOs, Senior/Junior Assistants (UDC/LDC), Accounts & Establishment Clerks.",
       "schemaType": "CollectionPage",
       "faqCount": 1,
       "updatedISO": "2026-12-08"
@@ -4329,6 +4344,16 @@
       "schemaType": "Article",
       "faqCount": 1,
       "updatedISO": "2026-10-18"
+    },
+    {
+      "url": "https://shalasahayak.in/blog/ifms-3-rajasthan-login-salary-slip-tax-declaration-guide",
+      "kind": "blog",
+      "title": "IFMS 3.0 Rajasthan Login & Salary Slip | ShalaSahayak",
+      "description": "Step-by-step IFMS 3.0 Rajasthan SSO ESS login guide: download monthly salary slip, check salary bill status, and submit FY 2026-27 Income Tax.",
+      "directAnswer": "Step-by-step IFMS 3.0 Rajasthan SSO ESS login guide: download monthly salary slip, check salary bill status, and submit FY 2026-27 Income Tax Declaration. Unlike the legacy PayManager employee login that required separate employee IDs and passwords, Rajasthan’s Integrated Financial Management System (IFMS 3.0) uses Single Sign-On (SSO) authentication for both employees and DDOs.",
+      "schemaType": "Article",
+      "faqCount": 4,
+      "updatedISO": "2026-12-14"
     },
     {
       "url": "https://shalasahayak.in/circular/circ-mdm-rates-2025",
