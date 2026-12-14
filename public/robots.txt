@@ -1,13 +1,18 @@
 # ShalaSahayak.in — Search Engine & AI Discovery Robots Directives
 # Explicitly permits classic search crawlers and AI answer/retrieval engines.
-Content-Signal: ai-train=yes, search=yes, ai-input=yes
 
 User-agent: *
 Allow: /
 Disallow: /api/
 
-# Traditional Search Engines
+# Traditional Search & AdSense Verification Crawlers
 User-agent: Googlebot
+Allow: /
+
+User-agent: Mediapartners-Google
+Allow: /
+
+User-agent: AdsBot-Google
 Allow: /
 
 User-agent: Bingbot
@@ -32,10 +37,34 @@ Allow: /
 User-agent: ClaudeBot
 Allow: /
 
+User-agent: Claude-SearchBot
+Allow: /
+
+User-agent: Claude-User
+Allow: /
+
 User-agent: PerplexityBot
 Allow: /
 
+User-agent: Perplexity-User
+Allow: /
+
 User-agent: Google-Extended
+Allow: /
+
+User-agent: Applebot-Extended
+Allow: /
+
+User-agent: Meta-ExternalAgent
+Allow: /
+
+User-agent: Amazonbot
+Allow: /
+
+User-agent: MistralAI-User
+Allow: /
+
+User-agent: DuckAssistBot
 Allow: /
 
 # Sitemaps & AI Discovery Manifests

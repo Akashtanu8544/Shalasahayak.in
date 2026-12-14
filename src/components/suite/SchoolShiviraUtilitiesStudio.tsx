@@ -759,9 +759,9 @@ export function SchoolShiviraUtilitiesStudio({
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
           {/* Merge PDFs */}
           <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-4">
-            <h4 className="flex items-center gap-1.5 text-xs font-bold text-[var(--text-primary)]">
+            <h3 className="flex items-center gap-1.5 text-xs font-bold text-[var(--text-primary)]">
               <FileUp className="h-4 w-4 text-[var(--accent-primary)]" /> 1. Merge Multiple PDFs
-            </h4>
+            </h3>
             <p className="mt-1 text-[11px] text-[var(--text-muted)]">Combine orders, bills & certificates locally.</p>
             <input
               type="file"
@@ -784,9 +784,9 @@ export function SchoolShiviraUtilitiesStudio({
 
           {/* Split PDF */}
           <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-4">
-            <h4 className="flex items-center gap-1.5 text-xs font-bold text-[var(--text-primary)]">
+            <h3 className="flex items-center gap-1.5 text-xs font-bold text-[var(--text-primary)]">
               <Scissors className="h-4 w-4 text-[var(--accent-heritage)]" /> 2. Split / Extract Pages
-            </h4>
+            </h3>
             <p className="mt-1 text-[11px] text-[var(--text-muted)]">Extract exact page range from a large PDF.</p>
             <input
               type="file"
@@ -811,9 +811,9 @@ export function SchoolShiviraUtilitiesStudio({
 
           {/* Compress Under 100KB for Shala Darpan */}
           <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-4">
-            <h4 className="flex items-center gap-1.5 text-xs font-bold text-[var(--text-primary)]">
+            <h3 className="flex items-center gap-1.5 text-xs font-bold text-[var(--text-primary)]">
               <ImageIcon className="h-4 w-4 text-emerald-600" /> 3. Scan / Photo → PDF (&lt;100KB)
-            </h4>
+            </h3>
             <p className="mt-1 text-[11px] text-[var(--text-muted)]">Auto-compresses scanned document images under 100KB for Shala Darpan & SSO.</p>
             <input
               type="file"
@@ -844,9 +844,9 @@ export function SchoolShiviraUtilitiesStudio({
       <div className="space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-4">
           <div>
-            <h4 className="text-sm font-bold text-[var(--text-primary)]">
+            <h3 className="text-sm font-bold text-[var(--text-primary)]">
               {lang === 'hi' ? 'RPSC RAS प्रीलिम्स अभ्यास टेस्ट एवं पाठ्यक्रम' : 'RPSC RAS Prelims Practice Test & Syllabus Overview'}
-            </h4>
+            </h3>
             <p className="text-xs text-[var(--text-muted)]">
               Rajasthan History, Polity, Geography, Economy & Science · Negative Marking 1/3 in Actual Exam
             </p>

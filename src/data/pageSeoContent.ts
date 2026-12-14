@@ -5587,6 +5587,10 @@ const HOME_TITLE_EN = 'ShalaSahayak — Rajasthan Teacher, IFMS & ShalaDarpan To
 const HOME_DESC_EN =
   'Free Rajasthan Education Department tools for teachers, Principals & PEEOs: 7th/8th CPC salary, DA arrear (60–63%), IFMS 3.0, ShalaDarpan & Shivira PDFs.';
 
+const HOME_TITLE_HI = 'शाला सहायक — राजस्थान शिक्षक, IFMS 3.0 व शालादर्पण टूल्स';
+const HOME_DESC_HI =
+  'राजस्थान शिक्षकों व पीईईओ हेतु निःशुल्क टूल्स: शालादर्पण, IFMS 3.0, DA 60–63% एरियर, 8वां वेतन, RGHS/GPF स्लैब, शिविरा 2026-27 व MDM।';
+
 const SEO_TITLE_OVERRIDES: Record<string, string> = {
   '/blogs': 'Rajasthan Education Blogs & Guides | ShalaSahayak',
   '/utility/da-arrear-calculator-60-to-63': 'DA Arrear Calculator (60→63% & Custom) | ShalaSahayak',
@@ -5622,8 +5626,12 @@ const SEO_TITLE_OVERRIDES: Record<string, string> = {
 };
 
 const BRAND_SUFFIX_RE = /\s*(?:[|–—-])\s*ShalaSahayak(?:\.in)?\s*$/gi;
+const BRAND_SUFFIX_HI_RE = /\s*(?:[|–—-])\s*(?:शाला\s*सहायक|ShalaSahayak(?:\.in)?)\s*$/gi;
+const BRAND_PREFIX_HI_RE = /^शाला\s*सहायक\s*(?:[|–—:-])\s*/i;
 const DANGLING_TAIL_WORDS_RE =
   /\s+(?:&|and|or|for|of|to|in|on|with|by|the|a|an|vs\.?|from|complete|all|monthly|full|duty|official|free|best|using|how|step|new)$/i;
+const DANGLING_TAIL_WORDS_HI_RE =
+  /\s+(?:&|व|एवं|एवम्|और|तथा|के|की|का|को|हेतु|में|से|पर|लिए|द्वारा|अथवा|या|बनाम|vs\.?|for|of|to|and|in|on|with)$/i;
 
 /**
  * Normalizes any English <title> to <= 60 characters with a single "| ShalaSahayak" brand suffix,
@@ -5688,6 +5696,78 @@ function formatSeoTitleEn(rawTitle: string): string {
 }
 
 /**
+ * Normalizes any Hindi <title> to <= 60 characters with a single "| शाला सहायक" brand suffix,
+ * clean Hindi clause/word-boundary trimming, and zero duplicate brand names.
+ */
+function formatSeoTitleHi(rawTitle: string): string {
+  const cleaned = rawTitle
+    .replace(/\s+/g, ' ')
+    .replace(BRAND_SUFFIX_HI_RE, '')
+    .replace(BRAND_SUFFIX_HI_RE, '')
+    .replace(BRAND_PREFIX_HI_RE, '')
+    .trim();
+
+  const suffix = ' | शाला सहायक';
+  const maxCore = 60 - suffix.length; // 47 chars
+
+  if (cleaned.length <= maxCore) {
+    return `${cleaned}${suffix}`;
+  }
+
+  const clauseVariants = [
+    cleaned.replace(/\s*[:—–]\s*.*$/, '').trim(),
+    cleaned.replace(/\s*\([^)]*\)/g, '').replace(/\s*[:—–]\s*.*$/, '').trim(),
+    cleaned.replace(/\s*\([^)]*\)/g, '').trim(),
+  ];
+
+  for (const variant of clauseVariants) {
+    if (variant.length >= 16 && variant.length <= maxCore) {
+      const tidied = variant
+        .replace(/[:;,–—\-/|(\[]+$/, '')
+        .replace(DANGLING_TAIL_WORDS_HI_RE, '')
+        .replace(/[:;,–—\-/|(\[]+$/, '')
+        .trim();
+      if (tidied.length >= 14) return `${tidied}${suffix}`;
+    }
+  }
+
+  let candidate = cleaned.replace(/\s*\([^)]*\)/g, '').trim();
+  if (candidate.length < 14) candidate = cleaned;
+
+  if (candidate.length > maxCore) {
+    const within = candidate.slice(0, maxCore + 1);
+    const sepPos = Math.max(
+      within.lastIndexOf(','),
+      within.lastIndexOf(' व '),
+      within.lastIndexOf(' एवं '),
+      within.lastIndexOf(' & ')
+    );
+    if (sepPos >= 18) {
+      candidate = within.slice(0, sepPos).trim();
+    } else {
+      const lastSpace = within.lastIndexOf(' ');
+      candidate = (lastSpace >= 16 ? within.slice(0, lastSpace) : candidate.slice(0, maxCore)).trim();
+    }
+  }
+
+  for (let i = 0; i < 4; i += 1) {
+    const next = candidate
+      .replace(/[:;,–—\-/|(\[]+$/, '')
+      .replace(DANGLING_TAIL_WORDS_HI_RE, '')
+      .replace(/[:;,–—\-/|(\[]+$/, '')
+      .trim();
+    if (next === candidate) break;
+    candidate = next;
+  }
+
+  if (candidate.length > maxCore) {
+    candidate = candidate.slice(0, maxCore).trim();
+  }
+
+  return `${candidate}${suffix}`;
+}
+
+/**
  * Normalizes any English <meta name="description"> to <= 155 characters (even after HTML escaping)
  * on a clean sentence or word boundary.
  */
@@ -5720,6 +5800,51 @@ function formatSeoDescriptionEn(rawDesc: string): string {
     .trim();
 
   return `${trimmed}.`;
+}
+
+/**
+ * Normalizes any Hindi <meta name="description"> to <= 156 characters on a clean
+ * Devanagari sentence or word boundary, stripping raw URL parentheticals.
+ */
+function formatSeoDescriptionHi(rawDesc: string): string {
+  const cleaned = rawDesc
+    .replace(/\s*\(shalasahayak\.in[^)]*\)/gi, '')
+    .replace(/<->/g, 'से')
+    .replace(/>=\s*/g, 'न्यूनतम ')
+    .replace(/<=\s*/g, 'अधिकतम ')
+    .replace(/[<>]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+
+  if (cleaned.length <= 155) return cleaned;
+
+  const limit = 154;
+  const within = cleaned.slice(0, limit + 1);
+
+  const lastDanda = within.lastIndexOf('। ');
+  if (lastDanda >= 95) {
+    return within.slice(0, lastDanda + 1).trim();
+  }
+
+  const lastPeriod = within.lastIndexOf('. ');
+  if (lastPeriod >= 95) {
+    return within.slice(0, lastPeriod + 1).trim();
+  }
+
+  const lastSpace = within.lastIndexOf(' ');
+  let trimmed = (lastSpace >= 85 ? within.slice(0, lastSpace) : cleaned.slice(0, limit)).trim();
+
+  for (let i = 0; i < 3; i += 1) {
+    const next = trimmed
+      .replace(/[:;,–—\-/|(\[&।.]+$/, '')
+      .replace(DANGLING_TAIL_WORDS_HI_RE, '')
+      .replace(/[:;,–—\-/|(\[&।.]+$/, '')
+      .trim();
+    if (next === trimmed) break;
+    trimmed = next;
+  }
+
+  return `${trimmed}।`;
 }
 
 /**
@@ -5763,8 +5888,8 @@ function finalizeSeoContent(raw: PageRichContent, route: AppRoute): PageRichCont
   if (route.kind === 'hub') {
     return {
       ...raw,
-      seoTitle: { ...raw.seoTitle, en: HOME_TITLE_EN },
-      seoDescription: { ...raw.seoDescription, en: HOME_DESC_EN },
+      seoTitle: { en: HOME_TITLE_EN, hi: HOME_TITLE_HI },
+      seoDescription: { en: HOME_DESC_EN, hi: HOME_DESC_HI },
       relatedLinks: normalizedLinks,
     };
   }
@@ -5775,12 +5900,12 @@ function finalizeSeoContent(raw: PageRichContent, route: AppRoute): PageRichCont
   return {
     ...raw,
     seoTitle: {
-      ...raw.seoTitle,
       en: overrideTitle ?? formatSeoTitleEn(raw.seoTitle.en),
+      hi: formatSeoTitleHi(raw.seoTitle.hi),
     },
     seoDescription: {
-      ...raw.seoDescription,
       en: formatSeoDescriptionEn(raw.seoDescription.en),
+      hi: formatSeoDescriptionHi(raw.seoDescription.hi),
     },
     relatedLinks: normalizedLinks,
   };

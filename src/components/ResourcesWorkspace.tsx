@@ -395,9 +395,9 @@ export function ResourcesWorkspace({
                           </span>
                         )}
                       </div>
-                      <h3 className="mt-1 text-xs font-bold leading-snug text-slate-900 dark:text-white">
+                      <p className="mt-1 text-xs font-bold leading-snug text-slate-900 dark:text-white">
                         {g.title[lang]}
-                      </h3>
+                      </p>
                       <p className="mt-1 line-clamp-2 text-[11px] leading-relaxed text-slate-500 dark:text-slate-400">
                         {g.summary[lang]}
                       </p>
@@ -628,9 +628,9 @@ export function ResourcesWorkspace({
                   </span>
                 </div>
 
-                <h3 className="mt-3 text-sm font-bold text-slate-900 dark:text-white">
+                <h2 className="mt-3 text-sm font-bold text-slate-900 dark:text-white">
                   {v.title[lang]}
-                </h3>
+                </h2>
                 <p className="mt-1 text-xs text-slate-600 dark:text-slate-400">
                   {v.summary[lang]}
                 </p>

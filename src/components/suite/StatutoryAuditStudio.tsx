@@ -704,7 +704,7 @@ export function StatutoryAuditStudio({ mode, preset, lang }: StatutoryAuditStudi
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         {(preset === 'slab-rghs' || !isSlabView || preset === 'slabs-summary') && (
           <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4">
-            <h4 className="text-xs font-bold text-[var(--text-primary)]">RGHS Monthly Subscription Slabs</h4>
+            <h3 className="text-xs font-bold text-[var(--text-primary)]">RGHS Monthly Subscription Slabs</h3>
             <table className="mt-2.5 w-full text-left text-xs">
               <tbody className="divide-y divide-[var(--border-subtle)]">
                 {RGHS_SLABS.map((s) => (
@@ -720,7 +720,7 @@ export function StatutoryAuditStudio({ mode, preset, lang }: StatutoryAuditStudi
 
         {(preset === 'slab-gpf' || preset === 'slab-gpf-probation' || preset === 'probation-gpf-guide' || !isSlabView || preset === 'slabs-summary') && (
           <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4">
-            <h4 className="text-xs font-bold text-[var(--text-primary)]">GPF / GPF-2004 Minimum Deduction Slabs</h4>
+            <h3 className="text-xs font-bold text-[var(--text-primary)]">GPF / GPF-2004 Minimum Deduction Slabs</h3>
             <table className="mt-2.5 w-full text-left text-xs">
               <tbody className="divide-y divide-[var(--border-subtle)]">
                 {GPF_SLABS.map((s) => (
@@ -736,7 +736,7 @@ export function StatutoryAuditStudio({ mode, preset, lang }: StatutoryAuditStudi
 
         {(preset === 'slab-si' || !isSlabView || preset === 'slabs-summary') && (
           <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4">
-            <h4 className="text-xs font-bold text-[var(--text-primary)]">State Insurance (SI) Slabs (March Revision up to ₹7,000)</h4>
+            <h3 className="text-xs font-bold text-[var(--text-primary)]">State Insurance (SI) Slabs (March Revision up to ₹7,000)</h3>
             <table className="mt-2.5 w-full text-left text-xs">
               <tbody className="divide-y divide-[var(--border-subtle)]">
                 {SI_SLABS.map((s) => (
@@ -752,7 +752,7 @@ export function StatutoryAuditStudio({ mode, preset, lang }: StatutoryAuditStudi
 
         {(preset === 'slab-gpa' || !isSlabView || preset === 'slabs-summary') && (
           <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4">
-            <h4 className="text-xs font-bold text-[var(--text-primary)]">GIS / GPA Annual Accident Insurance (April Bill)</h4>
+            <h3 className="text-xs font-bold text-[var(--text-primary)]">GIS / GPA Annual Accident Insurance (April Bill)</h3>
             <table className="mt-2.5 w-full text-left text-xs">
               <tbody className="divide-y divide-[var(--border-subtle)]">
                 {GIS_GPA_SLABS.map((s) => (

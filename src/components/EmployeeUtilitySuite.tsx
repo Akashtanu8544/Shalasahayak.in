@@ -400,6 +400,9 @@ export function EmployeeUtilitySuite({
           id="suite-tool-engine-surface"
           className="mt-4 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 shadow-[var(--tile-shadow)] sm:p-6"
         >
+          <h2 className="sr-only">
+            {lang === 'hi' ? `${activeTool.title.hi} — इंटरैक्टिव कार्यक्षेत्र` : `${activeTool.title.en} — Interactive Workspace`}
+          </h2>
           {renderToolEngine()}
         </div>
 

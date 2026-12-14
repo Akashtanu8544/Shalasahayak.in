@@ -530,9 +530,9 @@ export function ExamWorkspace({
                 className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900"
               >
                 <div className="mb-3 flex items-center justify-between">
-                  <h3 className="text-sm font-bold text-[#0b453c] dark:text-emerald-400">
+                  <h2 className="text-sm font-bold text-[#0b453c] dark:text-emerald-400">
                     {lang === 'en' ? `Room ${room.roomNo}` : `परीक्षा कक्ष ${room.roomNo}`}
-                  </h3>
+                  </h2>
                   <span className="font-mono-tabular text-xs font-semibold text-slate-500">
                     {room.range}
                   </span>
@@ -629,9 +629,9 @@ export function ExamWorkspace({
                 key={room.roomNo}
                 className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900"
               >
-                <h3 className="mb-3 text-sm font-bold text-[#0b453c] dark:text-emerald-400">
+                <h2 className="mb-3 text-sm font-bold text-[#0b453c] dark:text-emerald-400">
                   {lang === 'en' ? `Room ${room.roomNo}` : `कक्ष ${room.roomNo}`} ({room.benches.length} Benches)
-                </h3>
+                </h2>
                 <table className="w-full border-collapse text-left text-xs">
                   <thead className="bg-slate-50 dark:bg-slate-800">
                     <tr>
