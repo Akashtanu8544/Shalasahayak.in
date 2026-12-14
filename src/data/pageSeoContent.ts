@@ -5647,11 +5647,50 @@ const SEO_TITLE_OVERRIDES: Record<string, string> = {
   '/pillar/student-welfare-mdm-schemes-rsr-rules': 'MDM, Student Schemes & RSR 1951 Hub | ShalaSahayak',
   '/guide/shivira-panchang-monthly-school-planning': 'Shivira Panchang Monthly Plan Guide | ShalaSahayak',
   '/guide/rajasthan-service-rules-rsr-1951-retirement-ops-leave-guide': 'Rajasthan Service Rules (RSR 1951) | ShalaSahayak',
+  '/guide/staff-window-online-cl-pl-leave': 'ShalaDarpan Staff Window Login & CL/PL Leave | ShalaSahayak',
+  '/circular/circ-shivira-december-2026': 'Shivira December 2026: Winter Break Dates | ShalaSahayak',
+  '/utility/ifms-3-shala-darpan-monthly-ddo-compliance-guide': 'IFMS 3.0 Rajasthan Login, Salary & DDO Guide | ShalaSahayak',
+  '/lado-scholarship-auto-script': 'ShalaDarpan Beneficiary & Lado Portal Tool | ShalaSahayak',
+  '/utility/rajasthan-pension-scheme-ops-vs-nps-ups-guide': 'Rajasthan OPS vs NPS & UPS Pension Guide | ShalaSahayak',
   '/about-us': 'About ShalaSahayak & Editorial Policy | ShalaSahayak',
   '/privacy-policy': 'Privacy Policy & Cookie Disclosure | ShalaSahayak',
   '/terms-of-use': 'Terms of Use & Reference Policy | ShalaSahayak',
   '/disclaimer': 'Independent Platform Disclaimer | ShalaSahayak',
   '/contact-us': 'Contact Us & Editorial Support Desk | ShalaSahayak',
+};
+
+const SEO_TITLE_OVERRIDES_HI: Record<string, string> = {
+  '/guide/staff-window-online-cl-pl-leave': 'शाला दर्पण स्टाफ विंडो लॉगिन व CL/PL अवकाश | शाला सहायक',
+  '/circular/circ-shivira-december-2026': 'दिसंबर 2026 शिविरा पंचांग: शीतकालीन अवकाश | शाला सहायक',
+  '/utility/ifms-3-shala-darpan-monthly-ddo-compliance-guide': 'IFMS 3.0 राजस्थान लॉगिन, सैलरी व DDO गाइड | शाला सहायक',
+  '/lado-scholarship-auto-script': 'शाला दर्पण बेनिफिशियरी व लाडो प्रोत्साहन | शाला सहायक',
+  '/utility/rajasthan-pension-scheme-ops-vs-nps-ups-guide': 'राजस्थान OPS बनाम NPS व UPS पेंशन गाइड | शाला सहायक',
+};
+
+const SEO_DESC_OVERRIDES_EN: Record<string, string> = {
+  '/guide/staff-window-online-cl-pl-leave':
+    'Log in to ShalaDarpan Staff Window with your NIC-SD ID to apply online for CL/PL leave, request HQ permission, and submit Joining Reports in Rajasthan.',
+  '/circular/circ-shivira-december-2026':
+    'Rajasthan Shivira December 2026 calendar: Sheetkalin Avkash (25 Dec–5 Jan), working days, Half-Yearly exam dates, PTM & Saturday No-Bag-Day themes.',
+  '/utility/ifms-3-shala-darpan-monthly-ddo-compliance-guide':
+    'IFMS 3.0 Rajasthan SSO login, auto-salary bill check, DA/HRA audit, GA-55 download & ShalaDarpan monthly DDO compliance calendar for PEEOs & schools.',
+  '/lado-scholarship-auto-script':
+    'Filter girl students & SC/ST/OBC/EWS beneficiaries for ShalaDarpan School Login Beneficiary Portal & Lado Protsahan Yojana, audit PEN/Aadhaar & export PDF.',
+  '/utility/rajasthan-pension-scheme-ops-vs-nps-ups-guide':
+    'Compare Rajasthan Old Pension Scheme (OPS 50% at 28 yrs, GPF-2004, ₹25L DCRG) vs NPS and Central UPS with official Finance Dept notification rules.',
+};
+
+const SEO_DESC_OVERRIDES_HI: Record<string, string> = {
+  '/guide/staff-window-online-cl-pl-leave':
+    'राजस्थान शिक्षक अपनी Staff NIC-SD ID से शाला दर्पण स्टाफ विंडो लॉगिन कर ऑनलाइन CL/PL अवकाश आवेदन, मुख्यालय अनुमति व ड्यूटी कार्यग्रहण कैसे दर्ज करें।',
+  '/circular/circ-shivira-december-2026':
+    'दिसंबर 2026 राजस्थान शिविरा पंचांग: शीतकालीन अवकाश (25 दिसंबर–5 जनवरी), कार्यदिवस, अर्द्धवार्षिक परीक्षा, PTM व शनिवार नो-बैग-डे थीम विवरण।',
+  '/utility/ifms-3-shala-darpan-monthly-ddo-compliance-guide':
+    'SSO ID से IFMS 3.0 राजस्थान लॉगिन, ऑटो-सैलरी बिल जाँच, DA/HRA सत्यापन, GA-55 डाउनलोड एवं शाला दर्पण मासिक डीडीओ अनुपालन कैलेंडर।',
+  '/lado-scholarship-auto-script':
+    'शाला दर्पण स्कूल लॉगिन बेनिफिशियरी पोर्टल व लाडो प्रोत्साहन पात्र सूची फ़िल्टर करें, रिक्त PEN/आधार जाँचें और हस्ताक्षरित सत्यापन PDF निकालें।',
+  '/utility/rajasthan-pension-scheme-ops-vs-nps-ups-guide':
+    'राजस्थान पुरानी पेंशन योजना (OPS — 28 वर्ष पर 50% पेंशन, GPF-2004, ₹25 लाख DCRG) बनाम NPS व केंद्रीय UPS की तुलना व वित्त विभाग नियम।',
 };
 
 const BRAND_SUFFIX_RE = /\s*(?:[|–—-])\s*ShalaSahayak(?:\.in)?\s*$/gi;
@@ -5933,16 +5972,19 @@ function finalizeSeoContent(raw: PageRichContent, route: AppRoute): PageRichCont
 
   const routePath = getRoutePath(route);
   const overrideTitle = SEO_TITLE_OVERRIDES[routePath];
+  const overrideTitleHi = SEO_TITLE_OVERRIDES_HI[routePath];
+  const overrideDescEn = SEO_DESC_OVERRIDES_EN[routePath];
+  const overrideDescHi = SEO_DESC_OVERRIDES_HI[routePath];
 
   return {
     ...raw,
     seoTitle: {
       en: overrideTitle ?? formatSeoTitleEn(raw.seoTitle.en),
-      hi: formatSeoTitleHi(raw.seoTitle.hi),
+      hi: overrideTitleHi ?? formatSeoTitleHi(raw.seoTitle.hi),
     },
     seoDescription: {
-      en: formatSeoDescriptionEn(raw.seoDescription.en),
-      hi: formatSeoDescriptionHi(raw.seoDescription.hi),
+      en: overrideDescEn ?? formatSeoDescriptionEn(raw.seoDescription.en),
+      hi: overrideDescHi ?? formatSeoDescriptionHi(raw.seoDescription.hi),
     },
     relatedLinks: normalizedLinks,
   };

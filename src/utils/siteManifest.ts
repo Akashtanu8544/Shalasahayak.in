@@ -191,6 +191,7 @@ export const INDEXNOW_HOSTED_KEYS = [
   '9c40a8e7418f47c88668a5e2845a569a',
   '1981280bd828442486feb0ae14a491b8',
   '8a28f48581e642f2ae9392240e64320e',
+  '23cde8770e4748f08638244d409454d7',
 ] as const;
 
 export function buildIndexNowPayload(

@@ -141,12 +141,12 @@ export const CIRCULARS: CircularItem[] = [
     subdomainId: 'shivira',
     department: { en: 'Directorate of Education, Bikaner', hi: 'शिक्षा निदेशालय, बीकानेर' },
     title: {
-      en: 'December Shivira Calendar: Winter Break Dates, PTM & No-Bag-Day Themes',
-      hi: 'दिसंबर शिविरा पंचांग: शीतकालीन अवकाश, अभिभावक बैठक एवं नो-बैग-डे गतिविधियाँ',
+      en: 'December 2026 Shivira Calendar: Winter Break Dates (25 Dec–5 Jan), PTM & No-Bag-Day',
+      hi: 'दिसंबर 2026 शिविरा पंचांग: शीतकालीन अवकाश (25 दिसंबर–5 जनवरी), PTM व नो-बैग-डे',
     },
     summary: {
-      en: 'Summary of December working days, winter vacation schedule (25 Dec – 5 Jan), and Saturday No-Bag-Day activity themes for school planning.',
-      hi: 'दिसंबर माह के कुल कार्यदिवस, शीतकालीन अवकाश (25 दिसंबर से 5 जनवरी) और शनिवार नो-बैग-डे थीम का संक्षिप्त विवरण।',
+      en: 'Official Rajasthan Shivira December 2026 calendar: Sheetkalin Avkash (25 Dec–5 Jan), working days, Half-Yearly exam schedule, PTM & Saturday No-Bag-Day themes.',
+      hi: 'दिसंबर 2026 राजस्थान शिविरा पंचांग: शीतकालीन अवकाश (25 दिसंबर से 5 जनवरी), कुल कार्यदिवस, अर्द्धवार्षिक परीक्षा, PTM एवं शनिवार नो-बैग-डे थीम का संपूर्ण विवरण।',
     },
     keyPoints: {
       en: [
@@ -302,21 +302,21 @@ export const GUIDES: GuideItem[] = [
     slug: 'staff-window-online-cl-pl-leave',
     subdomainId: 'teacher',
     readMinutes: 3,
-    updatedISO: '2026-11-20',
+    updatedISO: '2026-12-14',
     title: {
-      en: 'Applying for CL / PL Leave & Joining on ShalaDarpan Staff Window',
-      hi: 'शाला दर्पण स्टाफ विंडो पर ऑनलाइन CL / PL अवकाश व कार्यग्रहण प्रक्रिया',
+      en: 'ShalaDarpan Staff Window Login, Online CL/PL Leave Apply & Joining Process',
+      hi: 'शाला दर्पण स्टाफ विंडो लॉगिन, ऑनलाइन CL/PL अवकाश आवेदन व कार्यग्रहण प्रक्रिया',
     },
     summary: {
-      en: 'Clean steps for teachers to apply for Casual or Privilege Leave online and submit the joining report after returning.',
-      hi: 'शिक्षकों द्वारा आकस्मिक या उपार्जित अवकाश ऑनलाइन आवेदन करने और वापसी पर कार्यग्रहण दर्ज करने के सरल चरण।',
+      en: 'Log in to ShalaDarpan Staff Window using Staff NIC-SD ID, apply online for CL/PL/Medical leave with HQ permission, and submit your Joining Report.',
+      hi: 'अपनी Staff NIC-SD ID से शाला दर्पण स्टाफ विंडो पर लॉगिन कर ऑनलाइन CL/PL/मेडिकल अवकाश आवेदन, मुख्यालय अनुमति एवं ड्यूटी पर कार्यग्रहण (Joining) दर्ज करने की चरणबद्ध विधि।',
     },
     steps: [
       {
-        heading: { en: '1. Log in to Staff Window', hi: '1. स्टाफ विंडो पर लॉगिन करें' },
+        heading: { en: '1. Log in to ShalaDarpan Staff Window (Staff Corner)', hi: '1. शाला दर्पण स्टाफ विंडो (Staff Corner) पर लॉगिन करें' },
         detail: {
-          en: 'Visit ShalaDarpan → Staff Window using your Staff NIC-SD ID, password, and captcha.',
-          hi: 'शाला दर्पण → स्टाफ विंडो पर अपनी स्टाफ आईडी, पासवर्ड और कैप्चा के साथ लॉगिन करें।',
+          en: 'Open rajshaladarpan.rajasthan.gov.in → Staff Window (Staff Corner) and sign in with your 7-digit Staff NIC-SD ID, password, and captcha (use Know Staff NIC-SD ID if forgotten).',
+          hi: 'rajshaladarpan.rajasthan.gov.in → Staff Window खोलें और अपनी 7-अंकीय Staff NIC-SD ID, पासवर्ड व कैप्चा से लॉगिन करें (आईडी भूलने पर Know Staff NIC-SD ID विकल्प देखें)।',
         },
       },
       {

@@ -519,21 +519,53 @@ export function isKnownIndexablePath(pathname: string): boolean {
 }
 
 /**
+ * Legacy extensionless & .html paths from earlier versions of ShalaSahayak that still receive
+ * search traffic and must permanently 301-redirect to their canonical destinations.
+ */
+export const LEGACY_EXACT_PATH_REDIRECTS: Record<string, string> = {
+  '/shivira-panchang': '/shivira-calendar',
+  '/shivira': '/shivira-calendar',
+  '/peeo-tools': '/peeo-desk',
+  '/peeo-tools/incharge-mapping': '/work-incharge-maker',
+  '/peeo-timetable/generator': '/school-timetable-maker',
+  '/annual-increment-calculator': '/peeo-annual-increment-maker',
+  '/teacher/pti/kridashulk': '/teacher-desk',
+  '/teacher-pti': '/teacher-desk',
+  '/teacher-pti/sportsstock': '/teacher-desk',
+  '/teacher-pti/ptgrading': '/teacher-desk',
+  '/teacher-diary/lessonplanner': '/lesson-plan-maker',
+  '/teacher-marksheet/greensheet': '/local-exam-marksheet-register-maker',
+  '/incharge-mdm/calculator': '/mdm-pm-poshan-calculator',
+  '/incharge-exam/roster': '/exam-duty-roster-maker',
+  '/incharge-scholarship/calculator': '/lado-scholarship-auto-script',
+  '/useful-tools/8thpay': '/8th-pay-commission-salary-calculator',
+  '/terms': '/terms-of-use',
+  '/terms-and-conditions': '/terms-of-use',
+  '/help': '/contact-us',
+  '/blog': '/blogs',
+  '/helping-blogs-hub': '/blogs',
+};
+
+/**
  * If a request hits a legacy `.html` URL (e.g. `/cluster-map.html`), a legacy `/comparison/:slug` URL,
- * or a deduplicated legacy `/utility/<old-slug>` URL, returns its canonical target path for a
- * permanent 301 redirect. Otherwise returns null.
+ * a retired legacy path (e.g. `/shivira-panchang`), or a deduplicated legacy `/utility/<old-slug>` URL,
+ * returns its canonical target path for a permanent 301 redirect. Otherwise returns null.
  */
 export function getLegacyHtmlRedirectTarget(pathname: string): string | null {
   const cleaned = pathname.split('#')[0].split('?')[0].trim();
-  if (/\.html$/i.test(cleaned)) {
-    if (cleaned.toLowerCase() === '/index.html') return '/';
+  const isHtmlRequest = /\.html$/i.test(cleaned);
+  const norm = normalizePath(isHtmlRequest ? cleaned.replace(/\.html$/i, '') : cleaned);
+
+  if (isHtmlRequest && cleaned.toLowerCase() === '/index.html') {
+    return '/';
+  }
+  if (norm in LEGACY_EXACT_PATH_REDIRECTS) {
+    return LEGACY_EXACT_PATH_REDIRECTS[norm];
+  }
+  if (isHtmlRequest) {
     const route = parseLocationToRoute(cleaned);
     if (route.kind === 'not-found') return null;
     return getRoutePath(route);
-  }
-  const norm = normalizePath(cleaned);
-  if (norm === '/helping-blogs-hub') {
-    return '/blogs';
   }
   if (norm.startsWith('/comparison/')) {
     const slug = norm.replace(/^\/comparison\//, '') as ComparisonSlug;

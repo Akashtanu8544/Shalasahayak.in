@@ -5,6 +5,8 @@
  * - Guarantees Content-Type: text/html; charset=utf-8 and AI/sitemap Link discovery headers on all HTML routes.
  */
 
+import { getLegacyHtmlRedirectTarget } from './src/utils/routes';
+
 interface AssetsFetcher {
   fetch(request: Request): Promise<Response>;
 }
@@ -21,25 +23,33 @@ export default {
   async fetch(request: Request, env: WorkerEnv): Promise<Response> {
     const url = new URL(request.url);
     const host = url.hostname.toLowerCase();
+    const isReadRequest = request.method === 'GET' || request.method === 'HEAD';
 
-    // 1. Canonical host & HTTPS enforcement (301 Permanent Redirect)
+    // 1. Canonical host & HTTPS enforcement (301 Permanent Redirect, resolving legacy targets in 1 hop)
     if (
       host === `www.${APEX_HOST}` ||
       (host === APEX_HOST && url.protocol === 'http:')
     ) {
       const cleanPath =
         url.pathname.length > 1 ? url.pathname.replace(/\/+$/, '') || '/' : url.pathname;
-      return Response.redirect(`https://${APEX_HOST}${cleanPath}${url.search}`, 301);
+      const canonicalPath =
+        (isReadRequest ? getLegacyHtmlRedirectTarget(cleanPath) : null) ?? cleanPath;
+      return Response.redirect(`https://${APEX_HOST}${canonicalPath}${url.search}`, 301);
     }
 
     // 2. Permanent 301 trailing-slash normalization (prevents Cloudflare drop-trailing-slash 307)
-    if (
-      (request.method === 'GET' || request.method === 'HEAD') &&
-      url.pathname.length > 1 &&
-      url.pathname.endsWith('/')
-    ) {
+    if (isReadRequest && url.pathname.length > 1 && url.pathname.endsWith('/')) {
       const stripped = url.pathname.replace(/\/+$/, '') || '/';
-      return Response.redirect(`${url.origin}${stripped}${url.search}`, 301);
+      const canonicalPath = getLegacyHtmlRedirectTarget(stripped) ?? stripped;
+      return Response.redirect(`${url.origin}${canonicalPath}${url.search}`, 301);
+    }
+
+    // 3. Permanent 301 redirect for legacy .html URLs & retired paths (consolidates canonical signals)
+    if (isReadRequest) {
+      const legacyTarget = getLegacyHtmlRedirectTarget(url.pathname);
+      if (legacyTarget && legacyTarget !== url.pathname) {
+        return Response.redirect(`${url.origin}${legacyTarget}${url.search}`, 301);
+      }
     }
 
     // 3. Serve pre-rendered static asset and enforce UTF-8 charset + Link discovery headers on HTML
