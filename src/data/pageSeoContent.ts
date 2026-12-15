@@ -5753,6 +5753,7 @@ const SEO_TITLE_OVERRIDES_HI: Record<string, string> = {
   '/blog/shaladarpan-staff-login-staff-window-guide': 'शाला दर्पण स्टाफ लॉगिन व स्टाफ विंडो | शाला सहायक',
   '/blog/shaladarpan-beneficiary-login-lado-scheme-portal': 'शाला दर्पण बेनिफिशियरी व लाडो लॉगिन | शाला सहायक',
   '/blog/rajasthan-sso-login-id-sipf-ifms-portal-guide': 'राजस्थान SSO लॉगिन (RajSSO, SIPF, IFMS) | शाला सहायक',
+  '/blog/rajasthan-teacher-apar-online-rajkaj-channel-list-2026': 'राजस्थान शिक्षक APAR ऑनलाइन व चैनल लिस्ट | शाला सहायक',
 };
 
 const SEO_DESC_OVERRIDES_EN: Record<string, string> = {

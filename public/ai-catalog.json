@@ -40,12 +40,12 @@
     "rss": "https://shalasahayak.in/rss.xml"
   },
   "coverage": {
-    "totalIndexableRoutes": 173,
+    "totalIndexableRoutes": 174,
     "totalPillars": 7,
-    "totalClusterSpokes": 157,
+    "totalClusterSpokes": 158,
     "coveragePercent": 99,
     "orphanCount": 1,
-    "bidirectionalLinksCount": 1284
+    "bidirectionalLinksCount": 1292
   },
   "verifiedQuickAnswers": [
     {
@@ -2606,6 +2606,21 @@
                 "en": "Direct ShalaDarpan Beneficiary Scheme Portal (BSP DBT) login icons for schools & incharges, Lado Protsahan Yojana tracking, and student status clarity.",
                 "hi": "शाला दर्पण बेनिफिशियरी स्कीम पोर्टल (BSP DBT) लॉगिन आइकन, लाडो प्रोत्साहन योजना, गार्गी व छात्रवृत्ति स्थिति जाँच की सटीक जानकारी।"
               }
+            },
+            {
+              "id": "blog-rajasthan-teacher-apar-online-rajkaj-channel-list-2026",
+              "url": "https://shalasahayak.in/blog/rajasthan-teacher-apar-online-rajkaj-channel-list-2026",
+              "type": "guide",
+              "badge": "BLOG",
+              "searchIntent": "informational",
+              "title": {
+                "en": "Rajasthan Teacher APAR Online 2026-27: ShalaDarpan Staff Window, RajKaj & Channel List",
+                "hi": "राजस्थान शिक्षक APAR ऑनलाइन 2026-27: शाला दर्पण स्टाफ विंडो, राजकाज व चैनल लिस्ट"
+              },
+              "description": {
+                "en": "Fill Rajasthan Teacher APAR online on ShalaDarpan Staff Window & RajKaj: post-wise Reporting/Reviewing/Accepting channel list, split periods & lock rules.",
+                "hi": "शाला दर्पण स्टाफ विंडो व राजकाज पर राजस्थान शिक्षक APAR ऑनलाइन भरें: पदवार प्रतिवेदक, समीक्षक व स्वीकारकर्ता अधिकारी चैनल सूची, स्थानांतरण अवधि व लॉक नियम।"
+              }
             }
           ]
         }
@@ -3049,8 +3064,8 @@
       "url": "https://shalasahayak.in/topical-map",
       "kind": "topical-map",
       "title": "Topical Map & 7 Education Pillars | ShalaSahayak",
-      "description": "Explore ShalaSahayak.in's complete Pillar-Cluster topical map covering all 7 Rajasthan Education pillars, 157 cluster tools/guides, 0 orphan pages.",
-      "directAnswer": "ShalaSahayak.in organizes every Rajasthan government school administration tool, 7th & 8th CPC payroll calculator, IFMS 3.0 audit sheet, RBSE exam utility, Shivira Panchang calendar, and departmental guide into 7 authoritative Pillar Pages and 157 Cluster Spokes. Every cluster page maintains bidirectional internal links: upward to its parent Pillar Hub, laterally to 6 related sibling resources, and across adjacent Pillars—guaranteeing 100% topical coverage, zero orphan pages, and shallow crawl depth (≤ 2 clicks from the home hub).",
+      "description": "Explore ShalaSahayak.in's complete Pillar-Cluster topical map covering all 7 Rajasthan Education pillars, 158 cluster tools/guides, 0 orphan pages.",
+      "directAnswer": "ShalaSahayak.in organizes every Rajasthan government school administration tool, 7th & 8th CPC payroll calculator, IFMS 3.0 audit sheet, RBSE exam utility, Shivira Panchang calendar, and departmental guide into 7 authoritative Pillar Pages and 158 Cluster Spokes. Every cluster page maintains bidirectional internal links: upward to its parent Pillar Hub, laterally to 6 related sibling resources, and across adjacent Pillars—guaranteeing 100% topical coverage, zero orphan pages, and shallow crawl depth (≤ 2 clicks from the home hub).",
       "schemaType": "CollectionPage",
       "faqCount": 2,
       "updatedISO": "2026-12-14"
@@ -3120,7 +3135,7 @@
       "kind": "pillar",
       "title": "ShalaDarpan, UDISE+ & PDF Tools | ShalaSahayak",
       "description": "Client-side Rajasthan school digital tools pillar: ShalaDarpan Smart ICT, Attendance, Marks & Admission helpers, Krutidev 010 to Mangal converter, PDF.",
-      "directAnswer": "Privacy-first digital productivity suite for Rajasthan school computer operators and portal in-charges—featuring ShalaDarpan module assistants, Krutidev 010 <-> Unicode Mangal conversion, offline PDF merge/split/compress (<100KB), SSO photo/signature resizing, and office letter/invitation makers. This Pillar Hub organizes 21 verified Rajasthan Education Department utilities, interactive workspaces, calculators, departmental circulars, and bilingual guides across 3 structured sub-clusters for ShalaDarpan In-charges, Computer Instructors, ICT Lab & Office Operators.",
+      "directAnswer": "Privacy-first digital productivity suite for Rajasthan school computer operators and portal in-charges—featuring ShalaDarpan module assistants, Krutidev 010 <-> Unicode Mangal conversion, offline PDF merge/split/compress (<100KB), SSO photo/signature resizing, and office letter/invitation makers. This Pillar Hub organizes 22 verified Rajasthan Education Department utilities, interactive workspaces, calculators, departmental circulars, and bilingual guides across 3 structured sub-clusters for ShalaDarpan In-charges, Computer Instructors, ICT Lab & Office Operators.",
       "schemaType": "CollectionPage",
       "faqCount": 1,
       "updatedISO": "2026-12-08"
@@ -4463,6 +4478,16 @@
       "directAnswer": "Icon-based Rajasthan SSO Login launcher (RajSSO, Registration, SIPF, IFMS 3.0, RajKaj) with Citizen vs Govt Employee ID creation and Forgot SSOID steps. Newly appointed Rajasthan teachers often already own a Citizen SSO ID created during REET/RPSC recruitment. After joining service and receiving your SIPF Employee ID (RJ...), always register or merge into your Government Employee SSO profile via your DDO/SIPF desk rather.",
       "schemaType": "Article",
       "faqCount": 2,
+      "updatedISO": "2026-12-15"
+    },
+    {
+      "url": "https://shalasahayak.in/blog/rajasthan-teacher-apar-online-rajkaj-channel-list-2026",
+      "kind": "blog",
+      "title": "Rajasthan Teacher APAR Online & Channel List | ShalaSahayak",
+      "description": "Fill Rajasthan Teacher APAR online on ShalaDarpan Staff Window & RajKaj: post-wise Reporting/Reviewing/Accepting channel list, split periods & lock.",
+      "directAnswer": "Fill Rajasthan Teacher APAR online on ShalaDarpan Staff Window & RajKaj: post-wise Reporting/Reviewing/Accepting channel list, split periods & lock rules. Under Directorate of Secondary Education (Bikaner) and DoP Rajasthan guidelines, teaching cadres (3rd Grade Level-1/2, Senior Teachers, Lecturers, Vice-Principals, and Principals) submit their academic-year APAR (1 July to 30 June) online on ShalaDarpan Staff Window, which syncs status and e-Sign workflows with RajKaj.",
+      "schemaType": "Article",
+      "faqCount": 4,
       "updatedISO": "2026-12-15"
     },
     {
