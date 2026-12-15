@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { ArrowRight, BookOpen, Calculator, Search, ShieldCheck } from 'lucide-react';
+import { ArrowRight, BookOpen, Calculator, Search, ShieldCheck, Smartphone } from 'lucide-react';
 import {
   BLOG_CATEGORIES,
   BLOG_POSTS,
@@ -8,7 +8,7 @@ import {
 } from '../data/blogPosts';
 import { GUIDES } from '../data/circularsAndGuides';
 import type { Language } from '../types/portal';
-import { isPlainLeftClick } from '../utils/routes';
+import { getPortalsHref, isPlainLeftClick } from '../utils/routes';
 
 interface BlogsEditorialHubProps {
   lang: Language;
@@ -76,6 +76,14 @@ export function BlogsEditorialHub({ lang, onNavigatePath }: BlogsEditorialHubPro
             {BLOG_POSTS.length} {isHi ? 'गहन संपादकीय लेख' : 'Rule-Cited Editorial Guides'} · {GUIDES.length}{' '}
             {isHi ? 'विभागीय हेल्प गाइड्स' : 'Departmental Walkthroughs'}
           </span>
+          <a
+            href={getPortalsHref()}
+            onClick={(e) => handleLink(e, getPortalsHref())}
+            className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--accent-primary)]/40 bg-[var(--accent-primary)]/10 px-2.5 py-1 font-bold text-[var(--accent-primary)] hover:bg-[var(--accent-primary)]/20"
+          >
+            <Smartphone className="h-3.5 w-3.5" />
+            {isHi ? 'ऑल पोर्टल्स लॉन्चर (/portals)' : 'Open Standalone Portals App (/portals)'}
+          </a>
         </div>
       </header>
 

@@ -1,11 +1,13 @@
 import { useMemo, useState } from 'react';
-import { ArrowUpRight, Globe } from 'lucide-react';
+import { ArrowUpRight, Globe, Smartphone } from 'lucide-react';
 import { OFFICIAL_GOVT_PORTALS } from '../data/toolDirectory';
 import type { Language } from '../types/portal';
+import { getPortalsHref, isPlainLeftClick } from '../utils/routes';
 import { OfficialPortalLogo } from './OfficialPortalLogo';
 
 interface OfficialPortalsBarProps {
   lang: Language;
+  onNavigatePath?: (path: string) => void;
 }
 
 type PortalTabId = 'all' | 'school' | 'finance';
@@ -17,7 +19,7 @@ const FINANCE_PORTAL_IDS = new Set(['ifms3', 'paymanager', 'sso-sipf', 'rghs', '
  * Uses expanded container width (up to 1680px) and wider single-line portal tiles
  * with zero multi-row wrapping on desktop or mobile.
  */
-export function OfficialPortalsBar({ lang }: OfficialPortalsBarProps) {
+export function OfficialPortalsBar({ lang, onNavigatePath }: OfficialPortalsBarProps) {
   const isHi = lang === 'hi';
   const [portalTab, setPortalTab] = useState<PortalTabId>('all');
 
@@ -36,11 +38,24 @@ export function OfficialPortalsBar({ lang }: OfficialPortalsBarProps) {
     >
       <div className="mx-auto w-full max-w-[1680px] px-3 py-2 sm:px-5 lg:px-7">
         <div className="flex items-center justify-between gap-2 pb-1.5">
-          <div className="flex items-center gap-1.5">
+          <div className="flex items-center gap-2">
             <Globe className="h-3.5 w-3.5 text-[var(--banner-title)]" aria-hidden="true" />
             <span className="text-[11px] font-bold tracking-tight text-[var(--banner-title)] sm:text-xs">
               {isHi ? 'आधिकारिक पोर्टल' : 'Official Portals'}
             </span>
+            <a
+              href={getPortalsHref()}
+              onClick={(e) => {
+                if (onNavigatePath && isPlainLeftClick(e)) {
+                  e.preventDefault();
+                  onNavigatePath(getPortalsHref());
+                }
+              }}
+              className="inline-flex items-center gap-1 rounded-md border border-amber-300/35 bg-amber-300/15 px-2 py-0.5 text-[10.5px] font-bold text-amber-200 transition-colors hover:bg-amber-300/25 hover:text-white"
+            >
+              <Smartphone className="h-3 w-3" aria-hidden="true" />
+              <span>{isHi ? 'ऑल पोर्टल्स ऐप' : 'All Portals App'}</span>
+            </a>
           </div>
 
           <div

@@ -12,6 +12,10 @@ import {
 } from './src/data/blogPosts';
 import {CIRCULARS, GUIDES} from './src/data/circularsAndGuides';
 import {COMPARISON_PAGES, getComparisonBySlug} from './src/data/comparisons';
+import {
+  SHALADARPAN_SERVER_LINKS,
+  STANDALONE_PORTALS_LIST,
+} from './src/data/portalLinks';
 import {buildDirectAnswerText, getPageRichContent, getRouteBreadcrumb} from './src/data/pageSeoContent';
 import {getSsrReferenceTableForRoute} from './src/data/ssrReferenceTables';
 import {
@@ -328,6 +332,30 @@ function buildPrerenderedRootHtml(
       `<p style="margin:0 0 0.4rem;"><strong>Summary:</strong> ${escapeHtml(post.metaDescriptionEn)}</p>`,
       `<p style="margin:0;"><a href="${escapeHtml(post.primaryTool.href)}" style="font-weight:700;color:#0b453c;">${escapeHtml(post.primaryTool.titleEn)} →</a> (${escapeHtml(post.primaryTool.noteEn)})</p>`,
       '</section>',
+      ...(post.portalLauncher
+        ? [
+            '<section aria-label="Direct Official Portal Login Links">',
+            `<h2>${escapeHtml(post.portalLauncher.groupTitle.en)}</h2>`,
+            '<ul>',
+            ...post.portalLauncher.items.map(
+              (item) =>
+                `<li><a href="${escapeHtml(item.url)}" rel="noopener noreferrer">${escapeHtml(item.title.en)}</a> — ${escapeHtml(item.subtitle.en)}</li>`,
+            ),
+            '</ul>',
+            ...(post.portalLauncher.showServerChecker
+              ? [
+                  '<h3>All 5 ShalaDarpan Server Mirrors</h3>',
+                  '<ul>',
+                  ...SHALADARPAN_SERVER_LINKS.map(
+                    (s) =>
+                      `<li><a href="${escapeHtml(s.url)}" rel="noopener noreferrer">${escapeHtml(s.label.en)}</a> — ${escapeHtml(s.subtitle.en)}</li>`,
+                  ),
+                  '</ul>',
+                ]
+              : []),
+            '</section>',
+          ]
+        : []),
       ...tableHtml,
       ...sectionsHtml,
       ...toolWorkflowHtml,
@@ -485,6 +513,28 @@ function buildPrerenderedRootHtml(
           }
           return blocks;
         })()
+      : [];
+
+  const portalLauncherHtml =
+    route.kind === 'portals'
+      ? [
+          '<section aria-label="Official Rajasthan Portals Directory">',
+          '<h2>High-Search Official Rajasthan Education &amp; Employee Portals</h2>',
+          '<ul>',
+          ...STANDALONE_PORTALS_LIST.map(
+            (p) =>
+              `<li><a href="${escapeHtml(p.url)}" rel="noopener noreferrer">${escapeHtml(p.name.en)}</a> (${escapeHtml(p.hostDisplay)}) — ${escapeHtml(p.subtitle.en)}</li>`,
+          ),
+          '</ul>',
+          '<h2>All 5 ShalaDarpan Server Mirrors (Main + SD1–SD4)</h2>',
+          '<ul>',
+          ...SHALADARPAN_SERVER_LINKS.map(
+            (s) =>
+              `<li><a href="${escapeHtml(s.url)}" rel="noopener noreferrer">${escapeHtml(s.label.en)}</a> — ${escapeHtml(s.subtitle.en)}</li>`,
+          ),
+          '</ul>',
+          '</section>',
+        ]
       : [];
 
   const comparisonTableHtml =
@@ -675,6 +725,7 @@ function buildPrerenderedRootHtml(
     ...remainingOverviewEn.map((p) => `<p>${escapeHtml(p)}</p>`),
     ...remainingOverviewHi.map((p) => `<p lang="hi">${escapeHtml(p)}</p>`),
     ...circularSourceHtml,
+    ...portalLauncherHtml,
     ...guideDeepSectionsHtml,
     ...comparisonTableHtml,
     ...ssrRefTableHtml,
@@ -922,6 +973,12 @@ function buildStaticHtmlForRoute(templateHtml: string, route: AppRoute): string 
     extraHeadTags.push(
       `<meta property="article:section" content="${escapeHtml(linkCtx.pillar.shortTitle.en)}" />`,
       `<meta property="article:modified_time" content="${escapeHtml(rich.updatedISO)}T00:00:00+05:30" />`,
+    );
+  }
+
+  if (route.kind === 'portals') {
+    extraHeadTags.push(
+      '<link rel="manifest" href="/portals-manifest.webmanifest" />',
     );
   }
 

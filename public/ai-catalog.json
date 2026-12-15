@@ -1,6 +1,6 @@
 {
   "schemaVersion": "2.0",
-  "generatedISO": "2026-12-14",
+  "generatedISO": "2026-12-15",
   "site": {
     "name": "ShalaSahayak",
     "alternateName": "शाला सहायक",
@@ -40,12 +40,12 @@
     "rss": "https://shalasahayak.in/rss.xml"
   },
   "coverage": {
-    "totalIndexableRoutes": 168,
+    "totalIndexableRoutes": 173,
     "totalPillars": 7,
-    "totalClusterSpokes": 153,
-    "coveragePercent": 100,
-    "orphanCount": 0,
-    "bidirectionalLinksCount": 1252
+    "totalClusterSpokes": 157,
+    "coveragePercent": 99,
+    "orphanCount": 1,
+    "bidirectionalLinksCount": 1284
   },
   "verifiedQuickAnswers": [
     {
@@ -1793,6 +1793,21 @@
                 "en": "Step-by-step IFMS 3.0 Rajasthan SSO ESS login guide: download monthly salary slip, check salary bill status, and submit FY 2026-27 Income Tax Declaration.",
                 "hi": "SSO ID से IFMS 3.0 राजस्थान ESS लॉगिन कर मासिक सैलरी स्लिप डाउनलोड करने, वेतन बिल स्थिति जाँचने व FY 2026-27 आयकर घोषणा (Tax Declaration) भरने की गाइड।"
               }
+            },
+            {
+              "id": "blog-rajasthan-sso-login-id-sipf-ifms-portal-guide",
+              "url": "https://shalasahayak.in/blog/rajasthan-sso-login-id-sipf-ifms-portal-guide",
+              "type": "guide",
+              "badge": "BLOG",
+              "searchIntent": "informational",
+              "title": {
+                "en": "Rajasthan SSO Login (sso.rajasthan.gov.in): RajSSO, SIPF, IFMS 3.0 & ID Recovery",
+                "hi": "राजस्थान SSO लॉगिन (RajSSO): सरकारी कर्मचारी, SIPF, IFMS 3.0 व पासवर्ड रीसेट"
+              },
+              "description": {
+                "en": "Icon-based Rajasthan SSO Login launcher (RajSSO, Registration, SIPF, IFMS 3.0, RajKaj) with Citizen vs Govt Employee ID creation and Forgot SSOID steps.",
+                "hi": "राजस्थान SSO पोर्टल (sso.rajasthan.gov.in) आइकन लॉन्चर: RajSSO लॉगिन, नया SSO पंजीकरण, SIPF, IFMS 3.0, राजकाज व भूली हुई SSOID रिकवरी।"
+              }
             }
           ]
         }
@@ -2546,6 +2561,51 @@
                 "en": "Fix ShalaDarpan and UDISE+ APAAR/PEN student data mismatches, convert legacy KrutiDev 010 Hindi notices to Unicode Mangal, and issue clean TC/Bonafide PDFs.",
                 "hi": "शाला दर्पण व UDISE+ पर APAAR/PEN त्रुटियाँ सुधारें, पुराने कृतिदेव 010 आदेशों को यूनिकोड मंगल में बदलें और स्वच्छ TC/बोनाफाइड PDF तैयार करें।"
               }
+            },
+            {
+              "id": "blog-shaladarpan-login-all-5-server-links-portal-guide",
+              "url": "https://shalasahayak.in/blog/shaladarpan-login-all-5-server-links-portal-guide",
+              "type": "guide",
+              "badge": "BLOG",
+              "searchIntent": "informational",
+              "title": {
+                "en": "ShalaDarpan Login: School, Staff, Beneficiary Icons & All 5 Server Links",
+                "hi": "शाला दर्पण लॉगिन: स्कूल, स्टाफ, बेनिफिशियरी आइकन एवं सभी 5 सर्वर लिंक"
+              },
+              "description": {
+                "en": "Direct ShalaDarpan login icons (School, Staff Window, Beneficiary, Citizen, Student) plus live status check for all 5 rajshaladarpan server links (Main & SD1–SD4).",
+                "hi": "शाला दर्पण (ShalaDarpan) के सभी 5 सर्वर लिंक (Main व SD1–SD4) की लाइव जाँच और स्कूल, स्टाफ विंडो, बेनिफिशियरी व सिटिजन लॉगिन आइकन।"
+              }
+            },
+            {
+              "id": "blog-shaladarpan-staff-login-staff-window-guide",
+              "url": "https://shalasahayak.in/blog/shaladarpan-staff-login-staff-window-guide",
+              "type": "guide",
+              "badge": "BLOG",
+              "searchIntent": "informational",
+              "title": {
+                "en": "ShalaDarpan Staff Login (Staff Window): NIC-SD ID, OTR & Direct Access",
+                "hi": "शाला दर्पण स्टाफ लॉगिन (स्टाफ विंडो): NIC-SD ID खोजें, OTR व पासवर्ड रीसेट"
+              },
+              "description": {
+                "en": "One-tap ShalaDarpan Staff Login (Staff Window / Staff Corner) icons, Know Staff NIC-SD ID finder, First-Time OTR registration, and password reset guide.",
+                "hi": "शाला दर्पण स्टाफ विंडो लॉगिन आइकन, 7-अंकीय Staff NIC-SD ID खोजने की विधि, फर्स्ट-टाइम OTR पंजीकरण एवं पासवर्ड रीसेट की सरल गाइड।"
+              }
+            },
+            {
+              "id": "blog-shaladarpan-beneficiary-login-lado-scheme-portal",
+              "url": "https://shalasahayak.in/blog/shaladarpan-beneficiary-login-lado-scheme-portal",
+              "type": "guide",
+              "badge": "BLOG",
+              "searchIntent": "informational",
+              "title": {
+                "en": "ShalaDarpan Beneficiary Login (BSP): DBT, Lado Yojana & Scholarship Portal",
+                "hi": "शाला दर्पण बेनिफिशियरी लॉगिन (BSP): लाडो योजना, छात्रवृत्ति व DBT पोर्टल"
+              },
+              "description": {
+                "en": "Direct ShalaDarpan Beneficiary Scheme Portal (BSP DBT) login icons for schools & incharges, Lado Protsahan Yojana tracking, and student status clarity.",
+                "hi": "शाला दर्पण बेनिफिशियरी स्कीम पोर्टल (BSP DBT) लॉगिन आइकन, लाडो प्रोत्साहन योजना, गार्गी व छात्रवृत्ति स्थिति जाँच की सटीक जानकारी।"
+              }
             }
           ]
         }
@@ -2976,11 +3036,21 @@
       "updatedISO": "2026-12-04"
     },
     {
+      "url": "https://shalasahayak.in/portals",
+      "kind": "portals",
+      "title": "Rajasthan Govt Portals Launcher | ShalaSahayak",
+      "description": "Installable one-tap Rajasthan portals launcher: ShalaDarpan (SD1-SD4), Staff Window, Beneficiary, SSO, IFMS 3.0, PayManager, UDISE+ & RGHS.",
+      "directAnswer": "One-tap mobile-installable launcher for Rajasthan’s highest-searched government portals: ShalaDarpan Main & SD1–SD4 mirrors, Staff Window, Beneficiary / Lado Portal, Rajasthan SSO, IFMS 3.0, PayManager, UDISE+, RGHS, RBSE, RajKaj, and PM POSHAN.",
+      "schemaType": "CollectionPage",
+      "faqCount": 1,
+      "updatedISO": "2026-12-15"
+    },
+    {
       "url": "https://shalasahayak.in/topical-map",
       "kind": "topical-map",
       "title": "Topical Map & 7 Education Pillars | ShalaSahayak",
-      "description": "Explore ShalaSahayak.in's complete Pillar-Cluster topical map covering all 7 Rajasthan Education pillars, 153 cluster tools/guides, 0 orphan pages.",
-      "directAnswer": "ShalaSahayak.in organizes every Rajasthan government school administration tool, 7th & 8th CPC payroll calculator, IFMS 3.0 audit sheet, RBSE exam utility, Shivira Panchang calendar, and departmental guide into 7 authoritative Pillar Pages and 153 Cluster Spokes. Every cluster page maintains bidirectional internal links: upward to its parent Pillar Hub, laterally to 6 related sibling resources, and across adjacent Pillars—guaranteeing 100% topical coverage, zero orphan pages, and shallow crawl depth (≤ 2 clicks from the home hub).",
+      "description": "Explore ShalaSahayak.in's complete Pillar-Cluster topical map covering all 7 Rajasthan Education pillars, 157 cluster tools/guides, 0 orphan pages.",
+      "directAnswer": "ShalaSahayak.in organizes every Rajasthan government school administration tool, 7th & 8th CPC payroll calculator, IFMS 3.0 audit sheet, RBSE exam utility, Shivira Panchang calendar, and departmental guide into 7 authoritative Pillar Pages and 157 Cluster Spokes. Every cluster page maintains bidirectional internal links: upward to its parent Pillar Hub, laterally to 6 related sibling resources, and across adjacent Pillars—guaranteeing 100% topical coverage, zero orphan pages, and shallow crawl depth (≤ 2 clicks from the home hub).",
       "schemaType": "CollectionPage",
       "faqCount": 2,
       "updatedISO": "2026-12-14"
@@ -3020,7 +3090,7 @@
       "kind": "pillar",
       "title": "IFMS 3.0, DDO Accounts & GA-55 Audits | ShalaSahayak",
       "description": "Complete Rajasthan DDO & Office Staff pillar: 8 Salary Audit tools (GA-55, IFMS Inner Sheet, RGHS, GPF, March SI, April GIS), 10 XLSX/PDF/DOCX packs.",
-      "directAnswer": "Dedicated audit and accounts hub for Rajasthan DDOs, UDCs, LDCs, and establishment clerks—covering all 8 IFMS 3.0 statutory audits, 10 client-side Excel/PDF/Word DDO template packs, and Samagra Shiksha SNA grant compliance. This Pillar Hub organizes 31 verified Rajasthan Education Department utilities, interactive workspaces, calculators, departmental circulars, and bilingual guides across 3 structured sub-clusters for DDOs, Senior/Junior Assistants (UDC/LDC), Accounts & Establishment Clerks.",
+      "directAnswer": "Dedicated audit and accounts hub for Rajasthan DDOs, UDCs, LDCs, and establishment clerks—covering all 8 IFMS 3.0 statutory audits, 10 client-side Excel/PDF/Word DDO template packs, and Samagra Shiksha SNA grant compliance. This Pillar Hub organizes 32 verified Rajasthan Education Department utilities, interactive workspaces, calculators, departmental circulars, and bilingual guides across 3 structured sub-clusters for DDOs, Senior/Junior Assistants (UDC/LDC), Accounts & Establishment Clerks.",
       "schemaType": "CollectionPage",
       "faqCount": 1,
       "updatedISO": "2026-12-08"
@@ -3050,7 +3120,7 @@
       "kind": "pillar",
       "title": "ShalaDarpan, UDISE+ & PDF Tools | ShalaSahayak",
       "description": "Client-side Rajasthan school digital tools pillar: ShalaDarpan Smart ICT, Attendance, Marks & Admission helpers, Krutidev 010 to Mangal converter, PDF.",
-      "directAnswer": "Privacy-first digital productivity suite for Rajasthan school computer operators and portal in-charges—featuring ShalaDarpan module assistants, Krutidev 010 <-> Unicode Mangal conversion, offline PDF merge/split/compress (<100KB), SSO photo/signature resizing, and office letter/invitation makers. This Pillar Hub organizes 18 verified Rajasthan Education Department utilities, interactive workspaces, calculators, departmental circulars, and bilingual guides across 3 structured sub-clusters for ShalaDarpan In-charges, Computer Instructors, ICT Lab & Office Operators.",
+      "directAnswer": "Privacy-first digital productivity suite for Rajasthan school computer operators and portal in-charges—featuring ShalaDarpan module assistants, Krutidev 010 <-> Unicode Mangal conversion, offline PDF merge/split/compress (<100KB), SSO photo/signature resizing, and office letter/invitation makers. This Pillar Hub organizes 21 verified Rajasthan Education Department utilities, interactive workspaces, calculators, departmental circulars, and bilingual guides across 3 structured sub-clusters for ShalaDarpan In-charges, Computer Instructors, ICT Lab & Office Operators.",
       "schemaType": "CollectionPage",
       "faqCount": 1,
       "updatedISO": "2026-12-08"
@@ -4354,6 +4424,46 @@
       "schemaType": "Article",
       "faqCount": 4,
       "updatedISO": "2026-12-14"
+    },
+    {
+      "url": "https://shalasahayak.in/blog/shaladarpan-login-all-5-server-links-portal-guide",
+      "kind": "blog",
+      "title": "ShalaDarpan Login & All 5 Server Links | ShalaSahayak",
+      "description": "Direct ShalaDarpan login icons (School, Staff Window, Beneficiary, Citizen, Student) plus live status check for all 5 rajshaladarpan server links (Main.",
+      "directAnswer": "Direct ShalaDarpan login icons (School, Staff Window, Beneficiary, Citizen, Student) plus live status check for all 5 rajshaladarpan server links (Main & SD1–SD4). Integrated ShalaDarpan is the official Education Management Information System (EMIS) built by NIC Rajasthan for the Rajasthan Council of School Education (RCSE).",
+      "schemaType": "Article",
+      "faqCount": 2,
+      "updatedISO": "2026-12-15"
+    },
+    {
+      "url": "https://shalasahayak.in/blog/shaladarpan-staff-login-staff-window-guide",
+      "kind": "blog",
+      "title": "ShalaDarpan Staff Login & Staff Window | ShalaSahayak",
+      "description": "One-tap ShalaDarpan Staff Login (Staff Window / Staff Corner) icons, Know Staff NIC-SD ID finder, First-Time OTR registration, and password reset guide.",
+      "directAnswer": "One-tap ShalaDarpan Staff Login (Staff Window / Staff Corner) icons, Know Staff NIC-SD ID finder, First-Time OTR registration, and password reset guide. Every Rajasthan government teacher receives a unique 7-digit Staff NIC-SD ID after their Principal enters joining details in School Format-10.",
+      "schemaType": "Article",
+      "faqCount": 2,
+      "updatedISO": "2026-12-15"
+    },
+    {
+      "url": "https://shalasahayak.in/blog/shaladarpan-beneficiary-login-lado-scheme-portal",
+      "kind": "blog",
+      "title": "ShalaDarpan Beneficiary & Lado Login | ShalaSahayak",
+      "description": "Direct ShalaDarpan Beneficiary Scheme Portal (BSP DBT) login icons for schools & incharges, Lado Protsahan Yojana tracking, and student status clarity.",
+      "directAnswer": "Direct ShalaDarpan Beneficiary Scheme Portal (BSP DBT) login icons for schools & incharges, Lado Protsahan Yojana tracking, and student status clarity. Many parents and students search for \"ShalaDarpan Beneficiary Login\" expecting an individual student dashboard. On ShalaDarpan’s Beneficiary Scheme Portal (DBT_CommonLogin.aspx), login is strictly restricted to Govt Schools/Offices, Private Schools (PSP), and authorized Scheme Incharges. Students and parents do not get a separate BSP password—instead, schools verify eligible students in Format-9 and forward DBT bills.",
+      "schemaType": "Article",
+      "faqCount": 2,
+      "updatedISO": "2026-12-15"
+    },
+    {
+      "url": "https://shalasahayak.in/blog/rajasthan-sso-login-id-sipf-ifms-portal-guide",
+      "kind": "blog",
+      "title": "Rajasthan SSO Login (RajSSO, SIPF & IFMS) | ShalaSahayak",
+      "description": "Icon-based Rajasthan SSO Login launcher (RajSSO, Registration, SIPF, IFMS 3.0, RajKaj) with Citizen vs Govt Employee ID creation and Forgot SSOID steps.",
+      "directAnswer": "Icon-based Rajasthan SSO Login launcher (RajSSO, Registration, SIPF, IFMS 3.0, RajKaj) with Citizen vs Govt Employee ID creation and Forgot SSOID steps. Newly appointed Rajasthan teachers often already own a Citizen SSO ID created during REET/RPSC recruitment. After joining service and receiving your SIPF Employee ID (RJ...), always register or merge into your Government Employee SSO profile via your DDO/SIPF desk rather.",
+      "schemaType": "Article",
+      "faqCount": 2,
+      "updatedISO": "2026-12-15"
     },
     {
       "url": "https://shalasahayak.in/circular/circ-mdm-rates-2025",

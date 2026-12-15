@@ -105,6 +105,9 @@ const ServiceFormsKit = lazy(() =>
 const ShiviraWorkspace = lazy(() =>
   import('./components/ShiviraWorkspace').then((m) => ({ default: m.ShiviraWorkspace }))
 );
+const StandalonePortalsPage = lazy(() =>
+  import('./components/StandalonePortalsPage').then((m) => ({ default: m.StandalonePortalsPage }))
+);
 const SubdomainView = lazy(() =>
   import('./components/SubdomainView').then((m) => ({ default: m.SubdomainView }))
 );
@@ -507,6 +510,28 @@ function AppShell() {
       window.clearTimeout(timer);
     };
   }, [route, lang, urlSearchQuery]);
+
+  // Scoped PWA Installability: ONLY /portals registers the manifest & service worker
+  useEffect(() => {
+    const existing = document.querySelector<HTMLLinkElement>('link[rel="manifest"]');
+    if (route.kind === 'portals') {
+      if (!existing) {
+        const link = document.createElement('link');
+        link.rel = 'manifest';
+        link.href = '/portals-manifest.webmanifest';
+        document.head.appendChild(link);
+      } else if (existing.getAttribute('href') !== '/portals-manifest.webmanifest') {
+        existing.href = '/portals-manifest.webmanifest';
+      }
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker
+          .register('/portals-sw.js', { scope: '/portals' })
+          .catch(() => undefined);
+      }
+    } else if (existing) {
+      existing.remove();
+    }
+  }, [route.kind]);
 
   const handleSelectSubdomain = useCallback(
     (id: SubdomainId) => {
@@ -1068,6 +1093,13 @@ function AppShell() {
             onNavigatePath={navigateToPath}
           />
         );
+      case 'portals':
+        return (
+          <StandalonePortalsPage
+            lang={lang}
+            onNavigatePath={navigateToPath}
+          />
+        );
       case 'legal':
         return (
           <LegalPage
@@ -1084,6 +1116,7 @@ function AppShell() {
 
   const activeNavId: PrimaryNavId = (() => {
     if (route.kind === 'hub') return 'home';
+    if (route.kind === 'portals') return 'portals';
     if (route.kind === 'calculator') return 'calculators';
     if (route.kind === 'workspace') {
       if (
@@ -1132,14 +1165,16 @@ function AppShell() {
         onNavigatePath={navigateToPath}
       />
 
-      <OfficialPortalsBar lang={lang} />
+      {route.kind !== 'portals' && (
+        <OfficialPortalsBar lang={lang} onNavigatePath={navigateToPath} />
+      )}
 
       <main id="main-content" className="flex-1">
         <Suspense fallback={<WorkspaceLoadingFallback lang={lang} />}>
           {renderPrimaryPage()}
         </Suspense>
 
-        {deferredReady && route.kind !== 'not-found' && route.kind !== 'blog' && (
+        {deferredReady && route.kind !== 'not-found' && route.kind !== 'blog' && route.kind !== 'portals' && (
           <Suspense fallback={null}>
             <div className="defer-paint">
               <PageSeoContentSection

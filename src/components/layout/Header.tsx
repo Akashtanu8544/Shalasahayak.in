@@ -32,13 +32,14 @@ import type {
 import {
   getCircularHref,
   getGuideHref,
+  getPortalsHref,
   getSubdomainHref,
   getWorkspaceHref,
   isPlainLeftClick,
 } from '../../utils/routes';
 import { BRAND_LOGO_PATH } from '../../utils/siteConstants';
 
-export type PrimaryNavId = 'home' | 'office' | 'teacher' | 'formats' | 'calculators' | 'other';
+export type PrimaryNavId = 'home' | 'portals' | 'office' | 'teacher' | 'formats' | 'calculators' | 'other';
 
 export interface HeaderProps {
   lang: Language;
@@ -200,6 +201,13 @@ export function Header({
       href: '/',
       active: activeNavId === 'home',
       onClick: () => onSelectSubdomain('main'),
+    },
+    {
+      id: 'portals',
+      label: isHi ? 'पोर्टल ऐप' : 'Portals',
+      href: getPortalsHref(),
+      active: activeNavId === 'portals',
+      onClick: () => onNavigatePath(getPortalsHref()),
     },
     {
       id: 'office',

@@ -29,6 +29,7 @@ import {
   getGuideHref,
   getLegalHref,
   getPillarHref,
+  getPortalsHref,
   getRoutePath,
   getSubdomainHref,
   getSuiteToolHref,
@@ -5547,6 +5548,76 @@ function buildNotFoundContent(missingPath: string): PageRichContent {
   };
 }
 
+function buildPortalsContent(): PageRichContent {
+  return {
+    seoTitle: {
+      en: 'Rajasthan Govt Portals Launcher | ShalaSahayak',
+      hi: 'राजस्थान सरकारी पोर्टल लॉन्चर ऐप | शाला सहायक',
+    },
+    seoDescription: {
+      en: 'Installable one-tap Rajasthan portals launcher: ShalaDarpan (SD1-SD4), Staff Window, Beneficiary, SSO, IFMS 3.0, PayManager, UDISE+ & RGHS.',
+      hi: 'राजस्थान के सभी प्रमुख पोर्टल एक क्लिक में: शाला दर्पण (SD1–SD4), स्टाफ विंडो, बेनिफिशियरी, SSO, IFMS 3.0, पे-मैनेजर व UDISE+ मोबाइल ऐप।',
+    },
+    schemaType: 'CollectionPage',
+    readMinutes: 2,
+    updatedISO: '2026-12-15',
+    blogHeadline: {
+      en: 'Rajasthan Govt Portals Launcher — ShalaDarpan, SSO & IFMS',
+      hi: 'राजस्थान शिक्षा व कर्मचारी पोर्टल हब (Raj Portals)',
+    },
+    overviewParagraphs: {
+      en: [
+        'One-tap mobile-installable launcher for Rajasthan’s highest-searched government portals: ShalaDarpan Main & SD1–SD4 mirrors, Staff Window, Beneficiary / Lado Portal, Rajasthan SSO, IFMS 3.0, PayManager, UDISE+, RGHS, RBSE, RajKaj, and PM POSHAN.',
+      ],
+      hi: [
+        'राजस्थान के सर्वाधिक खोजे जाने वाले सभी राजकीय पोर्टल (शाला दर्पण Main व SD1–SD4, स्टाफ विंडो, बेनिफिशियरी, SSO, IFMS 3.0, पे-मैनेजर, UDISE+, RGHS, RBSE व राजकाज) एक ही इंस्टॉलेबल मोबाइल ऐप पेज पर।',
+      ],
+    },
+    prerequisites: {
+      en: ['Official .gov.in portals only', 'Works offline as an installed phone shortcut'],
+      hi: ['केवल आधिकारिक .gov.in लिंक', 'फोन होम-स्क्रीन पर इंस्टॉल करने योग्य'],
+    },
+    steps: [
+      {
+        heading: { en: '1. Tap Any Official Portal Icon', hi: '1. किसी भी आधिकारिक पोर्टल आइकन पर टैप करें' },
+        body: {
+          en: 'Open ShalaDarpan School/Staff/Beneficiary, SSO, IFMS 3.0, PayManager, or UDISE+ directly in a secure new tab.',
+          hi: 'शाला दर्पण, स्टाफ विंडो, बेनिफिशियरी, SSO, IFMS 3.0 या UDISE+ को सीधे सुरक्षित नए टैब में खोलें।',
+        },
+      },
+      {
+        heading: { en: '2. Install Only This Portals Page on Your Phone', hi: '2. केवल इस पोर्टल पेज को फोन पर इंस्टॉल करें' },
+        body: {
+          en: 'Click "Install on Phone" (or Safari Share → Add to Home Screen) to launch Raj Portals anytime from your phone home screen.',
+          hi: '"फोन में इंस्टॉल करें" बटन (या Safari Share → Add to Home Screen) से इस पेज को ऐप के रूप में सेव करें।',
+        },
+      },
+    ],
+    rulesAndNotes: {
+      en: ['ShalaSahayak never asks for or stores ShalaDarpan/SSO passwords or OTPs.'],
+      hi: ['शाला सहायक कभी भी शाला दर्पण/SSO पासवर्ड या OTP नहीं माँगता व न ही सेव करता है।'],
+    },
+    faqs: [
+      {
+        qEn: 'Can I install only the Portals page on my Android or iPhone?',
+        qHi: 'क्या केवल इस पोर्टल्स पेज को एंड्रॉइड या आईफोन पर इंस्टॉल किया जा सकता है?',
+        aEn: 'Yes. The /portals page uses its own scoped web app manifest so installing it opens Raj Portals directly in standalone mode.',
+        aHi: 'हाँ। /portals पेज का अलग मैनिफेस्ट है, जिससे इंस्टॉल करने पर सीधे यही पोर्टल लॉन्चर ऐप के रूप में खुलता है।',
+      },
+    ].map((f) => ({
+      question: { en: f.qEn, hi: f.qHi },
+      answer: { en: f.aEn, hi: f.aHi },
+    })),
+    seedComments: [],
+    relatedLinks: [
+      { label: { en: 'ShalaDarpan Login & 5 Server Links', hi: 'शाला दर्पण लॉगिन व 5 सर्वर लिंक' }, href: '/blog/shaladarpan-login-all-5-server-links-portal-guide', tag: { en: 'Guide', hi: 'गाइड' } },
+      { label: { en: 'ShalaDarpan Staff Window Login', hi: 'स्टाफ विंडो लॉगिन गाइड' }, href: '/blog/shaladarpan-staff-login-staff-window-guide', tag: { en: 'Guide', hi: 'गाइड' } },
+      { label: { en: 'ShalaDarpan Beneficiary / Lado', hi: 'बेनिफिशियरी व लाडो पोर्टल' }, href: '/blog/shaladarpan-beneficiary-login-lado-scheme-portal', tag: { en: 'Guide', hi: 'गाइड' } },
+      { label: { en: 'Rajasthan SSO Login Guide', hi: 'राजस्थान SSO लॉगिन गाइड' }, href: '/blog/rajasthan-sso-login-id-sipf-ifms-portal-guide', tag: { en: 'Guide', hi: 'गाइड' } },
+    ],
+  };
+}
+
 function buildBlogContent(slug: BlogPostSlug): PageRichContent {
   const post = getBlogPostBySlug(slug) ?? BLOG_POSTS[0];
   return {
@@ -5665,6 +5736,10 @@ const SEO_TITLE_OVERRIDES_HI: Record<string, string> = {
   '/utility/ifms-3-shala-darpan-monthly-ddo-compliance-guide': 'IFMS 3.0 राजस्थान लॉगिन, सैलरी व DDO गाइड | शाला सहायक',
   '/lado-scholarship-auto-script': 'शाला दर्पण बेनिफिशियरी व लाडो प्रोत्साहन | शाला सहायक',
   '/utility/rajasthan-pension-scheme-ops-vs-nps-ups-guide': 'राजस्थान OPS बनाम NPS व UPS पेंशन गाइड | शाला सहायक',
+  '/blog/shaladarpan-login-all-5-server-links-portal-guide': 'शाला दर्पण लॉगिन व सभी 5 सर्वर लिंक | शाला सहायक',
+  '/blog/shaladarpan-staff-login-staff-window-guide': 'शाला दर्पण स्टाफ लॉगिन व स्टाफ विंडो | शाला सहायक',
+  '/blog/shaladarpan-beneficiary-login-lado-scheme-portal': 'शाला दर्पण बेनिफिशियरी व लाडो लॉगिन | शाला सहायक',
+  '/blog/rajasthan-sso-login-id-sipf-ifms-portal-guide': 'राजस्थान SSO लॉगिन (RajSSO, SIPF, IFMS) | शाला सहायक',
 };
 
 const SEO_DESC_OVERRIDES_EN: Record<string, string> = {
@@ -6033,6 +6108,9 @@ export function getPageRichContent(route: AppRoute): PageRichContent {
     case 'blog':
       raw = buildBlogContent(route.slug);
       break;
+    case 'portals':
+      raw = buildPortalsContent();
+      break;
     case 'legal':
       raw = buildLegalContent(route.id);
       break;
@@ -6087,6 +6165,16 @@ export function getRouteBreadcrumb(route: AppRoute, lang: Language): Array<{ nam
       {
         name: comp.shortTitle[lang],
         path: getComparisonHref(comp.slug),
+      },
+    ];
+  }
+
+  if (route.kind === 'portals') {
+    return [
+      home,
+      {
+        name: lang === 'hi' ? 'राजस्थान पोर्टल ऐप' : 'Rajasthan Portals',
+        path: getPortalsHref(),
       },
     ];
   }

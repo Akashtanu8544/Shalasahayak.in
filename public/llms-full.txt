@@ -5,8 +5,8 @@
 Origin: https://shalasahayak.in/
 Topical Map: https://shalasahayak.in/topical-map
 Interactive Cluster Map & Audit: https://shalasahayak.in/cluster-map
-Total Indexable Pages: 168
-Pillars: 7 | Cluster Spokes: 153 | Coverage: 100% | Orphans: 0
+Total Indexable Pages: 173
+Pillars: 7 | Cluster Spokes: 157 | Coverage: 99% | Orphans: 1
 Privacy Guarantee: 100% browser-local computation (zero employee or student PII uploaded to any server).
 
 ---
@@ -162,6 +162,30 @@ Privacy Guarantee: 100% browser-local computation (zero employee or student PII 
 - **Official Reference**: Department of Treasuries & Accounts (DTA) Rajasthan — Integrated Financial Management System (IFMS 3.0 ESS)
 - **Primary Tool**: https://shalasahayak.in/utility/salary-audit-ga-55
 - **Summary**: Step-by-step IFMS 3.0 Rajasthan SSO ESS login guide: download monthly salary slip, check salary bill status, and submit FY 2026-27 Income Tax Declaration.
+
+### ShalaDarpan Login: School, Staff, Beneficiary Icons & All 5 Server Links
+- **Canonical URL**: https://shalasahayak.in/blog/shaladarpan-login-all-5-server-links-portal-guide
+- **Official Reference**: NIC Rajasthan & RCSE Jaipur — Integrated ShalaDarpan Portal (rajshaladarpan.rajasthan.gov.in)
+- **Primary Tool**: https://shalasahayak.in/portals
+- **Summary**: Direct ShalaDarpan login icons (School, Staff Window, Beneficiary, Citizen, Student) plus live status check for all 5 rajshaladarpan server links (Main & SD1–SD4).
+
+### ShalaDarpan Staff Login (Staff Window): NIC-SD ID, OTR & Direct Access
+- **Canonical URL**: https://shalasahayak.in/blog/shaladarpan-staff-login-staff-window-guide
+- **Official Reference**: NIC Rajasthan ShalaDarpan — Staff Corner (SD4/Home/Staff/StaffLogin.aspx)
+- **Primary Tool**: https://shalasahayak.in/guide/staff-window-online-cl-pl-leave
+- **Summary**: One-tap ShalaDarpan Staff Login (Staff Window / Staff Corner) icons, Know Staff NIC-SD ID finder, First-Time OTR registration, and password reset guide.
+
+### ShalaDarpan Beneficiary Login (BSP): DBT, Lado Yojana & Scholarship Portal
+- **Canonical URL**: https://shalasahayak.in/blog/shaladarpan-beneficiary-login-lado-scheme-portal
+- **Official Reference**: NIC Rajasthan ShalaDarpan — Beneficiary Scheme Portal (SD4/BSP/Home/DBT_CommonLogin.aspx)
+- **Primary Tool**: https://shalasahayak.in/lado-scholarship-auto-script
+- **Summary**: Direct ShalaDarpan Beneficiary Scheme Portal (BSP DBT) login icons for schools & incharges, Lado Protsahan Yojana tracking, and student status clarity.
+
+### Rajasthan SSO Login (sso.rajasthan.gov.in): RajSSO, SIPF, IFMS 3.0 & ID Recovery
+- **Canonical URL**: https://shalasahayak.in/blog/rajasthan-sso-login-id-sipf-ifms-portal-guide
+- **Official Reference**: DoIT&C Government of Rajasthan — Single Sign-On (sso.rajasthan.gov.in)
+- **Primary Tool**: https://shalasahayak.in/blog/ifms-3-rajasthan-login-salary-slip-tax-declaration-guide
+- **Summary**: Icon-based Rajasthan SSO Login launcher (RajSSO, Registration, SIPF, IFMS 3.0, RajKaj) with Citizen vs Govt Employee ID creation and Forgot SSOID steps.
 
 ---
 
@@ -326,7 +350,7 @@ Instant browser-generated DA arrear workbooks, GA-55 tax sheets, MACP checklists
 - [DDO Office Orders Editable Word Pack [.DOCX]](https://shalasahayak.in/utility/docx-ddo-sanction-increment-relieving-templates) [DOCX | transactional]: Ready-to-edit Word bundle containing HRA sanction, 1st July increment, PL surrender & relieving office orders.
 - [Employee Leave, Option & NOC Word Pack [.DOCX]](https://shalasahayak.in/utility/docx-employee-leave-option-form-noc-formats) [DOCX | transactional]: Editable Word templates for CL/PL/CCL leave, pay fixation option form, and passport/exam/higher study NOC.
 
-#### SNA Grant Tracker & IFMS Compliance Guides (10)
+#### SNA Grant Tracker & IFMS Compliance Guides (11)
 Samagra Shiksha SNA expenditure tracking, utilization certificates, and monthly DDO bill verification checklists.
 - [Samagra Shiksha Composite Grant & PFMS/SNA UC Maker](https://shalasahayak.in/samagra-shiksha-uc-register-maker) [APP | transactional]: Auto enrollment slab (₹10k–₹1L), mandatory 10% Swachhta audit, SNA Cashbook & GFR-12A UC PDF.
 - [RGHS, GPF, SI & GPA Statutory Slabs Lookup](https://shalasahayak.in/utility/slabs-deductions-summary-guide) [SLAB | transactional]: Unified interactive lookup for Rajasthan RGHS, GPF / GPF-SAB (Probation), State Insurance (SI) & April GIS/GPA slabs.
@@ -338,6 +362,7 @@ Samagra Shiksha SNA expenditure tracking, utilization certificates, and monthly 
 - [GA-55 Annual Salary Statement & Income Tax Ganana Prapatra FY 2026-27: Old vs New Tax Regime Complete Guide for Rajasthan Teachers](https://shalasahayak.in/guide/ga-55-download-income-tax-fy-2026-27-old-vs-new-regime) [GUIDE | informational]: Understand what GA-55 stands for, how to download GA-55 from IFMS 3.0, how March-to-February salary accounting works for Rajasthan employees, and a clear numerical breakeven comparison of the New Tax Regime (with ₹75,000 Standard Deduction & Section 87A rebate) versus the Old Tax Regime (HRA, 80C GPF/SI, 80D RGHS, 24b Home Loan).
 - [IFMS 3.0 GA-55 Download, FY 2026-27 Income Tax & Form 10E Arrear Relief](https://shalasahayak.in/blog/ifms-3-ga-55-download-income-tax-form-10e-guide) [BLOG | informational]: Download GA-55 annual salary statement from IFMS 3.0 ESS, compare FY 2026-27 Old vs New Tax Regime, and claim Section 89(1) arrear relief via Form 10E.
 - [IFMS 3.0 Rajasthan Login, Salary Slip Download, Pay Status & FY 2026-27 Tax Declaration](https://shalasahayak.in/blog/ifms-3-rajasthan-login-salary-slip-tax-declaration-guide) [BLOG | informational]: Step-by-step IFMS 3.0 Rajasthan SSO ESS login guide: download monthly salary slip, check salary bill status, and submit FY 2026-27 Income Tax Declaration.
+- [Rajasthan SSO Login (sso.rajasthan.gov.in): RajSSO, SIPF, IFMS 3.0 & ID Recovery](https://shalasahayak.in/blog/rajasthan-sso-login-id-sipf-ifms-portal-guide) [BLOG | informational]: Icon-based Rajasthan SSO Login launcher (RajSSO, Registration, SIPF, IFMS 3.0, RajKaj) with Citizen vs Govt Employee ID creation and Forgot SSOID steps.
 
 ### Frequently Asked Questions
 - **Q: Why are March SI and April GIS/GPA audits highlighted separately?**
@@ -438,7 +463,7 @@ Smart ICT lab logs, daily staff attendance helpers, marks update workflows, and 
 - [PDF Utility Suite](https://shalasahayak.in/utility/pdf-utility-suite-merge-split-compress-100kb) [TOOL | transactional]: 100% browser-local PDF merge, page split & image/PDF compress under 100KB for Shala Darpan & SSO uploads.
 - [Shala Darpan / SSO Photo & Signature Resizer](https://shalasahayak.in/utility/shala-darpan-sso-photo-signature-resizer) [TOOL | transactional]: Client-side JPG/PNG resize & compress to exact KB limits (20KB / 50KB / 100KB) for student & employee portals.
 
-#### Office Letters, Invitations & Video Tutorials (9)
+#### Office Letters, Invitations & Video Tutorials (12)
 Bilingual official application maker, school event invitation cards, useful desk tools, and step-by-step video walkthroughs.
 - [Useful School Desk Tools](https://shalasahayak.in/useful-tools) [USEFUL | navigational]: School Invitation Card Maker & Official Leave / Joining Application Maker
 - [YouTube — Video Tutorials Section](https://shalasahayak.in/videos) [VIDEOS | navigational]: Curated Rajasthan Education portal video guides & printable PDF step notes
@@ -449,6 +474,9 @@ Bilingual official application maker, school event invitation cards, useful desk
 - [ShalaDarpan Staff Window, Beneficiary / Lado Portal & UDISE+ 2026-27 Progression: Complete Rajasthan School Operator Handbook](https://shalasahayak.in/guide/shala-darpan-staff-window-beneficiary-lado-udise-guide) [GUIDE | informational]: Unified technical walkthrough for Rajasthan teachers and school computer/MIS incharges covering ShalaDarpan Staff Corner (CL/PL online leave, APAR, Form-10 verification), Beneficiary Scheme & Lado Protsahan Yojana Portal, Free Textbook (FTB) demand, Transport Voucher forms, and error-free UDISE+ 2026-27 Student Progression, Dropbox Import, PEN & APAAR ID generation.
 - [Rajasthan RTE 25% Admission 2026-27: Age Limit, Cut-Off Date & Documents](https://shalasahayak.in/blog/rajasthan-rte-admission-2026-27-age-limit-documents-guide) [BLOG | informational]: Check exact Rajasthan RTE 25% free admission age eligibility for PP3+, PP4+, PP5+ & Class 1 on rajpsp.nic.in with income limit, catchment rule, and document checklist.
 - [ShalaDarpan, UDISE+ APAAR/PEN Sync & KrutiDev to Unicode Office Workflow](https://shalasahayak.in/blog/shaladarpan-udise-plus-apaar-pen-krutidev-unicode-workflow) [BLOG | informational]: Fix ShalaDarpan and UDISE+ APAAR/PEN student data mismatches, convert legacy KrutiDev 010 Hindi notices to Unicode Mangal, and issue clean TC/Bonafide PDFs.
+- [ShalaDarpan Login: School, Staff, Beneficiary Icons & All 5 Server Links](https://shalasahayak.in/blog/shaladarpan-login-all-5-server-links-portal-guide) [BLOG | informational]: Direct ShalaDarpan login icons (School, Staff Window, Beneficiary, Citizen, Student) plus live status check for all 5 rajshaladarpan server links (Main & SD1–SD4).
+- [ShalaDarpan Staff Login (Staff Window): NIC-SD ID, OTR & Direct Access](https://shalasahayak.in/blog/shaladarpan-staff-login-staff-window-guide) [BLOG | informational]: One-tap ShalaDarpan Staff Login (Staff Window / Staff Corner) icons, Know Staff NIC-SD ID finder, First-Time OTR registration, and password reset guide.
+- [ShalaDarpan Beneficiary Login (BSP): DBT, Lado Yojana & Scholarship Portal](https://shalasahayak.in/blog/shaladarpan-beneficiary-login-lado-scheme-portal) [BLOG | informational]: Direct ShalaDarpan Beneficiary Scheme Portal (BSP DBT) login icons for schools & incharges, Lado Protsahan Yojana tracking, and student status clarity.
 
 ### Frequently Asked Questions
 - **Q: Are uploaded PDFs or employee photos ever sent to a remote server when compressing or resizing?**

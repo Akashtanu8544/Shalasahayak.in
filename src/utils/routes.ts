@@ -22,6 +22,7 @@ export type AppRoute =
   | { kind: 'cluster-map' }
   | { kind: 'comparison'; slug: ComparisonSlug }
   | { kind: 'blog'; slug: BlogPostSlug }
+  | { kind: 'portals' }
   | { kind: 'workspace'; id: WorkspaceToolId }
   | { kind: 'suite-tool'; slug: string }
   | { kind: 'calculator'; id: CalculatorId }
@@ -32,6 +33,7 @@ export type AppRoute =
 
 export const TOPICAL_MAP_PATH = '/topical-map';
 export const CLUSTER_MAP_PATH = '/cluster-map';
+export const PORTALS_PATH = '/portals';
 
 export const PILLAR_PARENT_SUBDOMAIN: Record<PillarSlug, Exclude<SubdomainId, 'main'>> = {
   'rajasthan-7th-8th-cpc-salary-arrear': 'teacher',
@@ -279,6 +281,10 @@ export function getBlogHref(slug: BlogPostSlug): string {
   return `/blog/${slug}`;
 }
 
+export function getPortalsHref(): string {
+  return PORTALS_PATH;
+}
+
 export function getLegalHref(id: LegalSectionId): string {
   return LEGAL_PATHS[id];
 }
@@ -299,6 +305,8 @@ export function getRoutePath(route: AppRoute): string {
       return getComparisonHref(route.slug);
     case 'blog':
       return getBlogHref(route.slug);
+    case 'portals':
+      return PORTALS_PATH;
     case 'workspace':
       return WORKSPACE_PATHS[route.id];
     case 'suite-tool':
@@ -332,6 +340,8 @@ export function getRouteKey(route: AppRoute): string {
       return `comparison:${route.slug}`;
     case 'blog':
       return `blog:${route.slug}`;
+    case 'portals':
+      return 'portals';
     case 'workspace':
       return `workspace:${route.id}`;
     case 'suite-tool':
@@ -365,6 +375,8 @@ export function getParentSubdomainId(route: AppRoute): SubdomainId {
       return COMPARISON_PARENT_SUBDOMAIN[route.slug];
     case 'blog':
       return 'blogs';
+    case 'portals':
+      return 'tools';
     case 'workspace':
       return WORKSPACE_PARENT_SUBDOMAIN[route.id];
     case 'suite-tool': {
@@ -475,12 +487,15 @@ export function parseLocationToRoute(pathname: string, search = ''): AppRoute {
     }
   }
 
-  // 6c. Topical Authority Map (/topical-map) & Interactive Cluster Map (/cluster-map)
+  // 6c. Topical Authority Map (/topical-map), Interactive Cluster Map (/cluster-map) & Standalone Portals (/portals)
   if (path === TOPICAL_MAP_PATH) {
     return { kind: 'topical-map' };
   }
   if (path === CLUSTER_MAP_PATH) {
     return { kind: 'cluster-map' };
+  }
+  if (path === PORTALS_PATH) {
+    return { kind: 'portals' };
   }
 
   // 6d. Pillar Pages (/pillar/:slug)
@@ -544,6 +559,9 @@ export const LEGACY_EXACT_PATH_REDIRECTS: Record<string, string> = {
   '/help': '/contact-us',
   '/blog': '/blogs',
   '/helping-blogs-hub': '/blogs',
+  '/portal': '/portals',
+  '/portals-hub': '/portals',
+  '/rajasthan-portals': '/portals',
 };
 
 /**

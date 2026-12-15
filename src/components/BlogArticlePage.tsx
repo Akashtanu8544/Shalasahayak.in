@@ -8,6 +8,7 @@ import {
 import type { Language } from '../types/portal';
 import { exportTablePdf } from '../utils/pdfExport';
 import { isPlainLeftClick } from '../utils/routes';
+import { PortalLoginDeck } from './PortalLoginDeck';
 
 interface BlogArticlePageProps {
   slug: BlogPostSlug;
@@ -105,6 +106,18 @@ export function BlogArticlePage({ slug, lang, onNavigatePath }: BlogArticlePageP
           </span>
         </div>
       </header>
+
+      {/* Minimalistic Icon-Based Login Launcher (for portal-login editorial blogs) */}
+      {post.portalLauncher && (
+        <PortalLoginDeck
+          lang={lang}
+          pagePath={`/blog/${post.slug}`}
+          groupTitle={post.portalLauncher.groupTitle}
+          items={post.portalLauncher.items}
+          showServerChecker={post.portalLauncher.showServerChecker}
+          onNavigatePath={onNavigatePath}
+        />
+      )}
 
       {/* Above-the-Fold Primary Tool CTA Card */}
       <div className="my-6 flex flex-col justify-between gap-4 rounded-xl border border-[var(--accent-primary)]/35 bg-[var(--accent-primary)]/[0.06] p-5 sm:flex-row sm:items-center">

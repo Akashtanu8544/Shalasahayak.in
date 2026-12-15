@@ -1,3 +1,6 @@
+import type { BilingualText } from '../types/portal';
+import type { PortalLauncherCardItem } from './portalLinks';
+
 export type BlogCategoryId =
   | 'salary-da'
   | 'ifms-tax'
@@ -17,7 +20,11 @@ export type BlogPostSlug =
   | 'shivira-panchang-2026-27-working-days-holidays-no-bag-day'
   | 'pm-poshan-mdm-rajasthan-cooking-cost-2026-register-guide'
   | 'shaladarpan-udise-plus-apaar-pen-krutidev-unicode-workflow'
-  | 'ifms-3-rajasthan-login-salary-slip-tax-declaration-guide';
+  | 'ifms-3-rajasthan-login-salary-slip-tax-declaration-guide'
+  | 'shaladarpan-login-all-5-server-links-portal-guide'
+  | 'shaladarpan-staff-login-staff-window-guide'
+  | 'shaladarpan-beneficiary-login-lado-scheme-portal'
+  | 'rajasthan-sso-login-id-sipf-ifms-portal-guide';
 
 export interface BlogCategoryMeta {
   id: BlogCategoryId;
@@ -63,6 +70,11 @@ export interface BlogPost {
   updatedISO: string;
   readMinutes: number;
   keywords: string[];
+  portalLauncher?: {
+    groupTitle: BilingualText;
+    showServerChecker?: boolean;
+    items: PortalLauncherCardItem[];
+  };
   primaryTool: BlogToolLink;
   relatedTools: BlogToolLink[];
   referenceTable: {

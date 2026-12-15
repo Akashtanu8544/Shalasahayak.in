@@ -101,7 +101,12 @@ function normalizeW3cDate(value: string | undefined, fallbackISO: string): strin
  * rss.xml, llms.txt, llms-full.txt, and ai-catalog.json.
  */
 export function getAllIndexableRoutes(): AppRoute[] {
-  const routes: AppRoute[] = [{ kind: 'hub' }, { kind: 'topical-map' }, { kind: 'cluster-map' }];
+  const routes: AppRoute[] = [
+    { kind: 'hub' },
+    { kind: 'portals' },
+    { kind: 'topical-map' },
+    { kind: 'cluster-map' },
+  ];
 
   for (const slug of PILLAR_SLUGS) {
     routes.push({ kind: 'pillar', slug });
@@ -395,6 +400,7 @@ export function buildLlmsTxt(origin = DEFAULT_SITE_ORIGIN): string {
     '## Discovery & Machine-Readable Endpoints',
     '',
     `- [Topical Authority Map & Coverage Hub](${base}${getTopicalMapHref()}): Complete 7-Pillar visual map, cluster breakdown, and route coverage audit.`,
+    `- [Standalone Installable Rajasthan Portals App (/portals)](${base}/portals): One-tap mobile launcher for ShalaDarpan (SD1–SD4), Staff Window, Beneficiary, SSO, IFMS 3.0, PayManager, UDISE+ & RGHS.`,
     `- [Interactive Cluster Map & Live SEO/GEO Audit](${base}${getClusterMapHref()}): Visual Hub-and-Spoke SVG graph, 84+ expanded keyword clusters, and 7x7 internal link matrix.`,
     `- [Full AI Knowledge Digest (llms-full.txt)](${base}/llms-full.txt): Complete answer-first pillar summaries, Rajasthan rule references, and FAQs.`,
     `- [Structured JSON Catalog (ai-catalog.json)](${base}/ai-catalog.json): Machine-readable Pillar-Cluster graph with search intents and URLs.`,

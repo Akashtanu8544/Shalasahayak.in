@@ -6,6 +6,7 @@ import type { Language, LegalSectionId, SubdomainId, WorkspaceToolId } from '../
 import {
   getClusterMapHref,
   getLegalHref,
+  getPortalsHref,
   getSubdomainHref,
   getTopicalMapHref,
   getWorkspaceHref,
@@ -214,6 +215,20 @@ export function Footer({
                       </a>
                     </li>
                   ))}
+                  <li>
+                    <a
+                      href={getPortalsHref()}
+                      onClick={(e) => {
+                        if (onNavigatePath && isPlainLeftClick(e)) {
+                          e.preventDefault();
+                          onNavigatePath(getPortalsHref());
+                        }
+                      }}
+                      className="inline-flex items-center gap-1 font-semibold text-amber-300 transition-colors hover:text-amber-200"
+                    >
+                      <span className="truncate">{isHi ? 'ऑल पोर्टल्स ऐप (/portals)' : 'All Portals App (/portals)'}</span>
+                    </a>
+                  </li>
                 </ul>
               </div>
 

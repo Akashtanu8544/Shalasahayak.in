@@ -34,6 +34,10 @@ export const SEO_CLUSTERS: SeoClusterDefinition[] = [
     id: 'shaladarpan-staff-beneficiary',
     label: { en: 'ShalaDarpan & Portals', hi: 'शाला दर्पण व पोर्टल' },
     paths: [
+      '/portals',
+      '/blog/shaladarpan-login-all-5-server-links-portal-guide',
+      '/blog/shaladarpan-staff-login-staff-window-guide',
+      '/blog/shaladarpan-beneficiary-login-lado-scheme-portal',
       '/shaladarpan-tools',
       '/local-data-hub-parser',
       '/shaladarpan-smart-ict-auto',
@@ -179,6 +183,8 @@ export const SEO_CLUSTERS: SeoClusterDefinition[] = [
     id: 'ifms-ddo-bills',
     label: { en: 'IFMS 3.0 & DDO Office', hi: 'IFMS 3.0 व DDO कार्यालय' },
     paths: [
+      '/blog/rajasthan-sso-login-id-sipf-ifms-portal-guide',
+      '/blog/ifms-3-rajasthan-login-salary-slip-tax-declaration-guide',
       '/office-desk',
       '/da-order-rajasthan-ifms-salary-slip',
       '/ddo-budget-allotment-tracker',

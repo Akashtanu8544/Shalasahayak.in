@@ -188,6 +188,84 @@ export function OfficialPortalLogo({
         </svg>
       );
 
+    // 13. Citizen Window / School Search (ShalaDarpan Citizen Corner)
+    case 'citizen-window':
+      return (
+        <svg viewBox="0 0 40 40" fill="none" className={className} aria-hidden="true">
+          <circle cx="20" cy="20" r="17.5" fill="#0284C7" />
+          <circle cx="20" cy="20" r="14.5" fill="#F0F9FF" />
+          <circle cx="18" cy="17" r="6" stroke="#0369A1" strokeWidth="2.4" fill="#FFFFFF" />
+          <path d="M22.5 21.5l5 5" stroke="#0369A1" strokeWidth="2.8" strokeLinecap="round" />
+          <rect x="9" y="27" width="22" height="5.5" rx="2.75" fill="#0369A1" />
+          <text x="20" y="31.1" textAnchor="middle" fill="#FFFFFF" fontSize="4.3" fontWeight="800" fontFamily="sans-serif">CITIZEN</text>
+        </svg>
+      );
+
+    // 14. Student / Shala Samvad & Board Results
+    case 'student-samvad':
+      return (
+        <svg viewBox="0 0 40 40" fill="none" className={className} aria-hidden="true">
+          <rect x="2.5" y="2.5" width="35" height="35" rx="10" fill="#0D9488" />
+          <rect x="5" y="5" width="30" height="30" rx="7.5" fill="#F0FDFA" />
+          <path d="M20 9.5L9.5 14.2 20 19l10.5-4.8L20 9.5z" fill="#0F766E" />
+          <path d="M13.5 16.5v4.5c0 2 3 3.4 6.5 3.4s6.5-1.4 6.5-3.4v-4.5" stroke="#0F766E" strokeWidth="2" fill="#CCFBF1" />
+          <rect x="8.5" y="26.5" width="23" height="5.8" rx="2.9" fill="#0F766E" />
+          <text x="20" y="30.8" textAnchor="middle" fill="#FFFFFF" fontSize="4.2" fontWeight="800" fontFamily="sans-serif">STUDENT</text>
+        </svg>
+      );
+
+    // 15. RajPSP Private School Portal
+    case 'rajpsp':
+      return (
+        <svg viewBox="0 0 40 40" fill="none" className={className} aria-hidden="true">
+          <rect x="2.5" y="2.5" width="35" height="35" rx="9" fill="#4338CA" />
+          <rect x="5.5" y="5.5" width="29" height="29" rx="6.5" fill="#EEF2FF" />
+          <path d="M12 22.5V15l8-4 8 4v7.5H12z" fill="#4F46E5" />
+          <rect x="18" y="17.5" width="4" height="5" fill="#FFFFFF" />
+          <rect x="9.5" y="25" width="21" height="6.2" rx="3.1" fill="#312E81" />
+          <text x="20" y="29.6" textAnchor="middle" fill="#E0E7FF" fontSize="4.9" fontWeight="900" fontFamily="sans-serif">RAJPSP</text>
+        </svg>
+      );
+
+    // 16. Gyan Sankalp Portal
+    case 'gyan-sankalp':
+      return (
+        <svg viewBox="0 0 40 40" fill="none" className={className} aria-hidden="true">
+          <circle cx="20" cy="20" r="17.5" fill="#B45309" />
+          <circle cx="20" cy="20" r="14.5" fill="#FFFBEB" />
+          <path d="M20 9.5a6.5 6.5 0 00-4.2 11.4V23h8.4v-2.1A6.5 6.5 0 0020 9.5z" fill="#F59E0B" />
+          <rect x="16.5" y="24" width="7" height="2.2" rx="1" fill="#92400E" />
+          <rect x="10" y="27.5" width="20" height="5.5" rx="2.75" fill="#78350F" />
+          <text x="20" y="31.5" textAnchor="middle" fill="#FEF3C7" fontSize="4.5" fontWeight="800" fontFamily="sans-serif">GYAN</text>
+        </svg>
+      );
+
+    // 17. DIKSHA Rajasthan
+    case 'diksha':
+      return (
+        <svg viewBox="0 0 40 40" fill="none" className={className} aria-hidden="true">
+          <rect x="2.5" y="2.5" width="35" height="35" rx="9" fill="#0F172A" />
+          <circle cx="20" cy="15.5" r="7" fill="#38BDF8" />
+          <path d="M16.5 15.5l2.5 2.5 4.8-4.8" stroke="#FFFFFF" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+          <rect x="9" y="25.5" width="22" height="6.2" rx="3.1" fill="#0284C7" />
+          <text x="20" y="30.1" textAnchor="middle" fill="#FFFFFF" fontSize="4.8" fontWeight="900" fontFamily="sans-serif">DIKSHA</text>
+        </svg>
+      );
+
+    // 18. ShalaDarpan Server Mirror Badge (SD1-SD4)
+    case 'sd-server':
+      return (
+        <svg viewBox="0 0 40 40" fill="none" className={className} aria-hidden="true">
+          <rect x="2.5" y="2.5" width="35" height="35" rx="9" fill="#0369A1" />
+          <rect x="7" y="8.5" width="26" height="6.5" rx="2" fill="#E0F2FE" />
+          <rect x="7" y="17" width="26" height="6.5" rx="2" fill="#BAE6FD" />
+          <rect x="7" y="25.5" width="26" height="6.5" rx="2" fill="#7DD3FC" />
+          <circle cx="11" cy="11.75" r="1.4" fill="#16A34A" />
+          <circle cx="11" cy="20.25" r="1.4" fill="#16A34A" />
+          <circle cx="11" cy="28.75" r="1.4" fill="#16A34A" />
+        </svg>
+      );
+
     // Fallback generic Rajasthan Govt Portal Seal
     default:
       return (

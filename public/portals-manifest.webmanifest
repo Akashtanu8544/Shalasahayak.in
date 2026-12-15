@@ -1,0 +1,28 @@
+{
+  "id": "/portals",
+  "name": "ShalaSahayak Portals — Rajasthan Govt Launcher",
+  "short_name": "Raj Portals",
+  "description": "One-tap mobile launcher for ShalaDarpan (SD1-SD4), Staff Window, Beneficiary, Rajasthan SSO, IFMS 3.0, PayManager, UDISE+ and RGHS.",
+  "start_url": "/portals",
+  "scope": "/portals",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#06281E",
+  "theme_color": "#0B4139",
+  "lang": "en-IN",
+  "categories": ["education", "utilities", "productivity"],
+  "icons": [
+    {
+      "src": "/assets/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

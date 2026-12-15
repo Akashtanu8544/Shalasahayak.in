@@ -5,6 +5,7 @@
  * - Guarantees Content-Type: text/html; charset=utf-8 and AI/sitemap Link discovery headers on all HTML routes.
  */
 
+import { PORTAL_STATUS_ALLOWLIST, type PortalStatusTargetId } from './src/data/portalLinks';
 import { getLegacyHtmlRedirectTarget } from './src/utils/routes';
 
 interface AssetsFetcher {
@@ -24,6 +25,76 @@ export default {
     const url = new URL(request.url);
     const host = url.hostname.toLowerCase();
     const isReadRequest = request.method === 'GET' || request.method === 'HEAD';
+
+    // 0. Allowlisted edge portal reachability check (for ShalaDarpan 5-link checker & /portals)
+    if (isReadRequest && url.pathname === '/api/portal-status') {
+      const targetId = (url.searchParams.get('target') || '') as PortalStatusTargetId;
+      const targetUrl = PORTAL_STATUS_ALLOWLIST[targetId];
+      if (!targetUrl) {
+        return new Response(
+          JSON.stringify({ ok: false, error: 'Unknown target' }),
+          {
+            status: 400,
+            headers: {
+              'Content-Type': 'application/json; charset=utf-8',
+              'Cache-Control': 'no-store',
+            },
+          }
+        );
+      }
+
+      const started = Date.now();
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 4500);
+      try {
+        const res = await fetch(targetUrl, {
+          method: 'GET',
+          redirect: 'manual',
+          signal: controller.signal,
+          headers: {
+            'User-Agent': 'ShalaSahayak-Portal-StatusCheck/1.0 (+https://shalasahayak.in/portals)',
+            Accept: 'text/html,application/xhtml+xml;q=0.9,*/*;q=0.8',
+          },
+        });
+        clearTimeout(timer);
+        const latencyMs = Date.now() - started;
+        const ok = res.status >= 200 && res.status < 400;
+        return new Response(
+          JSON.stringify({
+            id: targetId,
+            ok,
+            status: res.status,
+            latencyMs,
+            checkedAt: new Date().toISOString(),
+          }),
+          {
+            status: 200,
+            headers: {
+              'Content-Type': 'application/json; charset=utf-8',
+              'Cache-Control': 'no-store',
+            },
+          }
+        );
+      } catch {
+        clearTimeout(timer);
+        return new Response(
+          JSON.stringify({
+            id: targetId,
+            ok: false,
+            status: 0,
+            latencyMs: Date.now() - started,
+            checkedAt: new Date().toISOString(),
+          }),
+          {
+            status: 200,
+            headers: {
+              'Content-Type': 'application/json; charset=utf-8',
+              'Cache-Control': 'no-store',
+            },
+          }
+        );
+      }
+    }
 
     // 1. Canonical host & HTTPS enforcement (301 Permanent Redirect, resolving legacy targets in 1 hop)
     if (
@@ -64,6 +135,28 @@ export default {
       if (!headers.has('Link') && assetResponse.status === 200) {
         headers.set('Link', DISCOVERY_LINK_HEADER);
       }
+      return new Response(assetResponse.body, {
+        status: assetResponse.status,
+        statusText: assetResponse.statusText,
+        headers,
+      });
+    }
+
+    if (url.pathname === '/portals-manifest.webmanifest') {
+      const headers = new Headers(assetResponse.headers);
+      headers.set('Content-Type', 'application/manifest+json; charset=utf-8');
+      return new Response(assetResponse.body, {
+        status: assetResponse.status,
+        statusText: assetResponse.statusText,
+        headers,
+      });
+    }
+
+    if (url.pathname === '/portals-sw.js') {
+      const headers = new Headers(assetResponse.headers);
+      headers.set('Content-Type', 'application/javascript; charset=utf-8');
+      headers.set('Service-Worker-Allowed', '/portals');
+      headers.set('Cache-Control', 'no-cache');
       return new Response(assetResponse.body, {
         status: assetResponse.status,
         statusText: assetResponse.statusText,

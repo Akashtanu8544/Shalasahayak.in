@@ -1197,6 +1197,8 @@ export function getPillarForRoute(route: AppRoute): PillarDefinition {
     }
     case 'subdomain':
       return getPillarBySlug(SUBDOMAIN_TO_PILLAR[route.id].pillar);
+    case 'portals':
+      return getPillarBySlug('shaladarpan-udise-digital-school-tools');
     case 'workspace':
       return getPillarBySlug(WORKSPACE_TO_PILLAR[route.id].pillar);
     case 'calculator':
