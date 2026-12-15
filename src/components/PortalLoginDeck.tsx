@@ -73,22 +73,26 @@ export async function probePortalTarget(
           latencyMs: latency,
         };
       }
-      return { state: 'error', status: data.status ?? 0, latencyMs: latency };
+      // If edge datacenter IP is blocked/timed out (status 0/403), fall through to user's own browser probe
+      if (data.status && data.status >= 500) {
+        return { state: 'error', status: data.status, latencyMs: latency };
+      }
     }
   } catch {
     // fallback to browser no-cors reachability probe below (e.g. local Vite dev server)
   }
 
   const controller = new AbortController();
-  const timer = window.setTimeout(() => controller.abort(), 4500);
+  const timer = window.setTimeout(() => controller.abort(), 5000);
+  const browserStarted = performance.now();
   try {
     await fetch(fallbackUrl, { mode: 'no-cors', cache: 'no-store', signal: controller.signal });
     window.clearTimeout(timer);
-    const latency = Math.round(performance.now() - started);
-    return { state: latency > 1800 ? 'slow' : 'online', latencyMs: latency };
+    const latency = Math.round(performance.now() - browserStarted);
+    return { state: latency > 2200 ? 'slow' : 'online', latencyMs: latency };
   } catch {
     window.clearTimeout(timer);
-    return { state: 'error', latencyMs: Math.round(performance.now() - started) };
+    return { state: 'error', latencyMs: Math.round(performance.now() - browserStarted) };
   }
 }
 
