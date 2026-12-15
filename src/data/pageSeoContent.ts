@@ -5723,6 +5723,12 @@ const SEO_TITLE_OVERRIDES: Record<string, string> = {
   '/utility/ifms-3-shala-darpan-monthly-ddo-compliance-guide': 'IFMS 3.0 Rajasthan Login, Salary & DDO Guide | ShalaSahayak',
   '/lado-scholarship-auto-script': 'ShalaDarpan Beneficiary & Lado Portal Tool | ShalaSahayak',
   '/utility/rajasthan-pension-scheme-ops-vs-nps-ups-guide': 'Rajasthan OPS vs NPS & UPS Pension Guide | ShalaSahayak',
+  '/guide/8th-pay-commission-rajasthan-teacher-salary-guide': '8th Pay Commission Teacher Salary 2026 | ShalaSahayak',
+  '/guide/rghs-slab-opd-ipd-limit-form-probation-rules-rajasthan': 'RGHS Slab 2026 & OPD/IPD Limit Form PDF | ShalaSahayak',
+  '/guide/ifms-3-ddo-salary-bill-verification': 'IFMS 3.0 Salary Bill Check & DDO Guide | ShalaSahayak',
+  '/service-age-retirement-calculator': 'Rajasthan 60-Yr Retirement & Age Calc | ShalaSahayak',
+  '/guide/shala-darpan-staff-window-beneficiary-lado-udise-guide': 'ShalaDarpan, Lado & UDISE+ 2026 Guide | ShalaSahayak',
+  '/8th-pay-commission-salary-calculator': 'Rajasthan 8th Pay Salary Calculator 2026 | ShalaSahayak',
   '/about-us': 'About ShalaSahayak & Editorial Policy | ShalaSahayak',
   '/privacy-policy': 'Privacy Policy & Cookie Disclosure | ShalaSahayak',
   '/terms-of-use': 'Terms of Use & Reference Policy | ShalaSahayak',
@@ -5736,6 +5742,13 @@ const SEO_TITLE_OVERRIDES_HI: Record<string, string> = {
   '/utility/ifms-3-shala-darpan-monthly-ddo-compliance-guide': 'IFMS 3.0 राजस्थान लॉगिन, सैलरी व DDO गाइड | शाला सहायक',
   '/lado-scholarship-auto-script': 'शाला दर्पण बेनिफिशियरी व लाडो प्रोत्साहन | शाला सहायक',
   '/utility/rajasthan-pension-scheme-ops-vs-nps-ups-guide': 'राजस्थान OPS बनाम NPS व UPS पेंशन गाइड | शाला सहायक',
+  '/guide/8th-pay-commission-rajasthan-teacher-salary-guide': '8वां वेतन आयोग शिक्षक सैलरी 2026 गाइड | शाला सहायक',
+  '/guide/rghs-slab-opd-ipd-limit-form-probation-rules-rajasthan': 'RGHS स्लैब 2026 व OPD/IPD लिमिट फॉर्म | शाला सहायक',
+  '/guide/ifms-3-ddo-salary-bill-verification': 'IFMS 3.0 वेतन बिल जाँच व DDO सत्यापन | शाला सहायक',
+  '/service-age-retirement-calculator': 'राजस्थान 60 वर्ष रिटायरमेंट व आयु गणना | शाला सहायक',
+  '/guide/shala-darpan-staff-window-beneficiary-lado-udise-guide': 'शाला दर्पण, लाडो व UDISE+ 2026-27 गाइड | शाला सहायक',
+  '/8th-pay-commission-salary-calculator': 'राजस्थान 8वां वेतन सैलरी कैलकुलेटर 2026 | शाला सहायक',
+  '/pillar/shivira-panchang-academic-calendar': 'शिविरा पंचांग 2026-27 अवकाश व कैलेंडर | शाला सहायक',
   '/blog/shaladarpan-login-all-5-server-links-portal-guide': 'शाला दर्पण लॉगिन व सभी 5 सर्वर लिंक | शाला सहायक',
   '/blog/shaladarpan-staff-login-staff-window-guide': 'शाला दर्पण स्टाफ लॉगिन व स्टाफ विंडो | शाला सहायक',
   '/blog/shaladarpan-beneficiary-login-lado-scheme-portal': 'शाला दर्पण बेनिफिशियरी व लाडो लॉगिन | शाला सहायक',
@@ -5753,6 +5766,16 @@ const SEO_DESC_OVERRIDES_EN: Record<string, string> = {
     'Filter girl students & SC/ST/OBC/EWS beneficiaries for ShalaDarpan School Login Beneficiary Portal & Lado Protsahan Yojana, audit PEN/Aadhaar & export PDF.',
   '/utility/rajasthan-pension-scheme-ops-vs-nps-ups-guide':
     'Compare Rajasthan Old Pension Scheme (OPS 50% at 28 yrs, GPF-2004, ₹25L DCRG) vs NPS and Central UPS with official Finance Dept notification rules.',
+  '/guide/8th-pay-commission-rajasthan-teacher-salary-guide':
+    'Projected 8th Pay Commission Rajasthan teacher salary for 3rd Grade (L-10), 2nd Grade (L-11) & Lecturer: fitment factor math, DA 0% reset & HRA slabs.',
+  '/guide/rghs-slab-opd-ipd-limit-form-probation-rules-rajasthan':
+    'Check Rajasthan RGHS monthly deduction slabs (₹265–₹875), OPD/IPD card limit enhancement form steps, empanelled hospitals & probation trainee rules.',
+  '/guide/ifms-3-ddo-salary-bill-verification':
+    'Verify IFMS 3.0 auto-processed salary bills, DA/HRA slabs, GPF/SI/RGHS deductions, Inner/Outer sheets & treasury forwarding for Rajasthan DDOs & PEEOs.',
+  '/service-age-retirement-calculator':
+    'Calculate exact completed age & Rajasthan 60-year superannuation date under RSR Rule 56 (including 1st-of-month DOB rule) with printable PDF slip.',
+  '/guide/shala-darpan-staff-window-beneficiary-lado-udise-guide':
+    'Complete operator handbook for ShalaDarpan Staff Window, Beneficiary / Lado Protsahan Yojana portal, FTB demand & UDISE+ 2026-27 PEN/APAAR progression.',
 };
 
 const SEO_DESC_OVERRIDES_HI: Record<string, string> = {
@@ -5766,6 +5789,16 @@ const SEO_DESC_OVERRIDES_HI: Record<string, string> = {
     'शाला दर्पण स्कूल लॉगिन बेनिफिशियरी पोर्टल व लाडो प्रोत्साहन पात्र सूची फ़िल्टर करें, रिक्त PEN/आधार जाँचें और हस्ताक्षरित सत्यापन PDF निकालें।',
   '/utility/rajasthan-pension-scheme-ops-vs-nps-ups-guide':
     'राजस्थान पुरानी पेंशन योजना (OPS — 28 वर्ष पर 50% पेंशन, GPF-2004, ₹25 लाख DCRG) बनाम NPS व केंद्रीय UPS की तुलना व वित्त विभाग नियम।',
+  '/guide/8th-pay-commission-rajasthan-teacher-salary-guide':
+    '8वें वेतन आयोग के अंतर्गत राजस्थान तृतीय श्रेणी (L-10), द्वितीय श्रेणी (L-11) व व्याख्याता संभावित वेतन, फिटमेंट फैक्टर गणित, DA 0% रीसेट व HRA विवरण।',
+  '/guide/rghs-slab-opd-ipd-limit-form-probation-rules-rajasthan':
+    'राजस्थान RGHS मासिक कटौती स्लैब (₹265–₹875), OPD/IPD कार्ड लिमिट बढ़ाने का फॉर्म, अनुमोदित अस्पताल सूची एवं परिवीक्षाधीन कार्मिक नियम।',
+  '/guide/ifms-3-ddo-salary-bill-verification':
+    'राजस्थान DDO व PEEO के लिए IFMS 3.0 ऑटो-सैलरी बिल जाँच, DA/HRA स्लैब, GPF/SI/RGHS कटौती मिलान, इनर-आउटर व कोषागार अग्रेषण गाइड।',
+  '/service-age-retirement-calculator':
+    'राजस्थान सेवा नियम (RSR नियम 56) के अनुसार 60 वर्ष सेवानिवृत्ति तिथि (माह की 1 तारीख जन्मतिथि नियम सहित) व सटीक आयु की गणना कर PDF निकालें।',
+  '/guide/shala-darpan-staff-window-beneficiary-lado-udise-guide':
+    'शाला दर्पण स्टाफ विंडो, बेनिफिशियरी / लाडो प्रोत्साहन पोर्टल, निःशुल्क पाठ्यपुस्तक (FTB) व UDISE+ 2026-27 PEN/APAAR प्रोग्रेशन की संपूर्ण ऑपरेटर गाइड।',
 };
 
 const BRAND_SUFFIX_RE = /\s*(?:[|–—-])\s*ShalaSahayak(?:\.in)?\s*$/gi;
