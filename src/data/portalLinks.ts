@@ -318,7 +318,7 @@ export const STANDALONE_PORTALS_LIST: StandalonePortalEntry[] = [
     hostDisplay: 'rajkaj.rajasthan.gov.in',
     url: 'https://rajkaj.rajasthan.gov.in',
     checkTargetId: 'rajkaj',
-    guideHref: '/blog/rajasthan-sso-login-id-sipf-ifms-portal-guide',
+    guideHref: '/blog/rajasthan-govt-employee-ipr-online-2027-rajkaj-sso-guide',
     keywords: ['rajkaj', 'ipr', 'apar', 'efile', 'राजकाज'],
   },
   {

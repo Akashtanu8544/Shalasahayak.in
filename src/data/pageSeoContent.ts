@@ -5614,6 +5614,8 @@ function buildPortalsContent(): PageRichContent {
       { label: { en: 'ShalaDarpan Staff Window Login', hi: 'स्टाफ विंडो लॉगिन गाइड' }, href: '/blog/shaladarpan-staff-login-staff-window-guide', tag: { en: 'Guide', hi: 'गाइड' } },
       { label: { en: 'ShalaDarpan Beneficiary / Lado', hi: 'बेनिफिशियरी व लाडो पोर्टल' }, href: '/blog/shaladarpan-beneficiary-login-lado-scheme-portal', tag: { en: 'Guide', hi: 'गाइड' } },
       { label: { en: 'Rajasthan SSO Login Guide', hi: 'राजस्थान SSO लॉगिन गाइड' }, href: '/blog/rajasthan-sso-login-id-sipf-ifms-portal-guide', tag: { en: 'Guide', hi: 'गाइड' } },
+      { label: { en: 'Teacher APAR & Channel List', hi: 'शिक्षक APAR व चैनल लिस्ट' }, href: '/blog/rajasthan-teacher-apar-online-rajkaj-channel-list-2026', tag: { en: 'Guide', hi: 'गाइड' } },
+      { label: { en: 'RajKaj IPR Online 2027 Guide', hi: 'राजकाज IPR ऑनलाइन 2027' }, href: '/blog/rajasthan-govt-employee-ipr-online-2027-rajkaj-sso-guide', tag: { en: 'Guide', hi: 'गाइड' } },
     ],
   };
 }
@@ -5734,6 +5736,15 @@ const SEO_TITLE_OVERRIDES: Record<string, string> = {
   '/terms-of-use': 'Terms of Use & Reference Policy | ShalaSahayak',
   '/disclaimer': 'Independent Platform Disclaimer | ShalaSahayak',
   '/contact-us': 'Contact Us & Editorial Support Desk | ShalaSahayak',
+  '/shaladarpan-tools': 'ShalaDarpan Login, Staff Window & Tools | ShalaSahayak',
+  '/exam-percentage-cce-grade-calculator': 'CCE Grade, 600 Marks % & RBSE Division | ShalaSahayak',
+  '/da-order-rajasthan-ifms-salary-slip': 'DA Order 60–63% & IFMS 3.0 Salary Slip | ShalaSahayak',
+  '/rajasthan-7th-pay-salary-calculator': 'Rajasthan 7th Pay Salary & HRA Calculator | ShalaSahayak',
+  '/shivira-calendar': 'Shivira Panchang 2026-27 Calendar & PDF | ShalaSahayak',
+  '/guide/mdm-monthly-report-reconciliation': 'PM POSHAN MDM Daily & Monthly Report Guide | ShalaSahayak',
+  '/utility/slabs-deductions-summary-guide': 'RGHS, GPF-2004, SI & GPA Slabs 2026-27 | ShalaSahayak',
+  '/utility/rghs-opd-ipd-limits-empanelled-hospitals-guide': 'RGHS OPD/IPD Limit & Hospital List Guide | ShalaSahayak',
+  '/utility/salary-audit-ga-55': 'IFMS 3.0 Payslip, GA-55 & GPF Audit Tool | ShalaSahayak',
 };
 
 const SEO_TITLE_OVERRIDES_HI: Record<string, string> = {
@@ -5754,6 +5765,16 @@ const SEO_TITLE_OVERRIDES_HI: Record<string, string> = {
   '/blog/shaladarpan-beneficiary-login-lado-scheme-portal': 'शाला दर्पण बेनिफिशियरी व लाडो लॉगिन | शाला सहायक',
   '/blog/rajasthan-sso-login-id-sipf-ifms-portal-guide': 'राजस्थान SSO लॉगिन (RajSSO, SIPF, IFMS) | शाला सहायक',
   '/blog/rajasthan-teacher-apar-online-rajkaj-channel-list-2026': 'राजस्थान शिक्षक APAR ऑनलाइन व चैनल लिस्ट | शाला सहायक',
+  '/blog/rajasthan-govt-employee-ipr-online-2027-rajkaj-sso-guide': 'राजकाज IPR ऑनलाइन 2027 व NIL रिटर्न | शाला सहायक',
+  '/shaladarpan-tools': 'शाला दर्पण लॉगिन, स्टाफ विंडो व टूल्स | शाला सहायक',
+  '/exam-percentage-cce-grade-calculator': 'CCE ग्रेड, 600 अंक प्रतिशत व बोर्ड श्रेणी | शाला सहायक',
+  '/da-order-rajasthan-ifms-salary-slip': 'राजस्थान DA आदेश 60–63% व IFMS सैलरी स्लिप | शाला सहायक',
+  '/rajasthan-7th-pay-salary-calculator': 'राजस्थान 7वां वेतन, DA व HRA कैलकुलेटर | शाला सहायक',
+  '/shivira-calendar': 'शिविरा पंचांग 2026-27 कैलेंडर व अवकाश PDF | शाला सहायक',
+  '/guide/mdm-monthly-report-reconciliation': 'PM POSHAN MDM दैनिक व मासिक रिपोर्ट गाइड | शाला सहायक',
+  '/utility/slabs-deductions-summary-guide': 'RGHS, GPF-2004, SI व GPA कटौती स्लैब 2026 | शाला सहायक',
+  '/utility/rghs-opd-ipd-limits-empanelled-hospitals-guide': 'RGHS OPD/IPD लिमिट व अनुबंधित अस्पताल गाइड | शाला सहायक',
+  '/utility/salary-audit-ga-55': 'IFMS 3.0 सैलरी स्लिप, GA-55 व GPF ऑडिट | शाला सहायक',
 };
 
 const SEO_DESC_OVERRIDES_EN: Record<string, string> = {
@@ -5777,6 +5798,20 @@ const SEO_DESC_OVERRIDES_EN: Record<string, string> = {
     'Calculate exact completed age & Rajasthan 60-year superannuation date under RSR Rule 56 (including 1st-of-month DOB rule) with printable PDF slip.',
   '/guide/shala-darpan-staff-window-beneficiary-lado-udise-guide':
     'Complete operator handbook for ShalaDarpan Staff Window, Beneficiary / Lado Protsahan Yojana portal, FTB demand & UDISE+ 2026-27 PEN/APAAR progression.',
+  '/shaladarpan-tools':
+    'Official ShalaDarpan School & Staff Window links, marks/attendance tools, Krutidev to Unicode converter, PDF compress & photo/sign resizer for Rajasthan.',
+  '/exam-percentage-cce-grade-calculator':
+    'Calculate 100/500/600 marks percentage, Rajasthan CCE Grade (A+ to D) & RBSE First/Second/Third Division instantly with printable A4 PDF verification slip.',
+  '/da-order-rajasthan-ifms-salary-slip':
+    'Check Rajasthan Finance Dept DA orders (58% to 60% & 60% to 63%), GPF vs cash arrear rules & step-by-step IFMS 3.0 / PayManager salary slip PDF download.',
+  '/rajasthan-7th-pay-salary-calculator':
+    'Calculate Rajasthan 7th Pay teacher salary (L-1 to L-24) with 63% DA, 10%/20% HRA, GPF-2004, SI, RGHS & NPS deductions plus instant A4 salary slip PDF.',
+  '/shivira-annual-holidays-pdf':
+    'Download full-year Rajasthan Shivira 2026-27 Holiday Calendar PDF with all 52/53 Sundays, Gazetted Holidays, Diwali & Sheetkalin Winter Break dates.',
+  '/shivira-calendar':
+    'Official Rajasthan Shivira Panchang 2026-27 calendar: download full-year Holidays + All Sundays PDF, December Sheetkalin Avkash & No-Bag-Day activities.',
+  '/guide/mdm-monthly-report-reconciliation':
+    'Reconcile daily PM POSHAN MDM attendance, Bal Gopal milk, wheat/rice grain stock & ₹6.78/₹10.17 cooking cost bills for Rajasthan monthly MIS reporting.',
 };
 
 const SEO_DESC_OVERRIDES_HI: Record<string, string> = {
@@ -5800,6 +5835,18 @@ const SEO_DESC_OVERRIDES_HI: Record<string, string> = {
     'राजस्थान सेवा नियम (RSR नियम 56) के अनुसार 60 वर्ष सेवानिवृत्ति तिथि (माह की 1 तारीख जन्मतिथि नियम सहित) व सटीक आयु की गणना कर PDF निकालें।',
   '/guide/shala-darpan-staff-window-beneficiary-lado-udise-guide':
     'शाला दर्पण स्टाफ विंडो, बेनिफिशियरी / लाडो प्रोत्साहन पोर्टल, निःशुल्क पाठ्यपुस्तक (FTB) व UDISE+ 2026-27 PEN/APAAR प्रोग्रेशन की संपूर्ण ऑपरेटर गाइड।',
+  '/shaladarpan-tools':
+    'राजस्थान शिक्षकों हेतु शाला दर्पण स्कूल/स्टाफ लॉगिन, अंक व उपस्थिति टूल, कृतिदेव-यूनिकोड कन्वर्टर, PDF व फ़ोटो/हस्ताक्षर रिसाइज़र।',
+  '/exam-percentage-cce-grade-calculator':
+    '100/500/600 पूर्णांक से सटीक प्रतिशत, राजस्थान स्कूल CCE ग्रेड (A+ से D) व RBSE प्रथम/द्वितीय/तृतीय श्रेणी तुरंत निकालें व A4 PDF डाउनलोड करें।',
+  '/da-order-rajasthan-ifms-salary-slip':
+    'राजस्थान वित्त विभाग DA आदेश (58→60% व 60→63%), GPF बनाम नकद एरियर नियम एवं IFMS 3.0 / पे-मैनेजर सैलरी स्लिप व GA-55 डाउनलोड गाइड।',
+  '/rajasthan-7th-pay-salary-calculator':
+    'राजस्थान 7वें वेतनमान (L-1 से L-24) शिक्षक वेतन की गणना करें: 63% DA, 10%/20% HRA, GPF-2004, SI, RGHS कटौती व शुद्ध वेतन PDF डाउनलोड।',
+  '/shivira-annual-holidays-pdf':
+    'साल के सभी 52/53 रविवार, राजपत्रित अवकाश, मध्यावधि व शीतकालीन अवकाश (25 दिसंबर–5 जनवरी) सहित संपूर्ण राजस्थान शिविरा अवकाश सूची PDF डाउनलोड करें।',
+  '/shivira-calendar':
+    'राजस्थान शिक्षा विभाग शिविरा पंचांग 2026-27: पूरे वर्ष के अवकाश व सभी रविवार PDF, दिसंबर शीतकालीन अवकाश और शनिवार नो-बैग-डे गतिविधियां देखें।',
 };
 
 const BRAND_SUFFIX_RE = /\s*(?:[|–—-])\s*ShalaSahayak(?:\.in)?\s*$/gi;
