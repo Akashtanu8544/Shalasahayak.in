@@ -111,6 +111,17 @@ export function UserPrefsProvider({ children }: { children: ReactNode }) {
     }
   }, [servingFilter]);
 
+  useEffect(() => {
+    const handleRestored = () => {
+      setPinnedToolKeys(readPinnedFromStorage());
+      setUsageStats(readUsageFromStorage());
+      setSiteBookmarked(readBookmarkFromStorage());
+      setServingFilterState(readServingFilterFromStorage());
+    };
+    window.addEventListener('shalasahayak:data-restored', handleRestored);
+    return () => window.removeEventListener('shalasahayak:data-restored', handleRestored);
+  }, []);
+
   const setServingFilter = useCallback((filter: ServingEmployeeFilterId) => {
     setServingFilterState(filter);
   }, []);

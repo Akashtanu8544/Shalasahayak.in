@@ -62,6 +62,7 @@ interface IconTileProps {
   href?: string;
   external?: boolean;
   compact?: boolean;
+  size?: 'default' | 'compact' | 'mini';
   ariaLabel?: string;
   pinned?: boolean;
   onTogglePin?: () => void;
@@ -81,6 +82,7 @@ export function IconTile({
   href,
   external,
   compact = false,
+  size,
   ariaLabel,
   pinned = false,
   onTogglePin,
@@ -88,6 +90,7 @@ export function IconTile({
   onClick,
 }: IconTileProps) {
   const styles = TONE_STYLES[tone];
+  const resolvedSize: 'default' | 'compact' | 'mini' = size ?? (compact ? 'compact' : 'default');
 
   const innerContent = (
     <>
@@ -111,23 +114,33 @@ export function IconTile({
       <span
         aria-hidden="true"
         className={`flex items-center justify-center bg-white ring-1 transition-transform duration-200 ease-out group-hover:-translate-y-0.5 group-hover:scale-105 dark:bg-slate-800/95 ${
-          compact
-            ? 'h-10 w-10 rounded-[14px] sm:h-12 sm:w-12 sm:rounded-[18px]'
-            : 'h-11 w-11 rounded-[15px] sm:h-14 sm:w-14 sm:rounded-[18px]'
+          resolvedSize === 'mini'
+            ? 'h-8 w-8 rounded-[11px] sm:h-9 sm:w-9 sm:rounded-[12px]'
+            : resolvedSize === 'compact'
+              ? 'h-10 w-10 rounded-[14px] sm:h-12 sm:w-12 sm:rounded-[18px]'
+              : 'h-11 w-11 rounded-[15px] sm:h-14 sm:w-14 sm:rounded-[18px]'
         } ${styles.glow}`}
       >
         <RichTileSvg
           icon={icon}
-          className={compact ? 'h-6 w-6 sm:h-7 sm:w-7' : 'h-6.5 w-6.5 sm:h-8 sm:w-8'}
+          className={
+            resolvedSize === 'mini'
+              ? 'h-4.5 w-4.5 sm:h-5 sm:w-5'
+              : resolvedSize === 'compact'
+                ? 'h-6 w-6 sm:h-7 sm:w-7'
+                : 'h-6.5 w-6.5 sm:h-8 sm:w-8'
+          }
         />
       </span>
 
       {/* Concise Centered Label */}
       <span
         className={`block max-w-full px-0.5 text-center font-bold leading-snug text-[var(--text-primary)] transition-colors duration-150 group-hover:text-[var(--accent-primary)] sm:px-1 ${
-          compact
-            ? 'mt-1.5 line-clamp-2 text-[11px] sm:mt-2.5 sm:text-[12px]'
-            : 'mt-2 line-clamp-2 text-[11.5px] sm:mt-2.5 sm:text-[13.5px]'
+          resolvedSize === 'mini'
+            ? 'mt-1.5 line-clamp-2 text-[10.5px] sm:mt-1.5 sm:text-[11.5px]'
+            : resolvedSize === 'compact'
+              ? 'mt-1.5 line-clamp-2 text-[11px] sm:mt-2.5 sm:text-[12px]'
+              : 'mt-2 line-clamp-2 text-[11.5px] sm:mt-2.5 sm:text-[13.5px]'
         }`}
       >
         {label}
@@ -141,12 +154,14 @@ export function IconTile({
     </>
   );
 
-  const sharedClasses = `icon-tile group relative flex w-full flex-col items-center justify-center px-1.5 text-center sm:px-3 ${
+  const sharedClasses = `icon-tile group relative flex w-full flex-col items-center justify-center px-1.5 text-center sm:px-2.5 ${
     styles.hoverBorder
   } ${
-    compact
-      ? 'min-h-[96px] py-2.5 sm:min-h-[120px] sm:py-3.5'
-      : 'min-h-[108px] py-3 sm:min-h-[144px] sm:py-4'
+    resolvedSize === 'mini'
+      ? 'min-h-[76px] py-2 sm:min-h-[86px] sm:py-2.5'
+      : resolvedSize === 'compact'
+        ? 'min-h-[96px] py-2.5 sm:min-h-[120px] sm:py-3.5'
+        : 'min-h-[108px] py-3 sm:min-h-[144px] sm:py-4'
   }`;
 
   const pinButton = onTogglePin ? (

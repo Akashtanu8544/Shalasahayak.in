@@ -26,11 +26,7 @@ import {
 } from 'lucide-react';
 import { useSchoolData } from '../context/SchoolDataContext';
 import type { Language } from '../types/portal';
-import {
-  exportCsvFile,
-  exportTablePdf,
-  printBilingualPdfSheet,
-} from '../utils/pdfExport';
+import { exportCsvFile } from '../utils/pdfExport';
 import {
   autoDistributeChargesFairly,
   buildMergedStaffList,
@@ -39,10 +35,13 @@ import {
   DEFAULT_SHIVIRA_CHARGES,
   exportWorkInchargeJsonFile,
   getCategoryLabel,
+  getChargeSubTasks,
   loadSavedWorkSessions,
+  migrateSavedWorkState,
   persistSavedWorkSessions,
   SHIVIRA_MONTHS,
   validateAndParseWorkInchargeJson,
+  WORK_INCHARGE_CATALOG_VERSION,
   WORK_INCHARGE_STORAGE_KEY,
   type ChargeCategoryId,
   type PersistedWorkInchargeState,
@@ -52,6 +51,10 @@ import {
   type WorkChargeItem,
 } from '../utils/workInchargeData';
 import { exportWorkInchargeDocx } from '../utils/workInchargeDocxExport';
+import {
+  exportEmployeeWiseWorkInchargePdf,
+  exportSchoolWiseWorkInchargePdf,
+} from '../utils/workInchargePdfBuilder';
 import { exportWorkInchargeXlsx } from '../utils/xlsxExport';
 
 interface WorkInchargeMakerProps {
@@ -61,21 +64,6 @@ interface WorkInchargeMakerProps {
 }
 
 type ActiveTab = 'order' | 'staff-wise' | 'shivira-map' | 'charge-master';
-
-const CORE_INITIAL_CHARGE_IDS = [
-  'chg-timetable',
-  'chg-exam',
-  'chg-shaladarpan',
-  'chg-udise',
-  'chg-mdm',
-  'chg-ftb',
-  'chg-scholarship',
-  'chg-nobagday',
-  'chg-prayer',
-  'chg-festivals',
-  'chg-sports',
-  'chg-smcsdmc',
-];
 
 function readSavedState(): Partial<PersistedWorkInchargeState> | null {
   try {
@@ -95,7 +83,7 @@ export function WorkInchargeMaker({
   const isHi = lang === 'hi';
   const { employees: dbEmployees, schoolProfile, loadSampleData } = useSchoolData();
 
-  const saved = useMemo(() => readSavedState(), []);
+  const saved = useMemo(() => migrateSavedWorkState(readSavedState()), []);
 
   // Official Order Header Metadata
   const [schoolName, setSchoolName] = useState(
@@ -134,7 +122,7 @@ export function WorkInchargeMaker({
     }
   }, [schoolProfile, schoolName, peeoName, udiseCode, blockDistrict]);
 
-  // Charge Master (Pre-loaded Shivira charges + user's custom added charges)
+  // Charge Master (Pre-loaded 50 Shivira charges + user's custom added charges)
   const [charges, setCharges] = useState<WorkChargeItem[]>(() =>
     saved?.charges && saved.charges.length > 0
       ? saved.charges
@@ -146,20 +134,19 @@ export function WorkInchargeMaker({
     () => saved?.manualStaff ?? []
   );
 
-  // Active Work Allocation Order Rows
+  // Active Work Allocation Order Rows (all 50 charges loaded by default)
   const [allocations, setAllocations] = useState<WorkAllocationRow[]>(() => {
     if (saved?.allocations && saved.allocations.length > 0) {
       return saved.allocations;
     }
-    return DEFAULT_SHIVIRA_CHARGES.filter((c) =>
-      CORE_INITIAL_CHARGE_IDS.includes(c.id)
-    ).map(createAllocationFromCharge);
+    return DEFAULT_SHIVIRA_CHARGES.map(createAllocationFromCharge);
   });
 
   // Persist changes to localStorage
   useEffect(() => {
     try {
       const payload: PersistedWorkInchargeState = {
+        catalogVersion: WORK_INCHARGE_CATALOG_VERSION,
         orderNo,
         orderDate,
         schoolName,
@@ -219,6 +206,7 @@ export function WorkInchargeMaker({
   };
 
   const getCurrentPersistedState = (): PersistedWorkInchargeState => ({
+    catalogVersion: WORK_INCHARGE_CATALOG_VERSION,
     orderNo,
     orderDate,
     schoolName,
@@ -621,6 +609,12 @@ export function WorkInchargeMaker({
     );
   };
 
+  const parseSubTasksInput = (raw: string): string[] =>
+    raw
+      .split(/\r?\n|;/)
+      .map((s) => s.trim())
+      .filter(Boolean);
+
   const handleSaveCharge = (e: FormEvent) => {
     e.preventDefault();
     const cleanEn = chargeTitleEn.trim();
@@ -644,6 +638,13 @@ export function WorkInchargeMaker({
           : 'As per Shivira Calendar');
     const schedHi = chargeScheduleHi.trim() || schedEn;
 
+    const rawDutiesEn = chargeDutiesEn.trim();
+    const rawDutiesHi = chargeDutiesHi.trim() || rawDutiesEn;
+    const subTasksEn = parseSubTasksInput(rawDutiesEn);
+    const subTasksHi = parseSubTasksInput(rawDutiesHi);
+    const joinedDutiesEn = subTasksEn.join(', ') || rawDutiesEn;
+    const joinedDutiesHi = subTasksHi.join(', ') || rawDutiesHi;
+
     if (editingChargeId) {
       const updatedCharge: WorkChargeItem = {
         id: editingChargeId,
@@ -653,8 +654,10 @@ export function WorkInchargeMaker({
         shiviraScheduleEn: schedEn,
         shiviraScheduleHi: schedHi,
         shiviraMonths: chargeMonths,
-        dutiesEn: chargeDutiesEn.trim(),
-        dutiesHi: chargeDutiesHi.trim() || chargeDutiesEn.trim(),
+        dutiesEn: joinedDutiesEn,
+        dutiesHi: joinedDutiesHi,
+        subTasksEn: subTasksEn.length > 0 ? subTasksEn : undefined,
+        subTasksHi: subTasksHi.length > 0 ? subTasksHi : undefined,
         isCustom: charges.find((c) => c.id === editingChargeId)?.isCustom ?? true,
       };
       setCharges((prev) =>
@@ -674,6 +677,8 @@ export function WorkInchargeMaker({
                 shiviraMonths: [...updatedCharge.shiviraMonths],
                 dutiesEn: updatedCharge.dutiesEn,
                 dutiesHi: updatedCharge.dutiesHi,
+                subTasksEn: updatedCharge.subTasksEn ? [...updatedCharge.subTasksEn] : undefined,
+                subTasksHi: updatedCharge.subTasksHi ? [...updatedCharge.subTasksHi] : undefined,
               }
             : a
         )
@@ -695,8 +700,10 @@ export function WorkInchargeMaker({
       shiviraScheduleEn: schedEn,
       shiviraScheduleHi: schedHi,
       shiviraMonths: chargeMonths,
-      dutiesEn: chargeDutiesEn.trim(),
-      dutiesHi: chargeDutiesHi.trim() || chargeDutiesEn.trim(),
+      dutiesEn: joinedDutiesEn,
+      dutiesHi: joinedDutiesHi,
+      subTasksEn: subTasksEn.length > 0 ? subTasksEn : undefined,
+      subTasksHi: subTasksHi.length > 0 ? subTasksHi : undefined,
       isCustom: true,
     };
 
@@ -721,10 +728,36 @@ export function WorkInchargeMaker({
     setChargeScheduleEn(item.shiviraScheduleEn);
     setChargeScheduleHi(item.shiviraScheduleHi);
     setChargeMonths(item.shiviraMonths);
-    setChargeDutiesEn(item.dutiesEn);
-    setChargeDutiesHi(item.dutiesHi);
+    setChargeDutiesEn(
+      item.subTasksEn && item.subTasksEn.length > 0 ? item.subTasksEn.join('\n') : item.dutiesEn
+    );
+    setChargeDutiesHi(
+      item.subTasksHi && item.subTasksHi.length > 0 ? item.subTasksHi.join('\n') : item.dutiesHi
+    );
     setActiveTab('charge-master');
     window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleEditAllocationRowCharge = (row: WorkAllocationRow) => {
+    const masterItem = charges.find((c) => c.id === row.chargeId);
+    if (masterItem) {
+      handleStartEditCharge(masterItem);
+      return;
+    }
+    handleStartEditCharge({
+      id: row.chargeId,
+      titleEn: row.chargeTitleEn,
+      titleHi: row.chargeTitleHi,
+      category: row.category,
+      shiviraScheduleEn: row.shiviraScheduleEn,
+      shiviraScheduleHi: row.shiviraScheduleHi,
+      shiviraMonths: row.shiviraMonths,
+      dutiesEn: row.dutiesEn,
+      dutiesHi: row.dutiesHi,
+      subTasksEn: row.subTasksEn,
+      subTasksHi: row.subTasksHi,
+      isCustom: true,
+    });
   };
 
   const handleDeleteChargeFromMaster = (chargeId: string) => {
@@ -805,6 +838,8 @@ export function WorkInchargeMaker({
         id: string;
         name: string;
         post: string;
+        subject: string;
+        empId: string;
         source: 'data-hub' | 'manual' | 'inline';
         primary: WorkAllocationRow[];
         co: WorkAllocationRow[];
@@ -817,6 +852,8 @@ export function WorkInchargeMaker({
         id: st.id,
         name: st.name,
         post: st.post,
+        subject: st.subject,
+        empId: st.empId,
         source: st.source,
         primary: [],
         co: [],
@@ -830,6 +867,8 @@ export function WorkInchargeMaker({
           id: row.inchargeId || key,
           name: row.inchargeName.trim(),
           post: row.inchargePost || 'Staff',
+          subject: '',
+          empId: '',
           source: 'inline' as const,
           primary: [],
           co: [],
@@ -843,6 +882,8 @@ export function WorkInchargeMaker({
           id: row.coInchargeId || key,
           name: row.coInchargeName.trim(),
           post: row.coInchargePost || 'Staff',
+          subject: '',
+          empId: '',
           source: 'inline' as const,
           primary: [],
           co: [],
@@ -879,114 +920,38 @@ export function WorkInchargeMaker({
     };
   }, [allocations, mergedStaff.length, charges]);
 
-  // --- EXPORT BUILDERS (PDF Preview, Direct A4 Print, Editable DOCX, CSV) ---
-  const buildPdfPayload = (viewMode: 'work-wise' | 'staff-wise') => {
-    const headerTitle = isHi
-      ? `विद्यालय कार्य विभाजन एवं शिविरा प्रभार आदेश — सत्र ${session}`
-      : `SCHOOL WORK ALLOCATION & SHIVIRA CHARGE ORDER — SESSION ${session}`;
-    const subtitleParts = [
-      schoolName || (isHi ? 'राजकीय उच्च माध्यमिक विद्यालय, राजस्थान' : 'Govt. Senior Secondary School, Rajasthan'),
-      peeoName ? `${isHi ? 'पीईईओ' : 'PEEO'}: ${peeoName}` : '',
-    ].filter(Boolean);
-
-    const metaRows = [
-      { label: isHi ? 'विद्यालय' : 'School', value: schoolName || '—' },
-      ...(peeoName ? [{ label: isHi ? 'पीईईओ (PEEO)' : 'PEEO Name', value: peeoName }] : []),
-      { label: isHi ? 'क्रमांक' : 'Order No.', value: orderNo || '—' },
-      { label: isHi ? 'दिनांक' : 'Date', value: orderDate || '—' },
-      ...(udiseCode ? [{ label: 'UDISE+', value: udiseCode }] : []),
-      ...(blockDistrict ? [{ label: isHi ? 'ब्लॉक / जिला' : 'Block / District', value: blockDistrict }] : []),
-    ];
-
-    if (viewMode === 'staff-wise') {
-      const activeStaff = staffWorkload.filter((s) => s.primary.length > 0 || s.co.length > 0);
-      return {
-        title: isHi
-          ? `स्टाफ़-वार कार्य प्रभार विवरण — सत्र ${session}`
-          : `STAFF-WISE WORK INCHARGE SUMMARY — SESSION ${session}`,
-        subtitle: subtitleParts.join(' • '),
-        metaRows,
-        columns: isHi
-          ? ['क्र.', 'कार्मिक का नाम एवं पद', 'मुख्य प्रभार (शिविरा समय सहित)', 'सह-प्रभार', 'हस्ताक्षर']
-          : ['#', 'Staff Name & Post', 'Primary Charges (Shivira Schedule)', 'Co-Incharge', 'Signature'],
-        rows: activeStaff.map((s, idx) => [
-          idx + 1,
-          `${s.name}${s.post ? `\n(${s.post})` : ''}`,
-          s.primary.length > 0
-            ? s.primary
-                .map(
-                  (p, i) =>
-                    `${i + 1}. ${isHi ? p.chargeTitleHi : p.chargeTitleEn} (${isHi ? p.shiviraScheduleHi : p.shiviraScheduleEn})`
-                )
-                .join('\n')
-            : '—',
-          s.co.length > 0
-            ? s.co.map((c) => `• ${isHi ? c.chargeTitleHi : c.chargeTitleEn}`).join('\n')
-            : '—',
-          '',
-        ]),
-        notes: [
-          isHi
-            ? 'समस्त कार्मिक शिविरा पंचांग के अनुसार अपने प्रभार से संबंधित पंजिकाएं एवं ऑनलाइन शाला दर्पण प्रविष्टियां समयबद्ध पूर्ण करेंगे।'
-            : 'All staff members shall maintain statutory registers and online ShalaDarpan entries strictly per Shivira Calendar timelines.',
-        ],
-        signatures: isHi
-          ? ['प्रभारी हस्ताक्षर', 'प्रधानाचार्य / पीईईओ (PEEO)']
-          : ['Staff Acknowledgement', 'Principal / PEEO'],
-        orientation: 'landscape' as const,
-        lang,
-        fileName: `staff-wise-work-incharge-${session}.pdf`,
-      };
-    }
-
-    return {
-      title: headerTitle,
-      subtitle: subtitleParts.join(' • '),
-      metaRows,
-      columns: isHi
-        ? ['क्र.', 'कार्य / प्रभार का नाम', 'शिविरा समय एवं मुख्य दायित्व', 'प्रभारी (नाम व पद)', 'सह-प्रभारी', 'हस्ताक्षर']
-        : ['#', 'Work / Charge Title', 'Shivira Schedule & Key Duties', 'Primary Incharge', 'Co-Incharge', 'Sign'],
-      rows: allocations.map((row, idx) => [
-        idx + 1,
-        `${isHi ? row.chargeTitleHi : row.chargeTitleEn}\n(${getCategoryLabel(row.category, lang)})`,
-        `${isHi ? row.shiviraScheduleHi : row.shiviraScheduleEn}${
-          (isHi ? row.dutiesHi : row.dutiesEn) ? `\n${isHi ? row.dutiesHi : row.dutiesEn}` : ''
-        }${row.remarks ? `\n${isHi ? 'विशेष: ' : 'Note: '}${row.remarks}` : ''}`,
-        row.inchargeName.trim()
-          ? `${row.inchargeName.trim()}${row.inchargePost ? `\n(${row.inchargePost})` : ''}`
-          : isHi
-            ? 'अनावंटित'
-            : 'Unassigned',
-        row.coInchargeName.trim()
-          ? `${row.coInchargeName.trim()}${row.coInchargePost ? `\n(${row.coInchargePost})` : ''}`
-          : '—',
-        '',
-      ]),
-      notes: [
-        isHi
-          ? 'सत्र के दौरान शिविरा पंचांग की तिथियों एवं विभागीय आदेशों के अनुसार सभी प्रभारों का सुचारु निर्वहन सुनिश्चित किया जाए।'
-          : 'All allocated charges shall be executed strictly as per Rajasthan Education Department Shivira Calendar schedules.',
-      ],
-      signatures: isHi
-        ? ['तैयारकर्ता / संस्थापन प्रभारी', 'प्रधानाचार्य / पीईईओ (PEEO)']
-        : ['Prepared By', 'Principal / Headmaster / PEEO'],
-      orientation: 'landscape' as const,
-      lang,
-      fileName: `work-incharge-order-${session}.pdf`,
-    };
-  };
-
+  // --- EXPORT BUILDERS (School-Wise PDF, Employee-Wise PDF 2-3/page, Direct Print, DOCX, CSV) ---
   const activeExportMode: 'work-wise' | 'staff-wise' =
     activeTab === 'staff-wise' ? 'staff-wise' : 'work-wise';
 
-  const handlePrintDirect = () => {
-    const payload = buildPdfPayload(activeExportMode);
-    printBilingualPdfSheet(payload);
+  const getPdfConfig = (action: 'preview' | 'print' = 'preview') => ({
+    lang,
+    schoolName,
+    peeoName,
+    udiseCode,
+    blockDistrict,
+    session,
+    orderNo,
+    orderDate,
+    allocations,
+    staffWorkload,
+    action,
+  });
+
+  const handleExportSchoolWisePdf = () => {
+    exportSchoolWiseWorkInchargePdf(getPdfConfig('preview'));
   };
 
-  const handleExportPdf = () => {
-    const payload = buildPdfPayload(activeExportMode);
-    exportTablePdf(payload);
+  const handleExportEmployeeWisePdf = () => {
+    exportEmployeeWiseWorkInchargePdf(getPdfConfig('preview'));
+  };
+
+  const handlePrintDirect = () => {
+    if (activeExportMode === 'staff-wise') {
+      exportEmployeeWiseWorkInchargePdf(getPdfConfig('print'));
+    } else {
+      exportSchoolWiseWorkInchargePdf(getPdfConfig('print'));
+    }
   };
 
   const handleExportDocx = async () => {
@@ -1148,11 +1113,21 @@ export function WorkInchargeMaker({
             </button>
             <button
               type="button"
-              onClick={handleExportPdf}
-              className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-xl bg-[#f6c445] px-3.5 py-2 text-xs font-bold text-slate-950 transition hover:bg-[#eab308]"
+              onClick={handleExportSchoolWisePdf}
+              title={isHi ? 'विद्यालय-वार संपूर्ण कार्य विभाजन PDF (शिक्षक, प्रभार व हस्ताक्षर सहित)' : 'School-Wise Order PDF (Teacher Name, Charges & Sub-tasks, Sign)'}
+              className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-xl bg-[#f6c445] px-3 py-2 text-xs font-bold text-slate-950 transition hover:bg-[#eab308]"
             >
               <FileDown className="h-4 w-4" />
-              <span>PDF</span>
+              <span>{isHi ? 'विद्यालय PDF' : 'School PDF'}</span>
+            </button>
+            <button
+              type="button"
+              onClick={handleExportEmployeeWisePdf}
+              title={isHi ? 'व्यक्तिगत कर्मचारी-वार PDF (2–3 कर्मचारी प्रति पृष्ठ व उप-कार्य विवरण)' : 'Individual Employee-Wise PDF (2–3 employees per page with sub-tasks)'}
+              className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-xl border border-amber-300/60 bg-amber-400/20 px-3 py-2 text-xs font-bold text-[#fde68a] transition hover:bg-amber-400/30"
+            >
+              <Users className="h-4 w-4" />
+              <span>{isHi ? 'कर्मचारी PDF (2–3/पृष्ठ)' : 'Employee PDF (2-3/Page)'}</span>
             </button>
             <button
               type="button"
@@ -1760,8 +1735,19 @@ export function WorkInchargeMaker({
                   onClick={handleLoadAllShiviraCharges}
                   className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
                 >
+                  <RotateCcw className="h-3.5 w-3.5" />
+                  <span>{isHi ? `सभी ${charges.length} प्रभार लोड` : `Load All ${charges.length} Charges`}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    resetChargeForm();
+                    setActiveTab('charge-master');
+                  }}
+                  className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-xs font-bold text-emerald-900 transition hover:bg-emerald-100 dark:border-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-200"
+                >
                   <Plus className="h-3.5 w-3.5" />
-                  <span>{isHi ? `सभी ${charges.length} शिविरा प्रभार लोड` : `Load All ${charges.length} Charges`}</span>
+                  <span>{isHi ? 'नया प्रभार जोड़ें' : 'Add New Charge'}</span>
                 </button>
                 <button
                   type="button"
@@ -1797,37 +1783,33 @@ export function WorkInchargeMaker({
               </p>
             </div>
 
-            {/* HIGH-DENSITY ALLOCATION TABLE */}
+            {/* HIGH-DENSITY ALLOCATION TABLE: Teacher Name -> Charges Name & Sub-Tasks -> Sign */}
             <div className="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800">
               <table className="w-full border-collapse text-left text-xs">
                 <thead className="bg-slate-50 text-slate-700 dark:bg-slate-800/80 dark:text-slate-200">
                   <tr>
                     <th className="w-10 px-3 py-2.5 text-center font-bold">#</th>
-                    <th className="min-w-[210px] px-3 py-2.5 font-bold">
-                      {isHi ? 'कार्य / प्रभार (शिविरा श्रेणी)' : 'Work / Charge'}
+                    <th className="min-w-[235px] px-3 py-2.5 font-bold">
+                      {isHi ? 'शिक्षक / प्रभारी का नाम (मुख्य एवं सह)' : 'Teacher Name (Primary & Co-Incharge)'}
                     </th>
-                    <th className="min-w-[210px] px-3 py-2.5 font-bold">
-                      {isHi ? 'शिविरा समय व प्रमुख दायित्व' : 'Shivira Schedule & Duties'}
+                    <th className="min-w-[330px] px-3 py-2.5 font-bold">
+                      {isHi ? 'प्रभार का नाम एवं मुख्य उप-कार्य' : 'Charges Name & Sub-Tasks'}
                     </th>
-                    <th className="min-w-[205px] px-3 py-2.5 font-bold">
-                      {isHi ? 'प्रभारी (डेटा या मैनुअल)' : 'Primary Incharge'}
+                    <th className="w-28 px-3 py-2.5 text-center font-bold">
+                      {isHi ? 'हस्ताक्षर (Sign)' : 'Sign'}
                     </th>
-                    <th className="min-w-[185px] px-3 py-2.5 font-bold">
-                      {isHi ? 'सह-प्रभारी (वैकल्पिक)' : 'Co-Incharge'}
+                    <th className="w-20 px-2 py-2.5 text-center font-bold">
+                      {isHi ? 'कार्य' : 'Actions'}
                     </th>
-                    <th className="min-w-[130px] px-3 py-2.5 font-bold">
-                      {isHi ? 'विशेष विवरण' : 'Remarks'}
-                    </th>
-                    <th className="w-10 px-2 py-2.5 text-center"></th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                   {filteredAllocations.length === 0 ? (
                     <tr>
-                      <td colSpan={7} className="px-4 py-10 text-center text-slate-400">
+                      <td colSpan={5} className="px-4 py-10 text-center text-slate-400">
                         {isHi
-                          ? 'कोई प्रभार नहीं मिला। ऊपर से प्रभार चुनें या "प्रभार जोड़ें" सब-मॉड्यूल खोलें।'
-                          : 'No work charges match this filter. Select a charge above or open the Add Charge sub-module.'}
+                          ? 'कोई प्रभार नहीं मिला। ऊपर से प्रभार चुनें या "नया प्रभार जोड़ें" पर क्लिक करें।'
+                          : 'No work charges match this filter. Select a charge above or click "Add New Charge".'}
                       </td>
                     </tr>
                   ) : (
@@ -1840,6 +1822,7 @@ export function WorkInchargeMaker({
                         row.coInchargeId === '__manual__' ||
                         (row.coInchargeName.trim() !== '' &&
                           !mergedStaff.some((s) => s.id === row.coInchargeId));
+                      const subTasks = getChargeSubTasks(row, lang);
 
                       return (
                         <tr
@@ -1850,129 +1833,155 @@ export function WorkInchargeMaker({
                             {idx + 1}
                           </td>
 
+                          {/* 1. TEACHER NAME (Primary + Co-Incharge Pickers / Manual Inputs) */}
+                          <td className="px-3 py-2.5 space-y-2">
+                            <div>
+                              <span className="mb-1 block text-[10px] font-bold uppercase tracking-wide text-emerald-700 dark:text-emerald-400">
+                                {isHi ? 'मुख्य प्रभारी' : 'Primary Incharge'}
+                              </span>
+                              <select
+                                value={isPrimaryManual ? '__manual__' : row.inchargeId}
+                                onChange={(e) =>
+                                  updateRowIncharge(row.id, 'primary', e.target.value)
+                                }
+                                aria-label="Primary Incharge"
+                                className={`w-full rounded-lg border px-2.5 py-1.5 text-xs font-medium focus:border-emerald-600 focus:outline-none ${
+                                  row.inchargeName.trim()
+                                    ? 'border-emerald-200 bg-emerald-50/40 text-slate-900 dark:border-emerald-900 dark:bg-emerald-950/25 dark:text-white'
+                                    : 'border-amber-300 bg-amber-50/40 text-slate-700 dark:border-amber-900 dark:bg-amber-950/20 dark:text-slate-200'
+                                }`}
+                              >
+                                <option value="">
+                                  {isHi ? '-- शिक्षक / प्रभारी चुनें --' : '-- Select Teacher --'}
+                                </option>
+                                {mergedStaff.map((st) => (
+                                  <option key={st.id} value={st.id}>
+                                    {st.name} ({st.post})
+                                  </option>
+                                ))}
+                                <option value="__manual__">
+                                  {isHi ? '✎ मैनुअल नाम लिखें...' : '✎ Type Name Manually...'}
+                                </option>
+                              </select>
+
+                              {isPrimaryManual && (
+                                <div className="mt-1.5 flex gap-1">
+                                  <input
+                                    type="text"
+                                    value={row.inchargeName}
+                                    onChange={(e) =>
+                                      updateRowManualText(row.id, 'primary', 'name', e.target.value)
+                                    }
+                                    placeholder={isHi ? 'नाम लिखें' : 'Staff name'}
+                                    className="w-full rounded-md border border-emerald-400 bg-white px-2 py-1 text-[11px] text-slate-900 focus:outline-none dark:border-emerald-700 dark:bg-slate-900 dark:text-white"
+                                  />
+                                  <input
+                                    type="text"
+                                    value={row.inchargePost}
+                                    onChange={(e) =>
+                                      updateRowManualText(row.id, 'primary', 'post', e.target.value)
+                                    }
+                                    placeholder={isHi ? 'पद' : 'Post'}
+                                    className="w-20 shrink-0 rounded-md border border-slate-300 bg-white px-1.5 py-1 text-[11px] text-slate-900 focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-white"
+                                  />
+                                </div>
+                              )}
+                            </div>
+
+                            <div>
+                              <span className="mb-1 block text-[10px] font-semibold uppercase tracking-wide text-slate-400">
+                                {isHi ? 'सह-प्रभारी (वैकल्पिक)' : 'Co-Incharge (Optional)'}
+                              </span>
+                              <select
+                                value={isCoManual ? '__manual__' : row.coInchargeId}
+                                onChange={(e) => updateRowIncharge(row.id, 'co', e.target.value)}
+                                aria-label="Co-Incharge"
+                                className="w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs text-slate-800 focus:border-emerald-600 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+                              >
+                                <option value="">{isHi ? '-- कोई नहीं --' : '-- None --'}</option>
+                                {mergedStaff.map((st) => (
+                                  <option key={st.id} value={st.id}>
+                                    {st.name}
+                                  </option>
+                                ))}
+                                <option value="__manual__">
+                                  {isHi ? '✎ मैनुअल नाम...' : '✎ Manual Name...'}
+                                </option>
+                              </select>
+
+                              {isCoManual && (
+                                <input
+                                  type="text"
+                                  value={row.coInchargeName}
+                                  onChange={(e) =>
+                                    updateRowManualText(row.id, 'co', 'name', e.target.value)
+                                  }
+                                  placeholder={isHi ? 'सह-प्रभारी नाम' : 'Co-incharge name'}
+                                  className="mt-1.5 w-full rounded-md border border-slate-300 bg-white px-2 py-1 text-[11px] text-slate-900 focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-white"
+                                />
+                              )}
+                            </div>
+                          </td>
+
+                          {/* 2. CHARGES NAME & SUB-TASKS + REMARKS */}
                           <td className="px-3 py-3">
                             <p className="font-bold text-slate-900 dark:text-white">
                               {isHi ? row.chargeTitleHi : row.chargeTitleEn}
                             </p>
                             <p className="mt-0.5 text-[11px] text-emerald-700 dark:text-emerald-400">
-                              {getCategoryLabel(row.category, lang)}
+                              <span className="font-semibold">{getCategoryLabel(row.category, lang)}</span>
+                              <span aria-hidden="true"> · </span>
+                              <span className="text-slate-600 dark:text-slate-300">
+                                {isHi ? row.shiviraScheduleHi : row.shiviraScheduleEn}
+                              </span>
                             </p>
-                          </td>
-
-                          <td className="px-3 py-3">
-                            <p className="font-semibold text-slate-800 dark:text-slate-200">
-                              {isHi ? row.shiviraScheduleHi : row.shiviraScheduleEn}
-                            </p>
-                            {(isHi ? row.dutiesHi : row.dutiesEn) && (
-                              <p className="mt-0.5 text-[11px] leading-relaxed text-slate-500 dark:text-slate-400">
-                                {isHi ? row.dutiesHi : row.dutiesEn}
-                              </p>
+                            {subTasks.length > 0 && (
+                              <ul className="mt-1.5 list-disc space-y-0.5 pl-4 text-[11px] leading-relaxed text-slate-600 dark:text-slate-400">
+                                {subTasks.map((task, tIdx) => (
+                                  <li key={tIdx}>{task}</li>
+                                ))}
+                              </ul>
                             )}
-                          </td>
-
-                          {/* Primary Incharge Picker + Manual Fallback */}
-                          <td className="px-3 py-2.5">
-                            <select
-                              value={isPrimaryManual ? '__manual__' : row.inchargeId}
-                              onChange={(e) =>
-                                updateRowIncharge(row.id, 'primary', e.target.value)
-                              }
-                              aria-label="Primary Incharge"
-                              className={`w-full rounded-lg border px-2.5 py-1.5 text-xs font-medium focus:border-emerald-600 focus:outline-none ${
-                                row.inchargeName.trim()
-                                  ? 'border-emerald-200 bg-emerald-50/40 text-slate-900 dark:border-emerald-900 dark:bg-emerald-950/25 dark:text-white'
-                                  : 'border-amber-300 bg-amber-50/40 text-slate-700 dark:border-amber-900 dark:bg-amber-950/20 dark:text-slate-200'
-                              }`}
-                            >
-                              <option value="">
-                                {isHi ? '-- प्रभारी चुनें --' : '-- Select Incharge --'}
-                              </option>
-                              {mergedStaff.map((st) => (
-                                <option key={st.id} value={st.id}>
-                                  {st.name} ({st.post})
-                                </option>
-                              ))}
-                              <option value="__manual__">
-                                {isHi ? '✎ मैनुअल नाम लिखें...' : '✎ Type Name Manually...'}
-                              </option>
-                            </select>
-
-                            {isPrimaryManual && (
-                              <div className="mt-1.5 flex gap-1">
-                                <input
-                                  type="text"
-                                  value={row.inchargeName}
-                                  onChange={(e) =>
-                                    updateRowManualText(row.id, 'primary', 'name', e.target.value)
-                                  }
-                                  placeholder={isHi ? 'नाम लिखें' : 'Staff name'}
-                                  className="w-full rounded-md border border-emerald-400 bg-white px-2 py-1 text-[11px] text-slate-900 focus:outline-none dark:border-emerald-700 dark:bg-slate-900 dark:text-white"
-                                />
-                                <input
-                                  type="text"
-                                  value={row.inchargePost}
-                                  onChange={(e) =>
-                                    updateRowManualText(row.id, 'primary', 'post', e.target.value)
-                                  }
-                                  placeholder={isHi ? 'पद' : 'Post'}
-                                  className="w-20 shrink-0 rounded-md border border-slate-300 bg-white px-1.5 py-1 text-[11px] text-slate-900 focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-white"
-                                />
-                              </div>
-                            )}
-                          </td>
-
-                          {/* Co-Incharge Picker + Manual Fallback */}
-                          <td className="px-3 py-2.5">
-                            <select
-                              value={isCoManual ? '__manual__' : row.coInchargeId}
-                              onChange={(e) => updateRowIncharge(row.id, 'co', e.target.value)}
-                              aria-label="Co-Incharge"
-                              className="w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs text-slate-800 focus:border-emerald-600 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
-                            >
-                              <option value="">{isHi ? '-- कोई नहीं --' : '-- None --'}</option>
-                              {mergedStaff.map((st) => (
-                                <option key={st.id} value={st.id}>
-                                  {st.name}
-                                </option>
-                              ))}
-                              <option value="__manual__">
-                                {isHi ? '✎ मैनुअल नाम...' : '✎ Manual Name...'}
-                              </option>
-                            </select>
-
-                            {isCoManual && (
-                              <input
-                                type="text"
-                                value={row.coInchargeName}
-                                onChange={(e) =>
-                                  updateRowManualText(row.id, 'co', 'name', e.target.value)
-                                }
-                                placeholder={isHi ? 'सह-प्रभारी नाम' : 'Co-incharge name'}
-                                className="mt-1.5 w-full rounded-md border border-slate-300 bg-white px-2 py-1 text-[11px] text-slate-900 focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-white"
-                              />
-                            )}
-                          </td>
-
-                          <td className="px-3 py-2.5">
                             <input
                               type="text"
                               value={row.remarks}
                               onChange={(e) => updateRowRemarks(row.id, e.target.value)}
-                              placeholder={isHi ? 'टिप्पणी...' : 'Remarks...'}
-                              className="w-full rounded-lg border border-slate-200 bg-transparent px-2 py-1.5 text-xs text-slate-700 focus:border-emerald-600 focus:bg-white focus:outline-none dark:border-slate-700 dark:text-slate-200 dark:focus:bg-slate-800"
+                              placeholder={isHi ? 'विशेष निर्देश / टिप्पणी लिखें...' : 'Optional remarks / register note...'}
+                              className="mt-2 w-full rounded-lg border border-slate-200 bg-slate-50/70 px-2 py-1 text-[11px] text-slate-700 focus:border-emerald-600 focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-800/50 dark:text-slate-200 dark:focus:bg-slate-800"
                             />
                           </td>
 
+                          {/* 3. SIGN COLUMN */}
+                          <td className="px-3 py-3 text-center align-bottom">
+                            <div className="mx-auto mt-4 flex h-10 w-24 flex-col justify-end border-b border-dashed border-slate-300 pb-1 dark:border-slate-700">
+                              <span className="text-[10px] font-medium text-slate-400">
+                                {isHi ? 'हस्ताक्षर' : 'Sign'}
+                              </span>
+                            </div>
+                          </td>
+
+                          {/* 4. EDIT / DELETE ACTIONS */}
                           <td className="px-2 py-3 text-center">
-                            <button
-                              type="button"
-                              onClick={() => removeAllocationRow(row.id)}
-                              title={isHi ? 'आदेश से हटाएँ' : 'Remove from order'}
-                              aria-label="Remove row"
-                              className="rounded-lg p-1.5 text-slate-400 transition hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-950/40"
-                            >
-                              <Trash2 className="h-3.5 w-3.5" />
-                            </button>
+                            <div className="flex items-center justify-center gap-1">
+                              <button
+                                type="button"
+                                onClick={() => handleEditAllocationRowCharge(row)}
+                                title={isHi ? 'प्रभार व उप-कार्य संपादित करें' : 'Edit charge & sub-tasks'}
+                                aria-label="Edit charge"
+                                className="rounded-lg p-1.5 text-slate-400 transition hover:bg-emerald-50 hover:text-emerald-700 dark:hover:bg-emerald-950/40 dark:hover:text-emerald-400"
+                              >
+                                <Pencil className="h-3.5 w-3.5" />
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => removeAllocationRow(row.id)}
+                                title={isHi ? 'आदेश से हटाएँ' : 'Remove from order'}
+                                aria-label="Remove row"
+                                className="rounded-lg p-1.5 text-slate-400 transition hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-950/40"
+                              >
+                                <Trash2 className="h-3.5 w-3.5" />
+                              </button>
+                            </div>
                           </td>
                         </tr>
                       );
@@ -1994,16 +2003,24 @@ export function WorkInchargeMaker({
             <div>
               <h2 className="text-sm font-bold text-slate-900 dark:text-white">
                 {isHi
-                  ? 'स्टाफ़-वार प्रभार वितरण एवं कार्यभार संतुलन'
-                  : 'Staff-Wise Work Allocation & Workload Balance'}
+                  ? 'स्टाफ़-वार प्रभार वितरण एवं व्यक्तिगत आदेश (2–3 कार्मिक/पृष्ठ)'
+                  : 'Staff-Wise Work Allocation & Individual Orders (2–3 Employees/Page)'}
               </h2>
               <p className="text-xs text-slate-500 dark:text-slate-400">
                 {isHi
-                  ? 'प्रत्येक कार्मिक के मुख्य व सह-प्रभार की समीक्षा करें ताकि कार्य वितरण संतुलित रहे। PDF/DOCX/Print इसी स्टाफ़-वार रूप में भी निकलता है।'
-                  : 'Verify primary and co-incharge distribution per staff member. PDF, DOCX, and Print buttons above export this Staff-Wise sheet directly.'}
+                  ? 'प्रत्येक कार्मिक के मुख्य व सह-प्रभार व उनके उप-कार्य देखें और व्यक्तिगत PDF (प्रति पृष्ठ 2–3 कार्मिक) डाउनलोड करें।'
+                  : 'Review every teacher’s primary and co-incharge duties with detailed sub-tasks, then export the 2–3 Employees/Page PDF.'}
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={handleExportEmployeeWisePdf}
+                className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg bg-[#065F46] px-3 py-1.5 text-xs font-bold text-white transition hover:bg-[#064E3B]"
+              >
+                <FileText className="h-3.5 w-3.5 text-[#f6c445]" />
+                <span>{isHi ? 'कर्मचारी PDF (2–3/पृष्ठ)' : 'Employee PDF (2–3/Page)'}</span>
+              </button>
               <button
                 type="button"
                 disabled={exportingXlsx}
@@ -2016,9 +2033,9 @@ export function WorkInchargeMaker({
               <button
                 type="button"
                 onClick={handleAutoDistribute}
-                className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg bg-[#065F46] px-3 py-1.5 text-xs font-bold text-white transition hover:bg-[#064E3B]"
+                className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-bold text-slate-700 transition hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
               >
-                <Wand2 className="h-3.5 w-3.5 text-[#f6c445]" />
+                <Wand2 className="h-3.5 w-3.5 text-emerald-700 dark:text-emerald-400" />
                 <span>{isHi ? 'रिक्त प्रभार स्वतः संतुलित करें' : 'Balance Unassigned Charges'}</span>
               </button>
             </div>
@@ -2029,17 +2046,20 @@ export function WorkInchargeMaker({
               <thead className="bg-slate-50 dark:bg-slate-800/80">
                 <tr>
                   <th className="w-10 px-3 py-2.5 text-center">#</th>
-                  <th className="min-w-[200px] px-3 py-2.5">{isHi ? 'कार्मिक का नाम एवं पद' : 'Staff Name & Post'}</th>
-                  <th className="w-28 px-3 py-2.5 text-center">{isHi ? 'प्रभार संख्या' : 'Charge Count'}</th>
-                  <th className="min-w-[280px] px-3 py-2.5">{isHi ? 'मुख्य प्रभार (शिविरा समय सहित)' : 'Primary Charges (Shivira)'}</th>
-                  <th className="min-w-[200px] px-3 py-2.5">{isHi ? 'सह-प्रभार' : 'Co-Incharge'}</th>
-                  <th className="w-16 px-2 py-2.5 text-center">{isHi ? 'स्रोत' : 'Source'}</th>
+                  <th className="min-w-[200px] px-3 py-2.5">
+                    {isHi ? 'शिक्षक / कार्मिक का नाम एवं पद' : 'Teacher Name & Post'}
+                  </th>
+                  <th className="min-w-[360px] px-3 py-2.5">
+                    {isHi ? 'आवंटित प्रभार एवं उप-कार्य' : 'Assigned Charges & Sub-Tasks'}
+                  </th>
+                  <th className="w-28 px-3 py-2.5 text-center">{isHi ? 'हस्ताक्षर (Sign)' : 'Sign'}</th>
+                  <th className="w-20 px-2 py-2.5 text-center">{isHi ? 'स्रोत' : 'Source'}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                 {staffWorkload.length === 0 ? (
                   <tr>
-                    <td colSpan={6} className="px-4 py-10 text-center text-slate-400">
+                    <td colSpan={5} className="px-4 py-10 text-center text-slate-400">
                       {isHi
                         ? 'डेटा हब में स्टाफ़ इम्पोर्ट करें या ऊपर "मैनुअल स्टाफ़ जोड़ें" पर क्लिक करें।'
                         : 'Import staff in Local Data Hub or click "Add Staff Manually" above.'}
@@ -2053,46 +2073,75 @@ export function WorkInchargeMaker({
                       </td>
                       <td className="px-3 py-3">
                         <p className="font-bold text-slate-900 dark:text-white">{st.name}</p>
-                        <p className="text-[11px] text-slate-500">{st.post}</p>
-                      </td>
-                      <td className="px-3 py-3 text-center font-mono-tabular">
-                        <span className="font-bold text-emerald-700 dark:text-emerald-400">
-                          {st.primary.length}
-                        </span>
-                        <span className="text-slate-400"> / </span>
-                        <span className="text-slate-600 dark:text-slate-300">{st.co.length}</span>
-                        <p className="text-[10px] text-slate-400">
-                          {isHi ? 'मुख्य / सह' : 'Pri / Co'}
+                        <p className="text-[11px] text-slate-500">
+                          {st.post}
+                          {st.subject ? ` · ${st.subject}` : ''}
+                        </p>
+                        <p className="mt-1 font-mono-tabular text-[11px] font-semibold text-emerald-700 dark:text-emerald-400">
+                          {st.primary.length} {isHi ? 'मुख्य' : 'Primary'} / {st.co.length} {isHi ? 'सह' : 'Co'}
                         </p>
                       </td>
                       <td className="px-3 py-3">
-                        {st.primary.length === 0 ? (
-                          <span className="text-slate-400">{isHi ? 'कोई मुख्य प्रभार नहीं' : 'No primary charge'}</span>
+                        {st.primary.length === 0 && st.co.length === 0 ? (
+                          <span className="text-slate-400">{isHi ? 'कोई प्रभार आवंटित नहीं' : 'No charges assigned'}</span>
                         ) : (
-                          <ul className="space-y-1">
-                            {st.primary.map((p) => (
-                              <li key={p.id} className="text-slate-800 dark:text-slate-200">
-                                <span className="font-semibold">
-                                  {isHi ? p.chargeTitleHi : p.chargeTitleEn}
-                                </span>
-                                <span className="ml-1.5 text-[11px] text-slate-500">
-                                  · {isHi ? p.shiviraScheduleHi : p.shiviraScheduleEn}
-                                </span>
-                              </li>
-                            ))}
-                          </ul>
+                          <div className="space-y-2.5">
+                            {st.primary.map((p) => {
+                              const subTasks = getChargeSubTasks(p, lang);
+                              return (
+                                <div key={p.id} className="rounded-lg border border-emerald-100 bg-emerald-50/30 p-2 dark:border-emerald-900/50 dark:bg-emerald-950/20">
+                                  <div className="flex flex-wrap items-center gap-1.5">
+                                    <span className="rounded bg-emerald-700 px-1.5 py-0.5 text-[10px] font-bold text-white">
+                                      {isHi ? 'मुख्य' : 'Primary'}
+                                    </span>
+                                    <span className="font-bold text-slate-900 dark:text-white">
+                                      {isHi ? p.chargeTitleHi : p.chargeTitleEn}
+                                    </span>
+                                    <span className="text-[11px] text-slate-500">
+                                      · {isHi ? p.shiviraScheduleHi : p.shiviraScheduleEn}
+                                    </span>
+                                  </div>
+                                  {subTasks.length > 0 && (
+                                    <ul className="mt-1 list-disc space-y-0.5 pl-4 text-[11px] text-slate-600 dark:text-slate-400">
+                                      {subTasks.map((task, tIdx) => (
+                                        <li key={tIdx}>{task}</li>
+                                      ))}
+                                    </ul>
+                                  )}
+                                </div>
+                              );
+                            })}
+                            {st.co.map((c) => {
+                              const subTasks = getChargeSubTasks(c, lang);
+                              return (
+                                <div key={c.id} className="rounded-lg border border-slate-200 bg-slate-50/60 p-2 dark:border-slate-800 dark:bg-slate-800/40">
+                                  <div className="flex flex-wrap items-center gap-1.5">
+                                    <span className="rounded bg-slate-600 px-1.5 py-0.5 text-[10px] font-bold text-white">
+                                      {isHi ? 'सह-प्रभारी' : 'Co-Incharge'}
+                                    </span>
+                                    <span className="font-semibold text-slate-800 dark:text-slate-200">
+                                      {isHi ? c.chargeTitleHi : c.chargeTitleEn}
+                                    </span>
+                                  </div>
+                                  {subTasks.length > 0 && (
+                                    <ul className="mt-1 list-disc space-y-0.5 pl-4 text-[11px] text-slate-500 dark:text-slate-400">
+                                      {subTasks.map((task, tIdx) => (
+                                        <li key={tIdx}>{task}</li>
+                                      ))}
+                                    </ul>
+                                  )}
+                                </div>
+                              );
+                            })}
+                          </div>
                         )}
                       </td>
-                      <td className="px-3 py-3">
-                        {st.co.length === 0 ? (
-                          <span className="text-slate-400">—</span>
-                        ) : (
-                          <ul className="space-y-1 text-slate-600 dark:text-slate-300">
-                            {st.co.map((c) => (
-                              <li key={c.id}>• {isHi ? c.chargeTitleHi : c.chargeTitleEn}</li>
-                            ))}
-                          </ul>
-                        )}
+                      <td className="px-3 py-3 text-center align-bottom">
+                        <div className="mx-auto mt-4 flex h-10 w-24 flex-col justify-end border-b border-dashed border-slate-300 pb-1 dark:border-slate-700">
+                          <span className="text-[10px] font-medium text-slate-400">
+                            {isHi ? 'हस्ताक्षर' : 'Sign'}
+                          </span>
+                        </div>
                       </td>
                       <td className="px-2 py-3 text-center">
                         <div className="flex flex-col items-center gap-1">
@@ -2372,17 +2421,30 @@ export function WorkInchargeMaker({
 
               <div>
                 <label className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">
-                  {isHi ? 'मुख्य दायित्व / शिविरा निर्देश' : 'Key Responsibilities / Duties'}
+                  {isHi ? 'मुख्य उप-कार्य / दायित्व (प्रति पंक्ति 1)' : 'Key Sub-Tasks / Responsibilities (1 per line)'}
                 </label>
                 <textarea
-                  rows={2}
+                  rows={3}
                   value={chargeDutiesEn}
                   onChange={(e) => setChargeDutiesEn(e.target.value)}
                   placeholder={
                     isHi
-                      ? 'प्रभार से जुड़े प्रमुख कार्य व पंजिका विवरण...'
-                      : 'Register maintenance, portal reporting, or Shivira event duties...'
+                      ? 'प्रत्येक उप-कार्य नई पंक्ति में लिखें (PDF में बुलेट सूची के रूप में दिखेगा)...'
+                      : 'Enter each sub-task on a new line (prints as bullet list in School & Employee PDFs)...'
                   }
+                  className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900 focus:border-emerald-600 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+                />
+              </div>
+
+              <div>
+                <label className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">
+                  {isHi ? 'हिंदी उप-कार्य (वैकल्पिक — प्रति पंक्ति 1)' : 'Hindi Sub-Tasks (Optional — 1 per line)'}
+                </label>
+                <textarea
+                  rows={2}
+                  value={chargeDutiesHi}
+                  onChange={(e) => setChargeDutiesHi(e.target.value)}
+                  placeholder="जैसे: 1. शाला दर्पण प्रपत्र-5 अद्यतन करना&#10;2. मासिक उपस्थिति व पंजिका संधारण"
                   className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900 focus:border-emerald-600 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-white"
                 />
               </div>

@@ -177,6 +177,14 @@ export function SchoolDataProvider({ children }: { children: ReactNode }) {
     }
   }, [db]);
 
+  useEffect(() => {
+    const handleRestored = () => {
+      setDb(readPersistedDb());
+    };
+    window.addEventListener('shalasahayak:data-restored', handleRestored);
+    return () => window.removeEventListener('shalasahayak:data-restored', handleRestored);
+  }, []);
+
   const updateSchoolProfile = (patch: Partial<SchoolProfile>) => {
     setDb((prev) => ({
       ...prev,

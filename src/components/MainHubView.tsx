@@ -4,11 +4,11 @@ import {
   BookOpen,
   ChevronRight,
   CornerDownLeft,
+  DatabaseBackup,
   FileText,
   Flame,
   Pin,
   Search,
-  Sparkles,
   X,
 } from 'lucide-react';
 import { useSchoolData } from '../context/SchoolDataContext';
@@ -18,9 +18,9 @@ import { CIRCULAR_INDEX, GUIDE_INDEX } from '../data/contentIndex';
 import { SUBDOMAINS } from '../data/subdomains';
 import {
   ALL_UNIFIED_TOOLS,
-  getSuggestedTools,
   OFFICIAL_GOVT_PORTALS,
   TRENDING_TOOLS,
+  type ToolCategoryId,
   type UnifiedToolItem,
 } from '../data/toolDirectory';
 import type {
@@ -84,6 +84,57 @@ function renderHighlightedText(text: string, needle: string) {
   );
 }
 
+type DashboardFilterId =
+  | 'all'
+  | 'peeo'
+  | 'office'
+  | 'teacher'
+  | 'incharge'
+  | 'exam'
+  | 'shivira'
+  | 'tools'
+  | 'useful'
+  | 'mdm'
+  | 'calculators-hub'
+  | 'formats-hub';
+
+const HUB_FILTER_STORAGE_KEY = 'shalasahayak_hub_cat_filter_v1';
+
+const DASHBOARD_CATEGORY_DEFS: Array<{
+  id: Exclude<DashboardFilterId, 'all'>;
+  en: string;
+  hi: string;
+  subdomain?: Exclude<SubdomainId, 'main'>;
+  workspaceHref?: WorkspaceToolId;
+}> = [
+  { id: 'peeo', en: 'PEEO / Principal', hi: 'पीईईओ / प्रधानाचार्य', subdomain: 'peeo' },
+  { id: 'office', en: 'Office / DDO', hi: 'कार्यालय / डीडीओ', subdomain: 'office' },
+  { id: 'teacher', en: 'Teacher', hi: 'शिक्षक', subdomain: 'teacher' },
+  { id: 'incharge', en: 'Incharge', hi: 'कार्य प्रभारी', subdomain: 'incharge' },
+  { id: 'exam', en: 'Exam', hi: 'परीक्षा', subdomain: 'exam' },
+  { id: 'shivira', en: 'Shivira', hi: 'शिविरा', subdomain: 'shivira' },
+  { id: 'tools', en: 'SD Tools', hi: 'शालादर्पण टूल्स', subdomain: 'tools' },
+  { id: 'useful', en: 'Useful Tools', hi: 'उपयोगी टूल्स', subdomain: 'useful' },
+  { id: 'mdm', en: 'MDM', hi: 'एमडीएम', subdomain: 'mdm' },
+  { id: 'calculators-hub', en: 'Calculators', hi: 'कैलकुलेटर', workspaceHref: 'calculators-hub' },
+  { id: 'formats-hub', en: 'Formats', hi: 'फ़ॉर्मेट्स', workspaceHref: 'formats-hub' },
+];
+
+const VALID_DASHBOARD_FILTERS = new Set<DashboardFilterId>([
+  'all',
+  ...DASHBOARD_CATEGORY_DEFS.map((c) => c.id),
+]);
+
+function readSavedHubFilter(): DashboardFilterId {
+  try {
+    const raw = localStorage.getItem(HUB_FILTER_STORAGE_KEY) as DashboardFilterId | null;
+    if (raw && VALID_DASHBOARD_FILTERS.has(raw)) return raw;
+  } catch {
+    // ignore
+  }
+  return 'all';
+}
+
 interface MainHubViewProps {
   lang: Language;
   searchQuery?: string;
@@ -93,6 +144,7 @@ interface MainHubViewProps {
   onOpenWorkspace: (id: WorkspaceToolId) => void;
   onOpenSuiteTool: (slug: string) => void;
   onNavigatePath?: (href: string) => void;
+  onOpenBackupModal?: () => void;
 }
 
 export function MainHubView({
@@ -104,18 +156,28 @@ export function MainHubView({
   onOpenWorkspace,
   onOpenSuiteTool,
   onNavigatePath,
+  onOpenBackupModal,
 }: MainHubViewProps) {
   const isHi = lang === 'hi';
   const { employees, students } = useSchoolData();
-  const { pinnedToolKeys, isPinned, togglePin } = useUserPrefs();
+  const { isPinned, togglePin } = useUserPrefs();
 
   const [query, setQuery] = useState(searchQuery);
   const [dropdownOpen, setDropdownOpen] = useState(Boolean(searchQuery));
   const [activeIndex, setActiveIndex] = useState(-1);
   const [isMac, setIsMac] = useState(false);
+  const [selectedCategory, setSelectedCategory] = useState<DashboardFilterId>(readSavedHubFilter);
 
   const searchBoxRef = useRef<HTMLDivElement>(null);
   const searchInputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(HUB_FILTER_STORAGE_KEY, selectedCategory);
+    } catch {
+      // ignore
+    }
+  }, [selectedCategory]);
 
   useEffect(() => {
     if (typeof navigator !== 'undefined') {
@@ -409,9 +471,9 @@ export function MainHubView({
     }
   };
 
-  // EXACTLY the 12 Main Dashboard Icons requested by the user
+  // Standalone utility tiles ONLY: School Setting, Blogs, Videos, Suggestions (rendered small)
   const dbCount = employees.length + students.length;
-  const dashboardTiles: Array<{
+  const utilityTiles: Array<{
     id: string;
     label: string;
     sublabel?: string;
@@ -428,70 +490,6 @@ export function MainHubView({
       tone: 'teal',
       href: getWorkspaceHref('data-hub'),
       onClick: () => onOpenWorkspace('data-hub'),
-    },
-    {
-      id: 'peeo',
-      label: isHi ? 'पीईईओ / प्रधानाचार्य' : 'PEEO / Principal',
-      icon: 'school',
-      tone: 'emerald',
-      href: getSubdomainHref('peeo'),
-      onClick: () => onSelectSubdomain('peeo'),
-    },
-    {
-      id: 'office',
-      label: isHi ? 'कार्यालय / डीडीओ' : 'Office / DDO',
-      icon: 'landmark',
-      tone: 'indigo',
-      href: getSubdomainHref('office'),
-      onClick: () => onSelectSubdomain('office'),
-    },
-    {
-      id: 'teacher',
-      label: isHi ? 'शिक्षक' : 'Teacher',
-      icon: 'graduation',
-      tone: 'sky',
-      href: getSubdomainHref('teacher'),
-      onClick: () => onSelectSubdomain('teacher'),
-    },
-    {
-      id: 'shivira',
-      label: isHi ? 'शिविरा' : 'Shivira',
-      icon: 'calendar',
-      tone: 'amber',
-      href: getSubdomainHref('shivira'),
-      onClick: () => onSelectSubdomain('shivira'),
-    },
-    {
-      id: 'incharge',
-      label: isHi ? 'कार्य प्रभारी' : 'Incharge',
-      icon: 'briefcase',
-      tone: 'teal',
-      href: getSubdomainHref('incharge'),
-      onClick: () => onSelectSubdomain('incharge'),
-    },
-    {
-      id: 'tools',
-      label: isHi ? 'टूल्स' : 'Tools',
-      icon: 'wrench',
-      tone: 'orange',
-      href: getSubdomainHref('tools'),
-      onClick: () => onSelectSubdomain('tools'),
-    },
-    {
-      id: 'formats',
-      label: isHi ? 'फ़ॉर्मेट्स' : 'Formats',
-      icon: 'file-spreadsheet',
-      tone: 'emerald',
-      href: getWorkspaceHref('formats-hub'),
-      onClick: () => onOpenWorkspace('formats-hub'),
-    },
-    {
-      id: 'calculators',
-      label: isHi ? 'कैलकुलेटर' : 'Calculators',
-      icon: 'calculator',
-      tone: 'indigo',
-      href: getWorkspaceHref('calculators-hub'),
-      onClick: () => onOpenWorkspace('calculators-hub'),
     },
     {
       id: 'blogs',
@@ -519,9 +517,32 @@ export function MainHubView({
     },
   ];
 
-  const suggestedTools = useMemo(
-    () => getSuggestedTools(pinnedToolKeys, 6),
-    [pinnedToolKeys]
+  const categorySections = useMemo(() => {
+    const byCat = new Map<ToolCategoryId, UnifiedToolItem[]>();
+    for (const def of DASHBOARD_CATEGORY_DEFS) {
+      byCat.set(def.id, []);
+    }
+    for (const tool of ALL_UNIFIED_TOOLS) {
+      const list = byCat.get(tool.primaryCategory);
+      if (list) list.push(tool);
+    }
+    return DASHBOARD_CATEGORY_DEFS.map((def) => ({
+      ...def,
+      tools: byCat.get(def.id) ?? [],
+    })).filter((sec) => sec.tools.length > 0);
+  }, []);
+
+  const totalDashboardTools = useMemo(
+    () => categorySections.reduce((sum, sec) => sum + sec.tools.length, 0),
+    [categorySections]
+  );
+
+  const visibleSections = useMemo(
+    () =>
+      selectedCategory === 'all'
+        ? categorySections
+        : categorySections.filter((sec) => sec.id === selectedCategory),
+    [categorySections, selectedCategory]
   );
 
   const suggestedReading = useMemo(
@@ -958,21 +979,30 @@ export function MainHubView({
             </div>
           )}
         </div>
+      </section>
 
-        {/* 3. TRENDING TOOL STRIP (Just below Universal Search) */}
-        <div
-          aria-label={isHi ? 'ट्रेंडिंग टूल्स' : 'Trending Tools'}
-          className="mt-2.5 flex items-center gap-2"
-        >
-          <span className="inline-flex shrink-0 items-center gap-1 text-[11px] font-bold text-[var(--accent-heritage)]">
-            <Flame className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>{isHi ? 'ट्रेंडिंग' : 'Trending'}</span>
-          </span>
-          <div className="no-scrollbar flex items-center gap-1.5 overflow-x-auto py-0.5">
-            {TRENDING_TOOLS.map((tool) => (
+      {/* 1. MINIMISED FAVOURITE & RECENT TOOLS STRIP */}
+      <div className="mt-3 sm:mt-3.5">
+        <PinnedToolsStrip lang={lang} onOpenTool={openUnifiedTool} maxItems={8} compact />
+      </div>
+
+      {/* 2. RUNNING TRENDING TOOLS STRIP (Auto-scrolling marquee, pauses on hover) */}
+      <section
+        aria-label={isHi ? 'ट्रेंडिंग टूल्स' : 'Trending Tools'}
+        className="mt-2.5 flex items-center gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-1.5 shadow-[var(--tile-shadow)]"
+      >
+        <span className="inline-flex shrink-0 items-center gap-1 text-[11px] font-bold text-[var(--accent-heritage)]">
+          <Flame className="h-3.5 w-3.5" aria-hidden="true" />
+          <span>{isHi ? 'ट्रेंडिंग' : 'Trending'}</span>
+        </span>
+        <div className="ss-marquee-viewport min-w-0 flex-1 overflow-hidden">
+          <div className="ss-marquee-track items-center gap-2">
+            {[...TRENDING_TOOLS, ...TRENDING_TOOLS].map((tool, i) => (
               <a
-                key={tool.key}
+                key={`${tool.key}-${i}`}
                 href={tool.href}
+                tabIndex={i >= TRENDING_TOOLS.length ? -1 : undefined}
+                aria-hidden={i >= TRENDING_TOOLS.length ? true : undefined}
                 onClick={(e) => {
                   if (isPlainLeftClick(e)) {
                     e.preventDefault();
@@ -980,9 +1010,9 @@ export function MainHubView({
                   }
                 }}
                 title={tool.title[lang]}
-                className="inline-flex shrink-0 items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-1.5 text-xs font-semibold text-[var(--text-primary)] whitespace-nowrap transition-colors hover:border-[var(--accent-primary)] hover:text-[var(--accent-primary)]"
+                className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2 py-1 text-[11px] font-semibold text-[var(--text-primary)] whitespace-nowrap transition-colors hover:border-[var(--accent-primary)] hover:text-[var(--accent-primary)]"
               >
-                <RichTileSvg icon={tool.icon} className="h-4 w-4 shrink-0" />
+                <RichTileSvg icon={tool.icon} className="h-3.5 w-3.5 shrink-0" />
                 <span>{tool.shortTitle[lang]}</span>
               </a>
             ))}
@@ -990,85 +1020,172 @@ export function MainHubView({
         </div>
       </section>
 
-      {/* 4. PIN FAVOURITE & RECENT TOOLS ICON GRID */}
-      <div className="mt-3 sm:mt-4">
-        <PinnedToolsStrip lang={lang} onOpenTool={openUnifiedTool} maxItems={6} compact={false} />
-      </div>
-
-      {/* 5. MAIN DASHBOARD — EXACTLY THE 12 REQUESTED ICON OPTIONS ONLY */}
-      <section aria-labelledby="main-dashboard-heading" className="mt-4 sm:mt-5">
-        <div className="mb-2.5 flex items-center justify-between gap-2 sm:mb-3">
-          <h2
-            id="main-dashboard-heading"
-            className="text-xs font-bold tracking-wide text-[var(--text-secondary)]"
-          >
-            {isHi ? 'मुख्य डैशबोर्ड' : 'Main Dashboard'}
-          </h2>
-        </div>
-
-        <div className="grid grid-cols-3 gap-2 sm:grid-cols-4 sm:gap-3.5 lg:grid-cols-6">
-          {dashboardTiles.map((tile) => (
+      {/* 3A. COMPACT QUICK HUBS (School Setting, Blogs, Videos, Suggestions + Master Backup) */}
+      <section aria-label={isHi ? 'त्वरित अनुभाग' : 'Quick Sections'} className="mt-3 sm:mt-4">
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-5 sm:gap-2.5">
+          {utilityTiles.map((tile) => (
             <IconTile
               key={tile.id}
               label={tile.label}
               sublabel={tile.sublabel}
               icon={tile.icon}
               tone={tile.tone}
+              size="mini"
               href={tile.href}
               onClick={tile.onClick}
             />
           ))}
+
+          {onOpenBackupModal && (
+            <button
+              type="button"
+              onClick={onOpenBackupModal}
+              className="icon-tile group relative col-span-2 flex min-h-[76px] w-full flex-col items-center justify-center px-2 py-2 text-center hover:border-amber-300/90 sm:col-span-1 sm:min-h-[86px] sm:py-2.5 dark:hover:border-amber-600/60"
+            >
+              <span
+                aria-hidden="true"
+                className="flex h-8 w-8 items-center justify-center rounded-[11px] bg-white ring-1 ring-amber-100/90 shadow-[0_8px_22px_-4px_rgba(245,158,11,0.28)] transition-transform duration-200 ease-out group-hover:-translate-y-0.5 group-hover:scale-105 dark:bg-slate-800/95 dark:ring-amber-800/60 sm:h-9 sm:w-9 sm:rounded-[12px]"
+              >
+                <DatabaseBackup className="h-4.5 w-4.5 text-amber-600 dark:text-amber-400 sm:h-5 sm:w-5" />
+              </span>
+              <span className="mt-1.5 line-clamp-2 px-1 text-center text-[10.5px] font-bold leading-snug text-[var(--text-primary)] group-hover:text-[var(--accent-primary)] sm:text-[11.5px]">
+                {isHi ? 'मास्टर डेटा बैकअप' : 'Master Backup'}
+              </span>
+              <span className="mt-0.5 block truncate text-[10px] font-medium text-[var(--text-muted)]">
+                {isHi ? 'एक्सपोर्ट / इम्पोर्ट' : 'Export / Import'}
+              </span>
+            </button>
+          )}
         </div>
       </section>
 
-      {/* 6. SUGGESTED TOOLS & LATEST GUIDES */}
-      <section aria-labelledby="suggested-tools-heading" className="mt-6 sm:mt-8">
-        <div className="mb-2.5 flex items-center justify-between gap-2 sm:mb-3">
+      {/* 3B & 4. MAIN DASHBOARD — CATEGORY FILTER BAR + ALL OPERATIONAL TOOLS */}
+      <section aria-labelledby="main-dashboard-heading" className="mt-5 sm:mt-6">
+        <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
           <h2
-            id="suggested-tools-heading"
-            className="flex items-center gap-1.5 text-xs font-bold tracking-wide text-[var(--text-secondary)]"
+            id="main-dashboard-heading"
+            className="text-xs font-bold tracking-wide text-[var(--text-secondary)]"
           >
-            <Sparkles className="h-3.5 w-3.5 text-[var(--accent-primary)]" aria-hidden="true" />
-            <span>{isHi ? 'सुझाए गए टूल्स' : 'Suggested Tools'}</span>
+            {isHi ? 'मुख्य डैशबोर्ड — सभी टूल्स' : 'Main Dashboard — All Tools'}
           </h2>
-          <a
-            href={getWorkspaceHref('formats-hub')}
-            onClick={(e) => {
-              if (isPlainLeftClick(e)) {
-                e.preventDefault();
-                onOpenWorkspace('formats-hub');
-              }
-            }}
-            className="inline-flex items-center gap-0.5 text-xs font-semibold text-[var(--accent-primary)] hover:underline"
-          >
-            <span>{isHi ? 'सभी फ़ॉर्मेट्स' : 'All Formats'}</span>
-            <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
-          </a>
+          <span className="font-mono-tabular text-[11px] font-semibold text-[var(--text-muted)]">
+            {selectedCategory === 'all'
+              ? `${totalDashboardTools} ${isHi ? 'टूल्स' : 'tools'}`
+              : `${visibleSections[0]?.tools.length ?? 0} ${isHi ? 'टूल्स' : 'tools'}`}
+          </span>
         </div>
 
-        <div className="grid grid-cols-3 gap-2 sm:grid-cols-6 sm:gap-3">
-          {suggestedTools.map((tool) => (
-            <IconTile
-              key={tool.key}
-              label={tool.shortTitle[lang]}
-              icon={tool.icon}
-              tone={tool.tone}
-              href={tool.href}
-              compact
-              ariaLabel={tool.title[lang]}
-              pinned={isPinned(tool.key)}
-              onTogglePin={() => togglePin(tool.key)}
-              pinAriaLabel={
-                isPinned(tool.key)
-                  ? isHi
-                    ? 'अनपिन करें'
-                    : 'Unpin'
-                  : isHi
-                    ? 'पिन करें'
-                    : 'Pin'
-              }
-              onClick={() => openUnifiedTool(tool)}
-            />
+        {/* Option Filter Bar (Click PEEO, Karyalaya, Teacher, etc. to show only tools under that group) */}
+        <div
+          role="tablist"
+          aria-label={isHi ? 'श्रेणी अनुसार फ़िल्टर' : 'Filter dashboard tools by category'}
+          className="mb-4 flex flex-wrap items-center gap-1.5"
+        >
+          <button
+            type="button"
+            role="tab"
+            aria-selected={selectedCategory === 'all'}
+            onClick={() => setSelectedCategory('all')}
+            className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border px-2.5 py-1.5 text-xs font-bold transition-colors ${
+              selectedCategory === 'all'
+                ? 'border-[var(--accent-primary)] bg-[var(--accent-primary)] text-white shadow-2xs dark:text-slate-950'
+                : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:border-[var(--accent-primary)] hover:text-[var(--text-primary)]'
+            }`}
+          >
+            <span>{isHi ? 'सभी' : 'All'}</span>
+            <span className="font-mono-tabular text-[10.5px] opacity-80">{totalDashboardTools}</span>
+          </button>
+
+          {categorySections.map((sec) => {
+            const active = selectedCategory === sec.id;
+            return (
+              <button
+                key={sec.id}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                onClick={() => setSelectedCategory(sec.id)}
+                className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border px-2.5 py-1.5 text-xs font-bold transition-colors ${
+                  active
+                    ? 'border-[var(--accent-primary)] bg-[var(--accent-primary)] text-white shadow-2xs dark:text-slate-950'
+                    : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:border-[var(--accent-primary)] hover:text-[var(--text-primary)]'
+                }`}
+              >
+                <span>{isHi ? sec.hi : sec.en}</span>
+                <span className="font-mono-tabular text-[10.5px] opacity-75">{sec.tools.length}</span>
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Categorized Tool Grids (PEEO, Karyalaya, Teacher, Incharge, Exam, Shivira, SD Tools, etc.) */}
+        <div className="space-y-5">
+          {visibleSections.map((sec) => (
+            <div key={sec.id}>
+              <div className="mb-2 flex items-center justify-between gap-2 border-b border-[var(--border-subtle)] pb-1.5">
+                <h3 className="flex items-center gap-2 text-xs font-extrabold text-[var(--text-primary)] sm:text-[13px]">
+                  <span>{isHi ? sec.hi : sec.en}</span>
+                  <span className="font-mono-tabular text-[11px] font-medium text-[var(--text-muted)]">
+                    · {sec.tools.length}
+                  </span>
+                </h3>
+                {sec.subdomain ? (
+                  <a
+                    href={getSubdomainHref(sec.subdomain)}
+                    onClick={(e) => {
+                      if (isPlainLeftClick(e)) {
+                        e.preventDefault();
+                        onSelectSubdomain(sec.subdomain!);
+                      }
+                    }}
+                    className="inline-flex items-center gap-0.5 text-[11px] font-semibold text-[var(--accent-primary)] hover:underline"
+                  >
+                    <span>{isHi ? 'डेस्क खोलें' : 'Open Desk'}</span>
+                    <ChevronRight className="h-3 w-3" aria-hidden="true" />
+                  </a>
+                ) : sec.workspaceHref ? (
+                  <a
+                    href={getWorkspaceHref(sec.workspaceHref)}
+                    onClick={(e) => {
+                      if (isPlainLeftClick(e)) {
+                        e.preventDefault();
+                        onOpenWorkspace(sec.workspaceHref!);
+                      }
+                    }}
+                    className="inline-flex items-center gap-0.5 text-[11px] font-semibold text-[var(--accent-primary)] hover:underline"
+                  >
+                    <span>{isHi ? 'सभी देखें' : 'View All'}</span>
+                    <ChevronRight className="h-3 w-3" aria-hidden="true" />
+                  </a>
+                ) : null}
+              </div>
+
+              <div className="grid grid-cols-3 gap-2 sm:grid-cols-5 sm:gap-2.5 md:grid-cols-6 lg:grid-cols-7">
+                {sec.tools.map((tool) => (
+                  <IconTile
+                    key={tool.key}
+                    label={tool.shortTitle[lang]}
+                    icon={tool.icon}
+                    tone={tool.tone}
+                    size="mini"
+                    href={tool.href}
+                    ariaLabel={tool.title[lang]}
+                    pinned={isPinned(tool.key)}
+                    onTogglePin={() => togglePin(tool.key)}
+                    pinAriaLabel={
+                      isPinned(tool.key)
+                        ? isHi
+                          ? 'अनपिन करें'
+                          : 'Unpin'
+                        : isHi
+                          ? 'पिन करें'
+                          : 'Pin'
+                    }
+                    onClick={() => openUnifiedTool(tool)}
+                  />
+                ))}
+              </div>
+            </div>
           ))}
         </div>
       </section>

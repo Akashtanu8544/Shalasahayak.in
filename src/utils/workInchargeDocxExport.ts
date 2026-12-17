@@ -14,7 +14,7 @@ import {
   WidthType,
 } from 'docx';
 import type { Language } from '../types/portal';
-import { getCategoryLabel, type WorkAllocationRow } from './workInchargeData';
+import { getCategoryLabel, getChargeSubTasks, type WorkAllocationRow } from './workInchargeData';
 
 export interface WorkInchargeDocxPayload {
   lang: Language;
@@ -283,11 +283,9 @@ export async function exportWorkInchargeDocx(payload: WorkInchargeDocxPayload): 
       tableHeader: true,
       children: [
         makeCell([{ text: isHi ? 'क्र.' : 'S.No', bold: true, color: 'FFFFFF' }], { shading: HEADER_BG, align: AlignmentType.CENTER, widthPct: 5 }),
-        makeCell([{ text: isHi ? 'कार्य / प्रभार का नाम' : 'Work / Charge Title', bold: true, color: 'FFFFFF' }], { shading: HEADER_BG, widthPct: 24 }),
-        makeCell([{ text: isHi ? 'शिविरा समय / दायित्व' : 'Shivira Schedule & Key Duties', bold: true, color: 'FFFFFF' }], { shading: HEADER_BG, widthPct: 27 }),
-        makeCell([{ text: isHi ? 'प्रभारी (नाम एवं पद)' : 'Primary Incharge', bold: true, color: 'FFFFFF' }], { shading: HEADER_BG, widthPct: 18 }),
-        makeCell([{ text: isHi ? 'सह-प्रभारी' : 'Co-Incharge', bold: true, color: 'FFFFFF' }], { shading: HEADER_BG, widthPct: 15 }),
-        makeCell([{ text: isHi ? 'हस्ताक्षर' : 'Sign', bold: true, color: 'FFFFFF' }], { shading: HEADER_BG, align: AlignmentType.CENTER, widthPct: 11 }),
+        makeCell([{ text: isHi ? 'शिक्षक / प्रभारी (मुख्य व सह)' : 'Teacher Name (Primary & Co)', bold: true, color: 'FFFFFF' }], { shading: HEADER_BG, widthPct: 28 }),
+        makeCell([{ text: isHi ? 'प्रभार का नाम एवं उप-कार्य' : 'Charges Name & Sub-Tasks', bold: true, color: 'FFFFFF' }], { shading: HEADER_BG, widthPct: 54 }),
+        makeCell([{ text: isHi ? 'हस्ताक्षर (Sign)' : 'Sign', bold: true, color: 'FFFFFF' }], { shading: HEADER_BG, align: AlignmentType.CENTER, widthPct: 13 }),
       ],
     });
 
@@ -295,39 +293,34 @@ export async function exportWorkInchargeDocx(payload: WorkInchargeDocxPayload): 
       const bg = idx % 2 === 1 ? ALT_ROW_BG : undefined;
       const title = isHi ? row.chargeTitleHi : row.chargeTitleEn;
       const sched = isHi ? row.shiviraScheduleHi : row.shiviraScheduleEn;
-      const duties = isHi ? row.dutiesHi : row.dutiesEn;
+      const subTasks = getChargeSubTasks(row, payload.lang);
       const catLabel = getCategoryLabel(row.category, payload.lang);
+
+      const teacherLines: Array<{ text: string; bold?: boolean; color?: string; size?: number }> = row.inchargeName.trim()
+        ? [
+            { text: row.inchargeName.trim(), bold: true },
+            ...(row.inchargePost ? [{ text: row.inchargePost, size: 15, color: '475569' }] : []),
+          ]
+        : [{ text: isHi ? 'अनावंटित' : 'Unassigned', color: '94A3B8' }];
+
+      if (row.coInchargeName.trim()) {
+        teacherLines.push({
+          text: `${isHi ? 'सह-प्रभारी: ' : 'Co-Incharge: '}${row.coInchargeName.trim()}${row.coInchargePost ? ` (${row.coInchargePost})` : ''}`,
+          size: 15,
+          color: '334155',
+        });
+      }
 
       return new TableRow({
         children: [
           makeCell([{ text: String(idx + 1), bold: true }], { shading: bg, align: AlignmentType.CENTER }),
+          makeCell(teacherLines, { shading: row.inchargeName.trim() ? bg : SUBHEADER_BG }),
           makeCell([
             { text: title, bold: true },
-            { text: catLabel, size: 15, color: '065F46' },
-          ], { shading: bg }),
-          makeCell([
-            { text: sched, bold: true, size: 16, color: '0F172A' },
-            ...(duties ? [{ text: duties, size: 15, color: '475569' }] : []),
+            { text: `${catLabel} · ${sched}`, size: 15, color: '065F46' },
+            ...subTasks.map((task) => ({ text: `• ${task}`, size: 15, color: '475569' })),
             ...(row.remarks ? [{ text: `${isHi ? 'विशेष: ' : 'Note: '}${row.remarks}`, size: 15, color: '92400E' }] : []),
           ], { shading: bg }),
-          makeCell(
-            row.inchargeName.trim()
-              ? [
-                  { text: row.inchargeName.trim(), bold: true },
-                  ...(row.inchargePost ? [{ text: row.inchargePost, size: 15, color: '475569' }] : []),
-                ]
-              : [{ text: isHi ? 'अनावंटित' : 'Unassigned', color: '94A3B8' }],
-            { shading: row.inchargeName.trim() ? bg : SUBHEADER_BG }
-          ),
-          makeCell(
-            row.coInchargeName.trim()
-              ? [
-                  { text: row.coInchargeName.trim(), size: 17 },
-                  ...(row.coInchargePost ? [{ text: row.coInchargePost, size: 15, color: '475569' }] : []),
-                ]
-              : [{ text: '—', color: '94A3B8' }],
-            { shading: bg }
-          ),
           makeCell([{ text: '' }], { shading: bg }),
         ],
       });

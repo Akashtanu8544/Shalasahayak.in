@@ -1,8 +1,10 @@
 import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
+import { GlobalAutoSaveBridge } from './components/GlobalAutoSaveBridge';
 import { Footer, Header, type PrimaryNavId } from './components/layout';
 import { MainHubView } from './components/MainHubView';
-import { OfficialPortalsBar } from './components/OfficialPortalsBar';
+import { MasterBackupModal } from './components/MasterBackupModal';
 import { ScrollProgressBar } from './components/ScrollProgressBar';
+import { DATA_RESTORED_EVENT } from './utils/masterBackup';
 import { SchoolDataProvider } from './context/SchoolDataContext';
 import { UserPrefsProvider, useUserPrefs } from './context/UserPrefsContext';
 import { getSubdomainById } from './data/subdomains';
@@ -227,7 +229,15 @@ function AppShell() {
   const [theme, setTheme] = useState<ThemeMode>(readInitialTheme);
   const [route, setRoute] = useState<AppRoute>(readInitialRoute);
   const [urlSearchQuery, setUrlSearchQuery] = useState<string>(readQueryParamQ);
+  const [backupModalOpen, setBackupModalOpen] = useState(false);
+  const [restoreRevision, setRestoreRevision] = useState(0);
   const { recordToolUse } = useUserPrefs();
+
+  useEffect(() => {
+    const onDataRestored = () => setRestoreRevision((prev) => prev + 1);
+    window.addEventListener(DATA_RESTORED_EVENT, onDataRestored);
+    return () => window.removeEventListener(DATA_RESTORED_EVENT, onDataRestored);
+  }, []);
 
   const activeSubdomainId = getParentSubdomainId(route);
 
@@ -979,6 +989,7 @@ function AppShell() {
             onOpenWorkspace={handleOpenWorkspace}
             onOpenSuiteTool={handleOpenSuiteTool}
             onNavigatePath={navigateToPath}
+            onOpenBackupModal={() => setBackupModalOpen(true)}
           />
         );
       case 'subdomain':
@@ -1163,13 +1174,12 @@ function AppShell() {
         onOpenWorkspace={handleOpenWorkspace}
         onOpenSuiteTool={handleOpenSuiteTool}
         onNavigatePath={navigateToPath}
+        onOpenBackupModal={() => setBackupModalOpen(true)}
       />
 
-      {route.kind !== 'portals' && (
-        <OfficialPortalsBar lang={lang} onNavigatePath={navigateToPath} />
-      )}
+      <GlobalAutoSaveBridge routeKey={getRouteKey(route)} />
 
-      <main id="main-content" className="flex-1">
+      <main key={restoreRevision} id="main-content" className="flex-1">
         <Suspense fallback={<WorkspaceLoadingFallback lang={lang} />}>
           {renderPrimaryPage()}
         </Suspense>
@@ -1196,6 +1206,12 @@ function AppShell() {
           onNavigatePath={navigateToPath}
         />
       </div>
+
+      <MasterBackupModal
+        open={backupModalOpen}
+        lang={lang}
+        onClose={() => setBackupModalOpen(false)}
+      />
 
       {deferredReady && (
         <Suspense fallback={null}>

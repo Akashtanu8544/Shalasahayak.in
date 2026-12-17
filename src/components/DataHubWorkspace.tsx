@@ -4,6 +4,7 @@ import {
   Building2,
   CheckCircle2,
   Database,
+  DatabaseBackup,
   Download,
   FileDown,
   FileSpreadsheet,
@@ -19,6 +20,7 @@ import {
 import { useSchoolData } from '../context/SchoolDataContext';
 import type { ImportedEmployee, ImportedStudent, Language } from '../types/portal';
 import { parseEmployeeFile, parseStudentFile } from '../utils/dataParser';
+import { exportAllWebsiteData, importAllWebsiteData } from '../utils/masterBackup';
 import { exportCsvFile, exportTablePdf, printBilingualPdfSheet } from '../utils/pdfExport';
 
 interface DataHubWorkspaceProps {
@@ -50,6 +52,7 @@ export function DataHubWorkspace({ lang, onBack }: DataHubWorkspaceProps) {
 
   const empFileRef = useRef<HTMLInputElement | null>(null);
   const stuFileRef = useRef<HTMLInputElement | null>(null);
+  const masterImportRef = useRef<HTMLInputElement | null>(null);
 
   const handleEmployeeImport = async (file: File | undefined) => {
     if (!file) return;
@@ -368,6 +371,59 @@ export function DataHubWorkspace({ lang, onBack }: DataHubWorkspaceProps) {
             >
               <Printer className="h-4 w-4" />
               <span>{lang === 'en' ? 'Print' : 'प्रिंट'}</span>
+            </button>
+
+            <input
+              ref={masterImportRef}
+              type="file"
+              accept=".json,application/json"
+              className="hidden"
+              onChange={(e) => {
+                const file = e.target.files?.[0];
+                e.target.value = '';
+                if (!file) return;
+                void importAllWebsiteData(file)
+                  .then((res) => {
+                    setErrorNotice('');
+                    setStatusNotice(
+                      lang === 'en'
+                        ? `Master backup restored (${res.importedKeys} items, ${res.employees} staff, ${res.students} students).`
+                        : `मास्टर बैकअप पुनर्स्थापित (${res.importedKeys} रिकॉर्ड, ${res.employees} कार्मिक, ${res.students} छात्र)।`
+                    );
+                  })
+                  .catch(() => {
+                    setErrorNotice(
+                      lang === 'en'
+                        ? 'Invalid master backup JSON file.'
+                        : 'अमान्य मास्टर बैकअप फ़ाइल।'
+                    );
+                  });
+              }}
+            />
+
+            <button
+              type="button"
+              onClick={() => {
+                const payload = exportAllWebsiteData();
+                setStatusNotice(
+                  lang === 'en'
+                    ? `Master backup exported (${payload.recordSummary.totalKeys} stored items).`
+                    : `मास्टर बैकअप एक्सपोर्ट हो गया (${payload.recordSummary.totalKeys} सेव्ड आइटम)।`
+                );
+              }}
+              className="inline-flex items-center gap-1.5 rounded-xl bg-white/12 px-3 py-2 text-xs font-semibold text-white transition hover:bg-white/20"
+            >
+              <DatabaseBackup className="h-4 w-4 text-[#f6c445]" />
+              <span>{lang === 'en' ? 'Export Master' : 'मास्टर एक्सपोर्ट'}</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => masterImportRef.current?.click()}
+              className="inline-flex items-center gap-1.5 rounded-xl bg-white/12 px-3 py-2 text-xs font-semibold text-white transition hover:bg-white/20"
+            >
+              <Upload className="h-4 w-4" />
+              <span>{lang === 'en' ? 'Import Master' : 'मास्टर इम्पोर्ट'}</span>
             </button>
 
             <button

@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowUpRight,
   Bookmark,
+  DatabaseBackup,
   FileText,
   Languages,
   Menu,
@@ -53,6 +54,7 @@ export interface HeaderProps {
   onOpenWorkspace: (id: WorkspaceToolId) => void;
   onOpenSuiteTool: (slug: string) => void;
   onNavigatePath: (path: string) => void;
+  onOpenBackupModal?: () => void;
   initialSearchQuery?: string;
 }
 
@@ -74,6 +76,7 @@ export function Header({
   onOpenWorkspace,
   onOpenSuiteTool,
   onNavigatePath,
+  onOpenBackupModal,
   initialSearchQuery = '',
 }: HeaderProps) {
   const copy = UI_COPY[lang];
@@ -315,6 +318,26 @@ export function Header({
                 className="flex h-8.5 w-8.5 shrink-0 items-center justify-center rounded-xl border border-white/15 bg-white/10 text-white transition-colors hover:bg-white/20 sm:h-9 sm:w-9"
               >
                 <Search className="h-4 w-4" aria-hidden="true" />
+              </button>
+            )}
+
+            {onOpenBackupModal && (
+              <button
+                type="button"
+                onClick={() => {
+                  setSearchOpen(false);
+                  setMobileMenuOpen(false);
+                  onOpenBackupModal();
+                }}
+                aria-label={isHi ? 'मास्टर डेटा एक्सपोर्ट / इम्पोर्ट' : 'Master Data Export / Import'}
+                title={
+                  isHi
+                    ? 'ऑटो-सेव्ड · मास्टर डेटा एक्सपोर्ट / इम्पोर्ट'
+                    : 'Auto-Saved · Master Data Export / Import'
+                }
+                className="flex h-8.5 w-8.5 shrink-0 items-center justify-center rounded-xl border border-white/15 bg-white/10 text-[#f6c445] transition-colors hover:bg-white/20 sm:h-9 sm:w-9"
+              >
+                <DatabaseBackup className="h-4 w-4" aria-hidden="true" />
               </button>
             )}
 

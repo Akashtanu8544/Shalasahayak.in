@@ -6,15 +6,15 @@
    Theme: Airy Honeycomb Canvas + Elevated White Icon Tiles + Emerald-Navy Banner
    ========================================================================== */
 :root {
-  /* 60% Airy Light Canvas */
-  --bg-canvas: #f7fafc;
-  --bg-subtle: #eff4f8;
+  /* 60% Richer Slate-Teal Canvas so white tiles pop cleanly */
+  --bg-canvas: #eaf0f5;
+  --bg-subtle: #dfe8f0;
 
   /* 30% Pure Elevated Tile Surfaces & Whisper Borders */
   --bg-surface: #ffffff;
   --bg-surface-hover: #fcfdfe;
-  --border-subtle: #e6edf3;
-  --border-strong: #cddae5;
+  --border-subtle: #dce5ee;
+  --border-strong: #c2d1df;
   --tile-shadow: 0 2px 10px -2px rgba(15, 23, 42, 0.045), 0 1px 3px rgba(15, 23, 42, 0.025);
   --tile-shadow-hover: 0 10px 24px -8px rgba(11, 59, 53, 0.12), 0 2px 6px rgba(15, 23, 42, 0.04);
 
@@ -47,14 +47,14 @@
   --font-hindi: "Noto Sans Devanagari", "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 
-  /* Whisper-soft hexagonal honeycomb pattern stroke */
-  --hex-stroke: rgba(15, 118, 110, 0.055);
+  /* Deeper hexagonal honeycomb pattern stroke */
+  --hex-stroke: rgba(11, 69, 60, 0.17);
 }
 
 .dark {
-  /* 60% Calm Deep Slate-Teal Canvas */
-  --bg-canvas: #09111d;
-  --bg-subtle: #0f1a2b;
+  /* 60% Deep Obsidian-Navy Canvas */
+  --bg-canvas: #040912;
+  --bg-subtle: #0a1424;
 
   /* 30% Elevated Dark Tile Surfaces */
   --bg-surface: #121e30;
@@ -140,15 +140,19 @@
   }
 }
 
-/* Signature Subtle Hexagonal Honeycomb Surface Canvas */
+/* Signature Darker Hexagonal Honeycomb Surface Canvas */
 .honeycomb-canvas {
   background-color: var(--bg-canvas);
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='98' viewBox='0 0 56 98'%3E%3Cg fill='none' stroke='%230f766e' stroke-opacity='0.065' stroke-width='1'%3E%3Cpath d='M28 66L0 50L0 16L28 0L56 16L56 50L28 66ZM28 100L0 84L0 50L28 34L56 50L56 84L28 100Z'/%3E%3C/g%3E%3C/svg%3E");
-  background-size: 56px 98px;
+  background-image:
+    radial-gradient(ellipse at top, rgba(11, 69, 60, 0.065), transparent 65%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='98' viewBox='0 0 56 98'%3E%3Cg fill='none' stroke='%230b453c' stroke-opacity='0.165' stroke-width='1.15'%3E%3Cpath d='M28 66L0 50L0 16L28 0L56 16L56 50L28 66ZM28 100L0 84L0 50L28 34L56 50L56 84L28 100Z'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: 100% 100%, 56px 98px;
 }
 
 .dark .honeycomb-canvas {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='98' viewBox='0 0 56 98'%3E%3Cg fill='none' stroke='%2394a3b8' stroke-opacity='0.065' stroke-width='1'%3E%3Cpath d='M28 66L0 50L0 16L28 0L56 16L56 50L28 66ZM28 100L0 84L0 50L28 34L56 50L56 84L28 100Z'/%3E%3C/g%3E%3C/svg%3E");
+  background-image:
+    radial-gradient(ellipse at top, rgba(15, 82, 71, 0.18), transparent 65%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='98' viewBox='0 0 56 98'%3E%3Cg fill='none' stroke='%234fd1b5' stroke-opacity='0.14' stroke-width='1.15'%3E%3Cpath d='M28 66L0 50L0 16L28 0L56 16L56 50L28 66ZM28 100L0 84L0 50L28 34L56 50L56 84L28 100Z'/%3E%3C/g%3E%3C/svg%3E");
 }
 
 /* Signature Dark Emerald-to-Navy Header Banner */
@@ -260,6 +264,28 @@
 .defer-paint {
   content-visibility: auto;
   contain-intrinsic-size: auto 360px;
+}
+
+/* Smooth Running Trending Tools Strip */
+@keyframes ss-marquee {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.ss-marquee-track {
+  display: flex;
+  width: max-content;
+  animation: ss-marquee 38s linear infinite;
+  will-change: transform;
+}
+
+.ss-marquee-viewport:hover .ss-marquee-track,
+.ss-marquee-viewport:focus-within .ss-marquee-track {
+  animation-play-state: paused;
 }
 
 @media (prefers-reduced-motion: reduce) {
