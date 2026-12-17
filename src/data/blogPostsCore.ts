@@ -25,7 +25,8 @@ export type BlogPostSlug =
   | 'shaladarpan-staff-login-staff-window-guide'
   | 'shaladarpan-beneficiary-login-lado-scheme-portal'
   | 'rajasthan-sso-login-id-sipf-ifms-portal-guide'
-  | 'rajasthan-teacher-apar-online-rajkaj-channel-list-2026';
+  | 'rajasthan-teacher-apar-online-rajkaj-channel-list-2026'
+  | 'rajasthan-govt-employee-ipr-online-2027-rajkaj-sso-guide';
 
 export interface BlogCategoryMeta {
   id: BlogCategoryId;

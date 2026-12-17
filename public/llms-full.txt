@@ -5,8 +5,8 @@
 Origin: https://shalasahayak.in/
 Topical Map: https://shalasahayak.in/topical-map
 Interactive Cluster Map & Audit: https://shalasahayak.in/cluster-map
-Total Indexable Pages: 174
-Pillars: 7 | Cluster Spokes: 158 | Coverage: 99% | Orphans: 1
+Total Indexable Pages: 175
+Pillars: 7 | Cluster Spokes: 159 | Coverage: 99% | Orphans: 1
 Privacy Guarantee: 100% browser-local computation (zero employee or student PII uploaded to any server).
 
 ---
@@ -193,6 +193,12 @@ Privacy Guarantee: 100% browser-local computation (zero employee or student PII 
 - **Primary Tool**: https://shalasahayak.in/blog/shaladarpan-staff-login-staff-window-guide
 - **Summary**: Fill Rajasthan Teacher APAR online on ShalaDarpan Staff Window & RajKaj: post-wise Reporting/Reviewing/Accepting channel list, split periods & lock rules.
 
+### Rajasthan Govt Employee IPR Online 2027: RajKaj SSO Filing, NIL Return & Increment Rules
+- **Canonical URL**: https://shalasahayak.in/blog/rajasthan-govt-employee-ipr-online-2027-rajkaj-sso-guide
+- **Official Reference**: Department of Personnel (DoP) Rajasthan Circulars & Rajasthan Civil Services (Conduct) Rules, 1971 — Annual IPR (Jan 1–31)
+- **Primary Tool**: https://shalasahayak.in/peeo-annual-increment-maker
+- **Summary**: Step-by-step RajKaj IPR online 2027 guide via RajSSO (Jan 1–31): profile update, NIL property return, Aadhaar e-Sign & 1st July increment/DPC rules.
+
 ---
 
 ## Pillar 01: Rajasthan 7th & 8th CPC Salary, DA Arrear (60→63%) & Pay Matrix Pillar
@@ -356,7 +362,7 @@ Instant browser-generated DA arrear workbooks, GA-55 tax sheets, MACP checklists
 - [DDO Office Orders Editable Word Pack [.DOCX]](https://shalasahayak.in/utility/docx-ddo-sanction-increment-relieving-templates) [DOCX | transactional]: Ready-to-edit Word bundle containing HRA sanction, 1st July increment, PL surrender & relieving office orders.
 - [Employee Leave, Option & NOC Word Pack [.DOCX]](https://shalasahayak.in/utility/docx-employee-leave-option-form-noc-formats) [DOCX | transactional]: Editable Word templates for CL/PL/CCL leave, pay fixation option form, and passport/exam/higher study NOC.
 
-#### SNA Grant Tracker & IFMS Compliance Guides (11)
+#### SNA Grant Tracker & IFMS Compliance Guides (12)
 Samagra Shiksha SNA expenditure tracking, utilization certificates, and monthly DDO bill verification checklists.
 - [Samagra Shiksha Composite Grant & PFMS/SNA UC Maker](https://shalasahayak.in/samagra-shiksha-uc-register-maker) [APP | transactional]: Auto enrollment slab (₹10k–₹1L), mandatory 10% Swachhta audit, SNA Cashbook & GFR-12A UC PDF.
 - [RGHS, GPF, SI & GPA Statutory Slabs Lookup](https://shalasahayak.in/utility/slabs-deductions-summary-guide) [SLAB | transactional]: Unified interactive lookup for Rajasthan RGHS, GPF / GPF-SAB (Probation), State Insurance (SI) & April GIS/GPA slabs.
@@ -369,6 +375,7 @@ Samagra Shiksha SNA expenditure tracking, utilization certificates, and monthly 
 - [IFMS 3.0 GA-55 Download, FY 2026-27 Income Tax & Form 10E Arrear Relief](https://shalasahayak.in/blog/ifms-3-ga-55-download-income-tax-form-10e-guide) [BLOG | informational]: Download GA-55 annual salary statement from IFMS 3.0 ESS, compare FY 2026-27 Old vs New Tax Regime, and claim Section 89(1) arrear relief via Form 10E.
 - [IFMS 3.0 Rajasthan Login, Salary Slip Download, Pay Status & FY 2026-27 Tax Declaration](https://shalasahayak.in/blog/ifms-3-rajasthan-login-salary-slip-tax-declaration-guide) [BLOG | informational]: Step-by-step IFMS 3.0 Rajasthan SSO ESS login guide: download monthly salary slip, check salary bill status, and submit FY 2026-27 Income Tax Declaration.
 - [Rajasthan SSO Login (sso.rajasthan.gov.in): RajSSO, SIPF, IFMS 3.0 & ID Recovery](https://shalasahayak.in/blog/rajasthan-sso-login-id-sipf-ifms-portal-guide) [BLOG | informational]: Icon-based Rajasthan SSO Login launcher (RajSSO, Registration, SIPF, IFMS 3.0, RajKaj) with Citizen vs Govt Employee ID creation and Forgot SSOID steps.
+- [Rajasthan Govt Employee IPR Online 2027: RajKaj SSO Filing, NIL Return & Increment Rules](https://shalasahayak.in/blog/rajasthan-govt-employee-ipr-online-2027-rajkaj-sso-guide) [BLOG | informational]: Step-by-step RajKaj IPR online 2027 guide via RajSSO (Jan 1–31): profile update, NIL property return, Aadhaar e-Sign & 1st July increment/DPC rules.
 
 ### Frequently Asked Questions
 - **Q: Why are March SI and April GIS/GPA audits highlighted separately?**

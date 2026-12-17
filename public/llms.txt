@@ -3,7 +3,7 @@
 > Independent bilingual (English & Hindi) utility portal for Rajasthan Government school teachers, principals, PEEOs, DDOs, and state employees covering 7th/8th CPC salary, DA Arrear (60%→63%), IFMS 3.0 audits, ShalaDarpan, RBSE exams, Shivira Panchang 2026–27, MDM, and RSR 1951 rules.
 
 - **Canonical Origin**: https://shalasahayak.in/
-- **Topical Architecture**: 7 Authority Pillars · 158 Cluster Pages · 99% Route Coverage · 1 Orphan Pages
+- **Topical Architecture**: 7 Authority Pillars · 159 Cluster Pages · 99% Route Coverage · 1 Orphan Pages
 - **Privacy Model**: 100% client-side browser computation (zero employee or student data uploaded to external servers).
 
 ## Discovery & Machine-Readable Endpoints
@@ -13,7 +13,7 @@
 - [Interactive Cluster Map & Live SEO/GEO Audit](https://shalasahayak.in/cluster-map): Visual Hub-and-Spoke SVG graph, 84+ expanded keyword clusters, and 7x7 internal link matrix.
 - [Full AI Knowledge Digest (llms-full.txt)](https://shalasahayak.in/llms-full.txt): Complete answer-first pillar summaries, Rajasthan rule references, and FAQs.
 - [Structured JSON Catalog (ai-catalog.json)](https://shalasahayak.in/ai-catalog.json): Machine-readable Pillar-Cluster graph with search intents and URLs.
-- [XML Sitemap](https://shalasahayak.in/sitemap.xml): All 174 indexable extensionless canonical URLs.
+- [XML Sitemap](https://shalasahayak.in/sitemap.xml): All 175 indexable extensionless canonical URLs.
 - [RSS Feed](https://shalasahayak.in/rss.xml): Latest circulars, guides, and utility updates.
 
 ## Authority Pillars (Topical Hubs)
@@ -139,6 +139,7 @@
 - [IFMS 3.0 GA-55 Download, FY 2026-27 Income Tax & Form 10E Arrear Relief](https://shalasahayak.in/blog/ifms-3-ga-55-download-income-tax-form-10e-guide): Download GA-55 annual salary statement from IFMS 3.0 ESS, compare FY 2026-27 Old vs New Tax Regime, and claim Section 89(1) arrear relief via Form 10E.
 - [IFMS 3.0 Rajasthan Login, Salary Slip Download, Pay Status & FY 2026-27 Tax Declaration](https://shalasahayak.in/blog/ifms-3-rajasthan-login-salary-slip-tax-declaration-guide): Step-by-step IFMS 3.0 Rajasthan SSO ESS login guide: download monthly salary slip, check salary bill status, and submit FY 2026-27 Income Tax Declaration.
 - [Rajasthan SSO Login (sso.rajasthan.gov.in): RajSSO, SIPF, IFMS 3.0 & ID Recovery](https://shalasahayak.in/blog/rajasthan-sso-login-id-sipf-ifms-portal-guide): Icon-based Rajasthan SSO Login launcher (RajSSO, Registration, SIPF, IFMS 3.0, RajKaj) with Citizen vs Govt Employee ID creation and Forgot SSOID steps.
+- [Rajasthan Govt Employee IPR Online 2027: RajKaj SSO Filing, NIL Return & Increment Rules](https://shalasahayak.in/blog/rajasthan-govt-employee-ipr-online-2027-rajkaj-sso-guide): Step-by-step RajKaj IPR online 2027 guide via RajSSO (Jan 1–31): profile update, NIL property return, Aadhaar e-Sign & 1st July increment/DPC rules.
 
 ## Pillar 04: Exam & Seating
 
@@ -244,6 +245,7 @@
 - [ShalaDarpan Beneficiary Login (BSP): DBT, Lado Yojana & Scholarship Portal](https://shalasahayak.in/blog/shaladarpan-beneficiary-login-lado-scheme-portal): Direct ShalaDarpan Beneficiary Scheme Portal (BSP DBT) login icons for schools & incharges, Lado Protsahan Yojana tracking, and student status clarity. (Primary Tool: https://shalasahayak.in/lado-scholarship-auto-script)
 - [Rajasthan SSO Login (sso.rajasthan.gov.in): RajSSO, SIPF, IFMS 3.0 & ID Recovery](https://shalasahayak.in/blog/rajasthan-sso-login-id-sipf-ifms-portal-guide): Icon-based Rajasthan SSO Login launcher (RajSSO, Registration, SIPF, IFMS 3.0, RajKaj) with Citizen vs Govt Employee ID creation and Forgot SSOID steps. (Primary Tool: https://shalasahayak.in/blog/ifms-3-rajasthan-login-salary-slip-tax-declaration-guide)
 - [Rajasthan Teacher APAR Online 2026-27: ShalaDarpan Staff Window, RajKaj & Channel List](https://shalasahayak.in/blog/rajasthan-teacher-apar-online-rajkaj-channel-list-2026): Fill Rajasthan Teacher APAR online on ShalaDarpan Staff Window & RajKaj: post-wise Reporting/Reviewing/Accepting channel list, split periods & lock rules. (Primary Tool: https://shalasahayak.in/blog/shaladarpan-staff-login-staff-window-guide)
+- [Rajasthan Govt Employee IPR Online 2027: RajKaj SSO Filing, NIL Return & Increment Rules](https://shalasahayak.in/blog/rajasthan-govt-employee-ipr-online-2027-rajkaj-sso-guide): Step-by-step RajKaj IPR online 2027 guide via RajSSO (Jan 1–31): profile update, NIL property return, Aadhaar e-Sign & 1st July increment/DPC rules. (Primary Tool: https://shalasahayak.in/peeo-annual-increment-maker)
 
 ## Optional / Legal & Policy Pages
 

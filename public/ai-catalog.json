@@ -1,6 +1,6 @@
 {
   "schemaVersion": "2.0",
-  "generatedISO": "2026-12-15",
+  "generatedISO": "2026-12-17",
   "site": {
     "name": "ShalaSahayak",
     "alternateName": "शाला सहायक",
@@ -40,12 +40,12 @@
     "rss": "https://shalasahayak.in/rss.xml"
   },
   "coverage": {
-    "totalIndexableRoutes": 174,
+    "totalIndexableRoutes": 175,
     "totalPillars": 7,
-    "totalClusterSpokes": 158,
+    "totalClusterSpokes": 159,
     "coveragePercent": 99,
     "orphanCount": 1,
-    "bidirectionalLinksCount": 1292
+    "bidirectionalLinksCount": 1300
   },
   "verifiedQuickAnswers": [
     {
@@ -1808,6 +1808,21 @@
                 "en": "Icon-based Rajasthan SSO Login launcher (RajSSO, Registration, SIPF, IFMS 3.0, RajKaj) with Citizen vs Govt Employee ID creation and Forgot SSOID steps.",
                 "hi": "राजस्थान SSO पोर्टल (sso.rajasthan.gov.in) आइकन लॉन्चर: RajSSO लॉगिन, नया SSO पंजीकरण, SIPF, IFMS 3.0, राजकाज व भूली हुई SSOID रिकवरी।"
               }
+            },
+            {
+              "id": "blog-rajasthan-govt-employee-ipr-online-2027-rajkaj-sso-guide",
+              "url": "https://shalasahayak.in/blog/rajasthan-govt-employee-ipr-online-2027-rajkaj-sso-guide",
+              "type": "guide",
+              "badge": "BLOG",
+              "searchIntent": "informational",
+              "title": {
+                "en": "Rajasthan Govt Employee IPR Online 2027: RajKaj SSO Filing, NIL Return & Increment Rules",
+                "hi": "राजस्थान कर्मचारी IPR ऑनलाइन 2027: राजकाज SSO से अचल संपत्ति विवरण, NIL रिटर्न व नियम"
+              },
+              "description": {
+                "en": "Step-by-step RajKaj IPR online 2027 guide via RajSSO (Jan 1–31): profile update, NIL property return, Aadhaar e-Sign & 1st July increment/DPC rules.",
+                "hi": "राजस्थान सरकारी शिक्षक व कार्मिक राजकाज IPR ऑनलाइन 2027 (1–31 जनवरी) कैसे भरें: SSO लॉगिन, प्रोफ़ाइल अपडेट, NIL रिटर्न, आधार e-Sign व वेतन वृद्धि नियम।"
+              }
             }
           ]
         }
@@ -3064,8 +3079,8 @@
       "url": "https://shalasahayak.in/topical-map",
       "kind": "topical-map",
       "title": "Topical Map & 7 Education Pillars | ShalaSahayak",
-      "description": "Explore ShalaSahayak.in's complete Pillar-Cluster topical map covering all 7 Rajasthan Education pillars, 158 cluster tools/guides, 0 orphan pages.",
-      "directAnswer": "ShalaSahayak.in organizes every Rajasthan government school administration tool, 7th & 8th CPC payroll calculator, IFMS 3.0 audit sheet, RBSE exam utility, Shivira Panchang calendar, and departmental guide into 7 authoritative Pillar Pages and 158 Cluster Spokes. Every cluster page maintains bidirectional internal links: upward to its parent Pillar Hub, laterally to 6 related sibling resources, and across adjacent Pillars—guaranteeing 100% topical coverage, zero orphan pages, and shallow crawl depth (≤ 2 clicks from the home hub).",
+      "description": "Explore ShalaSahayak.in's complete Pillar-Cluster topical map covering all 7 Rajasthan Education pillars, 159 cluster tools/guides, 0 orphan pages.",
+      "directAnswer": "ShalaSahayak.in organizes every Rajasthan government school administration tool, 7th & 8th CPC payroll calculator, IFMS 3.0 audit sheet, RBSE exam utility, Shivira Panchang calendar, and departmental guide into 7 authoritative Pillar Pages and 159 Cluster Spokes. Every cluster page maintains bidirectional internal links: upward to its parent Pillar Hub, laterally to 6 related sibling resources, and across adjacent Pillars—guaranteeing 100% topical coverage, zero orphan pages, and shallow crawl depth (≤ 2 clicks from the home hub).",
       "schemaType": "CollectionPage",
       "faqCount": 2,
       "updatedISO": "2026-12-14"
@@ -3105,7 +3120,7 @@
       "kind": "pillar",
       "title": "IFMS 3.0, DDO Accounts & GA-55 Audits | ShalaSahayak",
       "description": "Complete Rajasthan DDO & Office Staff pillar: 8 Salary Audit tools (GA-55, IFMS Inner Sheet, RGHS, GPF, March SI, April GIS), 10 XLSX/PDF/DOCX packs.",
-      "directAnswer": "Dedicated audit and accounts hub for Rajasthan DDOs, UDCs, LDCs, and establishment clerks—covering all 8 IFMS 3.0 statutory audits, 10 client-side Excel/PDF/Word DDO template packs, and Samagra Shiksha SNA grant compliance. This Pillar Hub organizes 32 verified Rajasthan Education Department utilities, interactive workspaces, calculators, departmental circulars, and bilingual guides across 3 structured sub-clusters for DDOs, Senior/Junior Assistants (UDC/LDC), Accounts & Establishment Clerks.",
+      "directAnswer": "Dedicated audit and accounts hub for Rajasthan DDOs, UDCs, LDCs, and establishment clerks—covering all 8 IFMS 3.0 statutory audits, 10 client-side Excel/PDF/Word DDO template packs, and Samagra Shiksha SNA grant compliance. This Pillar Hub organizes 33 verified Rajasthan Education Department utilities, interactive workspaces, calculators, departmental circulars, and bilingual guides across 3 structured sub-clusters for DDOs, Senior/Junior Assistants (UDC/LDC), Accounts & Establishment Clerks.",
       "schemaType": "CollectionPage",
       "faqCount": 1,
       "updatedISO": "2026-12-08"
@@ -3233,8 +3248,8 @@
     {
       "url": "https://shalasahayak.in/shivira-calendar",
       "kind": "subdomain",
-      "title": "Shivira Calendar — Annual Holidays | ShalaSahayak",
-      "description": "Shivira Calendar — Annual Holidays & Activities (shalasahayak.in/shivira-calendar): Auto PDF Export of Full-Year Holidays (Including ALL Sundays).",
+      "title": "Shivira Panchang 2026-27 Calendar & PDF | ShalaSahayak",
+      "description": "Official Rajasthan Shivira Panchang 2026-27 calendar: download full-year Holidays + All Sundays PDF, December Sheetkalin Avkash & No-Bag-Day activities.",
       "directAnswer": "The Shivira Calendar — Annual Holidays & Activities desk (shalasahayak.in/shivira-calendar) brings together all essential utilities, order makers, calculators, and departmental checklists required by Heads & Teachers across Rajasthan Government schools. Instead of juggling disconnected spreadsheets and outdated PDF templates, every workflow under this desk opens on its own clean, bookmarkable URL.",
       "schemaType": "CollectionPage",
       "faqCount": 4,
@@ -3243,8 +3258,8 @@
     {
       "url": "https://shalasahayak.in/shaladarpan-tools",
       "kind": "subdomain",
-      "title": "ShalaDarpan Automation & Digital Utilities | ShalaSahayak",
-      "description": "ShalaDarpan Automation & Digital Utilities (shalasahayak.in/shaladarpan-tools): Smart ICT, Staff Attendance, Marks Auto, Admission Filler, Krutidev, PDF.",
+      "title": "ShalaDarpan Login, Staff Window & Tools | ShalaSahayak",
+      "description": "Official ShalaDarpan School & Staff Window links, marks/attendance tools, Krutidev to Unicode converter, PDF compress & photo/sign resizer for Rajasthan.",
       "directAnswer": "The ShalaDarpan Automation & Digital Utilities desk (shalasahayak.in/shaladarpan-tools) brings together all essential utilities, order makers, calculators, and departmental checklists required by SD Operators across Rajasthan Government schools. Instead of juggling disconnected spreadsheets and outdated PDF templates, every workflow under this desk opens on its own clean, bookmarkable URL.",
       "schemaType": "CollectionPage",
       "faqCount": 4,
@@ -3424,7 +3439,7 @@
       "url": "https://shalasahayak.in/shivira-annual-holidays-pdf",
       "kind": "workspace",
       "title": "Shivira Annual Holidays 2026-27 PDF | ShalaSahayak",
-      "description": "Download a complete Rajasthan Shivira Annual Holiday Calendar PDF including EVERY Sunday of the year (52/53 Sundays), Gazetted Holidays, Summer & Winter.",
+      "description": "Download full-year Rajasthan Shivira 2026-27 Holiday Calendar PDF with all 52/53 Sundays, Gazetted Holidays, Diwali & Sheetkalin Winter Break dates.",
       "directAnswer": "Every academic year, Rajasthan school heads, MDM in-charges, and clerks need a consolidated master list of ALL school holidays—including every single Sunday of the year plus Gazetted holidays, Diwali/Mid-Term breaks, Winter Vacation, and Summer Vacation—to calculate exact monthly working days, MDM cooking-cost budgets, and attendance register closures.",
       "schemaType": "WebApplication",
       "faqCount": 3,
@@ -3563,8 +3578,8 @@
     {
       "url": "https://shalasahayak.in/da-order-rajasthan-ifms-salary-slip",
       "kind": "workspace",
-      "title": "Rajasthan DA Order 60 to 63% | ShalaSahayak",
-      "description": "Track Rajasthan DA orders (58% to 60% & 60% to 63%), compute cash vs GPF arrear sheets, and download IFMS 3.0 / PayManager salary slip PDFs step by step.",
+      "title": "DA Order 60–63% & IFMS 3.0 Salary Slip | ShalaSahayak",
+      "description": "Check Rajasthan Finance Dept DA orders (58% to 60% & 60% to 63%), GPF vs cash arrear rules & step-by-step IFMS 3.0 / PayManager salary slip PDF download.",
       "directAnswer": "Rajasthan government teachers and state employees regularly verify Finance Department Dearness Allowance (DA) enhancement orders—specifically the 58% to 60% and 60% to 63% revisions—alongside downloading monthly salary slips and GA-55 annual statements from IFMS 3.0 and PayManager. This dedicated DA Order Tracker and IFMS 3.0 Slip Download Hub consolidates every Rajasthan DA revision table, cash versus GPF/GPF-2004 deposit rules, an instant print-ready.",
       "schemaType": "WebApplication",
       "faqCount": 3,
@@ -3913,8 +3928,8 @@
     {
       "url": "https://shalasahayak.in/rajasthan-7th-pay-salary-calculator",
       "kind": "calculator",
-      "title": "Rajasthan 7th Pay Salary, DA & HRA Calculator | ShalaSahayak",
-      "description": "Estimate monthly Rajasthan government teacher & employee 7th Pay salary with Basic Pay, DA %, 9%/18% HRA, GPF/NPS, SI, RGHS deductions and downloadable.",
+      "title": "Rajasthan 7th Pay Salary & HRA Calculator | ShalaSahayak",
+      "description": "Calculate Rajasthan 7th Pay teacher salary (L-1 to L-24) with 63% DA, 10%/20% HRA, GPF-2004, SI, RGHS & NPS deductions plus instant A4 salary slip PDF.",
       "directAnswer": "Checking expected monthly take-home pay after an annual 1st July increment, a semi-annual Dearness Allowance (DA) hike, a transfer between 9% and 18% HRA cities, or an SI/GPF slab revision is an everyday requirement for Rajasthan teachers. The ShalaSahayak 7th Pay Salary Calculator delivers an instant, accurate Gross and Net Pay estimate right in your browser.",
       "schemaType": "WebApplication",
       "faqCount": 3,
@@ -3933,8 +3948,8 @@
     {
       "url": "https://shalasahayak.in/exam-percentage-cce-grade-calculator",
       "kind": "calculator",
-      "title": "School Exam Percentage, RBSE Division | ShalaSahayak",
-      "description": "Convert student marks into exact percentage, RBSE First/Second/Third Division, and Rajasthan school CCE Grade (A+, A, B, C, D) instantly with PDF slip.",
+      "title": "CCE Grade, 600 Marks % & RBSE Division | ShalaSahayak",
+      "description": "Calculate 100/500/600 marks percentage, Rajasthan CCE Grade (A+ to D) & RBSE First/Second/Third Division instantly with printable A4 PDF verification slip.",
       "directAnswer": "During Half-Yearly, Annual, and Board result compilation, class teachers verify hundreds of green-sheet totals to assign accurate percentages, RBSE divisions, and CCE grades (A+ through D) before locking marks on ShalaDarpan. One borderline percentage error (such as 59.83% vs 60.00% or 75.8% vs 76%) can change a student’s reported grade.",
       "schemaType": "WebApplication",
       "faqCount": 2,
@@ -4113,7 +4128,7 @@
     {
       "url": "https://shalasahayak.in/utility/slabs-deductions-summary-guide",
       "kind": "suite-tool",
-      "title": "RGHS, GPF, SI & GPA Statutory Slabs Lookup | ShalaSahayak",
+      "title": "RGHS, GPF-2004, SI & GPA Slabs 2026-27 | ShalaSahayak",
       "description": "Unified interactive lookup for Rajasthan RGHS, GPF / GPF-SAB (Probation), State Insurance (SI) & April GIS/GPA slabs.",
       "directAnswer": "Look up exact monthly payroll deductions for any Rajasthan 7th CPC Basic Pay in one dashboard covering RGHS medical subscription, GPF / GPF-2004 minimum deduction, State Insurance (SI standard & two-step optional max up to ₹7,000), and April GIS/GPA. Worked L-10 (₹38,100 Basic) Audit: Standard deductions equal RGHS ₹658, GPF-2004 min ₹2,850, and SI standard ₹2,200 (optional up to ₹5,000 in March).",
       "schemaType": "Dataset",
@@ -4143,7 +4158,7 @@
     {
       "url": "https://shalasahayak.in/utility/salary-audit-ga-55",
       "kind": "suite-tool",
-      "title": "IFMS 3.0 & GA-55 Complete Salary Audit Tool | ShalaSahayak",
+      "title": "IFMS 3.0 Payslip, GA-55 & GPF Audit Tool | ShalaSahayak",
       "description": "Unified audit checker for GA-55, IFMS Innersheet & Payslip — verifies Basic, DA, HRA, RGHS, GPF, March SI & April GPA.",
       "directAnswer": "Run an automated 7-point IFMS 3.0 pre-billing audit on any Rajasthan employee’s Basic Pay to detect mismatched DA (63%), wrong Y/Z HRA (10%/20%), under-deducted RGHS, GPF/GPF-2004 minimum violations, SI March slab mismatches, and missing April GIS/GPA. Helps PEEOs and DDO clerks clear Treasury objections before the 20th-of-month auto-salary freeze window on IFMS 3.0.",
       "schemaType": "WebApplication",
@@ -4243,7 +4258,7 @@
     {
       "url": "https://shalasahayak.in/utility/rghs-opd-ipd-limits-empanelled-hospitals-guide",
       "kind": "suite-tool",
-      "title": "RGHS OPD & IPD Limits & Empanelled Hospitals | ShalaSahayak",
+      "title": "RGHS OPD/IPD Limit & Hospital List Guide | ShalaSahayak",
       "description": "Cashless IPD coverage, annual OPD pharmacy wallet limit, TID generation & Jan Aadhaar family member mapping.",
       "directAnswer": "RGHS OPD & IPD Limits & Empanelled Hospitals Guide summarizes key Rajasthan government rules, eligibility conditions, and office procedures in clear bilingual language. Cashless IPD coverage, annual OPD pharmacy wallet limit, TID generation & Jan Aadhaar family member mapping. Every rule citation is written for quick reference by teachers, PEEOs, Principals, and DDO clerks before submitting official orders or portal entries.",
       "schemaType": "Article",
@@ -4491,6 +4506,16 @@
       "updatedISO": "2026-12-15"
     },
     {
+      "url": "https://shalasahayak.in/blog/rajasthan-govt-employee-ipr-online-2027-rajkaj-sso-guide",
+      "kind": "blog",
+      "title": "Rajasthan Govt Employee IPR Online 2027 | ShalaSahayak",
+      "description": "Step-by-step RajKaj IPR online 2027 guide via RajSSO (Jan 1–31): profile update, NIL property return, Aadhaar e-Sign & 1st July increment/DPC rules.",
+      "directAnswer": "Step-by-step RajKaj IPR online 2027 guide via RajSSO (Jan 1–31): profile update, NIL property return, Aadhaar e-Sign & 1st July increment/DPC rules. Under Department of Personnel (DoP), Government of Rajasthan directives and the Rajasthan Civil Services (Conduct) Rules, 1971, every regular state government employee—including 3rd Grade Teachers (L-1/L-2), Senior Teachers, Lecturers, Principals/PEEOs, Lab Assistants, and Ministerial Staff (LDC/UDC/AAO)—must submit an Annual Immovable.",
+      "schemaType": "Article",
+      "faqCount": 4,
+      "updatedISO": "2026-12-17"
+    },
+    {
       "url": "https://shalasahayak.in/circular/circ-mdm-rates-2025",
       "kind": "circular",
       "title": "PM POSHAN Cooking Cost Rate Reminder (2025 | ShalaSahayak",
@@ -4673,8 +4698,8 @@
     {
       "url": "https://shalasahayak.in/guide/mdm-monthly-report-reconciliation",
       "kind": "guide",
-      "title": "How to Prepare Monthly PM POSHAN Report | ShalaSahayak",
-      "description": "A clean month-end checklist to match daily student meals, wheat/rice stock balance, and ₹6.78 / ₹10.17 conversion bills.",
+      "title": "PM POSHAN MDM Daily & Monthly Report Guide | ShalaSahayak",
+      "description": "Reconcile daily PM POSHAN MDM attendance, Bal Gopal milk, wheat/rice grain stock & ₹6.78/₹10.17 cooking cost bills for Rajasthan monthly MIS reporting.",
       "directAnswer": "A clean month-end checklist to match daily student meals, wheat/rice stock balance, and ₹6.78 / ₹10.17 conversion bills. This practical 4-minute guide is tailored for MDM In-charges in Rajasthan Government schools. Follow the numbered checklist above and the quick FAQs below to complete your portal work cleanly without common lock or objection errors.",
       "schemaType": "Article",
       "faqCount": 3,
