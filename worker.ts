@@ -6,15 +6,37 @@
  */
 
 import { PORTAL_STATUS_ALLOWLIST, type PortalStatusTargetId } from './src/data/portalLinks';
+import { fetchGa4LiveAndTotalStats } from './src/utils/ga4Server';
 import { getLegacyHtmlRedirectTarget } from './src/utils/routes';
-import { ADSENSE_PUBLISHER_ID } from './src/utils/siteConstants';
+import { ADSENSE_PUBLISHER_ID, GA_MEASUREMENT_ID } from './src/utils/siteConstants';
 
 interface AssetsFetcher {
   fetch(request: Request): Promise<Response>;
 }
 
+interface AnalyticsKvNamespace {
+  get(key: string): Promise<string | null>;
+  put(key: string, value: string, options?: { expirationTtl?: number }): Promise<void>;
+}
+
 interface WorkerEnv {
   ASSETS: AssetsFetcher;
+  ANALYTICS_KV?: AnalyticsKvNamespace;
+  GA4_PROPERTY_ID?: string;
+  GA4_SERVICE_ACCOUNT_JSON?: string;
+}
+
+const ACTIVE_WINDOW_MS = 5 * 60 * 1000;
+const SAFE_SESSION_ID_RE = /^[a-z0-9_-]{8,64}$/i;
+const workerActiveSessions = new Map<string, number>();
+let workerTotalVisits = 0;
+
+function pruneWorkerSessions(): number {
+  const cutoff = Date.now() - ACTIVE_WINDOW_MS;
+  for (const [sid, seenAt] of workerActiveSessions.entries()) {
+    if (seenAt < cutoff) workerActiveSessions.delete(sid);
+  }
+  return workerActiveSessions.size;
 }
 
 const APEX_HOST = 'shalasahayak.in';
@@ -39,6 +61,142 @@ export default {
     const url = new URL(request.url);
     const host = url.hostname.toLowerCase();
     const isReadRequest = request.method === 'GET' || request.method === 'HEAD';
+
+    // 0a. Live site analytics & optional GA4 Data API (/api/analytics, /api/analytics/hit)
+    if (url.pathname === '/api/analytics' && isReadRequest) {
+      const gaStats = await fetchGa4LiveAndTotalStats({
+        propertyId: env.GA4_PROPERTY_ID,
+        serviceAccountJson: env.GA4_SERVICE_ACCOUNT_JSON,
+      });
+      if (gaStats) {
+        return new Response(
+          JSON.stringify({
+            realtimeViewers: gaStats.realtimeViewers,
+            totalVisits: gaStats.totalVisits,
+            source: 'ga4',
+            gaMeasurementId: GA_MEASUREMENT_ID,
+          }),
+          {
+            status: 200,
+            headers: {
+              'Content-Type': 'application/json; charset=utf-8',
+              'Cache-Control': 'no-store',
+            },
+          }
+        );
+      }
+
+      let totalVisits = workerTotalVisits;
+      if (env.ANALYTICS_KV) {
+        try {
+          const rawTotal = await env.ANALYTICS_KV.get('total_visits');
+          const parsed = rawTotal ? Number.parseInt(rawTotal, 10) : 0;
+          if (Number.isFinite(parsed) && parsed >= 0) totalVisits = parsed;
+        } catch {
+          // Keep memory fallback
+        }
+      }
+      return new Response(
+        JSON.stringify({
+          realtimeViewers: pruneWorkerSessions(),
+          totalVisits,
+          source: env.ANALYTICS_KV ? 'kv' : 'local',
+          gaMeasurementId: GA_MEASUREMENT_ID,
+        }),
+        {
+          status: 200,
+          headers: {
+            'Content-Type': 'application/json; charset=utf-8',
+            'Cache-Control': 'no-store',
+          },
+        }
+      );
+    }
+
+    if (url.pathname === '/api/analytics/hit' && request.method === 'POST') {
+      let body: { sessionId?: unknown; isNewVisit?: unknown } = {};
+      try {
+        body = (await request.json()) as { sessionId?: unknown; isNewVisit?: unknown };
+      } catch {
+        // Ignore malformed JSON body
+      }
+      const rawSid = typeof body.sessionId === 'string' ? body.sessionId.trim() : '';
+      if (SAFE_SESSION_ID_RE.test(rawSid)) {
+        workerActiveSessions.set(rawSid, Date.now());
+      }
+      const isNewVisit = body.isNewVisit === true;
+
+      const gaStats = await fetchGa4LiveAndTotalStats({
+        propertyId: env.GA4_PROPERTY_ID,
+        serviceAccountJson: env.GA4_SERVICE_ACCOUNT_JSON,
+      });
+      if (gaStats) {
+        return new Response(
+          JSON.stringify({
+            realtimeViewers: gaStats.realtimeViewers,
+            totalVisits: gaStats.totalVisits,
+            source: 'ga4',
+            gaMeasurementId: GA_MEASUREMENT_ID,
+          }),
+          {
+            status: 200,
+            headers: {
+              'Content-Type': 'application/json; charset=utf-8',
+              'Cache-Control': 'no-store',
+            },
+          }
+        );
+      }
+
+      if (env.ANALYTICS_KV) {
+        let totalVisits = workerTotalVisits;
+        try {
+          const rawTotal = await env.ANALYTICS_KV.get('total_visits');
+          const parsed = rawTotal ? Number.parseInt(rawTotal, 10) : 0;
+          totalVisits = Number.isFinite(parsed) && parsed >= 0 ? parsed : 0;
+          if (isNewVisit) {
+            totalVisits += 1;
+            await env.ANALYTICS_KV.put('total_visits', String(totalVisits));
+          }
+          workerTotalVisits = totalVisits;
+        } catch {
+          if (isNewVisit) workerTotalVisits += 1;
+          totalVisits = workerTotalVisits;
+        }
+        return new Response(
+          JSON.stringify({
+            realtimeViewers: pruneWorkerSessions(),
+            totalVisits,
+            source: 'kv',
+            gaMeasurementId: GA_MEASUREMENT_ID,
+          }),
+          {
+            status: 200,
+            headers: {
+              'Content-Type': 'application/json; charset=utf-8',
+              'Cache-Control': 'no-store',
+            },
+          }
+        );
+      }
+
+      if (isNewVisit) workerTotalVisits += 1;
+      return new Response(
+        JSON.stringify({
+          realtimeViewers: pruneWorkerSessions(),
+          totalVisits: workerTotalVisits,
+          source: 'local',
+          gaMeasurementId: GA_MEASUREMENT_ID,
+        }),
+        {
+          status: 200,
+          headers: {
+            'Content-Type': 'application/json; charset=utf-8',
+            'Cache-Control': 'no-store',
+          },
+        }
+      );
+    }
 
     // 0. Allowlisted edge portal reachability check (for ShalaDarpan 5-link checker & /portals)
     if (isReadRequest && url.pathname === '/api/portal-status') {

@@ -19,6 +19,8 @@ import {
   buildSitemapXml,
 } from './src/utils/siteManifest';
 import { getLegacyHtmlRedirectTarget, isKnownIndexablePath } from './src/utils/routes';
+import { fetchGa4LiveAndTotalStats } from './src/utils/ga4Server';
+import { GA_MEASUREMENT_ID } from './src/utils/siteConstants';
 
 const PORT = 3000;
 const IS_PROD = process.env.NODE_ENV === 'production';
@@ -26,6 +28,7 @@ const ROOT_DIR = process.cwd();
 const DATA_DIR = path.resolve(ROOT_DIR, '.data');
 const COMMENTS_FILE = path.resolve(DATA_DIR, 'comments.json');
 const CONTRIBUTORS_FILE = path.resolve(DATA_DIR, 'contributors.json');
+const ANALYTICS_FILE = path.resolve(DATA_DIR, 'analytics.json');
 
 interface CommentReply {
   id: string;
@@ -118,6 +121,55 @@ function writeContributorsStore(list: StoredContributor[]): void {
 let commentsCache: CommentsStore = readCommentsStore();
 let contributorsCache: StoredContributor[] = readContributorsStore();
 const SAFE_PHOTO_DATA_URL_RE = /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/;
+const SAFE_SESSION_ID_RE = /^[a-z0-9_-]{8,64}$/i;
+const ACTIVE_WINDOW_MS = 5 * 60 * 1000;
+
+interface StoredAnalytics {
+  totalVisits: number;
+  updatedAt: string;
+}
+
+function readAnalyticsStore(): StoredAnalytics {
+  try {
+    if (!fs.existsSync(ANALYTICS_FILE)) {
+      return { totalVisits: 0, updatedAt: new Date().toISOString() };
+    }
+    const parsed = JSON.parse(fs.readFileSync(ANALYTICS_FILE, 'utf-8')) as Partial<StoredAnalytics>;
+    return {
+      totalVisits:
+        typeof parsed.totalVisits === 'number' && Number.isFinite(parsed.totalVisits) && parsed.totalVisits >= 0
+          ? Math.floor(parsed.totalVisits)
+          : 0,
+      updatedAt: typeof parsed.updatedAt === 'string' ? parsed.updatedAt : new Date().toISOString(),
+    };
+  } catch {
+    return { totalVisits: 0, updatedAt: new Date().toISOString() };
+  }
+}
+
+function writeAnalyticsStore(store: StoredAnalytics): void {
+  try {
+    if (!fs.existsSync(DATA_DIR)) {
+      fs.mkdirSync(DATA_DIR, { recursive: true });
+    }
+    const resolvedTarget = path.resolve(ANALYTICS_FILE);
+    if (!resolvedTarget.startsWith(DATA_DIR + path.sep)) return;
+    fs.writeFileSync(resolvedTarget, JSON.stringify(store, null, 2), 'utf-8');
+  } catch {
+    // Non-fatal in read-only filesystems
+  }
+}
+
+const analyticsStore: StoredAnalytics = readAnalyticsStore();
+const activeSessions = new Map<string, number>();
+
+function pruneAndCountActiveSessions(): number {
+  const cutoff = Date.now() - ACTIVE_WINDOW_MS;
+  for (const [sid, seenAt] of activeSessions.entries()) {
+    if (seenAt < cutoff) activeSessions.delete(sid);
+  }
+  return activeSessions.size;
+}
 
 // Simple in-memory rate limiter per IP for POST endpoints
 const rateBuckets = new Map<string, { count: number; resetAt: number }>();
@@ -737,6 +789,63 @@ async function startServer() {
     writeContributorsStore(contributorsCache);
 
     res.status(201).json({ contributor: newContributor });
+  });
+
+  // =========================================================================
+  // 2c. Live Site Analytics & Optional GA4 Data API (/api/analytics)
+  // =========================================================================
+  const buildAnalyticsPayload = async () => {
+    const gaStats = await fetchGa4LiveAndTotalStats({
+      propertyId: process.env.GA4_PROPERTY_ID,
+      serviceAccountJson: process.env.GA4_SERVICE_ACCOUNT_JSON,
+    });
+    if (gaStats) {
+      return {
+        realtimeViewers: gaStats.realtimeViewers,
+        totalVisits: gaStats.totalVisits,
+        source: 'ga4' as const,
+        gaMeasurementId: GA_MEASUREMENT_ID,
+      };
+    }
+    return {
+      realtimeViewers: pruneAndCountActiveSessions(),
+      totalVisits: analyticsStore.totalVisits,
+      source: 'local' as const,
+      gaMeasurementId: GA_MEASUREMENT_ID,
+    };
+  };
+
+  app.get('/api/analytics', async (_req, res) => {
+    res.setHeader('Cache-Control', 'no-store');
+    res.json(await buildAnalyticsPayload());
+  });
+
+  app.post('/api/analytics/hit', async (req, res) => {
+    const clientIp = req.ip || 'unknown';
+    res.setHeader('Cache-Control', 'no-store');
+    if (!checkRateLimit(`analytics:${clientIp}`, 60, 60_000)) {
+      res.status(429).json({ error: 'Rate limit exceeded.' });
+      return;
+    }
+
+    const rawSid = typeof req.body?.sessionId === 'string' ? req.body.sessionId.trim() : '';
+    const sessionId = SAFE_SESSION_ID_RE.test(rawSid) ? rawSid : '';
+    const isNewVisit = req.body?.isNewVisit === true;
+
+    if (sessionId) {
+      activeSessions.set(sessionId, Date.now());
+      if (activeSessions.size > 5000) {
+        pruneAndCountActiveSessions();
+      }
+    }
+
+    if (isNewVisit) {
+      analyticsStore.totalVisits += 1;
+      analyticsStore.updatedAt = new Date().toISOString();
+      writeAnalyticsStore(analyticsStore);
+    }
+
+    res.json(await buildAnalyticsPayload());
   });
 
   // =========================================================================

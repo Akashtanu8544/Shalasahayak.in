@@ -193,6 +193,19 @@ function buildPrerenderedRootHtml(
       .join(' / ')}</nav>`,
   ];
 
+  let ssrVersion = '1.0.0.0.0';
+  try {
+    const versionJsonPath = path.resolve(__dirname, 'version.json');
+    if (fs.existsSync(versionJsonPath)) {
+      const parsed = JSON.parse(fs.readFileSync(versionJsonPath, 'utf-8')) as {version?: string};
+      if (typeof parsed.version === 'string' && parsed.version.trim()) {
+        ssrVersion = parsed.version.trim();
+      }
+    }
+  } catch {
+    // Keep fallback version
+  }
+
   const footerHtml = [
     '<footer style="margin-top:2rem;border-top:1px solid #d1d5db;padding-top:1rem;font-size:0.85rem;">',
     `<p>ShalaSahayak.in — Independent bilingual utility portal for Rajasthan Government school teachers, Principals, PEEOs, and DDOs. ` +
@@ -200,7 +213,8 @@ function buildPrerenderedRootHtml(
       `<a href="${escapeHtml(getLegalHref('privacy'))}">Privacy Policy</a> · ` +
       `<a href="${escapeHtml(getLegalHref('terms'))}">Terms of Use</a> · ` +
       `<a href="${escapeHtml(getLegalHref('disclaimer'))}">Disclaimer</a> · ` +
-      `<a href="${escapeHtml(getLegalHref('contact'))}">Contact Us</a></p>`,
+      `<a href="${escapeHtml(getLegalHref('contact'))}">Contact Us</a> · ` +
+      `<span>v${escapeHtml(ssrVersion)}</span></p>`,
     '</footer>',
   ];
 
