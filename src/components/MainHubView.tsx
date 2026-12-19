@@ -558,11 +558,18 @@ export function MainHubView({
 
   return (
     <div className="mx-auto w-full max-w-[1440px] px-3 pt-4 sm:px-7 sm:pt-6 lg:px-10">
-      <h1 className="sr-only">
-        {isHi
-          ? 'शाला सहायक — राजस्थान विद्यालय, पीईईओ, डीडीओ एवं शिक्षक डैशबोर्ड'
-          : 'ShalaSahayak — Rajasthan School, PEEO, DDO & Teacher Dashboard'}
-      </h1>
+      <header className="mb-3 flex flex-col gap-0.5 sm:mb-4 sm:flex-row sm:items-baseline sm:justify-between">
+        <h1 className="text-base font-bold tracking-tight text-[var(--text-primary)] sm:text-xl">
+          {isHi
+            ? 'शाला सहायक — राजस्थान शिक्षक, पीईईओ एवं शालादर्पण टूल्स'
+            : 'ShalaSahayak — Rajasthan Teacher, IFMS 3.0 & ShalaDarpan Tools'}
+        </h1>
+        <p className="text-[11.5px] font-medium text-[var(--text-muted)] sm:text-xs">
+          {isHi
+            ? 'निःशुल्क ऑफ़लाइन-रेडी वेतन, DA 60–63%, शिविरा व कार्यालय प्रपत्र केंद्र'
+            : 'Free browser-local salary, DA 60–63%, Shivira & school administration desk'}
+        </p>
+      </header>
 
       {/* 1. UNIVERSAL LIVE SEARCH BAR WITH CTRL+K & INSTANT FORM AUTOCOMPLETE */}
       <section aria-label={isHi ? 'सार्वभौमिक खोज' : 'Universal Search'}>

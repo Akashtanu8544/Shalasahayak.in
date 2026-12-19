@@ -12,25 +12,12 @@
       gtag('js', new Date());
       gtag('config', 'G-WCZHVBY8C7');
     </script>
-    <!-- Deferred AdSense loader so slow connections paint interactive UI first -->
-    <script>
-      window.addEventListener('load', function () {
-        var loadAds = function () {
-          if (document.querySelector('meta[name="google-adsense-account"]') && document.querySelector('meta[name="robots"][content*="noindex"]') === null) {
-            var ads = document.createElement('script');
-            ads.async = true;
-            ads.crossOrigin = 'anonymous';
-            ads.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9282190735069880';
-            document.head.appendChild(ads);
-          }
-        };
-        if ('requestIdleCallback' in window) {
-          window.requestIdleCallback(loadAds, { timeout: 2500 });
-        } else {
-          window.setTimeout(loadAds, 1200);
-        }
-      }, { once: true });
-    </script>
+    <!-- Google AdSense (async non-blocking; stripped automatically on 404 and noindex routes) -->
+    <script
+      async
+      src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9282190735069880"
+      crossorigin="anonymous"
+    ></script>
     <title>ShalaSahayak — ShalaDarpan, IFMS 3.0, Shivira &amp; DA 63% Tools</title>
     <meta
       name="description"

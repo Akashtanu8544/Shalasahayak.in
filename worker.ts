@@ -7,6 +7,7 @@
 
 import { PORTAL_STATUS_ALLOWLIST, type PortalStatusTargetId } from './src/data/portalLinks';
 import { getLegacyHtmlRedirectTarget } from './src/utils/routes';
+import { ADSENSE_PUBLISHER_ID } from './src/utils/siteConstants';
 
 interface AssetsFetcher {
   fetch(request: Request): Promise<Response>;
@@ -17,6 +18,19 @@ interface WorkerEnv {
 }
 
 const APEX_HOST = 'shalasahayak.in';
+const ADS_TXT_BODY = `google.com, ${ADSENSE_PUBLISHER_ID}, DIRECT, f08c47fec0942fa0\n`;
+const HTML_CACHE_CONTROL =
+  'public, max-age=300, s-maxage=86400, stale-while-revalidate=604800';
+const DISCOVERY_CACHE_CONTROL = 'public, max-age=3600, s-maxage=86400';
+const DISCOVERY_CONTENT_TYPES: Record<string, string> = {
+  '/robots.txt': 'text/plain; charset=utf-8',
+  '/sitemap.xml': 'application/xml; charset=utf-8',
+  '/sitemap_index.xml': 'application/xml; charset=utf-8',
+  '/rss.xml': 'application/rss+xml; charset=utf-8',
+  '/llms.txt': 'text/plain; charset=utf-8',
+  '/llms-full.txt': 'text/plain; charset=utf-8',
+  '/ai-catalog.json': 'application/json; charset=utf-8',
+};
 const DISCOVERY_LINK_HEADER =
   '</llms.txt>; rel="alternate"; type="text/plain", </ai-catalog.json>; rel="alternate"; type="application/json", </sitemap.xml>; rel="sitemap"; type="application/xml"';
 
@@ -123,15 +137,67 @@ export default {
       }
     }
 
-    // 3. Serve pre-rendered static asset and enforce UTF-8 charset + Link discovery headers on HTML
+    // 4. Guaranteed AdSense /ads.txt endpoint (handles GET/HEAD with single clean Cache-Control)
+    if (isReadRequest && url.pathname === '/ads.txt') {
+      const adsHeaders = new Headers({
+        'Content-Type': 'text/plain; charset=utf-8',
+        'Cache-Control': DISCOVERY_CACHE_CONTROL,
+        'Access-Control-Allow-Origin': '*',
+        'X-Content-Type-Options': 'nosniff',
+      });
+      try {
+        const assetAds = await env.ASSETS.fetch(request);
+        if (assetAds.status === 200) {
+          return new Response(request.method === 'HEAD' ? null : assetAds.body, {
+            status: 200,
+            headers: adsHeaders,
+          });
+        }
+      } catch {
+        // Fallback to canonical inline ads.txt below
+      }
+      return new Response(request.method === 'HEAD' ? null : ADS_TXT_BODY, {
+        status: 200,
+        headers: adsHeaders,
+      });
+    }
+
+    // 5. Serve pre-rendered static asset and enforce clean headers on 404, HTML & discovery endpoints
     const assetResponse = await env.ASSETS.fetch(request);
     const contentType = assetResponse.headers.get('content-type') || '';
+
+    if (assetResponse.status === 404) {
+      const headers = new Headers(assetResponse.headers);
+      headers.set('Cache-Control', 'no-store');
+      if (contentType.toLowerCase().startsWith('text/html') && !/charset=/i.test(contentType)) {
+        headers.set('Content-Type', 'text/html; charset=utf-8');
+      }
+      return new Response(assetResponse.body, {
+        status: 404,
+        statusText: assetResponse.statusText,
+        headers,
+      });
+    }
+
+    const discoveryType = DISCOVERY_CONTENT_TYPES[url.pathname];
+    if (discoveryType) {
+      const headers = new Headers(assetResponse.headers);
+      headers.set('Content-Type', discoveryType);
+      headers.set('Cache-Control', DISCOVERY_CACHE_CONTROL);
+      headers.set('X-Content-Type-Options', 'nosniff');
+      return new Response(assetResponse.body, {
+        status: assetResponse.status,
+        statusText: assetResponse.statusText,
+        headers,
+      });
+    }
 
     if (contentType.toLowerCase().startsWith('text/html')) {
       const headers = new Headers(assetResponse.headers);
       if (!/charset=/i.test(contentType)) {
         headers.set('Content-Type', 'text/html; charset=utf-8');
       }
+      headers.set('Cache-Control', HTML_CACHE_CONTROL);
       if (!headers.has('Link') && assetResponse.status === 200) {
         headers.set('Link', DISCOVERY_LINK_HEADER);
       }
@@ -145,6 +211,7 @@ export default {
     if (url.pathname === '/portals-manifest.webmanifest') {
       const headers = new Headers(assetResponse.headers);
       headers.set('Content-Type', 'application/manifest+json; charset=utf-8');
+      headers.set('Cache-Control', DISCOVERY_CACHE_CONTROL);
       return new Response(assetResponse.body, {
         status: assetResponse.status,
         statusText: assetResponse.statusText,

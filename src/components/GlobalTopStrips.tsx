@@ -29,7 +29,7 @@ const COMPACT_PORTALS: QuickPortalLink[] = [
     labelEn: 'ShalaDarpan School',
     shortHi: 'शालादर्पण',
     shortEn: 'ShalaDarpan',
-    url: 'https://rajshaladarpan.rajasthan.gov.in/SD2/Home/Public2/Default.aspx',
+    url: 'https://rajshaladarpan.rajasthan.gov.in/SD4/Home/Public2/Default.aspx',
     accentClass: 'hover:border-blue-400/70 hover:bg-blue-50/70 dark:hover:bg-blue-950/40',
   },
   {
@@ -39,7 +39,7 @@ const COMPACT_PORTALS: QuickPortalLink[] = [
     labelEn: 'Staff Login',
     shortHi: 'स्टाफ',
     shortEn: 'Staff',
-    url: 'https://rajshaladarpan.rajasthan.gov.in/SD2/Home/Staff/StaffLogin.aspx',
+    url: 'https://rajshaladarpan.rajasthan.gov.in/SD4/Home/Staff/StaffLogin.aspx',
     accentClass: 'hover:border-teal-400/70 hover:bg-teal-50/70 dark:hover:bg-teal-950/40',
   },
   {
@@ -49,7 +49,7 @@ const COMPACT_PORTALS: QuickPortalLink[] = [
     labelEn: 'Beneficiary Login',
     shortHi: 'बेनिफिशियरी',
     shortEn: 'Beneficiary',
-    url: 'https://rajshaladarpan.rajasthan.gov.in/SD2/Home/Public2/BeneficiarySchemePortal.aspx',
+    url: 'https://rajshaladarpan.rajasthan.gov.in/SD4/BSP/Home/DBT_CommonLogin.aspx',
     accentClass: 'hover:border-violet-400/70 hover:bg-violet-50/70 dark:hover:bg-violet-950/40',
   },
   {

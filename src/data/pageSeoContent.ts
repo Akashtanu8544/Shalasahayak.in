@@ -5812,6 +5812,42 @@ const SEO_DESC_OVERRIDES_EN: Record<string, string> = {
     'Official Rajasthan Shivira Panchang 2026-27 calendar: download full-year Holidays + All Sundays PDF, December Sheetkalin Avkash & No-Bag-Day activities.',
   '/guide/mdm-monthly-report-reconciliation':
     'Reconcile daily PM POSHAN MDM attendance, Bal Gopal milk, wheat/rice grain stock & ₹6.78/₹10.17 cooking cost bills for Rajasthan monthly MIS reporting.',
+  '/utility/docx-employee-leave-option-form-noc-formats':
+    'Download editable Word templates for Rajasthan CL/PL/CCL leave, 7th CPC pay fixation option form, and passport, exam & higher-study NOC orders.',
+  '/utility/da-arrear-sheet-50-to-63':
+    'Full retroactive Rajasthan Dearness Allowance arrear schedule across 50%, 53%, 55%, 58%, 60% & 63% slabs with monthly cash/GPF totals in one PDF table.',
+  '/utility/63-percent-da-arrear-calculation-bill-guide':
+    'Step-by-step DDO guide to generate 60%→63% DA arrear bills on IFMS 3.0 Rajasthan, verify GPF-2004 credit periods, inner/outer sheets & treasury e-Sign.',
+  '/utility/rghs-opd-ipd-limits-empanelled-hospitals-guide':
+    'Check Rajasthan RGHS cashless IPD coverage, annual OPD pharmacy wallet limit, TID generation steps, empanelled hospital search & Jan Aadhaar mapping.',
+  '/utility/superannuation-retirement-relieving-order':
+    'Draft official Rajasthan 60-year retirement & relieving office orders under RSR Rule 56 with service history, charge handover & no-dues certificate.',
+  '/utility/docx-ddo-sanction-increment-relieving-templates':
+    'Download ready-to-edit Word templates for Rajasthan DDO HRA sanction, 1st July annual increment, PL surrender sanction & employee relieving orders.',
+  '/utility/shala-darpan-sso-photo-signature-resizer':
+    'Resize and compress JPG/PNG photos & signatures right in your browser to exact 20KB, 50KB or 100KB limits for ShalaDarpan, SSO & exam application portals.',
+  '/suggestions':
+    'Submit feedback, report updated Rajasthan Finance Dept or Shivira circulars, and request new teacher calculators or office forms on ShalaSahayak.',
+  '/utility/school-salary-arrear-order-format-1':
+    'Draft official Rajasthan DDO/PEEO Format-1 salary arrear sanction orders and treasury copies under RSR rules with employee matrix & instant PDF export.',
+  '/utility/2-year-probation-confirmation-pay-fitting-rules':
+    'Rajasthan 2-year probation confirmation guide: 30-day EOL extension rules, police & character verification, Cell-1 pay fixation on L-1 to L-24 & arrears.',
+  '/utility/macp-acp-9-18-27-pay-matrix-calculator':
+    'Calculate Rajasthan MACP/ACP (9/18/27 & 10/20/30 years) pay fixation: step one cell down in current level, then fix at equal or next higher cell in PDF.',
+  '/utility/rajasthan-departments-posts-pay-level-directory':
+    'Searchable directory of Rajasthan state departments, education cadres & posts mapped to 7th CPC Pay Levels L-1 to L-24, Grade Pay & entry basic pay.',
+  '/utility/rajasthan-service-rules-rsr-1951-guide':
+    'Plain-language Rajasthan Service Rules (RSR 1951) reference covering probation, joining time, CL/PL/HPL/CCL/maternity leave, lien & 60-year retirement.',
+  '/utility/macp-9-18-27-years-financial-upgradation-guide':
+    'Rajasthan FD MACP/ACP eligibility rules (9/18/27 & 10/20/30 years), APAR grading benchmarks, notional increment fixation & option date choice guide.',
+  '/utility/da-arrear-calculator-60-to-63':
+    'Compute Rajasthan DA arrears (60%→63%, 58%→60% or custom slabs) with month-by-month cash vs GPF-2004 breakup, basic pay edits & printable A4 PDF slip.',
+  '/utility/ga-55-income-tax-calculation-form':
+    'Generate 12-month Rajasthan GA-55 / Vetan Draw salary statements with Section 80C/80D, standard deduction & Old vs New Tax Regime comparison PDF.',
+  '/utility/7th-cpc-pay-matrix-table-l1-to-l24':
+    'Searchable Rajasthan 7th CPC Pay Matrix covering Pay Levels L-1 to L-24, Grade Pay, probation fixed pay & all cells with instant printable PDF export.',
+  '/utility/ops-gpf-deduction-advance-withdrawal-rules':
+    'Rajasthan OPS GPF-2004 interest rate, monthly deduction slabs, temporary advance vs part-final withdrawal rules on SIPF New portal & DDO approval steps.',
 };
 
 const SEO_DESC_OVERRIDES_HI: Record<string, string> = {

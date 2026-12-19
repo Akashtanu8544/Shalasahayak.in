@@ -250,6 +250,24 @@ function buildPrerenderedRootHtml(
           ]
         : [];
 
+    const legalMeta = LEGAL_SCHEMA_META[route.id];
+    const legalSummaryTableHtml = [
+      '<section aria-label="Document Overview Table" data-geo="reference-table">',
+      '<h2>Document Summary &amp; Editorial Governance</h2>',
+      '<div style="overflow-x:auto;">',
+      '<table style="width:100%;border-collapse:collapse;margin:0.5rem 0;">',
+      '<thead><tr><th style="border:1px solid #cbd5e1;padding:0.45rem;text-align:left;background:#f8fafc;">Attribute</th><th style="border:1px solid #cbd5e1;padding:0.45rem;text-align:left;background:#f8fafc;">Details</th></tr></thead>',
+      '<tbody>',
+      `<tr><td style="border:1px solid #cbd5e1;padding:0.45rem;">Document</td><td style="border:1px solid #cbd5e1;padding:0.45rem;">${escapeHtml(rich.blogHeadline.en)}</td></tr>`,
+      `<tr><td style="border:1px solid #cbd5e1;padding:0.45rem;">Scope &amp; Audience</td><td style="border:1px solid #cbd5e1;padding:0.45rem;">${escapeHtml(legalMeta.audience)}</td></tr>`,
+      '<tr><td style="border:1px solid #cbd5e1;padding:0.45rem;">Data Processing</td><td style="border:1px solid #cbd5e1;padding:0.45rem;">100% browser-local utility calculation (zero server storage of personal payroll/student records)</td></tr>',
+      '<tr><td style="border:1px solid #cbd5e1;padding:0.45rem;">Editorial Contact</td><td style="border:1px solid #cbd5e1;padding:0.45rem;"><a href="mailto:support@shalasahayak.in">support@shalasahayak.in</a></td></tr>',
+      `<tr><td style="border:1px solid #cbd5e1;padding:0.45rem;">Last Updated</td><td style="border:1px solid #cbd5e1;padding:0.45rem;"><time datetime="${escapeHtml(rich.updatedISO)}">${escapeHtml(rich.updatedISO)}</time></td></tr>`,
+      '</tbody></table>',
+      '</div>',
+      '</section>',
+    ];
+
     return [
       '<div class="ss-prerender" style="max-width:960px;margin:0 auto;padding:1.5rem 1rem;font-family:\'Plus Jakarta Sans\',system-ui,sans-serif;line-height:1.65;">',
       ...headerHtml,
@@ -259,6 +277,7 @@ function buildPrerenderedRootHtml(
       `<p style="font-size:0.85rem;color:#475569;margin-bottom:1rem;">Published by <a rel="author" href="/about-us#editorial-desk">Dr. Rajeshwar Sharma · ShalaSahayak Editorial Desk</a> · Last updated <time datetime="${escapeHtml(rich.updatedISO)}">${escapeHtml(rich.updatedISO)}</time></p>`,
       ...rich.overviewParagraphs.en.map((p) => `<p>${escapeHtml(p)}</p>`),
       ...rich.overviewParagraphs.hi.map((p) => `<p lang="hi">${escapeHtml(p)}</p>`),
+      ...legalSummaryTableHtml,
       ...legalSectionsHtml,
       ...legalNotesHtml,
       ...faqsHtml,
@@ -784,6 +803,10 @@ function buildStaticHtmlForRoute(templateHtml: string, route: AppRoute): string 
     html = html.replace(
       /<meta\s+name="bingbot"[\s\S]*?\/>/i,
       '<meta name="bingbot" content="noindex, follow" />',
+    );
+    html = html.replace(
+      /\s*<script[^>]*pagead2\.googlesyndication\.com\/pagead\/js\/adsbygoogle\.js[\s\S]*?<\/script>/i,
+      '',
     );
   }
 

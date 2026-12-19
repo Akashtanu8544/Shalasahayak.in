@@ -178,7 +178,8 @@ const BlogsEditorialHub = lazy(() =>
 );
 
 /**
- * First appearance defaults strictly to Hindi ('hi'); users can toggle to English ('en') anytime.
+ * First load defaults to English ('en') to match pre-rendered en-IN SSR HTML, titles,
+ * meta descriptions, and JSON-LD 1:1 for crawlers. Users can toggle Hindi ('hi') anytime.
  */
 function readInitialLanguage(): Language {
   try {
@@ -187,7 +188,7 @@ function readInitialLanguage(): Language {
   } catch {
     // Ignore storage access restrictions
   }
-  return 'hi';
+  return 'en';
 }
 
 function readInitialTheme(): ThemeMode {

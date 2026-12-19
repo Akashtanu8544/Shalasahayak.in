@@ -12,6 +12,7 @@ import {
   getGscIntentFaqsForRoute,
   getSemanticInterlinksForRoute,
 } from '../data/seoKeywordGraph';
+import { getSsrReferenceTableForRoute } from '../data/ssrReferenceTables';
 import { getInternalLinkContextForRoute } from '../data/topicalMap';
 import type { Language } from '../types/portal';
 import { exportTablePdf } from '../utils/pdfExport';
@@ -56,6 +57,7 @@ export function PageSeoContentSection({
     return [...content.faqs, ...extras];
   }, [content.faqs, route]);
   const directAnswer = useMemo(() => buildDirectAnswerText(content, lang), [content, lang]);
+  const ssrRefTable = useMemo(() => getSsrReferenceTableForRoute(route), [route]);
 
   const supportingBlogs = useMemo(() => {
     if (
@@ -141,7 +143,80 @@ export function PageSeoContentSection({
           </div>
         )}
 
-        {/* Single Quiet Native <details> Accordion — Collapsed by default, 100% crawlable by Google & AdSense */}
+        {/* Visible Below-the-Fold Quick Summary + Author Byline (matches pre-rendered SSR HTML) */}
+        <div className="mb-4 max-w-5xl space-y-2 text-xs leading-relaxed text-[var(--text-secondary)]">
+          <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
+            <h2 className="text-sm font-bold text-[var(--text-primary)]">
+              {content.blogHeadline[lang]}
+            </h2>
+            <p className="text-[11px] text-[var(--text-muted)]">
+              {isHi ? 'समीक्षा:' : 'Reviewed by'}{' '}
+              <a
+                rel="author"
+                href="/about-us#editorial-desk"
+                onClick={(e) => handleNav(e, '/about-us#editorial-desk')}
+                className="font-semibold text-[var(--accent-primary)] hover:underline"
+              >
+                {isHi ? 'डॉ. राजेश्वर शर्मा' : 'Dr. Rajeshwar Sharma'}
+              </a>
+              {' · '}
+              <time dateTime={content.updatedISO} className="font-mono-tabular">
+                {content.updatedISO}
+              </time>
+            </p>
+          </div>
+          <p className="aeo-direct-answer" data-aeo="direct-answer">
+            {directAnswer}
+          </p>
+        </div>
+
+        {/* Visible Below-the-Fold Reference Table (1:1 parity with SSR HTML tables for Google WRS & GEO) */}
+        {ssrRefTable && (
+          <section
+            aria-label={isHi ? ssrRefTable.captionHi : ssrRefTable.captionEn}
+            data-geo="reference-table"
+            className="mb-4 overflow-hidden rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]/80"
+          >
+            <div className="border-b border-[var(--border-subtle)] px-4 py-2.5">
+              <h3 className="text-xs font-bold text-[var(--text-primary)]">
+                {isHi ? ssrRefTable.captionHi : ssrRefTable.captionEn}
+              </h3>
+            </div>
+            <div className="overflow-x-auto">
+              <table className="w-full border-collapse text-left text-[11.5px] leading-snug text-[var(--text-secondary)]">
+                <thead>
+                  <tr className="bg-[var(--bg-canvas)]/70">
+                    {ssrRefTable.headersEn.map((header) => (
+                      <th
+                        key={header}
+                        scope="col"
+                        className="whitespace-nowrap border-b border-[var(--border-subtle)] px-3 py-2 font-semibold text-[var(--text-primary)]"
+                      >
+                        {header}
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[var(--border-subtle)]">
+                  {ssrRefTable.rows.map((row, rowIdx) => (
+                    <tr key={rowIdx} className="hover:bg-[var(--bg-canvas)]/40">
+                      {row.map((cell, cellIdx) => (
+                        <td key={cellIdx} className="px-3 py-1.5 font-mono-tabular">
+                          {cell}
+                        </td>
+                      ))}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <p className="border-t border-[var(--border-subtle)] px-4 py-2 text-[11px] text-[var(--text-muted)]">
+              {ssrRefTable.sourceNoteEn}
+            </p>
+          </section>
+        )}
+
+        {/* Quiet Native <details> Accordion for Detailed Steps, Official Notes & FAQs */}
         <details
           id="rules-and-faq"
           className="group rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]/75 transition-colors hover:border-[var(--border-strong,var(--border-subtle))]"
@@ -171,48 +246,28 @@ export function PageSeoContentSection({
           </summary>
 
           <div className="space-y-6 border-t border-[var(--border-subtle)] px-4 py-5 text-xs leading-relaxed text-[var(--text-secondary)] sm:px-6 sm:text-[13px]">
-            {/* Header + Author Byline + PDF */}
+            {/* Compact Overview & Guide PDF Export */}
             <div className="flex flex-wrap items-start justify-between gap-3">
-              <div>
-                <h2 className="text-sm font-bold text-[var(--text-primary)] sm:text-base">
-                  {content.blogHeadline[lang]}
-                </h2>
-                <p className="mt-1 text-[11px] text-[var(--text-muted)]">
-                  {isHi ? 'समीक्षा:' : 'Reviewed by'}{' '}
-                  <a
-                    rel="author"
-                    href="/about-us#editorial-desk"
-                    onClick={(e) => handleNav(e, '/about-us#editorial-desk')}
-                    className="font-semibold text-[var(--accent-primary)] hover:underline"
-                  >
-                    {isHi
-                      ? 'डॉ. राजेश्वर शर्मा · शाला सहायक संपादकीय डेस्क'
-                      : 'Dr. Rajeshwar Sharma · ShalaSahayak Editorial Desk'}
-                  </a>
-                  {' · '}
-                  <time dateTime={content.updatedISO} className="font-mono-tabular">
-                    {content.updatedISO}
-                  </time>
-                </p>
+              <div className="max-w-4xl space-y-2.5">
+                {content.overviewParagraphs[lang]
+                  .filter((p, idx) => {
+                    if (idx !== 0) return true;
+                    const normP = p.replace(/\s+/g, ' ').trim();
+                    const normDa = directAnswer.replace(/\s+/g, ' ').trim();
+                    return normP !== normDa && !normP.startsWith(normDa.slice(0, 60));
+                  })
+                  .map((para, idx) => (
+                    <p key={idx}>{para}</p>
+                  ))}
               </div>
               <button
                 type="button"
                 onClick={handleExportGuidePdf}
-                className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2.5 text-xs font-medium text-[var(--text-primary)] transition-colors hover:border-[var(--accent-primary)] hover:text-[var(--accent-primary)]"
+                className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2.5 text-xs font-medium text-[var(--text-primary)] transition-colors hover:border-[var(--accent-primary)] hover:text-[var(--accent-primary)]"
               >
                 <FileDown className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>{isHi ? 'गाइड PDF' : 'Guide PDF'}</span>
               </button>
-            </div>
-
-            {/* Direct Answer & Concise Overview */}
-            <div className="max-w-4xl space-y-2.5">
-              <p className="aeo-direct-answer font-medium text-[var(--text-primary)]" data-aeo="direct-answer">
-                {directAnswer}
-              </p>
-              {content.overviewParagraphs[lang].map((para, idx) => (
-                <p key={idx}>{para}</p>
-              ))}
             </div>
 
             {/* Step-by-Step Instructions */}

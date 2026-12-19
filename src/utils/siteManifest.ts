@@ -271,6 +271,9 @@ export function buildRobotsTxt(origin = DEFAULT_SITE_ORIGIN): string {
     'User-agent: AdsBot-Google',
     'Allow: /',
     '',
+    'User-agent: Google-Adstxt',
+    'Allow: /',
+    '',
     'User-agent: Bingbot',
     'Allow: /',
     '',
@@ -650,7 +653,7 @@ export function buildLlmsFullTxt(origin = DEFAULT_SITE_ORIGIN): string {
 
 /**
  * Machine-readable JSON catalog (`ai-catalog.json`, v2.0) exposing the entire Entity Graph,
- * verified quick answers, Pillar-Cluster taxonomy, coverage statistics, and all 141 canonical routes
+ * verified quick answers, Pillar-Cluster taxonomy, coverage statistics, and all 175+ canonical routes
  * for AI agents, retrieval engines (AIO/GEO/AEO), and SEO audit pipelines.
  */
 export function buildAiCatalogJson(origin = DEFAULT_SITE_ORIGIN): string {
