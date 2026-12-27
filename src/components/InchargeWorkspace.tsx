@@ -163,7 +163,7 @@ export function InchargeWorkspace({
                   ? 'School Incharge Desk — Lado, FTB & UDISE/Transport'
                   : 'कार्य प्रभारी डेस्क — लाडो/छात्रवृत्ति, FTB व UDISE/ट्रांसपोर्ट'}
               </h1>
-              <p className="text-xs text-emerald-100/90">
+              <p className="text-xs text-indigo-100/90">
                 {lang === 'en'
                   ? 'Auto-filtered directly from Local DB Students • Blank PEN/Distance fields flagged cleanly'
                   : 'लोकल डेटाबेस विद्यार्थियों से स्वतः फ़िल्टर • अनुपलब्ध PEN/दूरी स्पष्ट रूप से दर्शित'}

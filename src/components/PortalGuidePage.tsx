@@ -167,7 +167,7 @@ export function PortalGuidePage({ page, lang, onNavigatePath }: PortalGuidePageP
                 <OfficialPortalLogo portalId={page.iconPortalId} className="h-11 w-11 sm:h-12 sm:w-12" />
               </span>
               <div className="min-w-0">
-                <p className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-indigo-700 dark:text-indigo-300">
+                <p className="inline-flex items-center gap-1.5 text-xs font-bold text-indigo-700 dark:text-indigo-300">
                   <ShieldCheck className="h-3.5 w-3.5" />
                   {page.officialHost}
                 </p>
@@ -227,7 +227,7 @@ export function PortalGuidePage({ page, lang, onNavigatePath }: PortalGuidePageP
         className="mt-5 rounded-2xl border border-indigo-200/70 bg-white p-4 shadow-xs sm:p-5 dark:border-indigo-500/25 dark:bg-[#111932]"
       >
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-indigo-700 dark:text-indigo-300">
+          <div className="flex items-center gap-2 text-xs font-bold text-indigo-700 dark:text-indigo-300">
             <Sparkles className="h-4 w-4" />
             <span>
               {isHi
@@ -313,7 +313,7 @@ export function PortalGuidePage({ page, lang, onNavigatePath }: PortalGuidePageP
         {!matchedAnswer && crossPortalHit && (
           <div className="mt-3.5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-amber-300 bg-amber-50/90 p-3.5 dark:border-amber-600/50 dark:bg-amber-950/40">
             <div className="min-w-0 flex-1">
-              <p className="text-[11px] font-bold uppercase tracking-wider text-amber-800 dark:text-amber-300">
+              <p className="text-xs font-bold text-amber-800 dark:text-amber-300">
                 {isHi ? 'संबंधित अन्य पोर्टल पर सटीक उत्तर मिला' : 'Exact Match Found on Related Portal Guide'}
               </p>
               <p className="mt-0.5 text-xs font-bold text-[var(--text-primary)]">
@@ -340,8 +340,8 @@ export function PortalGuidePage({ page, lang, onNavigatePath }: PortalGuidePageP
       {/* Answer-First Summary */}
       <article className="mt-5 space-y-5">
         <section className="aeo-direct-answer rounded-2xl border border-indigo-200/70 bg-white p-5 shadow-xs dark:border-indigo-500/20 dark:bg-[#111932]">
-          <p className="text-xs font-extrabold uppercase tracking-wider text-indigo-600 dark:text-indigo-300">
-            {isHi ? 'संक्षिप्त उत्तर (Direct Answer)' : 'Quick Direct Answer'}
+          <p className="text-xs font-bold text-indigo-600 dark:text-indigo-300">
+            {isHi ? 'सीधा उत्तर' : 'Quick Direct Answer'}
           </p>
           <p className="mt-1.5 text-sm leading-relaxed text-[var(--text-primary)] sm:text-[15px]">
             {isHi ? page.directSummary.hi : page.directSummary.en}
@@ -527,7 +527,7 @@ export function PortalGuidePage({ page, lang, onNavigatePath }: PortalGuidePageP
         {/* Paired ShalaSahayak Tools */}
         {page.pairedTools.length > 0 && (
           <section className="rounded-2xl border border-indigo-200/70 bg-indigo-50/50 p-5 dark:border-indigo-500/25 dark:bg-indigo-950/25">
-            <h2 className="flex items-center gap-2 text-sm font-extrabold uppercase tracking-wider text-indigo-800 dark:text-indigo-200">
+            <h2 className="flex items-center gap-2 text-sm font-bold text-indigo-800 dark:text-indigo-200">
               <Wrench className="h-4 w-4" />
               {isHi ? 'इस पोर्टल से जुड़े उपयोगी शाला सहायक टूल्स' : 'Free Paired ShalaSahayak Tools'}
             </h2>

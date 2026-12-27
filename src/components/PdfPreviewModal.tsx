@@ -141,7 +141,7 @@ export function PdfPreviewModal({ siteLang }: PdfPreviewModalProps) {
                   ? 'प्रिंट एवं PDF पूर्वावलोकन'
                   : 'Print & PDF Preview'}
               </h2>
-              <p className="hidden truncate text-[11px] text-emerald-100/80 sm:block">
+              <p className="hidden truncate text-[11px] text-indigo-100/80 sm:block">
                 {htmlRequest.title} · A4{' '}
                 {orientation === 'landscape'
                   ? isHi
@@ -182,7 +182,7 @@ export function PdfPreviewModal({ siteLang }: PdfPreviewModalProps) {
             <button
               type="button"
               onClick={handleOfficialPrint}
-              className="inline-flex h-8.5 items-center gap-1.5 rounded-xl border border-emerald-400/40 bg-emerald-900/70 px-2.5 text-xs font-semibold text-emerald-100 transition-colors hover:bg-emerald-800 sm:h-9 sm:px-3.5"
+              className="inline-flex h-8.5 items-center gap-1.5 rounded-xl border border-indigo-300/40 bg-indigo-900/60 px-2.5 text-xs font-semibold text-indigo-100 transition-colors hover:bg-indigo-800 sm:h-9 sm:px-3.5"
             >
               <Printer className="h-3.5 w-3.5" aria-hidden="true" />
               <span className="hidden sm:inline">{isHi ? 'प्रिंट करें' : 'Print'}</span>
@@ -220,7 +220,7 @@ export function PdfPreviewModal({ siteLang }: PdfPreviewModalProps) {
         </div>
 
         <div className="flex-1 overflow-auto p-2.5 sm:p-6">
-          <p className="mb-2 text-center text-[11px] font-medium text-emerald-100/80 sm:hidden">
+          <p className="mb-2 text-center text-[11px] font-medium text-indigo-100/80 sm:hidden">
             {isHi ? '↔ पूरा A4 दस्तावेज़ देखने के लिए बाएँ-दाएँ स्क्रॉल करें' : '↔ Scroll left/right to inspect full A4 document'}
           </p>
           <style>{scopedOfficialCss}</style>
@@ -320,7 +320,7 @@ export function PdfPreviewModal({ siteLang }: PdfPreviewModalProps) {
             <h2 id="pdf-preview-modal-title" className="truncate text-xs font-bold text-[#f6c445] sm:text-sm">
               {previewLang === 'hi' ? 'PDF पूर्वावलोकन' : 'PDF Print Preview'}
             </h2>
-            <p className="hidden truncate text-[11px] text-emerald-100/80 sm:block">
+            <p className="hidden truncate text-[11px] text-indigo-100/80 sm:block">
               {localizedFileName} · A4 {orientation === 'landscape' ? (previewLang === 'hi' ? 'आड़ा (Landscape)' : 'Landscape') : (previewLang === 'hi' ? 'खड़ा (Portrait)' : 'Portrait')}
             </p>
           </div>
@@ -369,7 +369,7 @@ export function PdfPreviewModal({ siteLang }: PdfPreviewModalProps) {
             type="button"
             onClick={handlePrint}
             aria-label={previewLang === 'hi' ? 'प्रिंट करें' : 'Print'}
-            className="inline-flex h-8.5 items-center gap-1.5 rounded-xl border border-emerald-400/40 bg-emerald-900/70 px-2.5 text-xs font-semibold text-emerald-100 transition-colors hover:bg-emerald-800 sm:h-9 sm:px-3.5"
+            className="inline-flex h-8.5 items-center gap-1.5 rounded-xl border border-indigo-300/40 bg-indigo-900/60 px-2.5 text-xs font-semibold text-indigo-100 transition-colors hover:bg-indigo-800 sm:h-9 sm:px-3.5"
           >
             <Printer className="h-3.5 w-3.5" aria-hidden="true" />
             <span className="hidden sm:inline">{previewLang === 'hi' ? 'प्रिंट करें' : 'Print'}</span>
@@ -409,7 +409,7 @@ export function PdfPreviewModal({ siteLang }: PdfPreviewModalProps) {
 
       {/* Scrollable A4 Paper Preview Stage */}
       <div className="flex-1 overflow-auto p-2.5 sm:p-6">
-        <p className="mb-2 text-center text-[11px] font-medium text-emerald-100/80 sm:hidden">
+        <p className="mb-2 text-center text-[11px] font-medium text-indigo-100/80 sm:hidden">
           {previewLang === 'hi'
             ? '↔ पूरा A4 दस्तावेज़ देखने के लिए बाएँ-दाएँ स्क्रॉल करें'
             : '↔ Scroll left/right to inspect full A4 document'}

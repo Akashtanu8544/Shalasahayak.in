@@ -3,6 +3,7 @@ import {
   Activity,
   ArrowUpRight,
   BookOpen,
+  Check,
   ChevronRight,
   Clock,
   CornerDownLeft,
@@ -10,6 +11,7 @@ import {
   FileText,
   Flame,
   Layers,
+  Pencil,
   Pin,
   Search,
   Sparkles,
@@ -54,6 +56,7 @@ import {
   isPlainLeftClick,
 } from '../utils/routes';
 import { OFFICIAL_FORM_CATALOG } from '../utils/officialFormPrint';
+import { formatTeacherNameForLang } from '../utils/transliterateName';
 import { IconTile } from './IconTile';
 import { OfficialPortalLogo } from './OfficialPortalLogo';
 import { PinnedToolsStrip } from './PinnedToolsStrip';
@@ -67,11 +70,11 @@ const HERO_QUICK_SEARCH_CHIPS: Array<{
   accentClass: string;
 }> = [
   {
-    query: 'DA 63%',
-    labelEn: 'DA 60–63% Calculator',
-    labelHi: 'DA 60–63% कैलकुलेटर',
-    icon: 'flame',
-    accentClass: 'text-orange-500',
+    query: 'Staff Window',
+    labelEn: 'Staff Window Login',
+    labelHi: 'स्टाफ विंडो लॉगिन',
+    icon: 'portal',
+    accentClass: 'text-emerald-600',
   },
   {
     query: 'Shivira',
@@ -81,25 +84,32 @@ const HERO_QUICK_SEARCH_CHIPS: Array<{
     accentClass: 'text-indigo-500',
   },
   {
-    query: 'ShalaDarpan',
-    labelEn: 'ShalaDarpan Tools',
-    labelHi: 'शालादर्पण टूल्स',
-    icon: 'portal',
-    accentClass: 'text-emerald-600',
+    query: 'DA 63%',
+    labelEn: 'DA 60–63% Order & Arrear',
+    labelHi: 'DA 60–63% आदेश व एरियर',
+    icon: 'flame',
+    accentClass: 'text-orange-500',
+  },
+  {
+    query: 'IFMS 3.0',
+    labelEn: 'IFMS 3.0 Salary Slip',
+    labelHi: 'IFMS 3.0 वेतन पर्ची',
+    icon: 'form',
+    accentClass: 'text-sky-600',
   },
   {
     query: 'MDM',
-    labelEn: 'MDM & Poshan',
-    labelHi: 'MDM & पोषण',
+    labelEn: 'MDM Calculator',
+    labelHi: 'MDM कैलकुलेटर',
     icon: 'mdm',
     accentClass: 'text-amber-600',
   },
   {
-    query: 'Form 10E',
-    labelEn: 'GA-55 & Form 10E',
-    labelHi: 'GA-55 व Form 10E',
+    query: 'RGHS',
+    labelEn: 'RGHS Limit & Slab',
+    labelHi: 'RGHS लिमिट व स्लैब',
     icon: 'form',
-    accentClass: 'text-sky-600',
+    accentClass: 'text-violet-600',
   },
 ];
 
@@ -381,16 +391,29 @@ export function MainHubView({
 }: MainHubViewProps) {
   const isHi = lang === 'hi';
   const { employees, students } = useSchoolData();
-  const { isPinned, togglePin } = useUserPrefs();
+  const { isPinned, togglePin, teacherName, setTeacherName } = useUserPrefs();
 
   const [query, setQuery] = useState(searchQuery);
   const [dropdownOpen, setDropdownOpen] = useState(Boolean(searchQuery));
   const [activeIndex, setActiveIndex] = useState(-1);
   const [isMac, setIsMac] = useState(false);
   const [selectedCategory, setSelectedCategory] = useState<DashboardFilterId>(readSavedHubFilter);
+  const [editingName, setEditingName] = useState(false);
+  const [nameDraft, setNameDraft] = useState('');
 
   const searchBoxRef = useRef<HTMLDivElement>(null);
   const searchInputRef = useRef<HTMLInputElement>(null);
+  const nameInputRef = useRef<HTMLInputElement>(null);
+
+  const displayTeacherName = useMemo(
+    () => (teacherName ? formatTeacherNameForLang(teacherName, lang) : ''),
+    [teacherName, lang]
+  );
+
+  const handleSaveName = () => {
+    setTeacherName(nameDraft);
+    setEditingName(false);
+  };
 
   useEffect(() => {
     try {
@@ -830,13 +853,92 @@ export function MainHubView({
         {/* Left: Luminous Pastel Welcome Summary Card */}
         <div className="welcome-pastel-card flex flex-col justify-between rounded-3xl p-5 lg:col-span-4 sm:p-6">
           <div>
-            <p className="text-xl font-bold tracking-tight text-[#1e1b4b] sm:text-[23px] dark:text-white">
-              {isHi ? 'नमस्कार शिक्षक!' : 'Welcome Teacher!'}
-            </p>
+            {editingName ? (
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  handleSaveName();
+                }}
+                className="flex items-center gap-1.5"
+              >
+                <input
+                  ref={nameInputRef}
+                  type="text"
+                  value={nameDraft}
+                  onChange={(e) => setNameDraft(e.target.value)}
+                  maxLength={50}
+                  autoFocus
+                  placeholder={isHi ? 'अपना नाम लिखें (हिंदी या English)' : 'Enter your name (EN or हिन्दी)'}
+                  aria-label={isHi ? 'अपना नाम दर्ज करें' : 'Enter your name'}
+                  className="h-9 min-w-0 flex-1 rounded-xl border border-indigo-300 bg-white/95 px-3 text-sm font-semibold text-[#1e1b4b] placeholder:font-normal placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none dark:border-indigo-400/50 dark:bg-slate-900 dark:text-white"
+                />
+                <button
+                  type="submit"
+                  aria-label={isHi ? 'नाम सहेजें' : 'Save name'}
+                  title={isHi ? 'सहेजें' : 'Save'}
+                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[var(--accent-primary)] text-white shadow-xs transition-opacity hover:opacity-90"
+                >
+                  <Check className="h-4 w-4" aria-hidden="true" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setEditingName(false)}
+                  aria-label={isHi ? 'रद्द करें' : 'Cancel'}
+                  className="flex h-9 w-8 shrink-0 items-center justify-center rounded-xl border border-indigo-200/80 bg-white/80 text-slate-600 hover:bg-white dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300"
+                >
+                  <X className="h-4 w-4" aria-hidden="true" />
+                </button>
+              </form>
+            ) : (
+              <div className="flex items-start justify-between gap-2">
+                <p className="min-w-0 text-xl font-bold tracking-tight text-[#1e1b4b] sm:text-[23px] dark:text-white">
+                  {displayTeacherName
+                    ? isHi
+                      ? `नमस्कार ${displayTeacherName}!`
+                      : `Welcome ${displayTeacherName}!`
+                    : isHi
+                      ? 'नमस्कार!'
+                      : 'Welcome Teachers!'}
+                </p>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setNameDraft(teacherName);
+                    setEditingName(true);
+                  }}
+                  aria-label={
+                    teacherName
+                      ? isHi
+                        ? 'नाम बदलें'
+                        : 'Edit your name'
+                      : isHi
+                        ? 'अपना नाम जोड़ें'
+                        : 'Add your name'
+                  }
+                  title={
+                    teacherName
+                      ? isHi
+                        ? 'नाम बदलें'
+                        : 'Edit name'
+                      : isHi
+                        ? 'अपना नाम जोड़ें'
+                        : 'Add name'
+                  }
+                  className="mt-0.5 inline-flex h-7 shrink-0 items-center gap-1 rounded-full border border-indigo-200/90 bg-white/80 px-2.5 text-[11px] font-semibold text-indigo-700 shadow-2xs transition-colors hover:bg-white dark:border-indigo-400/35 dark:bg-indigo-500/20 dark:text-indigo-200 dark:hover:bg-indigo-500/30"
+                >
+                  <Pencil className="h-3 w-3" aria-hidden="true" />
+                  <span>{teacherName ? (isHi ? 'बदलें' : 'Edit') : isHi ? 'नाम जोड़ें' : 'Add Name'}</span>
+                </button>
+              </div>
+            )}
             <p className="mt-1 text-xs font-medium text-[#475569] sm:text-[13px] dark:text-indigo-200/80">
-              {isHi
-                ? 'शाला सहायक पोर्टल पर आपका स्वागत है'
-                : 'Your free Rajasthan school & DDO workspace'}
+              {displayTeacherName
+                ? isHi
+                  ? 'भाषा बदलने पर आपका नाम स्वतः हिंदी / English में दिखेगा'
+                  : 'Your name auto-converts between English & हिन्दी'
+                : isHi
+                  ? 'अपना नाम जोड़ें — भाषा बदलने पर स्वतः हिंदी / English में बदलेगा'
+                  : 'Add your name — auto-converts with site language'}
             </p>
           </div>
 
@@ -888,9 +990,12 @@ export function MainHubView({
         {/* Right: Greeting H1 + Large Global Search Command Bar + Quick Suggestion Chips */}
         <div className="flex flex-col justify-center lg:col-span-8">
           <h1 className="text-xl font-bold tracking-tight text-[var(--text-primary)] sm:text-2xl">
-            {isHi
-              ? 'नमस्कार राजस्थान शिक्षक!'
-              : 'ShalaSahayak — Rajasthan Teacher, IFMS 3.0 & ShalaDarpan Tools'}
+            {isHi ? 'Welcome Teachers!' : 'Welcome Teachers!'}
+            <span className="ml-2 text-sm font-medium text-[var(--text-muted)] sm:text-base">
+              {isHi
+                ? '— शाला दर्पण, IFMS 3.0, शिविरा पंचांग 2026–27 व MDM टूल्स'
+                : '— ShalaDarpan, IFMS 3.0, Shivira 2026–27 & MDM Tools'}
+            </span>
           </h1>
 
           <div ref={searchBoxRef} className="relative mt-3">

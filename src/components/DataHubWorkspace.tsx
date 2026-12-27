@@ -328,7 +328,7 @@ export function DataHubWorkspace({ lang, onBack }: DataHubWorkspaceProps) {
                     : 'लोकल डेटा हब एवं स्मार्ट फ़ाइल पार्सर'}
                 </h1>
               </div>
-              <p className="mt-0.5 text-xs text-emerald-100/90">
+              <p className="mt-0.5 text-xs text-indigo-100/90">
                 {lang === 'en'
                   ? 'Import Excel / CSV / JSON once — auto-fill across all 10 ShalaSahayak modules. Missing fields stay strictly blank.'
                   : 'Excel / CSV / JSON एक बार इम्पोर्ट करें — सभी 10 मॉड्यूल में स्वतः भरें। अनुपलब्ध फ़ील्ड सदैव रिक्त रहेंगे।'}

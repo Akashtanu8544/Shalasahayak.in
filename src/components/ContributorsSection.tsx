@@ -570,7 +570,7 @@ export function ContributorsSection({ lang }: { lang: Language }) {
                     ? 'टूल सुझाएँ, समस्या साझा करें — अपने नाम के साथ टूल बनवाएँ'
                     : 'Suggest a Tool or Share a Problem — Get Credited by Name'}
                 </h2>
-                <p className="text-xs text-emerald-100/85">
+                <p className="text-xs text-indigo-100/85">
                   {isHi
                     ? 'अपना शिक्षक प्रोफ़ाइल व समस्या/टूल की आवश्यकता भरें — नया टूल बनने पर आपका नाम व योगदानकर्ता ID कार्ड यहाँ प्रदर्शित होगा।'
                     : 'Submit your teacher profile and required school/office tool — your name and Educator Contributor ID card are featured here and on the tool.'}

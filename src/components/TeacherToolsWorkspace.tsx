@@ -253,7 +253,7 @@ export function TeacherToolsWorkspace({
                     ? 'Pay Fixation Proforma Form Maker'
                     : 'वेतन स्थिरीकरण प्रपत्र (Fixation Form) मेकर'}
               </h1>
-              <p className="text-xs text-emerald-100/90">
+              <p className="text-xs text-indigo-100/90">
                 {lang === 'en'
                   ? 'Teacher Desk • Select employee from Local DB to auto-fill available fields'
                   : 'शिक्षक डेस्क • लोकल डेटाबेस से कार्मिक चुनें (अनुपलब्ध फ़ील्ड रिक्त रहेंगे)'}
@@ -325,7 +325,7 @@ export function TeacherToolsWorkspace({
           <button
             type="button"
             onClick={() => onOpenWorkspace('fixation')}
-            className="ml-auto inline-flex items-center gap-1.5 rounded-xl bg-emerald-400/20 px-3 py-2 text-xs font-semibold text-emerald-100 hover:bg-emerald-400/30"
+            className="ml-auto inline-flex items-center gap-1.5 rounded-xl bg-indigo-400/20hover:bg-indigo-400/30"
           >
             <Calculator className="h-4 w-4" />
             <span>{lang === 'en' ? 'Open Arrear Sheet Calculator →' : 'एरियर कैलकुलेटर खोलें →'}</span>

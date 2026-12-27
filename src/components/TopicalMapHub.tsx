@@ -154,19 +154,19 @@ export function TopicalMapHub({ lang, onNavigatePath }: TopicalMapHubProps) {
       </nav>
 
       {/* 2. Hero & Coverage Summary */}
-      <section className="overflow-hidden rounded-2xl border border-emerald-900/20 bg-gradient-to-br from-[#06281E] via-[#063E2E] to-[#084D3D] p-5 text-white shadow-sm sm:p-7">
+      <section className="welcome-pastel-card overflow-hidden rounded-3xl p-5 sm:p-7">
         <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
           <div className="max-w-3xl">
-            <span className="inline-flex items-center gap-1.5 rounded-md border border-emerald-400/30 bg-emerald-950/60 px-2.5 py-0.5 font-mono-tabular text-[11px] font-bold uppercase tracking-wider text-amber-300">
+            <span className="inline-flex items-center gap-1.5 font-mono-tabular text-xs font-semibold text-indigo-700 dark:text-indigo-200">
               <Network className="h-3.5 w-3.5" aria-hidden="true" />
               {lang === 'hi' ? 'टॉपिकल अथॉरिटी आर्किटेक्चर' : 'Topical Authority Architecture'}
             </span>
-            <h1 className="mt-3 text-xl font-bold tracking-tight text-white sm:text-3xl">
+            <h1 className="mt-2.5 text-xl font-bold tracking-tight text-[#1e1b4b] sm:text-3xl dark:text-white">
               {lang === 'hi'
                 ? 'ShalaSahayak.in टॉपिकल मैप: 7 पिलर, क्लस्टर पृष्ठ एवं कवरेज'
                 : 'ShalaSahayak.in Topical Map: 7 Authority Pillars, Clusters & Coverage'}
             </h1>
-            <p className="mt-2.5 text-sm leading-relaxed text-emerald-50/90">
+            <p className="mt-2.5 text-sm leading-relaxed text-[var(--text-secondary)]">
               {lang === 'hi'
                 ? 'राजस्थान के शिक्षकों, पीईईओ, प्रधानाचार्यों व राज्य कर्मचारियों के सभी टूल्स, कैलकुलेटर, परिपत्र और गाइड का पिलर-क्लस्टर मानचित्र—शून्य ऑर्फ़न पेज व पूर्ण आंतरिक लिंकिंग के साथ।'
                 : 'Complete Pillar-to-Cluster content architecture mapping every Rajasthan school administration workspace, 7th/8th CPC calculator, IFMS audit tool, circular, and guide with zero orphan pages and shallow crawl depth.'}
@@ -175,7 +175,7 @@ export function TopicalMapHub({ lang, onNavigatePath }: TopicalMapHubProps) {
               <a
                 href={getClusterMapHref()}
                 onClick={(e) => handleLinkClick(e, getClusterMapHref())}
-                className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-amber-400 px-3.5 text-xs font-bold text-slate-950 transition-opacity hover:opacity-90"
+                className="nav-pill-active inline-flex h-9 items-center gap-1.5 rounded-xl px-4 text-xs font-bold text-white transition-opacity hover:opacity-95"
               >
                 <Network className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>
@@ -189,35 +189,35 @@ export function TopicalMapHub({ lang, onNavigatePath }: TopicalMapHubProps) {
           </div>
 
           <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4 lg:min-w-[420px]">
-            <div className="rounded-xl border border-white/15 bg-white/10 p-3 text-center">
-              <div className="font-mono-tabular text-xl font-bold text-amber-300">
+            <div className="rounded-2xl border border-indigo-200/80 bg-white/85 p-3 text-center shadow-2xs dark:border-indigo-400/25 dark:bg-slate-900/60">
+              <div className="font-mono-tabular text-xl font-bold text-indigo-700 dark:text-indigo-300">
                 {coverage.totalPillars}
               </div>
-              <div className="mt-0.5 text-[11px] text-emerald-100">
+              <div className="mt-0.5 text-[11px] font-medium text-[var(--text-secondary)]">
                 {lang === 'hi' ? 'पिलर हब' : 'Pillar Hubs'}
               </div>
             </div>
-            <div className="rounded-xl border border-white/15 bg-white/10 p-3 text-center">
-              <div className="font-mono-tabular text-xl font-bold text-white">
+            <div className="rounded-2xl border border-indigo-200/80 bg-white/85 p-3 text-center shadow-2xs dark:border-indigo-400/25 dark:bg-slate-900/60">
+              <div className="font-mono-tabular text-xl font-bold text-[#1e1b4b] dark:text-white">
                 {coverage.totalClusterSpokes}
               </div>
-              <div className="mt-0.5 text-[11px] text-emerald-100">
+              <div className="mt-0.5 text-[11px] font-medium text-[var(--text-secondary)]">
                 {lang === 'hi' ? 'क्लस्टर पृष्ठ' : 'Cluster Pages'}
               </div>
             </div>
-            <div className="rounded-xl border border-white/15 bg-white/10 p-3 text-center">
-              <div className="font-mono-tabular text-xl font-bold text-emerald-300">
+            <div className="rounded-2xl border border-indigo-200/80 bg-white/85 p-3 text-center shadow-2xs dark:border-indigo-400/25 dark:bg-slate-900/60">
+              <div className="font-mono-tabular text-xl font-bold text-emerald-700 dark:text-emerald-300">
                 {coverage.coveragePercent}%
               </div>
-              <div className="mt-0.5 text-[11px] text-emerald-100">
+              <div className="mt-0.5 text-[11px] font-medium text-[var(--text-secondary)]">
                 {lang === 'hi' ? 'रूट कवरेज' : 'Route Coverage'}
               </div>
             </div>
-            <div className="rounded-xl border border-white/15 bg-white/10 p-3 text-center">
-              <div className="font-mono-tabular text-xl font-bold text-emerald-300">
+            <div className="rounded-2xl border border-indigo-200/80 bg-white/85 p-3 text-center shadow-2xs dark:border-indigo-400/25 dark:bg-slate-900/60">
+              <div className="font-mono-tabular text-xl font-bold text-emerald-700 dark:text-emerald-300">
                 {coverage.orphanCount}
               </div>
-              <div className="mt-0.5 text-[11px] text-emerald-100">
+              <div className="mt-0.5 text-[11px] font-medium text-[var(--text-secondary)]">
                 {lang === 'hi' ? 'ऑर्फ़न पेज' : 'Orphan Pages'}
               </div>
             </div>

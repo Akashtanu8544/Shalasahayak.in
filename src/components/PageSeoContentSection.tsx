@@ -273,7 +273,7 @@ export function PageSeoContentSection({
             {/* Step-by-Step Instructions */}
             {content.steps.length > 0 && (
               <div className="max-w-4xl">
-                <h3 className="mb-2.5 text-xs font-bold uppercase tracking-wide text-[var(--text-muted)]">
+                <h3 className="mb-2.5 text-xs font-bold text-[var(--text-primary)]">
                   {isHi ? 'चरणबद्ध प्रक्रिया' : 'Step-by-Step Process'}
                 </h3>
                 <ol className="space-y-2">
@@ -292,7 +292,7 @@ export function PageSeoContentSection({
             {/* Statutory Rules & Notes */}
             {content.rulesAndNotes[lang].length > 0 && (
               <div className="max-w-4xl">
-                <h3 className="mb-2 text-xs font-bold uppercase tracking-wide text-[var(--text-muted)]">
+                <h3 className="mb-2 text-xs font-bold text-[var(--text-primary)]">
                   {isHi ? 'प्रमुख विभागीय नियम एवं टिप्पणियाँ' : 'Official Rules & Notes'}
                 </h3>
                 <ul className="space-y-1.5">
@@ -312,7 +312,7 @@ export function PageSeoContentSection({
             {/* FAQs */}
             {mergedFaqs.length > 0 && (
               <div id="page-faq" className="max-w-4xl border-t border-[var(--border-subtle)] pt-4">
-                <h3 className="mb-3 text-xs font-bold uppercase tracking-wide text-[var(--text-muted)]">
+                <h3 className="mb-3 text-xs font-bold text-[var(--text-primary)]">
                   {isHi ? 'अक्सर पूछे जाने वाले प्रश्न (FAQ)' : 'Frequently Asked Questions'}
                 </h3>
                 <div className="divide-y divide-[var(--border-subtle)]">

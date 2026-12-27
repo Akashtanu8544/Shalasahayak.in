@@ -102,11 +102,11 @@ export function ComparisonPage({ slug, lang, onNavigatePath }: ComparisonPagePro
       </nav>
 
       {/* Answer-First Verdict Banner & Conversion CTA */}
-      <section className="overflow-hidden rounded-2xl border border-emerald-900/20 bg-gradient-to-br from-[#06281E] via-[#063E2E] to-[#084D3D] p-5 text-white shadow-sm sm:p-7">
+      <section className="welcome-pastel-card overflow-hidden rounded-3xl p-5 sm:p-7">
         <div className="flex flex-col gap-5 lg:flex-row lg:items-start lg:justify-between">
           <div className="max-w-3xl">
-            <div className="flex flex-wrap items-center gap-2 text-xs font-semibold text-emerald-200">
-              <span className="inline-flex items-center gap-1.5 rounded-md border border-emerald-400/30 bg-emerald-950/60 px-2.5 py-0.5 font-mono-tabular uppercase tracking-wider text-amber-300">
+            <div className="flex flex-wrap items-center gap-2 text-xs font-semibold text-indigo-700 dark:text-indigo-200">
+              <span className="inline-flex items-center gap-1.5">
                 <Scale className="h-3.5 w-3.5" aria-hidden="true" />
                 {data.kind === 'vs'
                   ? lang === 'hi'
@@ -126,24 +126,24 @@ export function ComparisonPage({ slug, lang, onNavigatePath }: ComparisonPagePro
               </time>
             </div>
 
-            <h1 className="mt-3 text-xl font-bold leading-snug tracking-tight text-white sm:text-3xl">
+            <h1 className="mt-2.5 text-xl font-bold leading-snug tracking-tight text-[#1e1b4b] sm:text-3xl dark:text-white">
               {data.title[lang]}
             </h1>
 
-            <p className="mt-2 flex flex-wrap items-center gap-1.5 text-xs text-emerald-100/90">
+            <p className="mt-2 flex flex-wrap items-center gap-1.5 text-xs text-[var(--text-secondary)]">
               <span>{lang === 'hi' ? 'संपादित एवं सत्यापित:' : 'Reviewed by'}</span>
               <a
                 rel="author"
                 href="/about-us#editorial-desk"
                 onClick={(e) => handleNav(e, '/about-us#editorial-desk')}
-                className="font-semibold text-amber-200 underline decoration-amber-200/50 underline-offset-2 hover:text-white"
+                className="font-semibold text-indigo-700 underline decoration-indigo-300 underline-offset-2 hover:text-indigo-900 dark:text-indigo-300"
               >
                 {lang === 'hi' ? 'शाला सहायक संपादकीय डेस्क' : 'ShalaSahayak Editorial Desk'}
               </a>
             </p>
 
-            <p className="mt-3 rounded-xl border border-white/15 bg-white/10 p-3.5 text-sm leading-relaxed text-emerald-50">
-              <strong className="text-amber-300">
+            <p className="mt-3 rounded-2xl border border-indigo-200/80 bg-white/80 p-3.5 text-sm leading-relaxed text-[var(--text-primary)] dark:border-indigo-400/25 dark:bg-slate-900/60">
+              <strong className="text-indigo-700 dark:text-indigo-300">
                 {lang === 'hi' ? 'त्वरित निष्कर्ष: ' : 'Quick Verdict: '}
               </strong>
               {data.executiveVerdict[lang]}
@@ -154,19 +154,19 @@ export function ComparisonPage({ slug, lang, onNavigatePath }: ComparisonPagePro
             <a
               href={data.primaryCta.href}
               onClick={(e) => handleNav(e, data.primaryCta.href)}
-              className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-amber-400 px-4 text-xs font-bold text-slate-950 transition-opacity hover:opacity-95"
+              className="nav-pill-active inline-flex h-11 items-center justify-center gap-2 rounded-xl px-4 text-xs font-bold text-white transition-opacity hover:opacity-95"
             >
               <Sparkles className="h-4 w-4" aria-hidden="true" />
               <span>{data.primaryCta.label[lang]}</span>
               <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
             </a>
-            <p className="text-[11px] leading-relaxed text-emerald-100/85">
+            <p className="text-[11px] leading-relaxed text-[var(--text-secondary)]">
               {data.primaryCta.helper[lang]}
             </p>
             <a
               href={data.secondaryCta.href}
               onClick={(e) => handleNav(e, data.secondaryCta.href)}
-              className="inline-flex h-9 items-center justify-center gap-1.5 rounded-xl border border-white/20 bg-white/10 px-4 text-xs font-semibold text-white transition-colors hover:bg-white/15"
+              className="inline-flex h-9 items-center justify-center gap-1.5 rounded-xl border border-indigo-200/90 bg-white/85 px-4 text-xs font-semibold text-indigo-800 transition-colors hover:bg-white dark:border-indigo-400/30 dark:bg-slate-900/70 dark:text-indigo-200"
             >
               <span>{data.secondaryCta.label[lang]}</span>
               <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />

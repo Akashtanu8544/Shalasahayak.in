@@ -1052,7 +1052,7 @@ export function WorkInchargeMaker({
                     : 'Work Incharge Maker — Shivira Work Allocation Order'}
                 </h1>
               </div>
-              <p className="mt-0.5 text-xs text-emerald-100/90">
+              <p className="mt-0.5 text-xs text-indigo-100/90">
                 {isHi
                   ? 'डेटा हब से स्टाफ़ नाम लोड करें या मैनुअल जोड़ें · शिविरा पंचांग अनुसार प्रभार मैप करें · नए प्रभार जोड़ें · PDF/XLSX/DOCX/Print'
                   : 'Load staff from Local Data Hub or add names manually · Map charges per Shivira Calendar · Add custom charges · Print, PDF, XLSX & DOCX'}
@@ -1211,7 +1211,7 @@ export function WorkInchargeMaker({
             })}
           </div>
 
-          <div className="flex items-center gap-2 text-xs text-emerald-100/90 font-mono-tabular">
+          <div className="flex items-center gap-2 text-xs text-indigo-100/90 font-mono-tabular">
             <span>
               {isHi ? 'आवंटित' : 'Mapped'}: <strong className="text-white">{stats.assigned}/{stats.totalOrder}</strong>
             </span>
@@ -2198,7 +2198,7 @@ export function WorkInchargeMaker({
                   <p className="text-xs font-bold">{isHi ? m.hi : m.shortEn}</p>
                   <p
                     className={`mt-0.5 font-mono-tabular text-[10px] ${
-                      selectedShiviraMonth === m.id ? 'text-emerald-100' : 'text-slate-400'
+                      selectedShiviraMonth === m.id ? 'text-indigo-100' : 'text-slate-400'
                     }`}
                   >
                     {count} {isHi ? 'कार्य' : 'works'}

@@ -273,7 +273,7 @@ export function EighthCpcCalculator({
                     : '8वां वेतन आयोग (8th CPC) वेतन तुलना कैलकुलेटर'}
                 </h1>
               </div>
-              <p className="mt-0.5 hidden text-xs text-emerald-100/90 sm:block">
+              <p className="mt-0.5 hidden text-xs text-indigo-100/90 sm:block">
                 {lang === 'en'
                   ? 'Compare current Rajasthan 7th CPC salary with projected 8th CPC fitment factors (1.92x–3.00x)'
                   : 'कस्टम इनपुट व चर्चित फ़िटमेंट फ़ैक्टर (1.92x से 3.00x) के साथ वर्तमान 7वें व संभावित 8वें वेतन की तुलना'}

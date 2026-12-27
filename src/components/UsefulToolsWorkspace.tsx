@@ -193,7 +193,7 @@ export function UsefulToolsWorkspace({
                     ? 'Official Application Maker'
                     : 'विभागीय प्रार्थना-पत्र (Application) मेकर'}
               </h1>
-              <p className="text-xs text-emerald-100/90">
+              <p className="text-xs text-indigo-100/90">
                 {lang === 'en'
                   ? 'Useful Tools • Bilingual Printable Invitation Cards & Leave/Joining Applications with PDF Export'
                   : 'उपयोगी टूल्स • निमंत्रण पत्र एवं अवकाश/कार्यग्रहण प्रार्थना-पत्र PDF'}
@@ -307,7 +307,7 @@ export function UsefulToolsWorkspace({
                 {lang === 'en' ? 'Cordial Invitation' : 'सादर आमंत्रण'}
               </p>
               <h2 className="text-xl font-extrabold text-[#f6c445]">{eventType}</h2>
-              <p className="text-sm font-semibold text-emerald-100">{invSchool || '—'}</p>
+              <p className="text-sm font-semibold text-indigo-100">{invSchool || '—'}</p>
             </div>
             <div className="my-5 space-y-2 rounded-xl border border-white/15 bg-white/10 p-4 text-xs">
               {chiefGuest && (
@@ -325,7 +325,7 @@ export function UsefulToolsWorkspace({
               <p className="font-mono-tabular">
                 {eventDate} • {eventTime}
               </p>
-              {venue && <p className="text-emerald-100">{venue}</p>}
+              {venue && <p className="text-indigo-100">{venue}</p>}
             </div>
             <p className="text-xs font-semibold text-amber-200">
               {rsvpHost || (lang === 'en' ? 'Principal & School Family' : 'प्रधानाचार्य एवं विद्यालय परिवार')}

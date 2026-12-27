@@ -345,7 +345,7 @@ export function PeeoOrderMaker({
                     ? 'School Data Verification & Order Maker'
                     : 'विद्यालय डेटा सत्यापन एवं आदेश मेकर'}
               </h1>
-              <p className="text-xs text-emerald-100/90">
+              <p className="text-xs text-indigo-100/90">
                 {lang === 'en'
                   ? 'PEEO / Principal Office Desk • Auto-fills from Local DB (blank fields stay blank)'
                   : 'पीईईओ / प्रधानाचार्य डेस्क • लोकल डेटाबेस से स्वतः भरें'}

@@ -347,7 +347,7 @@ export function ExamWorkspace({
                   ? 'Exam Seating & Duty Roster Desk'
                   : 'परीक्षा बैठक व्यवस्था एवं ड्यूटी रोस्टर डेस्क'}
               </h1>
-              <p className="text-xs text-emerald-100/90">
+              <p className="text-xs text-indigo-100/90">
                 {lang === 'en'
                   ? 'Board Zig-Zag Seating • Local Shared-Bench Plan • Auto-Rotating Invigilator Roster'
                   : 'बोर्ड ज़िग-ज़ैग बैठक • स्थानीय परीक्षा बेंच प्लान • वीक्षक ड्यूटी चार्ट'}

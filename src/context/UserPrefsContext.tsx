@@ -10,6 +10,8 @@ export interface ToolUsageRecord {
 }
 
 interface UserPrefsContextValue {
+  teacherName: string;
+  setTeacherName: (name: string) => void;
   pinnedToolKeys: string[];
   usageStats: Record<string, ToolUsageRecord>;
   siteBookmarked: boolean;
@@ -22,6 +24,7 @@ interface UserPrefsContextValue {
   toggleSiteBookmark: () => void;
 }
 
+const TEACHER_NAME_STORAGE_KEY = 'shalasahayak_teacher_name_v1';
 const PINNED_STORAGE_KEY = 'shalasahayak_pinned_tools_v1';
 const USAGE_STORAGE_KEY = 'shalasahayak_tool_usage_v1';
 const BOOKMARK_STORAGE_KEY = 'shalasahayak_site_bookmarked_v1';
@@ -71,13 +74,34 @@ function readServingFilterFromStorage(): ServingEmployeeFilterId {
   }
 }
 
+function readTeacherNameFromStorage(): string {
+  try {
+    return (localStorage.getItem(TEACHER_NAME_STORAGE_KEY) ?? '').trim().slice(0, 60);
+  } catch {
+    return '';
+  }
+}
+
 export function UserPrefsProvider({ children }: { children: ReactNode }) {
+  const [teacherName, setTeacherNameState] = useState<string>(readTeacherNameFromStorage);
   const [pinnedToolKeys, setPinnedToolKeys] = useState<string[]>(readPinnedFromStorage);
   const [usageStats, setUsageStats] = useState<Record<string, ToolUsageRecord>>(readUsageFromStorage);
   const [siteBookmarked, setSiteBookmarked] = useState<boolean>(readBookmarkFromStorage);
   const [servingFilter, setServingFilterState] = useState<ServingEmployeeFilterId>(
     readServingFilterFromStorage
   );
+
+  useEffect(() => {
+    try {
+      if (teacherName) {
+        localStorage.setItem(TEACHER_NAME_STORAGE_KEY, teacherName);
+      } else {
+        localStorage.removeItem(TEACHER_NAME_STORAGE_KEY);
+      }
+    } catch {
+      // ignore quota/private-mode restrictions
+    }
+  }, [teacherName]);
 
   useEffect(() => {
     try {
@@ -113,6 +137,7 @@ export function UserPrefsProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     const handleRestored = () => {
+      setTeacherNameState(readTeacherNameFromStorage());
       setPinnedToolKeys(readPinnedFromStorage());
       setUsageStats(readUsageFromStorage());
       setSiteBookmarked(readBookmarkFromStorage());
@@ -120,6 +145,10 @@ export function UserPrefsProvider({ children }: { children: ReactNode }) {
     };
     window.addEventListener('shalasahayak:data-restored', handleRestored);
     return () => window.removeEventListener('shalasahayak:data-restored', handleRestored);
+  }, []);
+
+  const setTeacherName = useCallback((name: string) => {
+    setTeacherNameState(name.trim().replace(/\s+/g, ' ').slice(0, 60));
   }, []);
 
   const setServingFilter = useCallback((filter: ServingEmployeeFilterId) => {
@@ -174,6 +203,8 @@ export function UserPrefsProvider({ children }: { children: ReactNode }) {
 
   const value = useMemo<UserPrefsContextValue>(
     () => ({
+      teacherName,
+      setTeacherName,
       pinnedToolKeys,
       usageStats,
       siteBookmarked,
@@ -186,6 +217,8 @@ export function UserPrefsProvider({ children }: { children: ReactNode }) {
       toggleSiteBookmark,
     }),
     [
+      teacherName,
+      setTeacherName,
       pinnedToolKeys,
       usageStats,
       siteBookmarked,

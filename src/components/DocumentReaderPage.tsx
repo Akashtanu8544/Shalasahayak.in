@@ -193,10 +193,10 @@ export function DocumentReaderPage({
       </nav>
 
       {/* Banner */}
-      <header className="desk-banner flex flex-col justify-between gap-4 rounded-2xl px-5 py-5 shadow-sm sm:flex-row sm:items-center sm:px-7 sm:py-6">
+      <header className="welcome-pastel-card flex flex-col justify-between gap-4 rounded-3xl px-5 py-6 sm:flex-row sm:items-center sm:px-8 sm:py-7">
         <div className="min-w-0">
-          <div className="flex flex-wrap items-center gap-2 text-xs text-emerald-200">
-            <span className="font-semibold">
+          <div className="flex flex-wrap items-center gap-2 text-xs font-semibold text-indigo-700 dark:text-indigo-300">
+            <span>
               {isCircular ? copy.circularReaderKicker : copy.guideReaderKicker}
             </span>
             <span aria-hidden="true">·</span>
@@ -220,22 +220,22 @@ export function DocumentReaderPage({
               </>
             )}
           </div>
-          <h1 className="mt-1.5 text-lg font-bold leading-snug tracking-tight text-[var(--banner-title)] sm:text-2xl">
+          <h1 className="mt-2 text-xl font-extrabold leading-snug tracking-tight text-[var(--text-primary)] sm:text-2xl lg:text-[26px]">
             {documentItem.item.title[lang]}
           </h1>
           {isCircular && (
-            <p className="mt-1 text-xs text-[var(--banner-subtitle)]">
+            <p className="mt-1.5 text-xs font-medium text-[var(--text-secondary)]">
               {documentItem.item.department[lang]}
             </p>
           )}
           {guideItem?.statutoryRef && (
-            <p className="mt-1.5 text-xs text-emerald-100/90">
-              {lang === 'hi' ? 'विभागीय संदर्भ: ' : 'Statutory Reference: '}
-              <span className="font-medium text-white">{guideItem.statutoryRef[lang]}</span>
+            <p className="mt-1.5 text-xs text-[var(--text-secondary)]">
+              {lang === 'hi' ? 'विभागीय संदर्भ: ' : 'Official Reference: '}
+              <span className="font-semibold text-[var(--text-primary)]">{guideItem.statutoryRef[lang]}</span>
             </p>
           )}
-          <p className="mt-2 flex flex-wrap items-center gap-1.5 text-xs text-emerald-100/90">
-            <span>{lang === 'hi' ? 'संपादित एवं सत्यापित:' : 'Reviewed by'}</span>
+          <p className="mt-2 flex flex-wrap items-center gap-1.5 text-xs text-[var(--text-muted)]">
+            <span>{lang === 'hi' ? 'सत्यापित:' : 'Reviewed by'}</span>
             <a
               rel="author"
               href="/about-us#editorial-desk"
@@ -245,9 +245,9 @@ export function DocumentReaderPage({
                   onNavigatePath('/about-us#editorial-desk');
                 }
               }}
-              className="font-semibold text-amber-200 underline decoration-amber-200/50 underline-offset-2 hover:text-white"
+              className="font-semibold text-indigo-700 underline decoration-indigo-300 underline-offset-2 hover:text-indigo-900 dark:text-indigo-300 dark:hover:text-white"
             >
-              {lang === 'hi' ? 'शाला सहायक संपादकीय डेस्क' : 'ShalaSahayak Editorial Desk'}
+              {lang === 'hi' ? 'शाला सहायक संपादकीय टीम' : 'ShalaSahayak Editorial Team'}
             </a>
           </p>
         </div>
@@ -257,7 +257,7 @@ export function DocumentReaderPage({
             type="button"
             onClick={handlePrintSheet}
             title="Print / Hindi PDF"
-            className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-white/15 bg-white/10 px-3 text-xs font-semibold text-white hover:bg-white/20"
+            className="inline-flex h-10 items-center gap-1.5 rounded-xl border border-indigo-200/90 bg-white px-3.5 text-xs font-semibold text-indigo-800 shadow-2xs transition-colors hover:bg-indigo-50 dark:border-indigo-500/35 dark:bg-slate-900 dark:text-indigo-200"
           >
             <Printer className="h-4 w-4" aria-hidden="true" />
             <span>{lang === 'hi' ? 'प्रिंट' : 'Print'}</span>
@@ -265,7 +265,7 @@ export function DocumentReaderPage({
           <button
             type="button"
             onClick={handleExportPdf}
-            className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-[var(--banner-title)] px-4 text-xs font-bold text-slate-950 hover:opacity-90"
+            className="nav-pill-active inline-flex h-10 items-center gap-1.5 rounded-xl px-4 text-xs font-bold text-white transition-all hover:brightness-105"
           >
             <FileDown className="h-4 w-4" aria-hidden="true" />
             <span>PDF</span>
@@ -314,7 +314,7 @@ export function DocumentReaderPage({
               aria-label={lang === 'hi' ? 'लेख अनुक्रमणिका' : 'Table of contents'}
               className="mt-6 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-4"
             >
-              <div className="flex items-center gap-2 text-xs font-bold tracking-wide text-[var(--accent-primary)] uppercase">
+              <div className="flex items-center gap-2 text-xs font-bold text-[var(--accent-primary)]">
                 <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>{lang === 'hi' ? 'इस गाइड में शामिल विषय' : 'Inside This Guide'}</span>
               </div>
@@ -581,7 +581,7 @@ export function DocumentReaderPage({
                     onOpenCalculator(documentItem.item.relatedToolId!);
                   }
                 }}
-                className="inline-flex h-10 items-center gap-2 rounded-xl bg-[var(--accent-primary)] px-4 text-xs font-bold text-white transition-colors hover:bg-[var(--accent-primary-hover)] dark:text-slate-950"
+                className="nav-pill-active inline-flex h-10 items-center gap-2 rounded-xl px-4 text-xs font-bold text-white transition-all hover:brightness-105"
               >
                 <Calculator className="h-4 w-4" aria-hidden="true" />
                 <span>{copy.launchPairedTool}</span>

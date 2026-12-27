@@ -482,7 +482,7 @@ export function CalculatorPage({
       {/* Signature Dark Emerald-to-Navy Banner */}
       <section className="desk-banner flex flex-col justify-between gap-3 rounded-2xl px-4 py-3.5 shadow-sm sm:flex-row sm:items-center sm:gap-4 sm:px-7 sm:py-6">
         <div className="min-w-0">
-          <p className="hidden text-xs font-semibold text-emerald-200 sm:block">{copy.calculatorDrawerTitle}</p>
+          <p className="hidden text-xs font-semibold text-indigo-200 sm:block">{copy.calculatorDrawerTitle}</p>
           <h1 className="text-base font-bold tracking-tight text-[var(--banner-title)] sm:mt-1 sm:text-2xl">
             {activeMeta.name[lang]}
           </h1>

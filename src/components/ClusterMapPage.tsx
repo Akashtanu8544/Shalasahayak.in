@@ -175,19 +175,19 @@ export function ClusterMapPage({ lang, onNavigatePath }: ClusterMapPageProps) {
       </nav>
 
       {/* Hero & Core SEO/GEO/Hreflang/CWV Scorecard */}
-      <section className="overflow-hidden rounded-2xl border border-emerald-900/20 bg-gradient-to-br from-[#06281E] via-[#063E2E] to-[#084D3D] p-5 text-white shadow-sm sm:p-7">
+      <section className="welcome-pastel-card overflow-hidden rounded-3xl p-5 sm:p-7">
         <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
           <div className="max-w-3xl">
-            <span className="inline-flex items-center gap-1.5 rounded-md border border-emerald-400/30 bg-emerald-950/60 px-2.5 py-0.5 font-mono-tabular text-[11px] font-bold uppercase tracking-wider text-amber-300">
+            <span className="inline-flex items-center gap-1.5 font-mono-tabular text-xs font-semibold text-indigo-700 dark:text-indigo-200">
               <Network className="h-3.5 w-3.5" aria-hidden="true" />
               /cluster-map · Hub &amp; Spoke SEO/GEO Architecture
             </span>
-            <h1 className="mt-3 text-xl font-bold tracking-tight text-white sm:text-3xl">
+            <h1 className="mt-2.5 text-xl font-bold tracking-tight text-[#1e1b4b] sm:text-3xl dark:text-white">
               {lang === 'hi'
                 ? 'इंटरैक्टिव क्लस्टर मैप, कीवर्ड यूनिवर्स एवं लाइव SEO/GEO ऑडिट'
                 : 'Interactive Semantic Cluster Map, Keyword Universe & Live SEO/GEO Audit'}
             </h1>
-            <p className="mt-2 text-sm leading-relaxed text-emerald-50/90">
+            <p className="mt-2 text-sm leading-relaxed text-[var(--text-secondary)]">
               {lang === 'hi'
                 ? 'सभी 7 पिलर, 4 तुलना पृष्ठ, 84+ विस्तारित कीवर्ड क्लस्टर, 7×7 आंतरिक लिंक मैट्रिक्स, Hreflang पारस्परिकता, E-E-A-T, और AI साइटेबिलिटी स्कोर का वास्तविक निरीक्षण।'
                 : 'Visual Hub-and-Spoke architecture inspecting all 7 Authority Pillars, 4 Comparison Pages, 84+ expanded keywords, 7×7 internal link matrix, hreflang reciprocity, schema coverage, and GEO citability.'}
@@ -195,35 +195,35 @@ export function ClusterMapPage({ lang, onNavigatePath }: ClusterMapPageProps) {
           </div>
 
           <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4 lg:min-w-[440px]">
-            <div className="rounded-xl border border-white/15 bg-white/10 p-3 text-center">
-              <div className="font-mono-tabular text-xl font-bold text-amber-300">
+            <div className="rounded-2xl border border-indigo-200/80 bg-white/85 p-3 text-center shadow-2xs dark:border-indigo-400/25 dark:bg-slate-900/60">
+              <div className="font-mono-tabular text-xl font-bold text-indigo-700 dark:text-indigo-300">
                 {audit.totalRoutes}
               </div>
-              <div className="mt-0.5 text-[11px] text-emerald-100">
+              <div className="mt-0.5 text-[11px] font-medium text-[var(--text-secondary)]">
                 {lang === 'hi' ? 'इंडेक्स पृष्ठ' : 'Indexable URLs'}
               </div>
             </div>
-            <div className="rounded-xl border border-white/15 bg-white/10 p-3 text-center">
-              <div className="font-mono-tabular text-xl font-bold text-emerald-300">
+            <div className="rounded-2xl border border-indigo-200/80 bg-white/85 p-3 text-center shadow-2xs dark:border-indigo-400/25 dark:bg-slate-900/60">
+              <div className="font-mono-tabular text-xl font-bold text-emerald-700 dark:text-emerald-300">
                 {audit.citabilityScore}%
               </div>
-              <div className="mt-0.5 text-[11px] text-emerald-100">
+              <div className="mt-0.5 text-[11px] font-medium text-[var(--text-secondary)]">
                 {lang === 'hi' ? 'GEO साइटेबिलिटी' : 'GEO Citability'}
               </div>
             </div>
-            <div className="rounded-xl border border-white/15 bg-white/10 p-3 text-center">
-              <div className="font-mono-tabular text-xl font-bold text-emerald-300">
+            <div className="rounded-2xl border border-indigo-200/80 bg-white/85 p-3 text-center shadow-2xs dark:border-indigo-400/25 dark:bg-slate-900/60">
+              <div className="font-mono-tabular text-xl font-bold text-emerald-700 dark:text-emerald-300">
                 {audit.hreflangReciprocalPercent}%
               </div>
-              <div className="mt-0.5 text-[11px] text-emerald-100">
+              <div className="mt-0.5 text-[11px] font-medium text-[var(--text-secondary)]">
                 {lang === 'hi' ? 'Hreflang मान्य' : 'Hreflang Valid'}
               </div>
             </div>
-            <div className="rounded-xl border border-white/15 bg-white/10 p-3 text-center">
-              <div className="font-mono-tabular text-xl font-bold text-white">
+            <div className="rounded-2xl border border-indigo-200/80 bg-white/85 p-3 text-center shadow-2xs dark:border-indigo-400/25 dark:bg-slate-900/60">
+              <div className="font-mono-tabular text-xl font-bold text-indigo-950 dark:text-white">
                 {audit.orphanPages}
               </div>
-              <div className="mt-0.5 text-[11px] text-emerald-100">
+              <div className="mt-0.5 text-[11px] font-medium text-[var(--text-secondary)]">
                 {lang === 'hi' ? 'ऑर्फ़न / थिन' : 'Orphans'}
               </div>
             </div>
@@ -249,7 +249,7 @@ export function ClusterMapPage({ lang, onNavigatePath }: ClusterMapPageProps) {
             </div>
           </div>
 
-          <div className="mt-3 overflow-hidden rounded-xl border border-[var(--border-subtle)] bg-[#061A14]">
+          <div className="mt-3 overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[#0f172a]">
             <svg
               viewBox="0 0 900 520"
               className="h-auto w-full"

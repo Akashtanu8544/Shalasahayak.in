@@ -196,7 +196,7 @@ export function AutomationScriptsWorkspace({
                   ? 'ShalaDarpan Auto Helper Scripts & Batch Tools'
                   : 'शालादर्पण ऑटो स्क्रिप्ट्स एवं बैच टूल्स'}
               </h1>
-              <p className="text-xs text-emerald-100/90">
+              <p className="text-xs text-indigo-100/90">
                 {lang === 'en'
                   ? 'Smart ICT Auto • Staff Attendance Auto • Marks Auto Update • Admission Auto Filler'
                   : 'स्मार्ट ICT • कार्मिक उपस्थिति • अंक अद्यतन • प्रवेश ऑटो फ़िलर'}

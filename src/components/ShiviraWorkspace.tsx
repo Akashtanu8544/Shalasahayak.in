@@ -488,7 +488,7 @@ export function ShiviraWorkspace({ lang, initialTab, onBack }: ShiviraWorkspaceP
                     : 'शिविरा पंचांग — वार्षिक अवकाश PDF एवं मासिक गतिविधियां'}
                 </h1>
               </div>
-              <p className="text-xs text-emerald-100/90">
+              <p className="text-xs text-indigo-100/90">
                 {lang === 'en'
                   ? 'Auto PDF export of all holidays including EVERY Sunday of the year + Monthly No-Bag-Day plans'
                   : 'पूरे वर्ष के सभी रविवार सहित अवकाशों का ऑटो PDF एक्सपोर्ट एवं मासिक शिविरा गतिविधियां'}

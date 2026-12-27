@@ -272,7 +272,7 @@ export function ResourcesWorkspace({
                     ? 'YouTube Video Tutorials Section'
                     : 'यूट्यूब वीडियो ट्यूटोरियल अनुभाग'}
               </h1>
-              <p className="text-xs text-emerald-100/90">
+              <p className="text-xs text-indigo-100/90">
                 {lang === 'en'
                   ? 'Original long-form handbooks on DA 60–63%, IFMS 3.0, 8th CPC, RGHS, GPF/SI, GA-55, MACP, Shivira 2026-27, MDM & RSR 1951'
                   : 'DA 60–63%, IFMS 3.0, 8th CPC, RGHS, GPF/SI, GA-55, MACP, शिविरा 2026-27, MDM व RSR 1951 पर विस्तृत मौलिक लेख'}
@@ -329,7 +329,7 @@ export function ResourcesWorkspace({
           </div>
 
           <div className="relative w-full sm:w-72">
-            <Search className="pointer-events-none absolute top-2.5 left-3 h-3.5 w-3.5 text-emerald-200" />
+            <Search className="pointer-events-none absolute top-2.5 left-3 h-3.5 w-3.5 text-indigo-200" />
             <input
               value={search}
               onChange={(e) => setSearch(e.target.value)}
