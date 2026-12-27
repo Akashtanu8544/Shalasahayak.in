@@ -3,6 +3,12 @@ import { CIRCULARS, GUIDES } from './circularsAndGuides';
 import { COMPARISON_PAGES, getComparisonBySlug } from './comparisons';
 import { getSuiteSectionById, getSuiteToolBySlug, SUITE_TOOLS } from './employeeSuiteCatalog';
 import { SUITE_TOOL_BESPOKE_CONTENT } from './suiteToolContentMap';
+import {
+  getPortalGuideBySlug,
+  getPortalPageHref,
+  PORTAL_GUIDE_PAGES,
+  type PortalPageSlug,
+} from './portalPages';
 import { CALCULATORS } from './portalsAndTools';
 import { getSubdomainById } from './subdomains';
 import {
@@ -5603,12 +5609,77 @@ function buildPortalsContent(): PageRichContent {
     })),
     seedComments: [],
     relatedLinks: [
-      { label: { en: 'ShalaDarpan Login & 5 Server Links', hi: 'शाला दर्पण लॉगिन व 5 सर्वर लिंक' }, href: '/blog/shaladarpan-login-all-5-server-links-portal-guide', tag: { en: 'Guide', hi: 'गाइड' } },
-      { label: { en: 'ShalaDarpan Staff Window Login', hi: 'स्टाफ विंडो लॉगिन गाइड' }, href: '/blog/shaladarpan-staff-login-staff-window-guide', tag: { en: 'Guide', hi: 'गाइड' } },
-      { label: { en: 'ShalaDarpan Beneficiary / Lado', hi: 'बेनिफिशियरी व लाडो पोर्टल' }, href: '/blog/shaladarpan-beneficiary-login-lado-scheme-portal', tag: { en: 'Guide', hi: 'गाइड' } },
-      { label: { en: 'Rajasthan SSO Login Guide', hi: 'राजस्थान SSO लॉगिन गाइड' }, href: '/blog/rajasthan-sso-login-id-sipf-ifms-portal-guide', tag: { en: 'Guide', hi: 'गाइड' } },
-      { label: { en: 'Teacher APAR & Channel List', hi: 'शिक्षक APAR व चैनल लिस्ट' }, href: '/blog/rajasthan-teacher-apar-online-rajkaj-channel-list-2026', tag: { en: 'Guide', hi: 'गाइड' } },
-      { label: { en: 'RajKaj IPR Online 2027 Guide', hi: 'राजकाज IPR ऑनलाइन 2027' }, href: '/blog/rajasthan-govt-employee-ipr-online-2027-rajkaj-sso-guide', tag: { en: 'Guide', hi: 'गाइड' } },
+      { label: { en: 'ShalaDarpan School Login & PEEO Module', hi: 'शाला दर्पण स्कूल लॉगिन व PEEO मॉड्यूल' }, href: '/shaladarpan-school-login', tag: { en: 'Portal', hi: 'पोर्टल' } },
+      { label: { en: 'ShalaDarpan Staff Window Login', hi: 'स्टाफ विंडो लॉगिन गाइड' }, href: '/shaladarpan-staff-login', tag: { en: 'Portal', hi: 'पोर्टल' } },
+      { label: { en: 'ShalaDarpan Beneficiary / Lado', hi: 'बेनिफिशियरी व लाडो पोर्टल' }, href: '/shaladarpan-beneficiary-portal-login', tag: { en: 'Portal', hi: 'पोर्टल' } },
+      { label: { en: 'Rajasthan SSO Login Guide', hi: 'राजस्थान SSO लॉगिन गाइड' }, href: '/rajasthan-sso-login', tag: { en: 'Portal', hi: 'पोर्टल' } },
+      { label: { en: 'IFMS 3.0 Rajasthan Login', hi: 'IFMS 3.0 राजस्थान लॉगिन' }, href: '/ifms-3-login', tag: { en: 'Portal', hi: 'पोर्टल' } },
+      { label: { en: 'UDISE+ Login & APAAR ID', hi: 'UDISE+ लॉगिन व APAAR ID' }, href: '/udise-plus-login', tag: { en: 'Portal', hi: 'पोर्टल' } },
+    ],
+  };
+}
+
+function buildPortalGuideContent(slug: PortalPageSlug): PageRichContent {
+  const page = getPortalGuideBySlug(slug) ?? PORTAL_GUIDE_PAGES[0];
+  return {
+    seoTitle: {
+      en: page.seoTitleEn,
+      hi: page.seoTitleHi,
+    },
+    seoDescription: {
+      en: page.metaDescriptionEn,
+      hi: page.metaDescriptionHi,
+    },
+    schemaType: 'Article',
+    readMinutes: page.readMinutes,
+    updatedISO: page.updatedISO,
+    blogHeadline: page.headline,
+    overviewParagraphs: {
+      en: [page.directSummary.en, ...page.sections.flatMap((s) => s.paragraphs.en)],
+      hi: [page.directSummary.hi, ...page.sections.flatMap((s) => s.paragraphs.hi)],
+    },
+    prerequisites: {
+      en: [`Official portal: ${page.officialHost}`, page.authority.en],
+      hi: [`आधिकारिक पोर्टल: ${page.officialHost}`, page.authority.hi],
+    },
+    steps: page.loginSteps.map((s) => ({
+      heading: s.title,
+      body: s.detail,
+    })),
+    rulesAndNotes: {
+      en: [
+        `Always confirm ${page.officialHost} in the browser address bar before signing in.`,
+        ...page.troubleshooting.map((t) => `${t.issue.en}: ${t.fix.en}`),
+      ],
+      hi: [
+        `लॉगिन से पहले ब्राउज़र एड्रेस बार में ${page.officialHost} अवश्य जाँच लें।`,
+        ...page.troubleshooting.map((t) => `${t.issue.hi}: ${t.fix.hi}`),
+      ],
+    },
+    faqs: page.faqs.map((f) => ({
+      question: { en: f.qEn, hi: f.qHi },
+      answer: { en: f.aEn, hi: f.aHi },
+    })),
+    seedComments: [],
+    relatedLinks: [
+      {
+        label: { en: 'All Rajasthan Portals Launcher (/portals)', hi: 'सभी पोर्टल लॉन्चर (/portals)' },
+        href: '/portals',
+        tag: { en: 'App', hi: 'ऐप' },
+      },
+      ...page.suggestedSlugs.slice(0, 3).map((s) => {
+        const rel = getPortalGuideBySlug(s);
+        return {
+          label: rel ? rel.shortLabel : { en: s, hi: s },
+          href: getPortalPageHref(s),
+          tag: { en: 'Portal', hi: 'पोर्टल' },
+        };
+      }),
+      ...page.pairedTools.slice(0, 2).map((t) => ({
+        label: t.label,
+        href: t.href,
+        tag: { en: 'Tool', hi: 'टूल' },
+      })),
     ],
   };
 }
@@ -5753,10 +5824,6 @@ const SEO_TITLE_OVERRIDES_HI: Record<string, string> = {
   '/guide/shala-darpan-staff-window-beneficiary-lado-udise-guide': 'शाला दर्पण, लाडो व UDISE+ 2026-27 गाइड | शाला सहायक',
   '/8th-pay-commission-salary-calculator': 'राजस्थान 8वां वेतन सैलरी कैलकुलेटर 2026 | शाला सहायक',
   '/pillar/shivira-panchang-academic-calendar': 'शिविरा पंचांग 2026-27 अवकाश व कैलेंडर | शाला सहायक',
-  '/blog/shaladarpan-login-all-5-server-links-portal-guide': 'शाला दर्पण लॉगिन व सभी 5 सर्वर लिंक | शाला सहायक',
-  '/blog/shaladarpan-staff-login-staff-window-guide': 'शाला दर्पण स्टाफ लॉगिन व स्टाफ विंडो | शाला सहायक',
-  '/blog/shaladarpan-beneficiary-login-lado-scheme-portal': 'शाला दर्पण बेनिफिशियरी व लाडो लॉगिन | शाला सहायक',
-  '/blog/rajasthan-sso-login-id-sipf-ifms-portal-guide': 'राजस्थान SSO लॉगिन (RajSSO, SIPF, IFMS) | शाला सहायक',
   '/blog/rajasthan-teacher-apar-online-rajkaj-channel-list-2026': 'राजस्थान शिक्षक APAR ऑनलाइन व चैनल लिस्ट | शाला सहायक',
   '/blog/rajasthan-govt-employee-ipr-online-2027-rajkaj-sso-guide': 'राजकाज IPR ऑनलाइन 2027 व NIL रिटर्न | शाला सहायक',
   '/shaladarpan-tools': 'शाला दर्पण लॉगिन, स्टाफ विंडो व टूल्स | शाला सहायक',
@@ -6241,6 +6308,9 @@ export function getPageRichContent(route: AppRoute): PageRichContent {
     case 'portals':
       raw = buildPortalsContent();
       break;
+    case 'portal-guide':
+      raw = buildPortalGuideContent(route.slug);
+      break;
     case 'legal':
       raw = buildLegalContent(route.id);
       break;
@@ -6305,6 +6375,21 @@ export function getRouteBreadcrumb(route: AppRoute, lang: Language): Array<{ nam
       {
         name: lang === 'hi' ? 'राजस्थान पोर्टल ऐप' : 'Rajasthan Portals',
         path: getPortalsHref(),
+      },
+    ];
+  }
+
+  if (route.kind === 'portal-guide') {
+    const page = getPortalGuideBySlug(route.slug) ?? PORTAL_GUIDE_PAGES[0];
+    return [
+      home,
+      {
+        name: lang === 'hi' ? 'पोर्टल ऐप्स' : 'Portals',
+        path: getPortalsHref(),
+      },
+      {
+        name: lang === 'hi' ? page.shortLabel.hi : page.shortLabel.en,
+        path: getPortalPageHref(page.slug),
       },
     ];
   }

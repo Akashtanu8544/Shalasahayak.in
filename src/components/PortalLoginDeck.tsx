@@ -114,7 +114,7 @@ export function StatusPill({
   }
   if (result.state === 'online') {
     return (
-      <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2 py-0.5 text-[10.5px] font-bold text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300">
+      <span className="inline-flex items-center gap-1 rounded-full bg-indigo-100 px-2 py-0.5 text-[10.5px] font-bold text-indigo-800 dark:bg-indigo-950/60 dark:text-indigo-300">
         <CheckCircle2 className="h-3 w-3" />
         {result.status ? `${result.status} OK` : isHi ? 'सक्रिय' : 'Online'}
         {typeof result.latencyMs === 'number' ? ` · ${result.latencyMs}ms` : ''}
@@ -226,7 +226,7 @@ export function PortalLoginDeck({
       {/* Minimalistic Action Header: Title + Bookmark + Standalone Portals App CTA */}
       <div className="flex flex-wrap items-center justify-between gap-2.5 border-b border-[var(--border-subtle)] pb-3.5">
         <div>
-          <p className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">
+          <p className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-indigo-700 dark:text-indigo-300">
             <ShieldCheck className="h-3.5 w-3.5" />
             {isHi ? 'आधिकारिक .gov.in लॉगिन लॉन्चर' : 'Verified .gov.in Direct Login Launcher'}
           </p>
@@ -252,7 +252,7 @@ export function PortalLoginDeck({
           <a
             href={getPortalsHref()}
             onClick={(e) => handleLink(e, getPortalsHref())}
-            className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-[var(--accent-primary)] px-3.5 text-xs font-bold text-white transition-opacity hover:opacity-90 dark:text-slate-950"
+            className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-indigo-600 px-3.5 text-xs font-bold text-white transition-colors hover:bg-indigo-700"
           >
             <Smartphone className="h-3.5 w-3.5" />
             {isHi ? 'ऑल पोर्टल्स ऐप (/portals)' : 'All Portals App'}

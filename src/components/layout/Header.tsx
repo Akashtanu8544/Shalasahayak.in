@@ -40,7 +40,7 @@ import {
 } from '../../utils/routes';
 import { BRAND_LOGO_PATH } from '../../utils/siteConstants';
 
-export type PrimaryNavId = 'home' | 'portals' | 'office' | 'teacher' | 'formats' | 'calculators' | 'other';
+export type PrimaryNavId = 'home' | 'portals' | 'tools' | 'blogs' | 'shivira' | 'office' | 'teacher' | 'formats' | 'calculators' | 'other';
 
 export interface HeaderProps {
   lang: Language;
@@ -213,25 +213,25 @@ export function Header({
       onClick: () => onNavigatePath(getPortalsHref()),
     },
     {
-      id: 'office',
-      label: isHi ? 'कार्यालय' : 'Office',
-      href: getSubdomainHref('office'),
-      active: activeNavId === 'office',
-      onClick: () => onSelectSubdomain('office'),
-    },
-    {
-      id: 'teacher',
-      label: isHi ? 'शिक्षक' : 'Teacher',
-      href: getSubdomainHref('teacher'),
-      active: activeNavId === 'teacher',
-      onClick: () => onSelectSubdomain('teacher'),
-    },
-    {
       id: 'formats',
-      label: isHi ? 'फ़ॉर्मेट्स' : 'Formats',
+      label: isHi ? 'सभी टूल्स' : 'Tools',
       href: getWorkspaceHref('formats-hub'),
-      active: activeNavId === 'formats',
+      active: activeNavId === 'formats' || activeNavId === 'tools',
       onClick: () => onOpenWorkspace('formats-hub'),
+    },
+    {
+      id: 'blogs',
+      label: isHi ? 'ब्लॉग्स' : 'Blogs',
+      href: getSubdomainHref('blogs'),
+      active: activeNavId === 'blogs',
+      onClick: () => onSelectSubdomain('blogs'),
+    },
+    {
+      id: 'shivira',
+      label: isHi ? 'शिविरा' : 'Shivira',
+      href: getSubdomainHref('shivira'),
+      active: activeNavId === 'shivira',
+      onClick: () => onSelectSubdomain('shivira'),
     },
     {
       id: 'calculators',

@@ -75,6 +75,7 @@ export function classifyRouteTaxonomy(route: AppRoute): PageTaxonomyType {
       return 'tool';
     case 'guide':
     case 'blog':
+    case 'portal-guide':
     case 'circular':
       return 'article';
     case 'subdomain':
@@ -98,6 +99,7 @@ export function classifyRouteIntent(route: AppRoute): SearchIntentType {
       return 'commercial';
     case 'guide':
     case 'blog':
+    case 'portal-guide':
     case 'circular':
       return 'informational';
     case 'hub':

@@ -1,4 +1,5 @@
 import { DA_PROGRESSION_HISTORY, RAJASTHAN_PAY_MATRIX } from './rajasthanPayMatrix';
+import { getPortalGuideBySlug } from './portalPages';
 import { getClusterSpokesForPillar, PILLAR_TOPICS } from './topicalMap';
 import { OFFICIAL_FORM_CATALOG } from '../utils/officialFormPrint';
 import { getRoutePath, type AppRoute } from '../utils/routes';
@@ -312,6 +313,19 @@ export function getSsrReferenceTableForRoute(route: AppRoute): SsrReferenceTable
         ['Print & Filing Spec', auth.printSpec],
       ],
     };
+  }
+
+  if (route.kind === 'portal-guide') {
+    const pg = getPortalGuideBySlug(route.slug);
+    if (pg) {
+      return {
+        captionEn: pg.table.captionEn,
+        captionHi: pg.table.captionHi,
+        sourceNoteEn: pg.table.sourceNoteEn,
+        headersEn: pg.table.headersEn,
+        rows: pg.table.rows,
+      };
+    }
   }
 
   if (/8th-pay-commission|8th-cpc/.test(p)) {

@@ -16,6 +16,11 @@ import {
   SHALADARPAN_SERVER_LINKS,
   STANDALONE_PORTALS_LIST,
 } from './src/data/portalLinks';
+import {
+  getPortalGuideBySlug,
+  getPortalPageHref,
+  PORTAL_GUIDE_PAGES,
+} from './src/data/portalPages';
 import {buildDirectAnswerText, getPageRichContent, getRouteBreadcrumb} from './src/data/pageSeoContent';
 import {getSsrReferenceTableForRoute} from './src/data/ssrReferenceTables';
 import {
@@ -556,7 +561,14 @@ function buildPrerenderedRootHtml(
           '<ul>',
           ...STANDALONE_PORTALS_LIST.map(
             (p) =>
-              `<li><a href="${escapeHtml(p.url)}" rel="noopener noreferrer">${escapeHtml(p.name.en)}</a> (${escapeHtml(p.hostDisplay)}) — ${escapeHtml(p.subtitle.en)}</li>`,
+              `<li><a href="${escapeHtml(p.url)}" rel="noopener noreferrer">${escapeHtml(p.name.en)}</a> (${escapeHtml(p.hostDisplay)}) — ${escapeHtml(p.subtitle.en)}${p.guideHref ? ` · <a href="${escapeHtml(p.guideHref)}">Login Guide</a>` : ''}</li>`,
+          ),
+          '</ul>',
+          '<h2>Step-by-Step Portal Login Guides</h2>',
+          '<ul>',
+          ...PORTAL_GUIDE_PAGES.map(
+            (pg) =>
+              `<li><a href="${escapeHtml(getPortalPageHref(pg.slug))}">${escapeHtml(pg.shortLabel.en)} — ${escapeHtml(pg.officialHost)}</a></li>`,
           ),
           '</ul>',
           '<h2>All 5 ShalaDarpan Server Mirrors (Main + SD1–SD4)</h2>',
@@ -568,7 +580,42 @@ function buildPrerenderedRootHtml(
           '</ul>',
           '</section>',
         ]
-      : [];
+      : route.kind === 'portal-guide'
+        ? (() => {
+            const pg = getPortalGuideBySlug(route.slug);
+            if (!pg) return [];
+            return [
+              '<section aria-label="Direct Official Portal Links">',
+              `<p><a href="${escapeHtml(pg.officialUrl)}" rel="noopener noreferrer"><strong>${escapeHtml(pg.primaryCtaLabel.en)} (${escapeHtml(pg.officialHost)})</strong></a> · <a href="/portals">Open All Portals Launcher App</a></p>`,
+              '<h2>Quick Answers</h2>',
+              '<ul>',
+              ...pg.quickAnswers.map(
+                (qa) =>
+                  `<li><strong>${escapeHtml(qa.question.en)}:</strong> ${escapeHtml(qa.directAnswer.en)}</li>`,
+              ),
+              '</ul>',
+              ...pg.sections.flatMap((sec) => [
+                `<section id="${escapeHtml(sec.id)}">`,
+                `<h2>${escapeHtml(sec.heading.en)}</h2>`,
+                ...sec.paragraphs.en.map((para) => `<p>${escapeHtml(para)}</p>`),
+                ...(sec.bullets?.en.length
+                  ? ['<ul>', ...sec.bullets.en.map((b) => `<li>${escapeHtml(b)}</li>`), '</ul>']
+                  : []),
+                '</section>',
+              ]),
+              '<h2>Suggested Portal Login Pages</h2>',
+              '<ul>',
+              ...pg.suggestedSlugs.map((slug) => {
+                const rel = getPortalGuideBySlug(slug);
+                return rel
+                  ? `<li><a href="${escapeHtml(getPortalPageHref(rel.slug))}">${escapeHtml(rel.shortLabel.en)}</a> — ${escapeHtml(rel.officialHost)}</li>`
+                  : '';
+              }),
+              '</ul>',
+              '</section>',
+            ];
+          })()
+        : [];
 
   const comparisonTableHtml =
     route.kind === 'comparison'

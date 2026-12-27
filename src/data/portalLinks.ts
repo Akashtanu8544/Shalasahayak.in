@@ -210,7 +210,7 @@ export const STANDALONE_PORTALS_LIST: StandalonePortalEntry[] = [
     hostDisplay: 'rajshaladarpan.rajasthan.gov.in',
     url: 'https://rajshaladarpan.rajasthan.gov.in/SD4/Home/Public2/OfficeLoginNew.aspx',
     checkTargetId: 'sd-main',
-    guideHref: '/blog/shaladarpan-login-all-5-server-links-portal-guide',
+    guideHref: '/shaladarpan-school-login',
     keywords: ['shaladarpan', 'shala darpan', 'login', 'school login', 'rajshaladarpan', 'शाला दर्पण'],
   },
   {
@@ -222,7 +222,7 @@ export const STANDALONE_PORTALS_LIST: StandalonePortalEntry[] = [
     hostDisplay: 'rajshaladarpan.rajasthan.gov.in',
     url: 'https://rajshaladarpan.rajasthan.gov.in/SD4/Home/Staff/StaffLogin.aspx',
     checkTargetId: 'staff-window',
-    guideHref: '/blog/shaladarpan-staff-login-staff-window-guide',
+    guideHref: '/shaladarpan-staff-login',
     keywords: ['staff window', 'staff login', 'teacher login', 'cl', 'pl', 'apar', 'स्टाफ विंडो'],
   },
   {
@@ -234,7 +234,7 @@ export const STANDALONE_PORTALS_LIST: StandalonePortalEntry[] = [
     hostDisplay: 'rajshaladarpan.rajasthan.gov.in',
     url: 'https://rajshaladarpan.rajasthan.gov.in/SD4/BSP/Home/DBT_CommonLogin.aspx',
     checkTargetId: 'beneficiary-login',
-    guideHref: '/blog/shaladarpan-beneficiary-login-lado-scheme-portal',
+    guideHref: '/shaladarpan-beneficiary-portal-login',
     keywords: ['beneficiary', 'lado', 'bsp', 'scholarship', 'dbt', 'बेनिफिशियरी', 'लाडो'],
   },
   {
@@ -246,7 +246,7 @@ export const STANDALONE_PORTALS_LIST: StandalonePortalEntry[] = [
     hostDisplay: 'rajshaladarpan.rajasthan.gov.in',
     url: 'https://rajshaladarpan.rajasthan.gov.in/SD4/Home/Public2/CitizenCorner/Default.aspx',
     checkTargetId: 'citizen-window',
-    guideHref: '/blog/shaladarpan-login-all-5-server-links-portal-guide',
+    guideHref: '/rajasthan-school-search',
     keywords: ['citizen window', 'school search', 'nic sd id', 'नागरिक विंडो'],
   },
   {
@@ -258,7 +258,7 @@ export const STANDALONE_PORTALS_LIST: StandalonePortalEntry[] = [
     hostDisplay: 'rajshaladarpan.rajasthan.gov.in',
     url: 'https://rajshaladarpan.rajasthan.gov.in/shalasamvad/Home/Homepage.aspx',
     checkTargetId: 'student-samvad',
-    guideHref: '/blog/shaladarpan-login-all-5-server-links-portal-guide',
+    guideHref: '/shaladarpan-student-portal-login',
     keywords: ['student', 'shalasamvad', '5th result', '8th result', 'internship', 'छात्र'],
   },
   {
@@ -270,7 +270,7 @@ export const STANDALONE_PORTALS_LIST: StandalonePortalEntry[] = [
     hostDisplay: 'sso.rajasthan.gov.in',
     url: 'https://sso.rajasthan.gov.in',
     checkTargetId: 'sso-sipf',
-    guideHref: '/blog/rajasthan-sso-login-id-sipf-ifms-portal-guide',
+    guideHref: '/rajasthan-sso-login',
     keywords: ['sso', 'sso login', 'rajsso', 'sipf', 'gpf', 'si', 'एसएसओ'],
   },
   {
@@ -282,7 +282,7 @@ export const STANDALONE_PORTALS_LIST: StandalonePortalEntry[] = [
     hostDisplay: 'ifms.rajasthan.gov.in',
     url: 'https://ifms.rajasthan.gov.in',
     checkTargetId: 'ifms3',
-    guideHref: '/blog/ifms-3-rajasthan-login-salary-slip-tax-declaration-guide',
+    guideHref: '/ifms-3-login',
     keywords: ['ifms', 'ifms 3.0', 'salary slip', 'ga-55', 'ddo', 'bill status', 'वेतन'],
   },
   {
@@ -294,7 +294,7 @@ export const STANDALONE_PORTALS_LIST: StandalonePortalEntry[] = [
     hostDisplay: 'paymanager.rajasthan.gov.in',
     url: 'https://paymanager.rajasthan.gov.in',
     checkTargetId: 'paymanager',
-    guideHref: '/compare/ifms-3-vs-paymanager-rajasthan',
+    guideHref: '/paymanager-login',
     keywords: ['paymanager', 'ga55', 'payslip', 'salary', 'पे-मैनेजर'],
   },
   {
@@ -306,7 +306,7 @@ export const STANDALONE_PORTALS_LIST: StandalonePortalEntry[] = [
     hostDisplay: 'rghs.rajasthan.gov.in',
     url: 'https://rghs.rajasthan.gov.in',
     checkTargetId: 'rghs',
-    guideHref: '/guide/rghs-slab-opd-ipd-limit-form-probation-rules-rajasthan',
+    guideHref: '/rghs-login',
     keywords: ['rghs', 'opd', 'ipd', 'hospital', 'health card', 'आरजीएचएस'],
   },
   {
@@ -318,7 +318,7 @@ export const STANDALONE_PORTALS_LIST: StandalonePortalEntry[] = [
     hostDisplay: 'rajkaj.rajasthan.gov.in',
     url: 'https://rajkaj.rajasthan.gov.in',
     checkTargetId: 'rajkaj',
-    guideHref: '/blog/rajasthan-govt-employee-ipr-online-2027-rajkaj-sso-guide',
+    guideHref: '/rajkaj-login',
     keywords: ['rajkaj', 'ipr', 'apar', 'efile', 'राजकाज'],
   },
   {
@@ -330,7 +330,7 @@ export const STANDALONE_PORTALS_LIST: StandalonePortalEntry[] = [
     hostDisplay: 'udiseplus.gov.in',
     url: 'https://udiseplus.gov.in',
     checkTargetId: 'udise-plus',
-    guideHref: '/blog/shaladarpan-udise-plus-apaar-pen-krutidev-unicode-workflow',
+    guideHref: '/udise-plus-login',
     keywords: ['udise', 'udise+', 'apaar', 'pen', 'progression', 'यू-डाइस'],
   },
   {
@@ -342,7 +342,7 @@ export const STANDALONE_PORTALS_LIST: StandalonePortalEntry[] = [
     hostDisplay: 'rajeduboard.rajasthan.gov.in',
     url: 'https://rajeduboard.rajasthan.gov.in',
     checkTargetId: 'rbse',
-    guideHref: '/pillar/rbse-board-local-exam-management',
+    guideHref: '/rbse-board-login',
     keywords: ['rbse', 'board', 'ajmer', '10th', '12th', 'बोर्ड'],
   },
   {
@@ -354,7 +354,7 @@ export const STANDALONE_PORTALS_LIST: StandalonePortalEntry[] = [
     hostDisplay: 'rajpsp.rajasthan.gov.in',
     url: 'https://rajpsp.rajasthan.gov.in',
     checkTargetId: 'rajpsp',
-    guideHref: '/blog/rajasthan-rte-admission-2026-27-age-limit-documents-guide',
+    guideHref: '/rajpsp-private-school-login',
     keywords: ['rajpsp', 'private school', 'rte', 'प्राइवेट स्कूल'],
   },
   {
@@ -365,7 +365,7 @@ export const STANDALONE_PORTALS_LIST: StandalonePortalEntry[] = [
     subtitle: { en: 'Mid-Day Meal Daily & Monthly MIS', hi: 'पोषाहार दैनिक व मासिक प्रविष्टि' },
     hostDisplay: 'pmposhan.education.gov.in',
     url: 'https://pmposhan.education.gov.in',
-    guideHref: '/mdm-pm-poshan-calculator',
+    guideHref: '/pm-poshan-mdm-portal',
     keywords: ['mdm', 'pm poshan', 'mid day meal', 'पोषाहार'],
   },
   {
@@ -376,6 +376,7 @@ export const STANDALONE_PORTALS_LIST: StandalonePortalEntry[] = [
     subtitle: { en: 'Bhamashah School Donation & CSR', hi: 'भामाशाह विद्यालय सहयोग व दान' },
     hostDisplay: 'gyansankalp.rajasthan.gov.in',
     url: 'https://gyansankalp.rajasthan.gov.in/Home/HomePage.aspx',
+    guideHref: '/gyan-sankalp-portal',
     keywords: ['gyan sankalp', 'bhamashah', 'donation', 'ज्ञान संकल्प'],
   },
   {
@@ -386,6 +387,7 @@ export const STANDALONE_PORTALS_LIST: StandalonePortalEntry[] = [
     subtitle: { en: 'Teacher Online Courses & e-Content', hi: 'शिक्षक प्रशिक्षण व ई-सामग्री' },
     hostDisplay: 'diksha.gov.in/rj',
     url: 'https://diksha.gov.in/rj/',
+    guideHref: '/diksha-rajasthan-portal',
     keywords: ['diksha', 'nishtha', 'training', 'दीक्षा'],
   },
 ];

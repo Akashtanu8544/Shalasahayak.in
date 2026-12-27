@@ -5,6 +5,11 @@ import {
   getSuiteToolSubdomain,
   LEGACY_SUITE_SLUG_REDIRECTS,
 } from '../data/employeeSuiteCatalog';
+import {
+  getPortalPageHref,
+  isValidPortalPageSlug,
+  type PortalPageSlug,
+} from '../data/portalPages';
 import type {
   CalculatorId,
   ComparisonSlug,
@@ -23,6 +28,7 @@ export type AppRoute =
   | { kind: 'comparison'; slug: ComparisonSlug }
   | { kind: 'blog'; slug: BlogPostSlug }
   | { kind: 'portals' }
+  | { kind: 'portal-guide'; slug: PortalPageSlug }
   | { kind: 'workspace'; id: WorkspaceToolId }
   | { kind: 'suite-tool'; slug: string }
   | { kind: 'calculator'; id: CalculatorId }
@@ -307,6 +313,8 @@ export function getRoutePath(route: AppRoute): string {
       return getBlogHref(route.slug);
     case 'portals':
       return PORTALS_PATH;
+    case 'portal-guide':
+      return getPortalPageHref(route.slug);
     case 'workspace':
       return WORKSPACE_PATHS[route.id];
     case 'suite-tool':
@@ -342,6 +350,8 @@ export function getRouteKey(route: AppRoute): string {
       return `blog:${route.slug}`;
     case 'portals':
       return 'portals';
+    case 'portal-guide':
+      return `portal-guide:${route.slug}`;
     case 'workspace':
       return `workspace:${route.id}`;
     case 'suite-tool':
@@ -376,6 +386,7 @@ export function getParentSubdomainId(route: AppRoute): SubdomainId {
     case 'blog':
       return 'blogs';
     case 'portals':
+    case 'portal-guide':
       return 'tools';
     case 'workspace':
       return WORKSPACE_PARENT_SUBDOMAIN[route.id];
@@ -498,6 +509,12 @@ export function parseLocationToRoute(pathname: string, search = ''): AppRoute {
     return { kind: 'portals' };
   }
 
+  // 6c-2. Dedicated SEO Portal Login Guide Pages (root clean slugs e.g. /shaladarpan-school-login)
+  const rootSlugCandidate = path.replace(/^\/+/, '');
+  if (!rootSlugCandidate.includes('/') && isValidPortalPageSlug(rootSlugCandidate)) {
+    return { kind: 'portal-guide', slug: rootSlugCandidate };
+  }
+
   // 6d. Pillar Pages (/pillar/:slug)
   if (path.startsWith('/pillar/')) {
     const slug = path.replace(/^\/pillar\//, '') as PillarSlug;
@@ -595,6 +612,11 @@ export const LEGACY_EXACT_PATH_REDIRECTS: Record<string, string> = {
   '/portal': '/portals',
   '/portals-hub': '/portals',
   '/rajasthan-portals': '/portals',
+  '/blog/shaladarpan-login-all-5-server-links-portal-guide': '/shaladarpan-school-login',
+  '/blog/shaladarpan-staff-login-staff-window-guide': '/shaladarpan-staff-login',
+  '/blog/shaladarpan-beneficiary-login-lado-scheme-portal': '/shaladarpan-beneficiary-portal-login',
+  '/blog/rajasthan-sso-login-id-sipf-ifms-portal-guide': '/rajasthan-sso-login',
+  '/blog/ifms-3-rajasthan-login-salary-slip-tax-declaration-guide': '/ifms-3-login',
 };
 
 /**

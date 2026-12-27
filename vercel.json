@@ -80,6 +80,14 @@
     { "source": "/legal/terms", "destination": "/terms-of-use", "permanent": true },
     { "source": "/legal/disclaimer", "destination": "/disclaimer", "permanent": true },
     { "source": "/legal/contact", "destination": "/contact-us", "permanent": true },
-    { "source": "/legal/about", "destination": "/about-us", "permanent": true }
+    { "source": "/legal/about", "destination": "/about-us", "permanent": true },
+    { "source": "/portal", "destination": "/portals", "permanent": true },
+    { "source": "/portals-hub", "destination": "/portals", "permanent": true },
+    { "source": "/rajasthan-portals", "destination": "/portals", "permanent": true },
+    { "source": "/blog/shaladarpan-login-all-5-server-links-portal-guide", "destination": "/shaladarpan-school-login", "permanent": true },
+    { "source": "/blog/shaladarpan-staff-login-staff-window-guide", "destination": "/shaladarpan-staff-login", "permanent": true },
+    { "source": "/blog/shaladarpan-beneficiary-login-lado-scheme-portal", "destination": "/shaladarpan-beneficiary-portal-login", "permanent": true },
+    { "source": "/blog/rajasthan-sso-login-id-sipf-ifms-portal-guide", "destination": "/rajasthan-sso-login", "permanent": true },
+    { "source": "/blog/ifms-3-rajasthan-login-salary-slip-tax-declaration-guide", "destination": "/ifms-3-login", "permanent": true }
   ]
 }

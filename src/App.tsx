@@ -7,6 +7,7 @@ import { ScrollProgressBar } from './components/ScrollProgressBar';
 import { DATA_RESTORED_EVENT } from './utils/masterBackup';
 import { SchoolDataProvider } from './context/SchoolDataContext';
 import { UserPrefsProvider, useUserPrefs } from './context/UserPrefsContext';
+import { getPortalGuideBySlug } from './data/portalPages';
 import { getSubdomainById } from './data/subdomains';
 import type { UnifiedToolItem } from './data/toolDirectory';
 import type {
@@ -106,6 +107,9 @@ const ServiceFormsKit = lazy(() =>
 );
 const ShiviraWorkspace = lazy(() =>
   import('./components/ShiviraWorkspace').then((m) => ({ default: m.ShiviraWorkspace }))
+);
+const PortalGuidePage = lazy(() =>
+  import('./components/PortalGuidePage').then((m) => ({ default: m.PortalGuidePage }))
 );
 const StandalonePortalsPage = lazy(() =>
   import('./components/StandalonePortalsPage').then((m) => ({ default: m.StandalonePortalsPage }))
@@ -1112,6 +1116,17 @@ function AppShell() {
             onNavigatePath={navigateToPath}
           />
         );
+      case 'portal-guide': {
+        const portalPage = getPortalGuideBySlug(route.slug);
+        if (!portalPage) return renderNotFoundPage(getRoutePath(route));
+        return (
+          <PortalGuidePage
+            page={portalPage}
+            lang={lang}
+            onNavigatePath={navigateToPath}
+          />
+        );
+      }
       case 'legal':
         return (
           <LegalPage
@@ -1128,7 +1143,7 @@ function AppShell() {
 
   const activeNavId: PrimaryNavId = (() => {
     if (route.kind === 'hub') return 'home';
-    if (route.kind === 'portals') return 'portals';
+    if (route.kind === 'portals' || route.kind === 'portal-guide') return 'portals';
     if (route.kind === 'calculator') return 'calculators';
     if (route.kind === 'workspace') {
       if (
@@ -1146,6 +1161,8 @@ function AppShell() {
         return 'formats';
       }
     }
+    if (activeSubdomainId === 'blogs' || route.kind === 'blog') return 'blogs';
+    if (activeSubdomainId === 'shivira') return 'shivira';
     if (activeSubdomainId === 'office') return 'office';
     if (activeSubdomainId === 'teacher') return 'teacher';
     return 'other';

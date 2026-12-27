@@ -20,11 +20,6 @@ export type BlogPostSlug =
   | 'shivira-panchang-2026-27-working-days-holidays-no-bag-day'
   | 'pm-poshan-mdm-rajasthan-cooking-cost-2026-register-guide'
   | 'shaladarpan-udise-plus-apaar-pen-krutidev-unicode-workflow'
-  | 'ifms-3-rajasthan-login-salary-slip-tax-declaration-guide'
-  | 'shaladarpan-login-all-5-server-links-portal-guide'
-  | 'shaladarpan-staff-login-staff-window-guide'
-  | 'shaladarpan-beneficiary-login-lado-scheme-portal'
-  | 'rajasthan-sso-login-id-sipf-ifms-portal-guide'
   | 'rajasthan-teacher-apar-online-rajkaj-channel-list-2026'
   | 'rajasthan-govt-employee-ipr-online-2027-rajkaj-sso-guide';
 

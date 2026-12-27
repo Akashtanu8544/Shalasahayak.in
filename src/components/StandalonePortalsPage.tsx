@@ -17,6 +17,7 @@ import {
   type PortalStatusTargetId,
   type StandalonePortalCategory,
 } from '../data/portalLinks';
+import { PORTAL_GUIDE_PAGES, getPortalPageHref } from '../data/portalPages';
 import type { Language } from '../types/portal';
 import { isPlainLeftClick } from '../utils/routes';
 import { OfficialPortalLogo } from './OfficialPortalLogo';
@@ -166,7 +167,6 @@ export function StandalonePortalsPage({ lang, onNavigatePath }: StandalonePortal
       return (
         portal.name.en.toLowerCase().includes(q) ||
         portal.name.hi.includes(q) ||
-        portal.subtitle.en.toLowerCase().includes(q) ||
         portal.hostDisplay.toLowerCase().includes(q) ||
         portal.keywords.some((k) => k.toLowerCase().includes(q))
       );
@@ -186,61 +186,61 @@ export function StandalonePortalsPage({ lang, onNavigatePath }: StandalonePortal
   };
 
   return (
-    <div className="mx-auto w-full max-w-[1160px] px-4 py-5 sm:px-7 lg:px-10">
-      {/* Compact App-Like Launcher Header */}
-      <header className="rounded-2xl border border-emerald-900/20 bg-gradient-to-br from-[#06281E] via-[#0B4139] to-[#08352D] p-5 text-white shadow-sm">
+    <div className="mx-auto w-full max-w-[1200px] px-4 py-5 sm:px-7 lg:px-8">
+      {/* Separate App-Like Launcher Banner (Royal Indigo / Soft Pastel Redesign) */}
+      <header className="desk-banner rounded-3xl p-5 text-white shadow-[0_18px_40px_-18px_rgba(67,56,202,0.45)] sm:p-6">
         <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
           <div>
-            <p className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-amber-300">
+            <p className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-indigo-100">
               <ShieldCheck className="h-3.5 w-3.5" />
-              {isHi ? 'केवल आधिकारिक पोर्टल लॉन्चर · मोबाइल ऐप रेडी' : 'Standalone Rajasthan Portals · Phone Installable'}
+              {isHi
+                ? 'स्वतंत्र राजस्थान पोर्टल ऐप · मोबाइल इंस्टॉलेबल'
+                : 'Standalone Rajasthan Portals App · Direct Icons'}
             </p>
             <h1 className="mt-1 text-xl font-extrabold tracking-tight sm:text-2xl">
-              {isHi
-                ? 'राजस्थान शिक्षा व कर्मचारी पोर्टल हब (Raj Portals)'
-                : 'Rajasthan Govt Portals Launcher — ShalaDarpan, SSO & IFMS'}
+              {isHi ? 'राज पोर्टल लॉन्चर — एक क्लिक में सभी सरकारी पोर्टल' : 'Raj Portals — One-Tap Official Login Launcher'}
             </h1>
-            <p className="mt-1 max-w-2xl text-xs leading-relaxed text-emerald-100/90">
+            <p className="mt-1 max-w-2xl text-xs leading-relaxed text-indigo-100/90 sm:text-[13px]">
               {isHi
-                ? 'सबसे अधिक खोजे जाने वाले सभी राजकीय पोर्टल एक क्लिक में खोलें। इस पेज को केवल पोर्टल ऐप के रूप में अपने फोन की होम-स्क्रीन पर इंस्टॉल करें।'
-                : 'One-tap access to Rajasthan’s highest-searched portals without clutter. Install this portal page directly on your phone for instant daily use.'}
+                ? 'बिना किसी अनावश्यक टेक्स्ट के शाला दर्पण, स्टाफ विंडो, बेनिफिशियरी, SSO, IFMS 3.0, पे-मैनेजर, UDISE+ व RGHS सीधे खोलें।'
+                : 'Clean, clutter-free direct icons for ShalaDarpan, Staff Window, BSP, SSO, IFMS 3.0, PayManager, UDISE+, RGHS & more.'}
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2.5">
             {!isInstalled ? (
               <button
                 type="button"
                 onClick={handleInstallClick}
-                className="inline-flex h-10 items-center gap-2 rounded-xl bg-amber-400 px-4 text-xs font-extrabold text-slate-950 shadow-sm transition-colors hover:bg-amber-300"
+                className="inline-flex h-11 items-center gap-2 rounded-2xl border-b-4 border-amber-600 bg-amber-400 px-4 text-xs font-extrabold text-slate-950 shadow-sm transition-all hover:bg-amber-300 active:translate-y-0.5 active:border-b-2"
               >
                 <Download className="h-4 w-4" />
                 {isHi ? 'फोन में इंस्टॉल करें' : 'Install on Phone'}
               </button>
             ) : (
-              <span className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-emerald-800/80 px-3.5 text-xs font-bold text-emerald-100">
+              <span className="inline-flex h-11 items-center gap-1.5 rounded-2xl bg-white/15 px-3.5 text-xs font-bold text-white">
                 <Smartphone className="h-4 w-4" />
-                {isHi ? 'ऐप के रूप में खुला' : 'Installed App Mode'}
+                {isHi ? 'ऐप मोड सक्रिय' : 'Installed App Mode'}
               </span>
             )}
 
             <button
               type="button"
               onClick={handleBookmark}
-              className="inline-flex h-10 items-center gap-1.5 rounded-xl border border-white/25 bg-white/10 px-3.5 text-xs font-bold text-white transition-colors hover:bg-white/20"
+              className="inline-flex h-11 items-center gap-1.5 rounded-2xl border border-white/25 bg-white/10 px-3.5 text-xs font-bold text-white transition-colors hover:bg-white/20"
             >
               <Bookmark className={`h-4 w-4 ${bookmarked ? 'fill-current text-amber-300' : ''}`} />
-              {bookmarked ? (isHi ? 'बुकमार्क सेव्ड' : 'Bookmarked') : isHi ? 'बुकमार्क' : 'Bookmark'}
+              {bookmarked ? (isHi ? 'सेव्ड' : 'Saved') : isHi ? 'बुकमार्क' : 'Bookmark'}
             </button>
           </div>
         </div>
 
         {bookmarkToast && (
-          <p role="status" className="mt-3 rounded-lg bg-black/25 px-3 py-1.5 text-xs text-amber-200">
+          <p role="status" className="mt-3 rounded-xl bg-black/25 px-3 py-1.5 text-xs text-amber-200">
             {bookmarked
               ? isHi
-                ? 'पोर्टल पेज बुकमार्क में सेव किया गया! ब्राउज़र बुकमार्क हेतु Ctrl+D या ⋮ मेन्यू का उपयोग करें।'
-                : 'Saved! Press Ctrl+D on desktop or tap Browser Menu → Bookmark / Add to Home Screen on phone.'
+                ? 'पोर्टल पेज बुकमार्क में सेव किया गया! Ctrl+D या ⋮ मेन्यू का उपयोग करें।'
+                : 'Saved! Press Ctrl+D on desktop or Browser Menu → Add to Home Screen on phone.'
               : isHi
                 ? 'बुकमार्क सूची से हटाया गया।'
                 : 'Removed from saved bookmarks.'}
@@ -248,30 +248,26 @@ export function StandalonePortalsPage({ lang, onNavigatePath }: StandalonePortal
         )}
       </header>
 
-      {/* Install Instructions Modal (iOS Safari or Desktop Fallback) */}
+      {/* Install Instructions Sheet */}
       {showIosGuide && (
         <div
           role="dialog"
           aria-modal="true"
-          className="mt-4 rounded-2xl border border-amber-300 bg-amber-50 p-4 text-xs text-slate-900 dark:border-amber-700/60 dark:bg-amber-950/30 dark:text-amber-100"
+          className="mt-4 rounded-2xl border border-indigo-200 bg-indigo-50/90 p-4 text-xs text-slate-900 dark:border-indigo-500/40 dark:bg-indigo-950/40 dark:text-indigo-100"
         >
           <div className="flex items-start justify-between gap-3">
             <div>
               <h2 className="text-sm font-extrabold">
-                {isHi ? 'फोन की होम-स्क्रीन पर पोर्टल ऐप कैसे जोड़ें' : 'How to Install Only This Portals Page on Your Phone'}
+                {isHi ? 'फोन होम-स्क्रीन पर राज पोर्टल ऐप जोड़ें' : 'Add Raj Portals App to Your Phone Home Screen'}
               </h2>
               <ol className="mt-2 list-decimal space-y-1 pl-4 leading-relaxed">
                 {isIos ? (
                   <>
+                    <li>{isHi ? 'Safari में नीचे शेयर (Share) बटन दबाएँ।' : 'Tap the Share button at the bottom of Safari.'}</li>
                     <li>
                       {isHi
-                        ? 'Safari में नीचे शेयर (Share) आइकन पर टैप करें।'
-                        : 'Tap the Share button at the bottom of Safari.'}
-                    </li>
-                    <li>
-                      {isHi
-                        ? '"Add to Home Screen" चुनें और Add दबाएँ — यह सीधे /portals खोलेगा।'
-                        : 'Scroll down, tap "Add to Home Screen", and tap Add — it launches /portals directly.'}
+                        ? '"Add to Home Screen" चुनें — यह सीधे /portals खोलेगा।'
+                        : 'Select "Add to Home Screen" — it launches /portals directly as an app.'}
                     </li>
                   </>
                 ) : (
@@ -283,8 +279,8 @@ export function StandalonePortalsPage({ lang, onNavigatePath }: StandalonePortal
                     </li>
                     <li>
                       {isHi
-                        ? '"Install app" या "Add to Home screen" चुनें।'
-                        : 'Tap "Install app" or "Add to Home screen" to pin Raj Portals as a standalone app.'}
+                        ? '"Install app" या "Add to Home screen" पर टैप करें।'
+                        : 'Tap "Install app" or "Add to Home screen" to install Raj Portals.'}
                     </li>
                   </>
                 )}
@@ -302,59 +298,25 @@ export function StandalonePortalsPage({ lang, onNavigatePath }: StandalonePortal
         </div>
       )}
 
-      {/* Pinned Quick Favorites */}
-      {pinnedPortals.length > 0 && !search && category === 'all' && (
-        <section className="mt-5" aria-label={isHi ? 'पिन किए गए पोर्टल' : 'Pinned Quick Portals'}>
-          <h2 className="mb-2.5 flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-[var(--text-muted)]">
-            <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-500" />
-            {isHi ? 'आपके त्वरित पोर्टल (Quick Pin)' : 'Your Pinned Daily Portals'}
-          </h2>
-          <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
-            {pinnedPortals.map((portal) => (
-              <a
-                key={`pin-${portal.id}`}
-                href={portal.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="group flex items-center gap-2.5 rounded-xl border border-[var(--accent-primary)]/35 bg-[var(--bg-surface)] p-3 transition-colors hover:border-[var(--accent-primary)]"
-              >
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white p-0.5 shadow-2xs ring-1 ring-slate-200 dark:bg-slate-900 dark:ring-slate-700">
-                  <OfficialPortalLogo portalId={portal.iconPortalId} className="h-7 w-7" />
-                </span>
-                <div className="min-w-0 flex-1">
-                  <p className="truncate text-xs font-extrabold text-[var(--text-primary)] group-hover:text-[var(--accent-primary)]">
-                    {isHi ? portal.name.hi : portal.name.en}
-                  </p>
-                  <p className="truncate font-mono text-[10px] text-[var(--text-muted)]">
-                    {portal.hostDisplay}
-                  </p>
-                </div>
-                <ArrowUpRight className="h-3.5 w-3.5 shrink-0 text-[var(--accent-primary)]" />
-              </a>
-            ))}
-          </div>
-        </section>
-      )}
-
-      {/* Search + Filter Controls + Live Status Probe */}
+      {/* Search + Category Pills + Live Status Checker */}
       <div className="mt-5 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
         <div className="flex flex-wrap items-center gap-1.5">
           {(
             [
               { id: 'all', en: `All (${STANDALONE_PORTALS_LIST.length})`, hi: `सभी (${STANDALONE_PORTALS_LIST.length})` },
               { id: 'shaladarpan', en: 'ShalaDarpan', hi: 'शाला दर्पण' },
-              { id: 'finance', en: 'SSO, IFMS & Payroll', hi: 'SSO, IFMS व वेतन' },
-              { id: 'student', en: 'UDISE+, RBSE & MDM', hi: 'UDISE+, RBSE व MDM' },
+              { id: 'finance', en: 'SSO · IFMS · RGHS', hi: 'SSO · IFMS · RGHS' },
+              { id: 'student', en: 'UDISE+ · RBSE · MDM', hi: 'UDISE+ · RBSE · MDM' },
             ] as const
           ).map((tab) => (
             <button
               key={tab.id}
               type="button"
               onClick={() => setCategory(tab.id)}
-              className={`rounded-xl border px-3 py-1.5 text-xs font-bold transition-colors ${
+              className={`rounded-full px-3.5 py-1.5 text-xs font-bold transition-all ${
                 category === tab.id
-                  ? 'border-[var(--accent-primary)] bg-[var(--accent-primary)] text-white dark:text-slate-950'
-                  : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                  ? 'nav-pill-active text-white shadow-xs'
+                  : 'border border-[var(--border-subtle)] bg-white text-[var(--text-secondary)] hover:border-indigo-200 hover:text-indigo-700 dark:bg-[#111932]'
               }`}
             >
               {isHi ? tab.hi : tab.en}
@@ -364,142 +326,177 @@ export function StandalonePortalsPage({ lang, onNavigatePath }: StandalonePortal
 
         <div className="flex flex-wrap items-center gap-2">
           <div className="relative flex-1 sm:w-64 sm:flex-none">
-            <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-[var(--text-muted)]" />
+            <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-indigo-500" />
             <input
               type="search"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder={isHi ? 'पोर्टल खोजें (ShalaDarpan, SSO)...' : 'Filter portals (ShalaDarpan, SSO)...'}
-              className="h-9 w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] pl-9 pr-3 text-xs text-[var(--text-primary)] focus:border-[var(--accent-primary)] focus:outline-none"
+              placeholder={isHi ? 'पोर्टल खोजें...' : 'Search portals...'}
+              className="h-9 w-full rounded-full border border-[var(--border-subtle)] bg-white pl-9 pr-3 text-xs text-[var(--text-primary)] focus:border-indigo-500 focus:outline-none dark:bg-[#111932]"
             />
           </div>
           <button
             type="button"
             onClick={handleCheckFiveLinks}
             disabled={checkingAll}
-            className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-sky-300 bg-sky-50 px-3 text-xs font-bold text-sky-900 transition-colors hover:bg-sky-100 disabled:opacity-60 dark:border-sky-800 dark:bg-sky-950/40 dark:text-sky-200"
+            className="inline-flex h-9 items-center gap-1.5 rounded-full border border-indigo-200 bg-indigo-50 px-3.5 text-xs font-bold text-indigo-800 transition-colors hover:bg-indigo-100 disabled:opacity-60 dark:border-indigo-500/40 dark:bg-indigo-950/40 dark:text-indigo-200"
           >
             <RefreshCw className={`h-3.5 w-3.5 ${checkingAll ? 'animate-spin' : ''}`} />
-            {checkingAll ? (isHi ? 'जाँच रहे हैं...' : 'Checking...') : isHi ? 'लिंक लाइव जाँचें' : 'Check Live Status'}
+            {checkingAll ? (isHi ? 'जाँच...' : 'Checking...') : isHi ? 'लाइव जाँचें' : 'Live Check'}
           </button>
         </div>
       </div>
 
-      {/* Main High-Demand Portal Icon Grid */}
-      <section className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-        {filteredPortals.map((portal) => {
-          const isStarred = pinnedIds.includes(portal.id);
-          const checkRes = portal.checkTargetId ? statuses[portal.checkTargetId] : undefined;
-          return (
-            <div
-              key={portal.id}
-              className="flex flex-col justify-between rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 transition-colors hover:border-[var(--accent-primary)]/70"
-            >
-              <div className="flex items-start gap-3">
+      {/* Pinned Daily Favorites (Clean Icon Row) */}
+      {pinnedPortals.length > 0 && !search && category === 'all' && (
+        <section className="mt-5" aria-label={isHi ? 'पिन किए गए पोर्टल' : 'Pinned Daily Portals'}>
+          <h2 className="mb-2.5 flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-[var(--text-muted)]">
+            <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-500" />
+            {isHi ? 'दैनिक त्वरित पोर्टल (Pinned)' : 'Pinned Daily Icons'}
+          </h2>
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+            {pinnedPortals.map((portal) => (
+              <a
+                key={`pin-${portal.id}`}
+                href={portal.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="group flex items-center gap-2.5 rounded-2xl border border-indigo-200/80 bg-white p-3 shadow-xs transition-all hover:-translate-y-0.5 hover:border-indigo-500 hover:shadow-md dark:border-indigo-500/30 dark:bg-[#111932]"
+              >
+                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white p-1 shadow-xs ring-1 ring-slate-200/80 dark:bg-slate-900 dark:ring-slate-700">
+                  <OfficialPortalLogo portalId={portal.iconPortalId} className="h-8 w-8" />
+                </span>
+                <span className="min-w-0 flex-1 truncate text-xs font-extrabold text-[var(--text-primary)] group-hover:text-indigo-700 dark:group-hover:text-indigo-300">
+                  {isHi ? portal.name.hi : portal.name.en}
+                </span>
+                <ArrowUpRight className="h-3.5 w-3.5 shrink-0 text-indigo-500" />
+              </a>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* Clean Minimal Direct-Icon Launcher Grid (Zero Clutter) */}
+      <section aria-label={isHi ? 'सभी सरकारी पोर्टल आइकन' : 'All Official Portal Icons'} className="mt-5">
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-4">
+          {filteredPortals.map((portal) => {
+            const isStarred = pinnedIds.includes(portal.id);
+            const checkRes = portal.checkTargetId ? statuses[portal.checkTargetId] : undefined;
+            return (
+              <div
+                key={portal.id}
+                className="group relative flex flex-col items-center justify-between rounded-2xl border border-[var(--border-subtle)] bg-white p-4 text-center shadow-xs transition-all hover:-translate-y-0.5 hover:border-indigo-300 hover:shadow-[0_12px_28px_-14px_rgba(79,70,229,0.3)] dark:bg-[#111932] dark:hover:border-indigo-500/50"
+              >
+                <button
+                  type="button"
+                  onClick={() => togglePin(portal.id)}
+                  aria-label={isStarred ? 'Unpin portal' : 'Pin portal'}
+                  className="absolute right-2.5 top-2.5 rounded-lg p-1 text-[var(--text-muted)] transition-colors hover:bg-amber-50 hover:text-amber-500 dark:hover:bg-slate-800"
+                >
+                  <Star className={`h-3.5 w-3.5 ${isStarred ? 'fill-amber-400 text-amber-500' : ''}`} />
+                </button>
+
                 <a
                   href={portal.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-white p-1 shadow-xs ring-1 ring-slate-200 dark:bg-slate-900 dark:ring-slate-700"
+                  className="flex flex-col items-center"
                 >
-                  <OfficialPortalLogo portalId={portal.iconPortalId} className="h-10 w-10" />
-                </a>
-                <div className="min-w-0 flex-1">
-                  <div className="flex items-start justify-between gap-2">
-                    <a
-                      href={portal.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="text-sm font-extrabold leading-snug text-[var(--text-primary)] hover:text-[var(--accent-primary)]"
-                    >
-                      {isHi ? portal.name.hi : portal.name.en}
-                    </a>
-                    <button
-                      type="button"
-                      onClick={() => togglePin(portal.id)}
-                      aria-label={isStarred ? 'Unpin portal' : 'Pin portal'}
-                      className="rounded-lg p-1 text-[var(--text-muted)] hover:text-amber-500"
-                    >
-                      <Star className={`h-4 w-4 ${isStarred ? 'fill-amber-400 text-amber-500' : ''}`} />
-                    </button>
-                  </div>
-                  <p className="mt-0.5 text-xs text-[var(--text-secondary)]">
-                    {isHi ? portal.subtitle.hi : portal.subtitle.en}
-                  </p>
-                  <div className="mt-2 flex flex-wrap items-center gap-1.5">
-                    <span className="truncate font-mono text-[10.5px] text-[var(--text-muted)]">
-                      {portal.hostDisplay}
-                    </span>
+                  <span className="flex h-16 w-16 items-center justify-center rounded-2xl bg-[#f6f8fd] p-2 shadow-xs ring-1 ring-slate-200/70 transition-transform group-hover:scale-105 dark:bg-slate-900 dark:ring-slate-700">
+                    <OfficialPortalLogo portalId={portal.iconPortalId} className="h-12 w-12" />
+                  </span>
+                  <h3 className="mt-3 text-xs font-extrabold leading-snug text-[var(--text-primary)] group-hover:text-indigo-700 sm:text-[13px] dark:group-hover:text-indigo-300">
+                    {isHi ? portal.name.hi : portal.name.en}
+                  </h3>
+                  <div className="mt-1.5 min-h-[18px]">
                     <StatusPill result={checkRes} isHi={isHi} />
                   </div>
+                </a>
+
+                <div className="mt-3 flex w-full items-center justify-center gap-2 border-t border-slate-100 pt-2.5 dark:border-slate-800">
+                  <a
+                    href={portal.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex h-7 items-center gap-1 rounded-lg border-b-2 border-indigo-800 bg-indigo-600 px-3 text-[11px] font-bold text-white transition-all hover:bg-indigo-700 active:translate-y-0.5 active:border-b-0"
+                  >
+                    {isHi ? 'खोलें' : 'Open'}
+                    <ArrowUpRight className="h-3 w-3" />
+                  </a>
+                  {portal.guideHref && (
+                    <a
+                      href={portal.guideHref}
+                      onClick={(e) => handleLink(e, portal.guideHref!)}
+                      className="inline-flex h-7 items-center gap-1 rounded-lg border border-slate-200 bg-[#f6f8fd] px-2.5 text-[11px] font-bold text-[var(--text-secondary)] transition-colors hover:border-indigo-300 hover:text-indigo-700 dark:border-slate-700 dark:bg-slate-800"
+                    >
+                      <BookOpen className="h-3 w-3" />
+                      {isHi ? 'गाइड' : 'Guide'}
+                    </a>
+                  )}
                 </div>
               </div>
-
-              <div className="mt-3.5 flex items-center justify-between gap-2 border-t border-[var(--border-subtle)] pt-3">
-                {portal.guideHref ? (
-                  <a
-                    href={portal.guideHref}
-                    onClick={(e) => handleLink(e, portal.guideHref!)}
-                    className="inline-flex items-center gap-1 text-[11.5px] font-semibold text-[var(--text-secondary)] hover:text-[var(--accent-primary)]"
-                  >
-                    <BookOpen className="h-3.5 w-3.5" />
-                    {isHi ? 'लॉगिन गाइड' : 'Login Guide'}
-                  </a>
-                ) : (
-                  <span className="text-[11px] text-[var(--text-muted)]">.gov.in</span>
-                )}
-                <a
-                  href={portal.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex h-8 items-center gap-1 rounded-lg bg-[var(--accent-primary)] px-3 text-xs font-bold text-white transition-opacity hover:opacity-90 dark:text-slate-950"
-                >
-                  {isHi ? 'पोर्टल खोलें' : 'Open Portal'}
-                  <ArrowUpRight className="h-3.5 w-3.5" />
-                </a>
-              </div>
-            </div>
-          );
-        })}
+            );
+          })}
+        </div>
       </section>
 
-      {/* All 5 ShalaDarpan Server Mirrors Compact Strip */}
-      <section className="mt-6 rounded-2xl border border-sky-200/80 bg-sky-50/40 p-4 dark:border-sky-900/50 dark:bg-sky-950/20">
+      {/* All 5 ShalaDarpan Server Mirrors Compact Bar */}
+      <section className="mt-6 rounded-2xl border border-indigo-200/70 bg-white p-4 shadow-xs sm:p-5 dark:border-indigo-500/25 dark:bg-[#111932]">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="text-sm font-extrabold text-[var(--text-primary)]">
-            {isHi ? 'शाला दर्पण सभी 5 सर्वर मिरर (Main + SD1–SD4)' : 'ShalaDarpan All 5 Server Links (Main + SD1–SD4)'}
+            {isHi ? 'शाला दर्पण सभी 5 सर्वर लिंक (Main + SD1–SD4)' : 'ShalaDarpan All 5 Server Links (Main + SD1–SD4)'}
           </h2>
           <button
             type="button"
             onClick={handleCheckFiveLinks}
             disabled={checkingAll}
-            className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-sky-700 px-3 text-xs font-bold text-white hover:bg-sky-800 disabled:opacity-60"
+            className="inline-flex h-8 items-center gap-1.5 rounded-full bg-indigo-600 px-3.5 text-xs font-bold text-white hover:bg-indigo-700 disabled:opacity-60"
           >
             <RefreshCw className={`h-3.5 w-3.5 ${checkingAll ? 'animate-spin' : ''}`} />
             {isHi ? '5 लिंक चेक करें' : 'Check 5 Links'}
           </button>
         </div>
-        <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-5">
+        <div className="mt-3 grid grid-cols-2 gap-2.5 sm:grid-cols-5">
           {SHALADARPAN_SERVER_LINKS.map((srv) => (
             <a
               key={srv.id}
               href={srv.url}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex flex-col justify-between rounded-xl border border-sky-200 bg-[var(--bg-surface)] p-3 hover:border-sky-500 dark:border-sky-800/60"
+              className="flex flex-col items-center justify-center rounded-xl border border-indigo-100 bg-[#f6f8fd] p-3 text-center transition-colors hover:border-indigo-400 hover:bg-indigo-50/70 dark:border-indigo-500/25 dark:bg-slate-900"
             >
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-extrabold text-[var(--text-primary)]">{srv.code}</span>
-                <ArrowUpRight className="h-3.5 w-3.5 text-sky-600" />
-              </div>
-              <p className="mt-1 text-[11px] font-medium text-[var(--text-secondary)]">
-                {isHi ? srv.label.hi : srv.label.en}
-              </p>
-              <div className="mt-2 min-h-[20px]">
+              <span className="inline-flex items-center gap-1 text-xs font-extrabold text-indigo-800 dark:text-indigo-200">
+                {srv.code}
+                <ArrowUpRight className="h-3.5 w-3.5" />
+              </span>
+              <div className="mt-1.5 min-h-[18px]">
                 <StatusPill result={statuses[srv.id]} isHi={isHi} />
               </div>
             </a>
           ))}
+        </div>
+      </section>
+
+      {/* Clean SEO Guide Index Linking Every Dedicated Portal Guide Page */}
+      <section className="mt-6 rounded-2xl border border-[var(--border-subtle)] bg-white p-5 shadow-xs dark:bg-[#111932]">
+        <h2 className="text-sm font-extrabold text-[var(--text-primary)] sm:text-base">
+          {isHi ? 'विस्तृत लॉगिन गाइड व सहायता पृष्ठ' : 'Step-by-Step Portal Login Guides'}
+        </h2>
+        <div className="mt-3 flex flex-wrap gap-2">
+          {PORTAL_GUIDE_PAGES.map((pg) => {
+            const href = getPortalPageHref(pg.slug);
+            return (
+              <a
+                key={pg.slug}
+                href={href}
+                onClick={(e) => handleLink(e, href)}
+                className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-[#f7f9fe] px-3 py-1.5 text-xs font-semibold text-[var(--text-primary)] transition-colors hover:border-indigo-400 hover:bg-indigo-50 hover:text-indigo-700 dark:border-slate-700 dark:bg-slate-900 dark:hover:border-indigo-500"
+              >
+                <OfficialPortalLogo portalId={pg.iconPortalId} className="h-4 w-4" />
+                <span>{isHi ? pg.shortLabel.hi : pg.shortLabel.en}</span>
+              </a>
+            );
+          })}
         </div>
       </section>
     </div>

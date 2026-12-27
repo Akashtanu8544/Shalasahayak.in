@@ -2,6 +2,7 @@ import { BLOG_POSTS } from '../data/blogPosts';
 import { CIRCULARS, GUIDES } from '../data/circularsAndGuides';
 import { COMPARISON_PAGES } from '../data/comparisons';
 import { SUITE_TOOLS } from '../data/employeeSuiteCatalog';
+import { getPortalPageHref, PORTAL_GUIDE_PAGES } from '../data/portalPages';
 import { buildDirectAnswerText, getPageRichContent } from '../data/pageSeoContent';
 import {
   computeTopicalCoverage,
@@ -107,6 +108,10 @@ export function getAllIndexableRoutes(): AppRoute[] {
     { kind: 'topical-map' },
     { kind: 'cluster-map' },
   ];
+
+  for (const page of PORTAL_GUIDE_PAGES) {
+    routes.push({ kind: 'portal-guide', slug: page.slug });
+  }
 
   for (const slug of PILLAR_SLUGS) {
     routes.push({ kind: 'pillar', slug });
@@ -341,6 +346,7 @@ export function buildRssXml(origin = DEFAULT_SITE_ORIGIN): string {
     (r) =>
       r.kind === 'pillar' ||
       r.kind === 'blog' ||
+      r.kind === 'portal-guide' ||
       r.kind === 'guide' ||
       r.kind === 'circular' ||
       r.kind === 'workspace' ||
@@ -431,6 +437,13 @@ export function buildLlmsTxt(origin = DEFAULT_SITE_ORIGIN): string {
     }
     lines.push('');
   }
+
+  lines.push('## Dedicated Rajasthan Portal Login Guides');
+  lines.push('');
+  for (const pg of PORTAL_GUIDE_PAGES) {
+    lines.push(`- [${pg.shortLabel.en}](${base}${getPortalPageHref(pg.slug)}): ${pg.metaDescriptionEn} (Official: ${pg.officialUrl})`);
+  }
+  lines.push('');
 
   lines.push('## Editorial Rule Guides & Tool Walkthroughs (/blogs)');
   lines.push('');
