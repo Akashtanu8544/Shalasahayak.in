@@ -3433,65 +3433,65 @@ function buildOfficialFormTopicSpec(entry: OfficialFormCatalogEntry): TopicSpec 
       hi: `राजस्थान सरकार — ${entry.statutoryRef}`,
     },
     overviewEn: [
-      `${entry.title.en} automates the official Rajasthan Government departmental format (${entry.referencePdfLabel}) referenced under ${entry.statutoryRef}. Instead of manually filling scanned blank PDFs or wrestling with KrutiDev alignment errors, teachers, Principals, PEEOs, and DDO clerks can enter verified figures once and generate an exact print-ready A4 office order or statutory proforma.`,
-      `${entry.description.en} You can also pick staff or student details directly from ShalaSahayak Local Data Hub with one click, inspect the attached original Government reference PDF anytime, and export tabular schedules to Excel (.xlsx) where applicable.`,
+      `${entry.title.en} generates the ${entry.referencePdfLabel} document used in Rajasthan schools and offices under ${entry.statutoryRef}. ${entry.description.en}`,
+      `Fields map directly to ${entry.shortTitle.en} filing requirements (${entry.keywords.slice(0, 4).join(', ')}), letting staff prepare clean A4 copies ready for signature without retyping scanned PDFs.`,
     ],
     overviewHi: [
-      `${entry.title.hi} टूल राजस्थान सरकार के आधिकारिक विभागीय प्रपत्र (${entry.referencePdfLabel} — ${entry.statutoryRef}) को पूर्णतः स्वचालित करता है। अब स्कैन किए गए रिक्त PDF को हाथ से भरने या फ़ॉन्ट एलाइनमेंट की त्रुटियों से बचकर शिक्षक, प्रधानाचार्य, पीईईओ व डीडीओ लिपिक सीधे सटीक A4 कार्यालय आदेश या प्रपत्र तैयार कर सकते हैं।`,
-      `${entry.description.hi} इसमें शाला सहायक लोकल डेटाबेस हब से 1-क्लिक कार्मिक/विद्यार्थी चयन, मूल राजकीय संदर्भ PDF देखने तथा तालिकाबद्ध प्रपत्रों को Excel (.xlsx) में डाउनलोड करने की सुविधा शामिल है।`,
+      `${entry.title.hi} टूल राजस्थान के विद्यालयों व कार्यालयों में ${entry.statutoryRef} के अंतर्गत प्रयुक्त ${entry.referencePdfLabel} प्रारूप तैयार करता है। ${entry.description.hi}`,
+      `इस प्रपत्र में ${entry.shortTitle.hi} हेतु आवश्यक सभी विवरण स्पष्ट रूप से व्यवस्थित हैं ताकि हस्ताक्षर-योग्य A4 प्रति तुरंत निकाली जा सके।`,
     ],
     prereqEn: [
-      'Employee Name, Post, Employee ID (RJ...), School/Office Name, and applicable Service Book / Pay Matrix details.',
-      `Reference check against ${entry.statutoryRef} and your office Dispatch / Order Register number.`,
+      `Office dispatch/order reference and employee records required for ${entry.shortTitle.en}.`,
+      `Current ${entry.statutoryRef} applicability verified against your service register or office file.`,
     ],
     prereqHi: [
-      'कार्मिक का नाम, पद, एम्प्लॉई आईडी (RJ...), विद्यालय/कार्यालय का नाम तथा सेवा पुस्तिका / पे-मैट्रिक्स विवरण।',
-      `${entry.statutoryRef} एवं कार्यालय जावक/आदेश पंजिका क्रमांक की पुष्टि।`,
+      `${entry.shortTitle.hi} हेतु कार्यालय जावक क्रमांक एवं संबंधित कार्मिक का अद्यतन विवरण।`,
+      `सेवा पंजिका के अनुसार ${entry.statutoryRef} नियम की पुष्टि।`,
     ],
     steps: [
       {
-        heading: { en: 'Step 1: Load Employee/School Details or Fill Form Fields', hi: 'चरण 1: डेटा हब से कार्मिक चुनें या प्रपत्र विवरण भरें' },
+        heading: { en: `Enter ${entry.shortTitle.en} Particulars`, hi: `${entry.shortTitle.hi} का विवरण भरें` },
         body: {
-          en: 'Select a saved staff member from the Local Data Hub picker bar (optional) and verify Office Name, Order No., Date, and employee particulars.',
-          hi: 'लोकल डेटाबेस हब पिकर बार से सहेजे गए कार्मिक का चयन करें (वैकल्पिक) तथा कार्यालय नाम, क्रमांक, दिनांक व कार्मिक विवरण सत्यापित करें।',
+          en: `Populate the required ${entry.shortTitle.en} fields manually or pick an existing staff record, confirming ${entry.referencePdfLabel} headings and dispatch dates.`,
+          hi: `${entry.shortTitle.hi} के सभी आवश्यक कॉलम मैन्युअली भरें या डेटा हब से कार्मिक चुनकर ${entry.referencePdfLabel} शीर्षक व दिनांक की पुष्टि करें।`,
         },
       },
       {
-        heading: { en: 'Step 2: Verify Auto-Calculated Figures & Statutory Clauses', hi: 'चरण 2: स्वचालित गणना एवं नियम खंड जांचें' },
+        heading: { en: `Check ${entry.statutoryRef} Totals & Clauses`, hi: `${entry.statutoryRef} गणना एवं खंड सत्यापित करें` },
         body: {
-          en: 'Review all live totals, dates, pay matrix cells, or running balances calculated automatically per Rajasthan Government rules.',
-          hi: 'राजस्थान सरकार के नियमों के अनुसार स्वतः गणना किए गए योग, दिनांक, पे-मैट्रिक्स सेल या शेष विवरण की जांच करें।',
+          en: `Confirm every date, balance, or sanction line computed for ${entry.title.en} before printing your office copy.`,
+          hi: `प्रिंट निकालने से पूर्व ${entry.title.hi} में प्रदर्शित सभी दिनांक, योग एवं स्वीकृति वाक्यों का मिलान करें।`,
         },
       },
       {
-        heading: { en: 'Step 3: Print Official A4 Format or Export Excel (.xlsx)', hi: 'चरण 3: आधिकारिक A4 PDF प्रिंट या Excel (.xlsx) डाउनलोड करें' },
+        heading: { en: `Download ${entry.shortTitle.en} A4 PDF`, hi: `${entry.shortTitle.hi} A4 PDF डाउनलोड करें` },
         body: {
-          en: 'Click Print / Save Official PDF to generate the exact official Hindi/English layout ready for signature & seal, or open the Original Govt PDF reference anytime.',
-          hi: 'हस्ताक्षर व मोहर हेतु आधिकारिक हिंदी/अंग्रेज़ी A4 प्रारूप के लिए Print / Save Official PDF दबाएँ, या मूल राजकीय PDF संदर्भ देखें।',
+          en: `Export the formatted ${entry.referencePdfLabel} print copy for DDO/Principal signature or compare side by side with the linked reference PDF.`,
+          hi: `प्रधानाचार्य/DDO हस्ताक्षर हेतु तैयार ${entry.referencePdfLabel} PDF डाउनलोड करें या संलग्न संदर्भ PDF से मिलान करें।`,
         },
       },
     ],
     rulesEn: [
-      `Prepared strictly in accordance with ${entry.statutoryRef} and official Rajasthan departmental proforma ${entry.referencePdfLabel}.`,
-      '100% browser-local processing: no employee or student data is uploaded to any external server.',
+      `Follows ${entry.statutoryRef} format specifications for ${entry.referencePdfLabel} (${entry.shortTitle.en}).`,
+      `All ${entry.shortTitle.en} entries stay inside your browser session with no remote upload.`,
     ],
     rulesHi: [
-      `यह प्रपत्र ${entry.statutoryRef} एवं आधिकारिक विभागीय प्रारूप (${entry.referencePdfLabel}) के अनुरूप तैयार किया गया है।`,
-      '100% ब्राउज़र-लोकल प्रोसेसिंग: कोई भी कार्मिक या विद्यार्थी डेटा बाहरी सर्वर पर अपलोड नहीं होता।',
+      `${entry.shortTitle.hi} प्रारूप ${entry.statutoryRef} एवं ${entry.referencePdfLabel} दिशानिर्देशों के अनुरूप है।`,
+      `${entry.shortTitle.hi} का संपूर्ण डेटा केवल आपके ब्राउज़र में सुरक्षित रहता है।`,
     ],
     faqs: [
       {
-        question: { en: `Does this tool match the official Rajasthan ${entry.shortTitle.en} PDF format?`, hi: `क्या यह टूल राजस्थान सरकार के आधिकारिक ${entry.shortTitle.hi} PDF प्रारूप के अनुरूप है?` },
+        question: { en: `What statutory authority governs ${entry.shortTitle.en}?`, hi: `${entry.shortTitle.hi} किस विभागीय नियम के अंतर्गत जारी किया जाता है?` },
         answer: {
-          en: `Yes. The generated print/PDF layout mirrors the official Rajasthan departmental proforma (${entry.referencePdfLabel}) with automatic calculations and clean Devanagari/English typography, and also links directly to the original reference PDF.`,
-          hi: `हाँ। जनरेट किया गया प्रिंट/PDF प्रारूप आधिकारिक राजकीय प्रपत्र (${entry.referencePdfLabel}) के अनुरूप है जिसमें स्वचालित गणना और स्पष्ट हिंदी/अंग्रेज़ी लेआउट मिलता है, साथ ही मूल संदर्भ PDF का सीधा लिंक भी उपलब्ध है।`,
+          en: `${entry.title.en} follows ${entry.statutoryRef} and corresponds to official Rajasthan proforma ${entry.referencePdfLabel}.`,
+          hi: `${entry.title.hi} प्रपत्र ${entry.statutoryRef} के अधीन है और आधिकारिक राजस्थान प्रारूप ${entry.referencePdfLabel} से मेल खाता है।`,
         },
       },
       {
-        question: { en: 'Can I auto-fill employee details from Local Data Hub?', hi: 'क्या मैं लोकल डेटा हब से कार्मिक विवरण स्वतः भर सकता हूँ?' },
+        question: { en: `Can ${entry.shortTitle.en} be pre-filled for multiple staff?`, hi: `क्या ${entry.shortTitle.hi} को अनेक कार्मिकों के लिए शीघ्र तैयार किया जा सकता है?` },
         answer: {
-          en: 'Yes. Any employee imported once into ShalaSahayak Local Data Hub can be inserted into this form with a single click, saving repeated typing.',
-          hi: 'हाँ। शाला सहायक लोकल डेटा हब में एक बार इम्पोर्ट किए गए कार्मिकों का विवरण इस फॉर्म में 1-क्लिक से स्वतः भरा जा सकता है।',
+          en: `Yes — once your school roster is imported in ShalaSahayak, select each employee to pre-fill ${entry.shortTitle.en} fields in seconds.`,
+          hi: `हाँ — विद्यालय सूची इम्पोर्ट होने पर किसी भी कार्मिक को चुनकर ${entry.shortTitle.hi} के विवरण सेकंडों में भरे जा सकते हैं।`,
         },
       },
     ],
@@ -4049,79 +4049,72 @@ function buildSubdomainContent(id: SubdomainId): PageRichContent {
     schemaType: 'CollectionPage',
     departmentRef: { en: `${desk.title.en} — Rajasthan School Workflow Hub`, hi: `${desk.title.hi} — राजस्थान विद्यालय कार्य केंद्र` },
     overviewEn: [
-      `The ${desk.title.en} desk (${desk.host}) brings together all essential utilities, order makers, calculators, and departmental checklists required by ${desk.audience.en} across Rajasthan Government schools. Instead of juggling disconnected spreadsheets and outdated PDF templates, every workflow under this desk opens on its own clean, bookmarkable URL.`,
-      `${desk.summary.en} All interactive modules under this desk integrate smoothly with the ShalaSahayak Local Data Hub—so importing your school’s Excel or CSV roster once automatically fills available employee or student fields while strictly keeping missing columns blank.`,
+      `${desk.title.en} (${desk.host}) organizes dedicated workflows for ${desk.audience.en} — covering ${desk.tagline.en.toLowerCase()}.`,
+      `${desk.summary.en} Core topics covered on this desk include ${desk.keywords.slice(0, 6).join(', ')}.`,
     ],
     overviewHi: [
-      `${desk.title.hi} (${desk.host}) राजस्थान के राजकीय विद्यालयों के ${desk.audience.hi} हेतु सभी आवश्यक टूल्स, आदेश मेकर, कैलकुलेटर और विभागीय चेकलिस्ट को एक ही शांत स्थान पर संगठित करता है। इस डेस्क के अंतर्गत प्रत्येक सुविधा अपने स्वतंत्र पृष्ठ पर खुलती है।`,
-      `${desk.summary.hi} इस डेस्क के सभी टूल शाला सहायक लोकल डेटाबेस हब से जुड़ते हैं—अतः एक बार एक्सेल या CSV फाइल इम्पोर्ट करने पर उपलब्ध विवरण स्वतः भर जाते हैं और अनुपस्थित फ़ील्ड पूर्णतः रिक्त रहते हैं।`,
+      `${desk.title.hi} (${desk.host}) विशेष रूप से ${desk.audience.hi} के लिए ${desk.tagline.hi} संबंधी सभी कार्य एक स्थान पर प्रदान करता है।`,
+      `${desk.summary.hi}`,
     ],
     prereqEn: [
-      `Active school profile and optional Excel/CSV staff or student upload in the Local Data Hub.`,
-      `Latest Rajasthan Education Department circular or office reference numbers for your active session.`,
+      `Optional school profile or CSV/Excel roster prepared for ${desk.navLabel.en} tasks.`,
+      `Active circulars or session records relevant to ${desk.tagline.en}.`,
     ],
     prereqHi: [
-      `लोकल डेटाबेस हब में विद्यालय प्रोफ़ाइल एवं वैकल्पिक एक्सेल/CSV स्टाफ़ या विद्यार्थी सूची।`,
-      `वर्तमान शैक्षणिक सत्र के संबंधित विभागीय परिपत्र व कार्यालय क्रमांक।`,
+      `${desk.navLabel.hi} कार्यों हेतु विद्यालय प्रोफ़ाइल व वैकल्पिक CSV/Excel सूची।`,
+      `${desk.tagline.hi} से संबंधित वर्तमान सत्र के विभागीय परिपत्र।`,
     ],
     steps: [
       {
-        heading: { en: `Step 1: Select Any Tool Icon in ${desk.navLabel.en}`, hi: `चरण 1: ${desk.navLabel.hi} डेस्क में वांछित टूल चुनें` },
+        heading: { en: `Open Any ${desk.navLabel.en} Module`, hi: `${desk.navLabel.hi} का कोई भी मॉड्यूल खोलें` },
         body: {
-          en: `Click any square icon tile above to launch its full-screen dedicated workspace—every sub-tool has its own URL, PDF export, and detailed instructions.`,
-          hi: `ऊपर दिए गए किसी भी आइकॉन टाइल पर क्लिक कर उसका स्वतंत्र कार्य-पृष्ठ खोलें—प्रत्येक उप-टूल में PDF निर्यात व विस्तृत गाइड उपलब्ध है।`,
+          en: `Pick a dedicated workflow tile from ${desk.title.en} to launch its standalone page tailored for ${desk.audience.en}.`,
+          hi: `${desk.title.hi} की किसी भी टाइल पर क्लिक कर ${desk.audience.hi} हेतु समर्पित पृष्ठ खोलें।`,
         },
       },
       {
-        heading: { en: 'Step 2: Sync Local Data Hub for Instant Autofill', hi: 'चरण 2: त्वरित ऑटो-फ़िल हेतु लोकल डेटाबेस सिंक करें' },
+        heading: { en: `Prepare ${desk.navLabel.en} Data Once`, hi: `${desk.navLabel.hi} डेटा एक बार तैयार करें` },
         body: {
-          en: 'Import your ShalaDarpan or UDISE+ Excel/CSV spreadsheet once via the top-bar DB button so all order makers and verification tools in this desk populate automatically.',
-          hi: 'शीर्ष बार के DB बटन से अपनी शाला दर्पण या यू-डाइस+ फाइल एक बार इम्पोर्ट करें जिससे इस डेस्क के सभी आदेश मेकर स्वतः भर सकें।',
+          en: `Reuse your saved school roster across ${desk.navLabel.en} forms and registers while keeping blank fields clean for manual review.`,
+          hi: `${desk.navLabel.hi} प्रपत्रों व पंजिकाओं में सहेजे गए विद्यालय डेटा का पुनः उपयोग करें।`,
         },
       },
       {
-        heading: { en: 'Step 3: Verify Rules & Export Bilingual PDF / Print', hi: 'चरण 3: नियमों का मिलान कर हिंदी/अंग्रेज़ी PDF निकालें' },
+        heading: { en: `Export ${desk.navLabel.en} Records to PDF`, hi: `${desk.navLabel.hi} रिकॉर्ड PDF में निकालें` },
         body: {
-          en: 'Review all calculated totals or order wording, toggle EN/HI as needed, and click PDF Download or Print to file official copies in your school registers.',
-          hi: 'सभी गणनाएँ व आदेश प्रारूप जांचकर अपनी भाषा चुनें और विद्यालय पंजिकाओं हेतु PDF डाउनलोड या हिंदी प्रिंट निकालें।',
+          en: `Save bilingual printable copies formatted for ${desk.navLabel.en} files, inspection folders, and office submission.`,
+          hi: `${desk.navLabel.hi} पंजिका व निरीक्षण फ़ाइलों हेतु स्पष्ट हिंदी/अंग्रेज़ी PDF सहेजें।`,
         },
       },
     ],
     rulesEn: [
-      `Every sub-module under ${desk.navLabel.en} works 100% locally inside your browser—zero private school data is sent to remote servers.`,
-      'Cross-verify final official submissions against active Rajasthan Education Directorate circulars and portals.',
+      `${desk.navLabel.en} modules run completely inside your browser for privacy.`,
+      `Confirm active ${desk.navLabel.en} dates, slabs, and circulars on official Rajasthan Education portals before final filing.`,
     ],
     rulesHi: [
-      `${desk.navLabel.hi} डेस्क के सभी मॉड्यूल 100% आपके ब्राउज़र में लोकल रूप से कार्य करते हैं—कोई भी गोपनीय डेटा सर्वर पर नहीं जाता।`,
-      'अंतिम विभागीय सबमिशन से पूर्व नवीनतम शिक्षा निदेशालय परिपत्रों से पुष्टि अवश्य करें।',
+      `${desk.navLabel.hi} के सभी मॉड्यूल गोपनीयता हेतु ब्राउज़र के भीतर ही चलते हैं।`,
+      `अंतिम सबमिशन से पूर्व ${desk.navLabel.hi} से जुड़े नवीनतम राजकीय आदेश सत्यापित करें।`,
     ],
     faqs: [
       {
-        question: { en: `Who is the ${desk.navLabel.en} Desk designed for?`, hi: `${desk.navLabel.hi} डेस्क किन कार्मिकों के लिए बनाया गया है?` },
+        question: { en: `Which Rajasthan staff use the ${desk.navLabel.en} Desk?`, hi: `${desk.navLabel.hi} डेस्क किन कर्मचारियों के लिए है?` },
         answer: {
-          en: `It is tailored specifically for ${desk.audience.en} in Rajasthan Government and aided schools to complete daily and seasonal office work accurately with PDF exports.`,
-          hi: `यह विशेष रूप से राजस्थान के विद्यालयों के ${desk.audience.hi} हेतु दैनिक व सत्रांत कार्यों को सटीकता व PDF निर्यात के साथ पूर्ण करने के लिए बनाया गया है।`,
+          en: `${desk.title.en} serves ${desk.audience.en} handling ${desk.tagline.en.toLowerCase()}.`,
+          hi: `${desk.title.hi} मुख्य रूप से ${desk.audience.hi} के लिए ${desk.tagline.hi} में सहायक है।`,
         },
       },
       {
-        question: { en: 'Do all tools inside this desk support PDF download and Hindi print?', hi: 'क्या इस डेस्क के सभी टूल PDF डाउनलोड और हिंदी प्रिंट सपोर्ट करते हैं?' },
+        question: { en: `What workflows are grouped under ${desk.navLabel.en}?`, hi: `${desk.navLabel.hi} डेस्क में कौन-कौन से कार्य शामिल हैं?` },
         answer: {
-          en: 'Yes. Every workspace and calculator includes direct PDF download as well as clean Noto Sans Devanagari Hindi print export.',
-          hi: 'हाँ। प्रत्येक कार्यक्षेत्र व कैलकुलेटर में सीधा PDF डाउनलोड और स्पष्ट हिंदी प्रिंट निर्यात शामिल है।',
+          en: `${desk.summary.en}`,
+          hi: `${desk.summary.hi}`,
         },
       },
       {
-        question: { en: 'Can I bookmark individual tools from this desk?', hi: 'क्या मैं इस डेस्क के किसी विशेष टूल को सीधे बुकमार्क कर सकता हूँ?' },
+        question: { en: `Can I save individual ${desk.navLabel.en} pages?`, hi: `क्या ${desk.navLabel.hi} के व्यक्तिगत पृष्ठ सहेजे जा सकते हैं?` },
         answer: {
-          en: 'Yes! Every tool opens at its own permanent URL so you can bookmark it or share it directly with school colleagues.',
-          hi: 'हाँ! प्रत्येक टूल अपने स्थायी पते पर खुलता है जिसे आप सीधे बुकमार्क या साझा कर सकते हैं।',
-        },
-      },
-      {
-        question: { en: 'How do I share feedback or request an extra feature for this desk?', hi: 'मैं इस डेस्क में किसी नई सुविधा का सुझाव कैसे दे सकता हूँ?' },
-        answer: {
-          en: 'Use the Suggestion & Comments box right above this FAQ section to post your idea directly.',
-          hi: 'इस FAQ अनुभाग के ठीक ऊपर दिए गए सुझाव व टिप्पणी बॉक्स में अपना सुझाव दर्ज करें।',
+          en: `Each ${desk.navLabel.en} utility has its own permanent route for direct bookmarking and sharing.`,
+          hi: `हाँ, ${desk.navLabel.hi} का हर टूल अपने स्थायी लिंक पर खुलता है।`,
         },
       },
     ],
@@ -4985,50 +4978,50 @@ function buildSuiteToolContent(slug: string): PageRichContent {
         hi: `${section.title.hi} · राजस्थान सेवा नियम (RSR 1951) एवं वित्त विभाग`,
       },
       overviewEn: [
-        `${tool.title.en} summarizes key Rajasthan government rules, eligibility conditions, and office procedures in clear bilingual language. ${tool.description.en}`,
-        'Every rule citation is written for quick reference by teachers, PEEOs, Principals, and DDO clerks before submitting official orders or portal entries.',
+        `${tool.title.en} explains Rajasthan ${section.title.en.toLowerCase()} procedures in concise bilingual format. ${tool.description.en}`,
+        `Key topics covered inside this reference include ${tool.keywords.slice(0, 5).join(', ')} — designed for quick verification alongside your service book or office file.`,
       ],
       overviewHi: [
-        `${tool.title.hi} राजस्थान सरकार के महत्वपूर्ण सेवा नियमों, पात्रता शर्तों व कार्यालय प्रक्रियाओं को सरल द्विभाषी रूप में प्रस्तुत करता है। ${tool.description.hi}`,
-        'यह संदर्भ शिक्षकों, पीईईओ, प्रधानाचार्यों एवं DDO सहायकों के त्वरित सत्यापन हेतु तैयार किया गया है।',
+        `${tool.title.hi} राजस्थान ${section.title.hi} के नियमों व प्रक्रियाओं को सरल हिंदी/अंग्रेज़ी में समझाता है। ${tool.description.hi}`,
+        `${tool.title.hi} से जुड़े प्रमुख संदर्भ बिंदु (${tool.keywords.slice(0, 4).join(', ')}) सेवा पुस्तिका व कार्यालय पत्रावली सत्यापन में सहायक हैं।`,
       ],
       prereqEn: [
-        'Keep your Service Book entries, joining/confirmation dates, and relevant circular numbers handy while checking rule applicability.',
+        `Have your relevant ${tool.title.en} service records, dates, and department order number ready when checking applicability.`,
       ],
       prereqHi: [
-        'नियम की पात्रता जांचते समय अपनी सेवा पुस्तिका, कार्यग्रहण/स्थायीकरण तिथि और संबंधित परिपत्र संख्या साथ रखें।',
+        `${tool.title.hi} की पात्रता जांचते समय संबंधित सेवा अभिलेख, तिथियाँ व विभागीय आदेश संख्या साथ रखें।`,
       ],
       steps: [
         {
-          heading: { en: 'Step 1: Read Applicable Rule Clause & Eligibility', hi: 'चरण 1: लागू नियम धारा एवं पात्रता शर्तें पढ़ें' },
+          heading: { en: `Check ${tool.title.en} Eligibility & Clause`, hi: `${tool.title.hi} पात्रता व नियम खंड पढ़ें` },
           body: {
-            en: 'Review the summarized Rajasthan Service Rules (RSR 1951), Finance Department notification, or portal checklist relevant to your cadre.',
-            hi: 'अपने संवर्ग हेतु लागू राजस्थान सेवा नियम (RSR 1951), वित्त विभाग अधिसूचना या पोर्टल चेकलिस्ट का अध्ययन करें।',
+            en: `Match your cadre and pay level against the specific ${tool.title.en} requirements summarized above.`,
+            hi: `अपने संवर्ग व पे-लेवल के अनुसार ${tool.title.hi} की शर्तों की पुष्टि करें।`,
           },
         },
         {
-          heading: { en: 'Step 2: Cross-Verify with Companion Calculators', hi: 'चरण 2: संबद्ध कैलकुलेटर से गणना का मिलान करें' },
+          heading: { en: `Verify ${tool.title.en} Calculations`, hi: `${tool.title.hi} से जुड़े आँकड़ों का मिलान करें` },
           body: {
-            en: 'Use the linked interactive calculators on ShalaSahayak to test figures, leave balances, or pay fixation outcomes before filing your office application.',
-            hi: 'कार्यालय आवेदन प्रस्तुत करने से पहले शाला सहायक के संबद्ध कैलकुलेटर से अपनी गणना या अवकाश शेष का मिलान करें।',
+            en: `Cross-check figures with related ${section.title.en} calculators before submitting applications or portal entries.`,
+            hi: `आवेदन प्रस्तुत करने से पहले ${section.title.hi} के संबंधित कैलकुलेटर से गणना जांचें।`,
           },
         },
       ],
       rulesEn: [
-        'Prepared as an independent educational reference; always verify against the latest Gazette notification or official Rajasthan Finance/Education Department order.',
+        `Independent reference note for ${tool.title.en}; confirm the active circular from the relevant Rajasthan department before final sanction.`,
       ],
       rulesHi: [
-        'यह एक स्वतंत्र शैक्षणिक संदर्भ है; अंतिम निर्णय हेतु सदैव नवीनतम राजपत्र अधिसूचना या विभागीय आदेश का मिलान करें।',
+        `${tool.title.hi} हेतु स्वतंत्र संदर्भ सामग्री; अंतिम स्वीकृति से पूर्व संबंधित राजकीय आदेश देखें।`,
       ],
       faqs: [
         {
           question: {
-            en: `Where can I verify official Rajasthan orders referenced in ${tool.title.en}?`,
-            hi: `${tool.title.hi} में उल्लिखित आधिकारिक राजस्थान आदेश कहाँ सत्यापित करें?`,
+            en: `Where should I verify official circulars for ${tool.title.en}?`,
+            hi: `${tool.title.hi} से जुड़े आधिकारिक परिपत्र कहाँ सत्यापित करें?`,
           },
           answer: {
-            en: 'Verify official rules on finance.rajasthan.gov.in (Rules Division), rajshaladarpan.rajasthan.gov.in, and education.rajasthan.gov.in before final DDO sanction.',
-            hi: 'अंतिम DDO स्वीकृति से पहले finance.rajasthan.gov.in (नियम प्रभाग), rajshaladarpan.rajasthan.gov.in व education.rajasthan.gov.in पर मूल आदेश देखें।',
+            en: `Check the latest order matching ${tool.title.en} on the relevant Rajasthan government portal (Finance Department, ShalaDarpan, or Directorate) prior to DDO approval.`,
+            hi: `DDO स्वीकृति से पहले संबंधित राजकीय पोर्टल (वित्त विभाग, शाला दर्पण या निदेशालय) पर ${tool.title.hi} का नवीनतम आदेश सत्यापित करें।`,
           },
         },
       ],
@@ -5785,7 +5778,7 @@ const SEO_DESC_OVERRIDES_EN: Record<string, string> = {
   '/utility/ifms-3-shala-darpan-monthly-ddo-compliance-guide':
     'IFMS 3.0 Rajasthan SSO login, auto-salary bill check, DA/HRA audit, GA-55 download & ShalaDarpan monthly DDO compliance calendar for PEEOs & schools.',
   '/lado-scholarship-auto-script':
-    'Filter girl students & SC/ST/OBC/EWS beneficiaries for ShalaDarpan School Login Beneficiary Portal & Lado Protsahan Yojana, audit PEN/Aadhaar & export PDF.',
+    'Filter girl students & SC/ST/OBC/EWS beneficiaries for ShalaDarpan Beneficiary Portal & Lado Protsahan Yojana, audit PEN/Aadhaar & export signed PDF.',
   '/utility/rajasthan-pension-scheme-ops-vs-nps-ups-guide':
     'Compare Rajasthan Old Pension Scheme (OPS 50% at 28 yrs, GPF-2004, ₹25L DCRG) vs NPS and Central UPS with official Finance Dept notification rules.',
   '/guide/8th-pay-commission-rajasthan-teacher-salary-guide':
@@ -5848,6 +5841,26 @@ const SEO_DESC_OVERRIDES_EN: Record<string, string> = {
     'Searchable Rajasthan 7th CPC Pay Matrix covering Pay Levels L-1 to L-24, Grade Pay, probation fixed pay & all cells with instant printable PDF export.',
   '/utility/ops-gpf-deduction-advance-withdrawal-rules':
     'Rajasthan OPS GPF-2004 interest rate, monthly deduction slabs, temporary advance vs part-final withdrawal rules on SIPF New portal & DDO approval steps.',
+  '/guide/udise-plus-student-progression-and-pen':
+    'Complete annual UDISE+ student progression cleanly, resolve Dropbox & PEN mismatches, verify APAAR IDs, and certify school records without lock errors.',
+  '/utility/fixed-remuneration-probation-trainee-l1-l24':
+    'Complete Rajasthan 2-year probation trainee fixed monthly pay table across L-1 to L-24 with GPF-SAB, RGHS deductions & net in-hand salary PDF chart.',
+  '/utility/income-tax-fy-2026-27-new-vs-old-regime-guide':
+    'Updated FY 2026-27 (AY 2027-28) income tax slabs, ₹75,000 standard deduction, Section 87A rebate rules & Old vs New Regime break-even comparison table.',
+  '/utility/krutidev-010-to-unicode-mangal-converter':
+    'Free instant bidirectional Krutidev 010 to Unicode / Mangal / Noto Sans Devanagari converter built for Rajasthan government letters, orders & circulars.',
+  '/utility/rsr-leave-account-pl-ccl-calculator':
+    'Compute Rajasthan 15+15 half-yearly PL credit (300-day cap), HPL/Commuted leave balance & 730-day Child Care Leave (CCL) ledger under RSR 1951 rules.',
+  '/utility/salary-audit-ga-55':
+    'Unified Rajasthan salary audit tool for GA-55, IFMS 3.0 Innersheet & payslip verifying Basic Pay, DA 63%, HRA, RGHS, GPF, March SI & April GPA slabs.',
+  '/utility/shivira-panchang-academic-calendar-2026-27':
+    'Interactive 12-month Rajasthan Shivira Panchang 2026-27 calendar with summer/winter timings, holidays, exams, No-Bag-Day themes & ShalaDarpan tasks.',
+  '/utility/slabs-deductions-summary-guide':
+    'Unified interactive lookup for Rajasthan RGHS monthly slabs, GPF-2004 / GPF-SAB (probation), State Insurance (SI) & annual April GIS/GPA deduction tables.',
+  '/medical-sickness-fitness-certificate':
+    'Generate bilingual 2-page Medical Sickness and Fitness Certificates for Rajasthan Gazetted Officers with AMA signature blocks, seal lines & A4 PDF print.',
+  '/pillar/student-welfare-mdm-schemes-rsr-rules':
+    'Rajasthan school welfare & rules hub: PM POSHAN MDM & Bal Gopal calculator, Lado Protsahan, scholarships, Free Textbook (FTB) & UDISE+ compliance.',
 };
 
 const SEO_DESC_OVERRIDES_HI: Record<string, string> = {

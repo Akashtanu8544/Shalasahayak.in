@@ -14,7 +14,6 @@ import {
 } from '../../utils/routes';
 import { APP_UPDATED_DATE, APP_VERSION } from '../../utils/appVersion';
 import { BRAND_LOGO_PATH } from '../../utils/siteConstants';
-import { FooterAnalytics } from '../FooterAnalytics';
 
 export interface FooterProps {
   lang: Language;
@@ -91,22 +90,19 @@ export function Footer({
 
   return (
     <footer className="mt-8 border-t border-[var(--border-subtle)] md:mt-12 md:border-emerald-950/80 md:bg-[#071512] md:text-slate-300">
-      {/* MOBILE VIEW: Minimalist tribute + version + live visit count */}
-      <div className="flex flex-col items-center justify-center gap-2 px-4 py-5 text-center md:hidden">
+      {/* MOBILE VIEW: Minimalist tribute + version badge */}
+      <div className="flex flex-wrap items-center justify-center gap-2 px-4 py-5 text-center md:hidden">
         <div className="flex items-center justify-center gap-1.5 text-xs font-medium text-[var(--text-muted)]">
           <span>{isHi ? 'राजस्थान के शिक्षकों के लिए' : 'Made with'}</span>
           <Heart className="h-3.5 w-3.5 shrink-0 fill-rose-500 text-rose-500" aria-hidden="true" />
           <span>{isHi ? 'के साथ निर्मित' : 'for Rajasthan Teachers'}</span>
         </div>
-        <div className="flex flex-wrap items-center justify-center gap-2">
-          <FooterAnalytics lang={lang} variant="mobile" />
-          <span
-            className="rounded border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-1.5 py-0.5 font-mono-tabular text-[10.5px] font-semibold text-[var(--text-secondary)]"
-            title={isHi ? `अपडेट दिनांक: ${APP_UPDATED_DATE}` : `Updated: ${APP_UPDATED_DATE}`}
-          >
-            {APP_VERSION}
-          </span>
-        </div>
+        <span
+          className="rounded border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-1.5 py-0.5 font-mono-tabular text-[10.5px] font-semibold text-[var(--text-secondary)]"
+          title={isHi ? `अपडेट दिनांक: ${APP_UPDATED_DATE}` : `Updated: ${APP_UPDATED_DATE}`}
+        >
+          {APP_VERSION}
+        </span>
       </div>
 
       {/* DESKTOP VIEW: Redesigned architectural institutional footer */}
@@ -258,7 +254,7 @@ export function Footer({
             </div>
           </div>
 
-          {/* Bottom Hairline Legal, Version, Live Analytics & Discovery Bar */}
+          {/* Bottom Hairline Legal, Version & Discovery Bar */}
           <div className="mt-9 flex flex-wrap items-center justify-between gap-4 border-t border-white/10 pt-5 text-xs text-slate-400">
             <div className="flex flex-wrap items-center gap-3">
               <p className="shrink-0">{copy.copyrightLine}</p>
@@ -268,7 +264,6 @@ export function Footer({
               >
                 {APP_VERSION}
               </span>
-              <FooterAnalytics lang={lang} variant="desktop" />
             </div>
 
             <nav

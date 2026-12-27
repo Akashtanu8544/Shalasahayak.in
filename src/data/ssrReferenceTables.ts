@@ -1,5 +1,6 @@
 import { DA_PROGRESSION_HISTORY, RAJASTHAN_PAY_MATRIX } from './rajasthanPayMatrix';
 import { getClusterSpokesForPillar, PILLAR_TOPICS } from './topicalMap';
+import { OFFICIAL_FORM_CATALOG } from '../utils/officialFormPrint';
 import { getRoutePath, type AppRoute } from '../utils/routes';
 
 export interface SsrReferenceTable {
@@ -57,6 +58,36 @@ const TABLE_DA_PROGRESSION: SsrReferenceTable = {
       step.orderRef,
     ];
   }),
+};
+
+const TABLE_RGHS_BENEFITS: SsrReferenceTable = {
+  captionEn: 'Rajasthan RGHS Monthly Subscription, OPD Wallet & Cashless IPD Coverage Limits (2026–27)',
+  captionHi: 'राजस्थान RGHS मासिक कटौती, OPD वॉलेट एवं कैशलेस IPD सीमा तालिका (2026–27)',
+  sourceNoteEn: 'Source: Rajasthan Government Health Scheme (RGHS) portal & Finance Dept orders; verify Jan Aadhaar mapping before TID generation.',
+  headersEn: ['RGHS Benefit / Basic Band', 'Monthly Contribution', 'Annual OPD / Medicine Limit', 'Cashless IPD & Notes'],
+  rows: [
+    ['Basic Pay up to ₹18,000', '₹265 / month', '₹20,000 (cashless wallet)', '₹5L family floater + ₹5L critical illness'],
+    ['Basic Pay ₹18,001 – ₹33,500', '₹440 / month', '₹20,000 (cashless wallet)', 'Additional ₹10,000 via special approval'],
+    ['Basic Pay ₹33,501 – ₹54,000', '₹658 / month', '₹20,000 (cashless wallet)', 'Empanelled hospitals via TID slip'],
+    ['Basic Pay ₹54,001 – ₹78,000', '₹658 / month', '₹20,000 (cashless wallet)', 'Includes dependent parents per income cap'],
+    ['Basic Pay above ₹78,000', '₹875 / month', '₹20,000 (cashless wallet)', 'Day-care, diagnostics & specified implants'],
+    ['Probation Trainees (Fixed Pay)', 'As per Level slab', '₹20,000 (after card activation)', 'Update RGHS policy in IFMS 3.0 master'],
+  ],
+};
+
+const TABLE_GPF_RULES: SsrReferenceTable = {
+  captionEn: 'Rajasthan OPS GPF & GPF-2004 Contribution Slabs, Advance & Withdrawal Rules',
+  captionHi: 'राजस्थान OPS जीपीएफ एवं जीपीएफ-2004 मासिक कटौती, अस्थायी अग्रिम व आहरण नियम',
+  sourceNoteEn: 'Apply online via SIPF New portal on SSO; DDO approves monthly deductions in IFMS 3.0 and verifies GPF ledger before retirement.',
+  headersEn: ['GPF Category / Pay Band', 'Minimum Monthly Subscription', 'Temporary Advance Rule', 'Part-Final Withdrawal Rule'],
+  rows: [
+    ['Probation (GPF-SAB / 2004)', 'Fixed probation slab by level', 'Not normally admissible', 'Counted toward corpus upon confirmation'],
+    ['Basic up to ₹18,000', '₹1,450 / month', '3 months pay or 50% balance', 'Up to 75% after 15 yrs (50% for house/edu)'],
+    ['Basic ₹18,001 – ₹33,500', '₹2,100 / month', 'Recovered in up to 36 EMIs', 'Marriage, higher edu, illness & plot purchase'],
+    ['Basic ₹33,501 – ₹54,000', '₹2,850 / month', 'Second advance after rules check', 'Up to 90% in final 10 yrs before retirement'],
+    ['Basic ₹54,001 – ₹78,000', '₹3,950 / month', 'Online sanction via DDO → SIPF', 'Direct DBT to employee bank account'],
+    ['Basic above ₹78,000', '₹5,150 / month', 'Interest-free (repayable)', 'Non-refundable; verify nomination on SIPF'],
+  ],
 };
 
 const TABLE_STATUTORY_SLABS: SsrReferenceTable = {
@@ -171,6 +202,56 @@ const TABLE_DIGITAL_SHALADARPAN: SsrReferenceTable = {
   ],
 };
 
+const OFFICIAL_FORM_BY_PATH = new Map(
+  OFFICIAL_FORM_CATALOG.map((entry) => [entry.routePath.toLowerCase(), entry])
+);
+
+const FORM_CATEGORY_AUTHORITY: Record<string, { deskEn: string; deskHi: string; printSpec: string }> = {
+  finance: {
+    deskEn: 'DDO / PEEO / Treasury (IFMS 3.0 & Service Book)',
+    deskHi: 'डीडीओ / पीईईओ / कोषागार (IFMS 3.0 एवं सेवा पुस्तिका)',
+    printSpec: 'A4 Bilingual Dispatch Copy + Office Guard File',
+  },
+  leave: {
+    deskEn: 'Head of Office / Controlling Officer (RSR Leave Register)',
+    deskHi: 'कार्यालयाध्यक्ष / नियंत्रण अधिकारी (RSR अवकाश पंजिका)',
+    printSpec: 'A4 Leave Application + Service Book Entry Copy',
+  },
+  service: {
+    deskEn: 'Principal / DDO / CBEO (Establishment & Service File)',
+    deskHi: 'प्रधानाचार्य / डीडीओ / सीबीईओ (संस्थापन पत्रावली)',
+    printSpec: 'A4 Certificate with Seal, Dispatch No. & Date',
+  },
+  store: {
+    deskEn: 'PEEO / Store Committee / School Stock Register',
+    deskHi: 'पीईईओ / भंडार समिति / विद्यालय स्टॉक पंजिका',
+    printSpec: 'A4 Committee Sheet / Register Format (Print Ready)',
+  },
+};
+
+function buildGenericRouteTable(pathname: string): SsrReferenceTable {
+  const cleanTitle = pathname
+    .replace(/^\//, '')
+    .replace(/^(utility|guide|circular|workspace)\//, '')
+    .split('-')
+    .filter(Boolean)
+    .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
+    .join(' ');
+  return {
+    captionEn: `${cleanTitle} — Quick Compliance & Output Checklist`,
+    captionHi: `${cleanTitle} — त्वरित अनुपालन एवं प्रिंट चेकलिस्ट`,
+    sourceNoteEn: '100% browser-local utility on ShalaSahayak.in; verify entries against latest Rajasthan Finance & Education Dept orders.',
+    headersEn: ['Field / Check', 'Specification for ' + cleanTitle],
+    rows: [
+      ['Primary Resource', cleanTitle],
+      ['Canonical URL', `https://shalasahayak.in${pathname}`],
+      ['Language Support', 'Bilingual English + Hindi (Devanagari Unicode)'],
+      ['Processing Mode', 'Local in browser — no server-side data storage'],
+      ['Export Format', 'Print-ready A4 PDF / verification summary'],
+    ],
+  };
+}
+
 export function getSsrReferenceTableForRoute(route: AppRoute): SsrReferenceTable | null {
   // Blog and Comparison pages already render their own bespoke reference/comparison HTML tables
   if (route.kind === 'blog' || route.kind === 'comparison' || route.kind === 'legal') {
@@ -212,8 +293,35 @@ export function getSsrReferenceTableForRoute(route: AppRoute): SsrReferenceTable
 
   const p = getRoutePath(route).toLowerCase();
 
+  // Official Form Makers: bespoke per-form metadata table (avoids duplicating 7th CPC matrix across 25+ forms)
+  const formEntry = OFFICIAL_FORM_BY_PATH.get(p);
+  if (formEntry) {
+    const auth = FORM_CATEGORY_AUTHORITY[formEntry.category] ?? FORM_CATEGORY_AUTHORITY.service;
+    return {
+      captionEn: `${formEntry.title.en} — Official Form Specification & Filing Summary`,
+      captionHi: `${formEntry.title.hi} — आधिकारिक प्रपत्र विवरण एवं सत्यापन सारणी`,
+      sourceNoteEn: `Verify printed ${formEntry.referencePdfLabel} against ${formEntry.statutoryRef} before signing or forwarding to DDO/PEEO.`,
+      headersEn: ['Form Specification', 'Details'],
+      rows: [
+        ['Official Form Name', `${formEntry.shortTitle.en} (${formEntry.shortTitle.hi})`],
+        ['Statutory / Rule Reference', formEntry.statutoryRef],
+        ['Reference PDF Template', formEntry.referencePdfLabel],
+        ['Departmental Desk', `${auth.deskEn} · ${formEntry.parentSubdomain.toUpperCase()}`],
+        ['Purpose & Coverage', formEntry.description.en],
+        ['Key Search Topics', formEntry.keywords.slice(0, 5).join(' · ')],
+        ['Print & Filing Spec', auth.printSpec],
+      ],
+    };
+  }
+
   if (/8th-pay-commission|8th-cpc/.test(p)) {
     return TABLE_8TH_CPC_FITMENT;
+  }
+  if (/rghs/.test(p) && !/slabs-deductions|compendium/.test(p)) {
+    return TABLE_RGHS_BENEFITS;
+  }
+  if (/gpf/.test(p) && !/slabs-deductions|compendium/.test(p)) {
+    return TABLE_GPF_RULES;
   }
   if (/form-10e|ga-55|income-tax|tax-regime/.test(p)) {
     return TABLE_INCOME_TAX_FY2627;
@@ -227,24 +335,24 @@ export function getSsrReferenceTableForRoute(route: AppRoute): SsrReferenceTable
   if (/mdm|pm-poshan|cook|mid-day/.test(p)) {
     return TABLE_MDM_PM_POSHAN;
   }
-  if (/rghs|gpf|si-|gpa|slabs|salary-audit|deduction/.test(p)) {
+  if (/si-|gpa|slabs-deductions|salary-audit|compendium|deduction/.test(p)) {
     return TABLE_STATUTORY_SLABS;
   }
   if (/da-arrear|da-order|63-percent|50-to-63|salary-arrear|ifms/.test(p)) {
     return TABLE_DA_PROGRESSION;
   }
-  if (/pension|gratuity|ops|nps|ups|retire|relieving|rsr|leave|age-retirement/.test(p)) {
+  if (/pension|gratuity|ops|nps|ups|retire|relieving|rsr-1951|leave-account|age-retirement/.test(p)) {
     return TABLE_PENSION_RSR_LEAVE;
   }
-  if (/pay-matrix|probation|increment|fixation|promotion|departments-posts|salary/.test(p)) {
+  if (/pay-matrix|probation-trainee|7th-cpc|departments-posts|annual-increment|pay-fixation|salary-calculator/.test(p)) {
     return TABLE_7TH_CPC_MATRIX;
   }
-  if (/shivira|timetable|rte-admission|working-days|exam|seating|cce|marksheet|invigilator|ras-test/.test(p)) {
+  if (/shivira|timetable|rte-admission|working-days|exam-duty|seating|cce|marksheet|invigilator/.test(p)) {
     return TABLE_SHIVIRA_RTE_EXAM;
   }
-  if (/shaladarpan|udise|krutidev|pdf-utility|photo-signature|qr-code|tc-bonafide|samagra|sna|incharge|school|peeo|ddo|circular|pmfby|jobs|blogs|formats|calculators|suggestions|youtube|data-hub/.test(p)) {
+  if (/shaladarpan-sso|udise-plus|krutidev|pdf-utility|photo-signature/.test(p)) {
     return TABLE_DIGITAL_SHALADARPAN;
   }
 
-  return TABLE_7TH_CPC_MATRIX;
+  return buildGenericRouteTable(p);
 }
