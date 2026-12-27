@@ -1,16 +1,25 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
+  Activity,
   ArrowUpRight,
   BookOpen,
   ChevronRight,
+  Clock,
   CornerDownLeft,
   DatabaseBackup,
   FileText,
   Flame,
+  Layers,
   Pin,
   Search,
+  Sparkles,
+  Wrench,
   X,
 } from 'lucide-react';
+import examModuleImg from '../assets/images/module_exam_seating_1798362087174.jpg';
+import mdmModuleImg from '../assets/images/module_mdm_poshan_1798362086675.jpg';
+import shalaModuleImg from '../assets/images/module_shaladarpan_pdf_1798362087098.jpg';
+import shiviraModuleImg from '../assets/images/module_shivira_calendar_1798362086662.jpg';
 import { useSchoolData } from '../context/SchoolDataContext';
 import { useUserPrefs } from '../context/UserPrefsContext';
 import { BLOG_POSTS } from '../data/blogPosts';
@@ -18,14 +27,17 @@ import { CIRCULAR_INDEX, GUIDE_INDEX } from '../data/contentIndex';
 import { SUBDOMAINS } from '../data/subdomains';
 import {
   ALL_UNIFIED_TOOLS,
+  getToolByKey,
   OFFICIAL_GOVT_PORTALS,
   TRENDING_TOOLS,
   type ToolCategoryId,
   type UnifiedToolItem,
 } from '../data/toolDirectory';
+import { getClusterSpokesForPillar, PILLAR_TOPICS } from '../data/topicalMap';
 import type {
   CalculatorId,
   Language,
+  PillarSlug,
   SubdomainId,
   TileIconKey,
   TileTone,
@@ -34,7 +46,10 @@ import type {
 import {
   getCircularHref,
   getGuideHref,
+  getPillarHref,
+  getPortalsHref,
   getSubdomainHref,
+  getTopicalMapHref,
   getWorkspaceHref,
   isPlainLeftClick,
 } from '../utils/routes';
@@ -43,6 +58,50 @@ import { IconTile } from './IconTile';
 import { OfficialPortalLogo } from './OfficialPortalLogo';
 import { PinnedToolsStrip } from './PinnedToolsStrip';
 import { RichTileSvg } from './RichColorIcons';
+
+const HERO_QUICK_SEARCH_CHIPS: Array<{
+  query: string;
+  labelEn: string;
+  labelHi: string;
+  icon: 'flame' | 'calendar' | 'portal' | 'mdm' | 'form';
+  accentClass: string;
+}> = [
+  {
+    query: 'DA 63%',
+    labelEn: 'DA 60–63% Calculator',
+    labelHi: 'DA 60–63% कैलकुलेटर',
+    icon: 'flame',
+    accentClass: 'text-orange-500',
+  },
+  {
+    query: 'Shivira',
+    labelEn: 'Shivira Panchang 2026–27',
+    labelHi: 'शिविरा पंचांग 2026–27',
+    icon: 'calendar',
+    accentClass: 'text-indigo-500',
+  },
+  {
+    query: 'ShalaDarpan',
+    labelEn: 'ShalaDarpan Tools',
+    labelHi: 'शालादर्पण टूल्स',
+    icon: 'portal',
+    accentClass: 'text-emerald-600',
+  },
+  {
+    query: 'MDM',
+    labelEn: 'MDM & Poshan',
+    labelHi: 'MDM & पोषण',
+    icon: 'mdm',
+    accentClass: 'text-amber-600',
+  },
+  {
+    query: 'Form 10E',
+    labelEn: 'GA-55 & Form 10E',
+    labelHi: 'GA-55 व Form 10E',
+    icon: 'form',
+    accentClass: 'text-sky-600',
+  },
+];
 
 const FORM_QUICK_PROMPTS: Array<{ query: string; labelEn: string; labelHi: string }> = [
   { query: 'MACP', labelEn: 'MACP Form', labelHi: 'MACP फॉर्म' },
@@ -53,6 +112,168 @@ const FORM_QUICK_PROMPTS: Array<{ query: string; labelEn: string; labelHi: strin
   { query: 'PL Surrender', labelEn: 'PL Surrender', labelHi: 'PL सरेंडर' },
   { query: 'DA 63%', labelEn: 'DA 60–63%', labelHi: 'DA 60–63%' },
   { query: 'Timetable', labelEn: 'Timetable', labelHi: 'समय-सारणी' },
+];
+
+interface FeaturedModuleDef {
+  slug: PillarSlug;
+  badgeEn: string;
+  badgeHi: string;
+  titleEn: string;
+  titleHi: string;
+  subtitleEn: string;
+  subtitleHi: string;
+  ctaEn: string;
+  ctaHi: string;
+  image: string;
+  imageAlt: string;
+  cardClass: string;
+  badgeClass: string;
+  ctaClass: string;
+}
+
+const FEATURED_CORE_MODULES: FeaturedModuleDef[] = [
+  {
+    slug: 'rbse-board-local-exam-management',
+    badgeEn: 'Pillar 01',
+    badgeHi: 'पिलर 01',
+    titleEn: 'Exam & Seating Plans',
+    titleHi: 'परीक्षा एवं बैठक व्यवस्था',
+    subtitleEn: 'RBSE & DIET 5th, 8th, Board Norms',
+    subtitleHi: 'RBSE व DIET 5वीं, 8वीं व बोर्ड मानक',
+    ctaEn: 'View Guide',
+    ctaHi: 'गाइड देखें',
+    image: examModuleImg,
+    imageAlt: '3D illustration of school exam desk with answer sheet and checklist',
+    cardClass:
+      'border-[#cfe3ff] bg-[#eff6ff] hover:border-[#93c5fd] dark:border-sky-800/60 dark:bg-sky-950/35 dark:hover:border-sky-600/80',
+    badgeClass: 'text-sky-700 dark:text-sky-300',
+    ctaClass: 'text-blue-700 hover:text-blue-800 dark:text-sky-300',
+  },
+  {
+    slug: 'shivira-panchang-academic-calendar',
+    badgeEn: 'Pillar 02',
+    badgeHi: 'पिलर 02',
+    titleEn: 'Shivira Panchang 2026–27',
+    titleHi: 'शिविरा पंचांग 2026–27',
+    subtitleEn: 'DSE Calendar, Holidays & PTM Dates',
+    subtitleHi: 'निदेशालय अवकाश, परीक्षा व PTM तिथियाँ',
+    ctaEn: 'Open Calendar',
+    ctaHi: 'कैलेंडर खोलें',
+    image: shiviraModuleImg,
+    imageAlt: '3D illustration of Shivira school calendar with alarm clock and flags',
+    cardClass:
+      'border-[#feddc4] bg-[#fff7ed] hover:border-[#fdba74] dark:border-orange-800/60 dark:bg-orange-950/30 dark:hover:border-orange-600/80',
+    badgeClass: 'text-orange-700 dark:text-orange-300',
+    ctaClass: 'text-orange-700 hover:text-orange-800 dark:text-orange-300',
+  },
+  {
+    slug: 'shaladarpan-udise-digital-school-tools',
+    badgeEn: 'Pillar 03',
+    badgeHi: 'पिलर 03',
+    titleEn: 'ShalaDarpan & PDF Tools',
+    titleHi: 'शालादर्पण एवं PDF टूल्स',
+    subtitleEn: 'RajShalaDarpan, SSO, Resize & Fonts',
+    subtitleHi: 'शालादर्पण, SSO, फ़ोटो रीसाइज़ व फ़ॉन्ट',
+    ctaEn: 'Explore Tools',
+    ctaHi: 'टूल्स देखें',
+    image: shalaModuleImg,
+    imageAlt: '3D illustration of digital portal monitor with verified PDF document',
+    cardClass:
+      'border-[#e1d7fe] bg-[#f5f3ff] hover:border-[#c4b5fd] dark:border-violet-800/60 dark:bg-violet-950/35 dark:hover:border-violet-600/80',
+    badgeClass: 'text-violet-700 dark:text-violet-300',
+    ctaClass: 'text-violet-700 hover:text-violet-800 dark:text-violet-300',
+  },
+  {
+    slug: 'student-welfare-mdm-schemes-rsr-rules',
+    badgeEn: 'Pillar 04',
+    badgeHi: 'पिलर 04',
+    titleEn: 'MDM, Schemes & RSR',
+    titleHi: 'MDM, योजनाएं एवं RSR',
+    subtitleEn: 'PM POSHAN, Bal Gopal & UDISE+ Norms',
+    subtitleHi: 'पीएम पोषण, बाल गोपाल व यू-डाइस+ नियम',
+    ctaEn: 'View Schemes',
+    ctaHi: 'योजनाएं खोजें',
+    image: mdmModuleImg,
+    imageAlt: '3D illustration of PM POSHAN mid-day meal cooking pot with wheat and coins',
+    cardClass:
+      'border-[#bbf0d6] bg-[#ecfdf5] hover:border-[#6ee7b7] dark:border-emerald-800/60 dark:bg-emerald-950/30 dark:hover:border-emerald-600/80',
+    badgeClass: 'text-emerald-700 dark:text-emerald-300',
+    ctaClass: 'text-emerald-700 hover:text-emerald-800 dark:text-emerald-300',
+  },
+];
+
+interface PopularCardDef {
+  toolKey: string;
+  titleEn: string;
+  titleHi: string;
+  ctaEn: string;
+  ctaHi: string;
+  cardBorder: string;
+  iconBg: string;
+  ctaClass: string;
+}
+
+const POPULAR_TOOL_CARDS: PopularCardDef[] = [
+  {
+    toolKey: 'suite:da-arrear-calculator-60-to-63',
+    titleEn: 'DA 60–63% IFMS 3.0 Calculator',
+    titleHi: 'DA 60–63% IFMS 3.0 कैलकुलेटर',
+    ctaEn: 'Calculate',
+    ctaHi: 'गणना करें',
+    cardBorder: 'border-blue-100 hover:border-blue-300 dark:border-blue-900/60 dark:hover:border-blue-600/70',
+    iconBg: 'bg-blue-50/90 dark:bg-blue-950/50',
+    ctaClass: 'bg-blue-50 text-blue-700 hover:bg-blue-100 dark:bg-blue-950/60 dark:text-blue-200',
+  },
+  {
+    toolKey: 'ws:fixation',
+    titleEn: 'Increment & Arrear Sheet',
+    titleHi: 'वेतन वृद्धि व एरियर कैलकुलेटर',
+    ctaEn: 'Check Now',
+    ctaHi: 'चेक करें',
+    cardBorder: 'border-teal-100 hover:border-teal-300 dark:border-teal-900/60 dark:hover:border-teal-600/70',
+    iconBg: 'bg-teal-50/90 dark:bg-teal-950/50',
+    ctaClass: 'bg-teal-50 text-teal-700 hover:bg-teal-100 dark:bg-teal-950/60 dark:text-teal-200',
+  },
+  {
+    toolKey: 'suite:form-10e-income-tax-relief-section-89-1',
+    titleEn: 'Income Tax 10E & 89(1)',
+    titleHi: 'आयकर गणना 10E एवं 89(1)',
+    ctaEn: 'Start Tax',
+    ctaHi: 'गणना शुरू करें',
+    cardBorder: 'border-indigo-100 hover:border-indigo-300 dark:border-indigo-900/60 dark:hover:border-indigo-600/70',
+    iconBg: 'bg-indigo-50/90 dark:bg-indigo-950/50',
+    ctaClass: 'bg-indigo-50 text-indigo-700 hover:bg-indigo-100 dark:bg-indigo-950/60 dark:text-indigo-200',
+  },
+  {
+    toolKey: 'ws:incharge-lado',
+    titleEn: 'ShalaDarpan Student Verify',
+    titleHi: 'शालादर्पण विद्यार्थी सत्यापन',
+    ctaEn: 'Verify Now',
+    ctaHi: 'सत्यापन करें',
+    cardBorder: 'border-violet-100 hover:border-violet-300 dark:border-violet-900/60 dark:hover:border-violet-600/70',
+    iconBg: 'bg-violet-50/90 dark:bg-violet-950/50',
+    ctaClass: 'bg-violet-50 text-violet-700 hover:bg-violet-100 dark:bg-violet-950/60 dark:text-violet-200',
+  },
+  {
+    toolKey: 'ws:mdm-shaladarpan-hub',
+    titleEn: 'MDM Daily Tracker',
+    titleHi: 'MDM दैनिक ट्रैकर',
+    ctaEn: 'Open Tracker',
+    ctaHi: 'ट्रैकर खोलें',
+    cardBorder: 'border-emerald-100 hover:border-emerald-300 dark:border-emerald-900/60 dark:hover:border-emerald-600/70',
+    iconBg: 'bg-emerald-50/90 dark:bg-emerald-950/50',
+    ctaClass: 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100 dark:bg-emerald-950/60 dark:text-emerald-200',
+  },
+  {
+    toolKey: 'ws:shivira-holidays',
+    titleEn: 'Shivira Holiday List 2026–27',
+    titleHi: 'शिविरा अवकाश तालिका 2026–27',
+    ctaEn: 'View List',
+    ctaHi: 'सूची देखें',
+    cardBorder: 'border-orange-100 hover:border-orange-300 dark:border-orange-900/60 dark:hover:border-orange-600/70',
+    iconBg: 'bg-orange-50/90 dark:bg-orange-950/50',
+    ctaClass: 'bg-orange-50 text-orange-700 hover:bg-orange-100 dark:bg-orange-950/60 dark:text-orange-200',
+  },
 ];
 
 const OFFICIAL_FORM_ID_SET = new Set<string>(OFFICIAL_FORM_CATALOG.map((f) => f.id));
@@ -76,7 +297,7 @@ function renderHighlightedText(text: string, needle: string) {
   return (
     <>
       {before}
-      <mark className="rounded bg-amber-200/80 px-0.5 text-inherit dark:bg-amber-500/30">
+      <mark className="rounded bg-indigo-100 px-0.5 text-indigo-900 dark:bg-indigo-500/35 dark:text-indigo-100">
         {match}
       </mark>
       {after}
@@ -471,7 +692,48 @@ export function MainHubView({
     }
   };
 
-  // Standalone utility tiles ONLY: School Setting, Blogs, Videos, Suggestions (rendered small)
+  // Real core modules mapped to Pillar topics with page counts
+  const coreModules = useMemo(
+    () =>
+      FEATURED_CORE_MODULES.map((def) => ({
+        ...def,
+        href: getPillarHref(def.slug),
+        pageCount: getClusterSpokesForPillar(def.slug).length,
+      })),
+    []
+  );
+
+  // Remaining 3 pillars linked quietly alongside Core Modules for complete 7-pillar SEO discovery
+  const secondaryPillars = useMemo(
+    () =>
+      PILLAR_TOPICS.filter(
+        (p) => !FEATURED_CORE_MODULES.some((f) => f.slug === p.slug)
+      ),
+    []
+  );
+
+  // 6 Most Popular Tool cards with real working handlers
+  const popularCards = useMemo(
+    () =>
+      POPULAR_TOOL_CARDS.map((card) => {
+        const tool = getToolByKey(card.toolKey);
+        return tool ? { ...card, tool } : null;
+      }).filter((x): x is PopularCardDef & { tool: UnifiedToolItem } => Boolean(x)),
+    []
+  );
+
+  // Top 4 Quick Links official portals
+  const quickPortals = useMemo(() => {
+    const ids = ['shaladarpan', 'paymanager', 'sso-sipf', 'ifms3'];
+    return ids
+      .map((id) => OFFICIAL_GOVT_PORTALS.find((p) => p.id === id))
+      .filter((p): p is (typeof OFFICIAL_GOVT_PORTALS)[number] => Boolean(p));
+  }, []);
+
+  // Latest real circular update
+  const latestCircular = CIRCULAR_INDEX[0];
+
+  // Standalone utility tiles ONLY: School Setting, Blogs, Videos, Suggestions
   const dbCount = employees.length + students.length;
   const utilityTiles: Array<{
     id: string;
@@ -487,7 +749,7 @@ export function MainHubView({
       label: isHi ? 'विद्यालय सेटिंग' : 'School Setting',
       sublabel: dbCount > 0 ? `${dbCount} ${isHi ? 'रिकॉर्ड' : 'records'}` : undefined,
       icon: 'settings',
-      tone: 'teal',
+      tone: 'indigo',
       href: getWorkspaceHref('data-hub'),
       onClick: () => onOpenWorkspace('data-hub'),
     },
@@ -558,447 +820,754 @@ export function MainHubView({
 
   return (
     <div className="mx-auto w-full max-w-[1440px] px-3 pt-4 sm:px-7 sm:pt-6 lg:px-10">
-      <header className="mb-3 flex flex-col gap-0.5 sm:mb-4 sm:flex-row sm:items-baseline sm:justify-between">
-        <h1 className="text-base font-bold tracking-tight text-[var(--text-primary)] sm:text-xl">
-          {isHi
-            ? 'शाला सहायक — राजस्थान शिक्षक, पीईईओ एवं शालादर्पण टूल्स'
-            : 'ShalaSahayak — Rajasthan Teacher, IFMS 3.0 & ShalaDarpan Tools'}
-        </h1>
-        <p className="text-[11.5px] font-medium text-[var(--text-muted)] sm:text-xs">
-          {isHi
-            ? 'निःशुल्क ऑफ़लाइन-रेडी वेतन, DA 60–63%, शिविरा व कार्यालय प्रपत्र केंद्र'
-            : 'Free browser-local salary, DA 60–63%, Shivira & school administration desk'}
-        </p>
-      </header>
-
-      {/* 1. UNIVERSAL LIVE SEARCH BAR WITH CTRL+K & INSTANT FORM AUTOCOMPLETE */}
-      <section aria-label={isHi ? 'सार्वभौमिक खोज' : 'Universal Search'}>
-        <div ref={searchBoxRef} className="relative">
-          <div className="relative flex items-center">
-            <Search
-              aria-hidden="true"
-              className="pointer-events-none absolute left-3.5 h-4 w-4 text-[var(--accent-primary)] sm:left-4 sm:h-4.5 sm:w-4.5"
-            />
-            <input
-              ref={searchInputRef}
-              type="search"
-              role="combobox"
-              aria-autocomplete="list"
-              aria-expanded={dropdownOpen}
-              aria-controls="hub-search-autocomplete"
-              aria-activedescendant={
-                activeIndex >= 0 ? flatAutocompleteItems[activeIndex]?.id : undefined
-              }
-              value={query}
-              onFocus={() => setDropdownOpen(true)}
-              onKeyDown={handleSearchInputKeyDown}
-              onChange={(e) => {
-                setQuery(e.target.value);
-                setDropdownOpen(true);
-              }}
-              placeholder={
-                isHi
-                  ? 'राजस्थान शिक्षा प्रपत्र, टूल्स या कैलकुलेटर खोजें… (GA-90, CCL, MACP, DA 63%)'
-                  : 'Search Rajasthan education forms, tools, calculators… (GA-90, CCL, MACP, DA 63%)'
-              }
-              aria-label={isHi ? 'सार्वभौमिक खोज' : 'Universal Search'}
-              className="h-11 w-full rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] pl-10 pr-12 text-sm font-medium text-[var(--text-primary)] shadow-[var(--tile-shadow)] transition-colors placeholder:text-[var(--text-muted)] focus:border-[var(--accent-primary)] focus:outline-none sm:h-12 sm:pl-11 sm:pr-24"
-            />
-            {query ? (
-              <button
-                type="button"
-                onClick={() => {
-                  setQuery('');
-                  setActiveIndex(-1);
-                  onClearSearchQuery?.();
-                  searchInputRef.current?.focus();
-                }}
-                aria-label={isHi ? 'खोज साफ़ करें' : 'Clear search'}
-                className="absolute right-3 flex h-8 w-8 items-center justify-center rounded-lg text-[var(--text-muted)] hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)]"
-              >
-                <X className="h-4 w-4" />
-              </button>
-            ) : (
-              <span
-                aria-hidden="true"
-                className="pointer-events-none absolute right-3.5 hidden items-center gap-1 sm:inline-flex"
-              >
-                <kbd className="rounded-md border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-1.5 py-0.5 font-mono-tabular text-[11px] font-semibold text-[var(--text-muted)]">
-                  {isMac ? '⌘' : 'Ctrl'}
-                </kbd>
-                <kbd className="rounded-md border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-1.5 py-0.5 font-mono-tabular text-[11px] font-semibold text-[var(--text-muted)]">
-                  K
-                </kbd>
-              </span>
-            )}
+      {/* =====================================================================
+          1. TOP SPLIT HERO: Pastel Welcome Card + Prominent Global Search (Ctrl+K)
+          ===================================================================== */}
+      <section
+        aria-label={isHi ? 'स्वागत एवं सार्वभौमिक खोज' : 'Welcome and Universal Search'}
+        className="grid grid-cols-1 items-stretch gap-4 lg:grid-cols-12 lg:gap-6"
+      >
+        {/* Left: Luminous Pastel Welcome Summary Card */}
+        <div className="welcome-pastel-card flex flex-col justify-between rounded-3xl p-5 lg:col-span-4 sm:p-6">
+          <div>
+            <p className="text-xl font-bold tracking-tight text-[#1e1b4b] sm:text-[23px] dark:text-white">
+              {isHi ? 'नमस्कार शिक्षक!' : 'Welcome Teacher!'}
+            </p>
+            <p className="mt-1 text-xs font-medium text-[#475569] sm:text-[13px] dark:text-indigo-200/80">
+              {isHi
+                ? 'शाला सहायक पोर्टल पर आपका स्वागत है'
+                : 'Your free Rajasthan school & DDO workspace'}
+            </p>
           </div>
 
-          {dropdownOpen && (
-            <div
-              id="hub-search-autocomplete"
-              role="listbox"
-              aria-label={isHi ? 'त्वरित प्रपत्र एवं खोज सुझाव' : 'Instant Form & Tool Suggestions'}
-              className="absolute left-0 right-0 top-[calc(100%+0.4rem)] z-40 max-h-[68vh] overflow-y-auto rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-xl"
-            >
-              {/* Quick Form Filter Prompts Row */}
-              <div className="flex items-center gap-1.5 overflow-x-auto border-b border-[var(--border-subtle)] px-3 py-2 no-scrollbar">
-                <span className="shrink-0 text-[11px] font-semibold text-[var(--text-muted)]">
-                  {isHi ? 'त्वरित प्रपत्र:' : 'Quick forms:'}
+          <div className="mt-5 grid grid-cols-3 gap-2.5 border-t border-indigo-200/70 pt-4 dark:border-indigo-400/20">
+            <div className="flex items-start gap-2">
+              <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-xl bg-white/80 text-indigo-600 shadow-2xs dark:bg-indigo-500/20 dark:text-indigo-300">
+                <Wrench className="h-3.5 w-3.5" aria-hidden="true" />
+              </span>
+              <div className="min-w-0">
+                <span className="block font-mono-tabular text-sm font-bold leading-none text-[#1e1b4b] sm:text-[15px] dark:text-white">
+                  {totalDashboardTools}+
                 </span>
-                {FORM_QUICK_PROMPTS.map((chip) => (
-                  <button
-                    key={chip.query}
-                    type="button"
-                    onMouseDown={(e) => e.preventDefault()}
-                    onClick={() => {
-                      setQuery(chip.query);
-                      setDropdownOpen(true);
-                      searchInputRef.current?.focus();
-                    }}
-                    className={`shrink-0 whitespace-nowrap rounded-lg px-2 py-1 text-[11px] font-medium transition-colors ${
-                      normalizedQuery === chip.query.toLowerCase()
-                        ? 'bg-[var(--accent-primary)] text-white'
-                        : 'bg-[var(--bg-canvas)] text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)]'
-                    }`}
-                  >
-                    {isHi ? chip.labelHi : chip.labelEn}
-                  </button>
-                ))}
+                <span className="mt-1 block truncate text-[10.5px] font-medium text-[#475569] dark:text-indigo-200/75">
+                  {isHi ? 'एक्टिव टूल्स' : 'Active Tools'}
+                </span>
               </div>
+            </div>
 
-              {searchResults.total === 0 ? (
-                <p className="px-4 py-6 text-center text-xs text-[var(--text-muted)]">
-                  {isHi
-                    ? `"${query.trim()}" के लिए कोई परिणाम नहीं मिला। ऊपर से कोई त्वरित प्रपत्र चुनें।`
-                    : `No matches found for "${query.trim()}". Try a quick form filter above.`}
-                </p>
+            <div className="flex items-start gap-2">
+              <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-xl bg-white/80 text-sky-600 shadow-2xs dark:bg-sky-500/20 dark:text-sky-300">
+                <Layers className="h-3.5 w-3.5" aria-hidden="true" />
+              </span>
+              <div className="min-w-0">
+                <span className="block font-mono-tabular text-sm font-bold leading-none text-[#1e1b4b] sm:text-[15px] dark:text-white">
+                  {PILLAR_TOPICS.length}
+                </span>
+                <span className="mt-1 block truncate text-[10.5px] font-medium text-[#475569] dark:text-indigo-200/75">
+                  {isHi ? 'मुख्य पिलर' : 'Core Pillars'}
+                </span>
+              </div>
+            </div>
+
+            <div className="flex items-start gap-2">
+              <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-xl bg-white/80 text-emerald-600 shadow-2xs dark:bg-emerald-500/20 dark:text-emerald-300">
+                <Clock className="h-3.5 w-3.5" aria-hidden="true" />
+              </span>
+              <div className="min-w-0">
+                <span className="block font-mono-tabular text-sm font-bold leading-none text-[#1e1b4b] sm:text-[15px] dark:text-white">
+                  24/7
+                </span>
+                <span className="mt-1 block truncate text-[10.5px] font-medium text-[#475569] dark:text-indigo-200/75">
+                  {isHi ? 'निःशुल्क PDF' : 'Free & Local'}
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Right: Greeting H1 + Large Global Search Command Bar + Quick Suggestion Chips */}
+        <div className="flex flex-col justify-center lg:col-span-8">
+          <h1 className="text-xl font-bold tracking-tight text-[var(--text-primary)] sm:text-2xl">
+            {isHi
+              ? 'नमस्कार राजस्थान शिक्षक!'
+              : 'ShalaSahayak — Rajasthan Teacher, IFMS 3.0 & ShalaDarpan Tools'}
+          </h1>
+
+          <div ref={searchBoxRef} className="relative mt-3">
+            <div className="relative flex items-center">
+              <Search
+                aria-hidden="true"
+                className="pointer-events-none absolute left-4 h-4.5 w-4.5 text-[var(--text-muted)]"
+              />
+              <input
+                ref={searchInputRef}
+                type="search"
+                role="combobox"
+                aria-autocomplete="list"
+                aria-expanded={dropdownOpen}
+                aria-controls="hub-search-autocomplete"
+                aria-activedescendant={
+                  activeIndex >= 0 ? flatAutocompleteItems[activeIndex]?.id : undefined
+                }
+                value={query}
+                onFocus={() => setDropdownOpen(true)}
+                onKeyDown={handleSearchInputKeyDown}
+                onChange={(e) => {
+                  setQuery(e.target.value);
+                  setDropdownOpen(true);
+                }}
+                placeholder={
+                  isHi
+                    ? 'राजस्थान शिक्षा प्रपत्र, टूल्स या कैलकुलेटर खोजें... (Ctrl + K)'
+                    : 'Search Rajasthan education forms, tools or calculators... (Ctrl + K)'
+                }
+                aria-label={isHi ? 'सार्वभौमिक खोज' : 'Universal Search'}
+                className="h-12 w-full rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] pl-11 pr-12 text-sm font-medium text-[var(--text-primary)] shadow-[0_6px_22px_-8px_rgba(30,41,82,0.12)] transition-all placeholder:text-[var(--text-muted)] focus:border-[var(--accent-primary)] focus:ring-3 focus:ring-indigo-500/15 focus:outline-none sm:h-[52px] sm:pr-24 sm:text-[15px]"
+              />
+              {query ? (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setQuery('');
+                    setActiveIndex(-1);
+                    onClearSearchQuery?.();
+                    searchInputRef.current?.focus();
+                  }}
+                  aria-label={isHi ? 'खोज साफ़ करें' : 'Clear search'}
+                  className="absolute right-3 flex h-8 w-8 items-center justify-center rounded-full text-[var(--text-muted)] hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)]"
+                >
+                  <X className="h-4 w-4" />
+                </button>
               ) : (
-                <div className="divide-y divide-[var(--border-subtle)] p-2">
-                  {/* 1. Dedicated Rajasthan Education Official Forms Section */}
-                  {searchResults.forms.length > 0 && (
-                    <div className="py-1">
-                      <div className="flex items-center justify-between px-2 pb-1">
-                        <p className="flex items-center gap-1.5 text-[11px] font-bold text-[var(--text-muted)]">
-                          <FileText className="h-3.5 w-3.5 text-[var(--accent-primary)]" aria-hidden="true" />
-                          <span>
-                            {normalizedQuery
-                              ? isHi
-                                ? 'राजस्थान शिक्षा आधिकारिक प्रपत्र (PDF)'
-                                : 'Rajasthan Education Official Forms (PDF)'
-                              : isHi
-                                ? 'लोकप्रिय राजस्थान शिक्षा प्रपत्र (त्वरित सुझाव)'
-                                : 'Popular Rajasthan Education Forms (Instant Suggestions)'}
-                          </span>
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute right-3.5 hidden items-center gap-1 sm:inline-flex"
+                >
+                  <kbd className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2 py-0.5 font-mono-tabular text-[11px] font-semibold text-[var(--text-muted)]">
+                    {isMac ? '⌘K' : 'Ctrl K'}
+                  </kbd>
+                </span>
+              )}
+            </div>
+
+            {dropdownOpen && (
+              <div
+                id="hub-search-autocomplete"
+                role="listbox"
+                aria-label={isHi ? 'त्वरित प्रपत्र एवं खोज सुझाव' : 'Instant Form & Tool Suggestions'}
+                className="absolute left-0 right-0 top-[calc(100%+0.45rem)] z-40 max-h-[68vh] overflow-y-auto rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-xl"
+              >
+                {/* Quick Form Filter Prompts Row */}
+                <div className="no-scrollbar flex items-center gap-1.5 overflow-x-auto border-b border-[var(--border-subtle)] px-3 py-2">
+                  <span className="shrink-0 text-[11px] font-semibold text-[var(--text-muted)]">
+                    {isHi ? 'त्वरित प्रपत्र:' : 'Quick forms:'}
+                  </span>
+                  {FORM_QUICK_PROMPTS.map((chip) => (
+                    <button
+                      key={chip.query}
+                      type="button"
+                      onMouseDown={(e) => e.preventDefault()}
+                      onClick={() => {
+                        setQuery(chip.query);
+                        setDropdownOpen(true);
+                        searchInputRef.current?.focus();
+                      }}
+                      className={`shrink-0 whitespace-nowrap rounded-lg px-2.5 py-1 text-[11px] font-semibold transition-colors ${
+                        normalizedQuery === chip.query.toLowerCase()
+                          ? 'bg-[var(--accent-primary)] text-white'
+                          : 'bg-[var(--bg-canvas)] text-[var(--text-secondary)] hover:bg-indigo-50 hover:text-[var(--accent-primary)] dark:hover:bg-indigo-950/60'
+                      }`}
+                    >
+                      {isHi ? chip.labelHi : chip.labelEn}
+                    </button>
+                  ))}
+                </div>
+
+                {searchResults.total === 0 ? (
+                  <p className="px-4 py-6 text-center text-xs text-[var(--text-muted)]">
+                    {isHi
+                      ? `"${query.trim()}" के लिए कोई परिणाम नहीं मिला। ऊपर से कोई त्वरित प्रपत्र चुनें।`
+                      : `No matches found for "${query.trim()}". Try a quick form filter above.`}
+                  </p>
+                ) : (
+                  <div className="divide-y divide-[var(--border-subtle)] p-2">
+                    {/* 1. Dedicated Rajasthan Education Official Forms Section */}
+                    {searchResults.forms.length > 0 && (
+                      <div className="py-1">
+                        <div className="flex items-center justify-between px-2 pb-1">
+                          <p className="flex items-center gap-1.5 text-[11px] font-bold text-[var(--text-muted)]">
+                            <FileText className="h-3.5 w-3.5 text-[var(--accent-primary)]" aria-hidden="true" />
+                            <span>
+                              {normalizedQuery
+                                ? isHi
+                                  ? 'राजस्थान शिक्षा आधिकारिक प्रपत्र (PDF)'
+                                  : 'Rajasthan Education Official Forms (PDF)'
+                                : isHi
+                                  ? 'लोकप्रिय राजस्थान शिक्षा प्रपत्र (त्वरित सुझाव)'
+                                  : 'Popular Rajasthan Education Forms (Instant Suggestions)'}
+                            </span>
+                          </p>
+                          <a
+                            href={getWorkspaceHref('formats-hub')}
+                            onClick={(e) => {
+                              if (isPlainLeftClick(e)) {
+                                e.preventDefault();
+                                onOpenWorkspace('formats-hub');
+                                setDropdownOpen(false);
+                              }
+                            }}
+                            className="text-[11px] font-semibold text-[var(--accent-primary)] hover:underline"
+                          >
+                            {isHi ? 'सभी 19+ प्रपत्र →' : 'All 19+ Forms →'}
+                          </a>
+                        </div>
+
+                        <div className="grid grid-cols-1 gap-1 sm:grid-cols-2">
+                          {searchResults.forms.map((formTool) => {
+                            const acId = `ac-form-${formTool.key}`;
+                            const isActive = indexById.get(acId) === activeIndex;
+                            const pinned = isPinned(formTool.key);
+                            return (
+                              <div
+                                key={formTool.key}
+                                id={acId}
+                                role="option"
+                                aria-selected={isActive}
+                                onMouseEnter={() => setActiveIndex(indexById.get(acId) ?? -1)}
+                                className={`flex items-center justify-between gap-2 rounded-xl px-2.5 py-2 transition-colors ${
+                                  isActive
+                                    ? 'bg-indigo-50 ring-1 ring-indigo-300/60 dark:bg-indigo-950/60 dark:ring-indigo-500/40'
+                                    : 'hover:bg-[var(--bg-subtle)]'
+                                }`}
+                              >
+                                <a
+                                  href={formTool.href}
+                                  onClick={(e) => {
+                                    if (isPlainLeftClick(e)) {
+                                      e.preventDefault();
+                                      openUnifiedTool(formTool);
+                                    }
+                                  }}
+                                  className="flex min-w-0 flex-1 items-center gap-2.5 text-xs font-semibold text-[var(--text-primary)] hover:text-[var(--accent-primary)]"
+                                >
+                                  <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-white shadow-2xs ring-1 ring-slate-200/70 dark:bg-slate-800 dark:ring-slate-700">
+                                    <RichTileSvg icon={formTool.icon} className="h-4 w-4" />
+                                  </span>
+                                  <span className="min-w-0 flex-1">
+                                    <span className="block truncate">
+                                      {renderHighlightedText(formTool.title[lang], query)}
+                                    </span>
+                                    <span className="block truncate text-[10.5px] font-normal text-[var(--text-muted)]">
+                                      {isHi ? 'आधिकारिक प्रपत्र · प्रिंट-रेडी PDF' : 'Official Form · Print-ready PDF'}
+                                    </span>
+                                  </span>
+                                </a>
+                                <button
+                                  type="button"
+                                  onClick={() => togglePin(formTool.key)}
+                                  aria-label={pinned ? 'Unpin' : 'Pin'}
+                                  className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg ${
+                                    pinned
+                                      ? 'bg-indigo-100 text-[var(--accent-primary)] dark:bg-indigo-950/80'
+                                      : 'text-[var(--text-muted)] hover:text-[var(--accent-primary)]'
+                                  }`}
+                                >
+                                  <Pin className={`h-3.5 w-3.5 ${pinned ? 'fill-current' : ''}`} />
+                                </button>
+                              </div>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    )}
+
+                    {/* 2. Matching Calculators & Utilities */}
+                    {searchResults.tools.length > 0 && (
+                      <div className="py-1.5">
+                        <p className="px-2 pb-1 text-[11px] font-bold text-[var(--text-muted)]">
+                          {isHi ? 'कैलकुलेटर एवं टूल्स' : 'Calculators & Utilities'}
                         </p>
-                        <a
-                          href={getWorkspaceHref('formats-hub')}
-                          onClick={(e) => {
-                            if (isPlainLeftClick(e)) {
-                              e.preventDefault();
-                              onOpenWorkspace('formats-hub');
-                              setDropdownOpen(false);
-                            }
-                          }}
-                          className="text-[11px] font-semibold text-[var(--accent-primary)] hover:underline"
-                        >
-                          {isHi ? 'सभी 19+ प्रपत्र →' : 'All 19+ Forms →'}
-                        </a>
-                      </div>
-
-                      <div className="grid grid-cols-1 gap-1 sm:grid-cols-2">
-                        {searchResults.forms.map((formTool) => {
-                          const acId = `ac-form-${formTool.key}`;
-                          const isActive = indexById.get(acId) === activeIndex;
-                          const pinned = isPinned(formTool.key);
-                          return (
-                            <div
-                              key={formTool.key}
-                              id={acId}
-                              role="option"
-                              aria-selected={isActive}
-                              onMouseEnter={() => setActiveIndex(indexById.get(acId) ?? -1)}
-                              className={`flex items-center justify-between gap-2 rounded-xl px-2.5 py-2 transition-colors ${
-                                isActive
-                                  ? 'bg-[var(--accent-primary)]/10 ring-1 ring-[var(--accent-primary)]/35'
-                                  : 'hover:bg-[var(--bg-subtle)]'
-                              }`}
-                            >
-                              <a
-                                href={formTool.href}
-                                onClick={(e) => {
-                                  if (isPlainLeftClick(e)) {
-                                    e.preventDefault();
-                                    openUnifiedTool(formTool);
-                                  }
-                                }}
-                                className="flex min-w-0 flex-1 items-center gap-2.5 text-xs font-semibold text-[var(--text-primary)] hover:text-[var(--accent-primary)]"
-                              >
-                                <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-white shadow-2xs ring-1 ring-slate-200/70 dark:bg-slate-800 dark:ring-slate-700">
-                                  <RichTileSvg icon={formTool.icon} className="h-4 w-4" />
-                                </span>
-                                <span className="min-w-0 flex-1">
-                                  <span className="block truncate">
-                                    {renderHighlightedText(formTool.title[lang], query)}
-                                  </span>
-                                  <span className="block truncate text-[10.5px] font-normal text-[var(--text-muted)]">
-                                    {isHi ? 'आधिकारिक प्रपत्र · प्रिंट-रेडी PDF' : 'Official Form · Print-ready PDF'}
-                                  </span>
-                                </span>
-                              </a>
-                              <button
-                                type="button"
-                                onClick={() => togglePin(formTool.key)}
-                                aria-label={pinned ? 'Unpin' : 'Pin'}
-                                className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg ${
-                                  pinned
-                                    ? 'bg-[var(--accent-primary)]/15 text-[var(--accent-primary)]'
-                                    : 'text-[var(--text-muted)] hover:text-[var(--accent-primary)]'
+                        <div className="grid grid-cols-1 gap-1 sm:grid-cols-2">
+                          {searchResults.tools.map((tool) => {
+                            const acId = `ac-tool-${tool.key}`;
+                            const isActive = indexById.get(acId) === activeIndex;
+                            const pinned = isPinned(tool.key);
+                            return (
+                              <div
+                                key={tool.key}
+                                id={acId}
+                                role="option"
+                                aria-selected={isActive}
+                                onMouseEnter={() => setActiveIndex(indexById.get(acId) ?? -1)}
+                                className={`flex items-center justify-between gap-2 rounded-xl px-2.5 py-2 transition-colors ${
+                                  isActive
+                                    ? 'bg-indigo-50 ring-1 ring-indigo-300/60 dark:bg-indigo-950/60 dark:ring-indigo-500/40'
+                                    : 'hover:bg-[var(--bg-subtle)]'
                                 }`}
                               >
-                                <Pin className={`h-3.5 w-3.5 ${pinned ? 'fill-current' : ''}`} />
-                              </button>
-                            </div>
-                          );
-                        })}
+                                <a
+                                  href={tool.href}
+                                  onClick={(e) => {
+                                    if (isPlainLeftClick(e)) {
+                                      e.preventDefault();
+                                      openUnifiedTool(tool);
+                                    }
+                                  }}
+                                  className="flex min-w-0 flex-1 items-center gap-2 text-xs font-semibold text-[var(--text-primary)] hover:text-[var(--accent-primary)]"
+                                >
+                                  <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-white shadow-2xs ring-1 ring-slate-200/70 dark:bg-slate-800 dark:ring-slate-700">
+                                    <RichTileSvg icon={tool.icon} className="h-4 w-4" />
+                                  </span>
+                                  <span className="truncate">
+                                    {renderHighlightedText(tool.title[lang], query)}
+                                  </span>
+                                </a>
+                                <button
+                                  type="button"
+                                  onClick={() => togglePin(tool.key)}
+                                  aria-label={pinned ? 'Unpin' : 'Pin'}
+                                  className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg ${
+                                    pinned
+                                      ? 'bg-indigo-100 text-[var(--accent-primary)] dark:bg-indigo-950/80'
+                                      : 'text-[var(--text-muted)] hover:text-[var(--accent-primary)]'
+                                  }`}
+                                >
+                                  <Pin className={`h-3.5 w-3.5 ${pinned ? 'fill-current' : ''}`} />
+                                </button>
+                              </div>
+                            );
+                          })}
+                        </div>
                       </div>
-                    </div>
-                  )}
+                    )}
 
-                  {/* 2. Matching Calculators & Utilities */}
-                  {searchResults.tools.length > 0 && (
-                    <div className="py-1.5">
-                      <p className="px-2 pb-1 text-[11px] font-bold text-[var(--text-muted)]">
-                        {isHi ? 'कैलकुलेटर एवं टूल्स' : 'Calculators & Utilities'}
-                      </p>
-                      <div className="grid grid-cols-1 gap-1 sm:grid-cols-2">
-                        {searchResults.tools.map((tool) => {
-                          const acId = `ac-tool-${tool.key}`;
-                          const isActive = indexById.get(acId) === activeIndex;
-                          const pinned = isPinned(tool.key);
-                          return (
-                            <div
-                              key={tool.key}
-                              id={acId}
-                              role="option"
-                              aria-selected={isActive}
-                              onMouseEnter={() => setActiveIndex(indexById.get(acId) ?? -1)}
-                              className={`flex items-center justify-between gap-2 rounded-xl px-2.5 py-2 transition-colors ${
-                                isActive
-                                  ? 'bg-[var(--accent-primary)]/10 ring-1 ring-[var(--accent-primary)]/35'
-                                  : 'hover:bg-[var(--bg-subtle)]'
-                              }`}
-                            >
+                    {/* 3. Matching Official Portals */}
+                    {searchResults.portals.length > 0 && (
+                      <div className="py-1.5">
+                        <p className="px-2 pb-1 text-[11px] font-bold text-[var(--text-muted)]">
+                          {isHi ? 'आधिकारिक पोर्टल' : 'Official Portals'}
+                        </p>
+                        <div className="grid grid-cols-1 gap-1 sm:grid-cols-2">
+                          {searchResults.portals.map((p) => {
+                            const acId = `ac-portal-${p.id}`;
+                            const isActive = indexById.get(acId) === activeIndex;
+                            return (
                               <a
-                                href={tool.href}
-                                onClick={(e) => {
-                                  if (isPlainLeftClick(e)) {
-                                    e.preventDefault();
-                                    openUnifiedTool(tool);
-                                  }
-                                }}
-                                className="flex min-w-0 flex-1 items-center gap-2 text-xs font-semibold text-[var(--text-primary)] hover:text-[var(--accent-primary)]"
-                              >
-                                <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-white shadow-2xs ring-1 ring-slate-200/70 dark:bg-slate-800 dark:ring-slate-700">
-                                  <RichTileSvg icon={tool.icon} className="h-4 w-4" />
-                                </span>
-                                <span className="truncate">
-                                  {renderHighlightedText(tool.title[lang], query)}
-                                </span>
-                              </a>
-                              <button
-                                type="button"
-                                onClick={() => togglePin(tool.key)}
-                                aria-label={pinned ? 'Unpin' : 'Pin'}
-                                className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg ${
-                                  pinned
-                                    ? 'bg-[var(--accent-primary)]/15 text-[var(--accent-primary)]'
-                                    : 'text-[var(--text-muted)] hover:text-[var(--accent-primary)]'
+                                key={p.id}
+                                id={acId}
+                                role="option"
+                                aria-selected={isActive}
+                                href={p.url}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                onMouseEnter={() => setActiveIndex(indexById.get(acId) ?? -1)}
+                                onClick={() => setDropdownOpen(false)}
+                                className={`flex items-center justify-between gap-2 rounded-xl px-2.5 py-2 text-xs font-semibold text-[var(--text-primary)] transition-colors ${
+                                  isActive
+                                    ? 'bg-indigo-50 ring-1 ring-indigo-300/60 dark:bg-indigo-950/60 dark:ring-indigo-500/40'
+                                    : 'hover:bg-[var(--bg-subtle)]'
                                 }`}
                               >
-                                <Pin className={`h-3.5 w-3.5 ${pinned ? 'fill-current' : ''}`} />
-                              </button>
-                            </div>
-                          );
-                        })}
+                                <span className="flex min-w-0 items-center gap-2">
+                                  <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-white p-0.5 shadow-2xs ring-1 ring-slate-200/70">
+                                    <OfficialPortalLogo portalId={p.id} className="h-5 w-5" />
+                                  </span>
+                                  <span className="truncate">
+                                    {renderHighlightedText(p.name[lang], query)}
+                                  </span>
+                                </span>
+                                <ArrowUpRight className="h-3.5 w-3.5 shrink-0 text-[var(--accent-primary)]" />
+                              </a>
+                            );
+                          })}
+                        </div>
                       </div>
-                    </div>
-                  )}
+                    )}
 
-                  {/* 3. Matching Official Portals */}
-                  {searchResults.portals.length > 0 && (
-                    <div className="py-1.5">
-                      <p className="px-2 pb-1 text-[11px] font-bold text-[var(--text-muted)]">
-                        {isHi ? 'आधिकारिक पोर्टल' : 'Official Portals'}
-                      </p>
-                      <div className="grid grid-cols-1 gap-1 sm:grid-cols-2">
-                        {searchResults.portals.map((p) => {
-                          const acId = `ac-portal-${p.id}`;
+                    {/* 4. Matching Desks */}
+                    {searchResults.desks.length > 0 && (
+                      <div className="py-1.5">
+                        <p className="px-2 pb-1 text-[11px] font-bold text-[var(--text-muted)]">
+                          {isHi ? 'डैशबोर्ड श्रेणी' : 'Desks'}
+                        </p>
+                        <div className="flex flex-wrap gap-1.5 px-2">
+                          {searchResults.desks.map((d) => (
+                            <a
+                              key={d.id}
+                              href={getSubdomainHref(d.id)}
+                              onClick={(e) => {
+                                if (isPlainLeftClick(e)) {
+                                  e.preventDefault();
+                                  onSelectSubdomain(d.id);
+                                  setDropdownOpen(false);
+                                }
+                              }}
+                              className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2.5 py-1 text-xs font-semibold text-[var(--text-primary)] hover:border-[var(--accent-primary)] hover:text-[var(--accent-primary)]"
+                            >
+                              {d.navLabel[lang]}
+                            </a>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+
+                    {/* 5. Guides & Circulars */}
+                    {(searchResults.guides.length > 0 || searchResults.circulars.length > 0) && (
+                      <div className="py-1.5">
+                        <p className="px-2 pb-1 text-[11px] font-bold text-[var(--text-muted)]">
+                          {isHi ? 'ब्लॉग एवं परिपत्र' : 'Guides & Circulars'}
+                        </p>
+                        {searchResults.guides.map((g) => {
+                          const href = getGuideHref(g.slug);
+                          const acId = `ac-guide-${g.id}`;
                           const isActive = indexById.get(acId) === activeIndex;
                           return (
                             <a
-                              key={p.id}
+                              key={g.id}
                               id={acId}
                               role="option"
                               aria-selected={isActive}
-                              href={p.url}
-                              target="_blank"
-                              rel="noopener noreferrer"
+                              href={href}
                               onMouseEnter={() => setActiveIndex(indexById.get(acId) ?? -1)}
-                              onClick={() => setDropdownOpen(false)}
-                              className={`flex items-center justify-between gap-2 rounded-xl px-2.5 py-2 text-xs font-semibold text-[var(--text-primary)] transition-colors ${
+                              onClick={(e) => {
+                                if (isPlainLeftClick(e) && onNavigatePath) {
+                                  e.preventDefault();
+                                  onNavigatePath(href);
+                                  setDropdownOpen(false);
+                                }
+                              }}
+                              className={`flex items-center justify-between gap-2 rounded-xl px-2.5 py-1.5 text-xs font-medium text-[var(--text-primary)] transition-colors ${
                                 isActive
-                                  ? 'bg-[var(--accent-primary)]/10 ring-1 ring-[var(--accent-primary)]/35'
+                                  ? 'bg-indigo-50 ring-1 ring-indigo-300/60 dark:bg-indigo-950/60'
                                   : 'hover:bg-[var(--bg-subtle)]'
                               }`}
                             >
-                              <span className="flex min-w-0 items-center gap-2">
-                                <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-white p-0.5 shadow-2xs ring-1 ring-slate-200/70">
-                                  <OfficialPortalLogo portalId={p.id} className="h-5 w-5" />
-                                </span>
-                                <span className="truncate">
-                                  {renderHighlightedText(p.name[lang], query)}
-                                </span>
+                              <span className="truncate">
+                                {renderHighlightedText(g.title[lang], query)}
                               </span>
-                              <ArrowUpRight className="h-3.5 w-3.5 shrink-0 text-[var(--accent-heritage)]" />
+                              <ChevronRight className="h-3.5 w-3.5 shrink-0 text-[var(--text-muted)]" />
+                            </a>
+                          );
+                        })}
+                        {searchResults.circulars.map((c) => {
+                          const href = getCircularHref(c.id);
+                          const acId = `ac-circ-${c.id}`;
+                          const isActive = indexById.get(acId) === activeIndex;
+                          return (
+                            <a
+                              key={c.id}
+                              id={acId}
+                              role="option"
+                              aria-selected={isActive}
+                              href={href}
+                              onMouseEnter={() => setActiveIndex(indexById.get(acId) ?? -1)}
+                              onClick={(e) => {
+                                if (isPlainLeftClick(e) && onNavigatePath) {
+                                  e.preventDefault();
+                                  onNavigatePath(href);
+                                  setDropdownOpen(false);
+                                }
+                              }}
+                              className={`flex items-center justify-between gap-2 rounded-xl px-2.5 py-1.5 text-xs font-medium text-[var(--text-primary)] transition-colors ${
+                                isActive
+                                  ? 'bg-indigo-50 ring-1 ring-indigo-300/60 dark:bg-indigo-950/60'
+                                  : 'hover:bg-[var(--bg-subtle)]'
+                              }`}
+                            >
+                              <span className="truncate">
+                                {renderHighlightedText(c.title[lang], query)}
+                              </span>
+                              <ChevronRight className="h-3.5 w-3.5 shrink-0 text-[var(--text-muted)]" />
                             </a>
                           );
                         })}
                       </div>
-                    </div>
-                  )}
+                    )}
+                  </div>
+                )}
 
-                  {/* 4. Matching Desks */}
-                  {searchResults.desks.length > 0 && (
-                    <div className="py-1.5">
-                      <p className="px-2 pb-1 text-[11px] font-bold text-[var(--text-muted)]">
-                        {isHi ? 'डैशबोर्ड श्रेणी' : 'Desks'}
-                      </p>
-                      <div className="flex flex-wrap gap-1.5 px-2">
-                        {searchResults.desks.map((d) => (
-                          <a
-                            key={d.id}
-                            href={getSubdomainHref(d.id)}
-                            onClick={(e) => {
-                              if (isPlainLeftClick(e)) {
-                                e.preventDefault();
-                                onSelectSubdomain(d.id);
-                                setDropdownOpen(false);
-                              }
-                            }}
-                            className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2.5 py-1 text-xs font-semibold text-[var(--text-primary)] hover:border-[var(--accent-primary)] hover:text-[var(--accent-primary)]"
-                          >
-                            {d.navLabel[lang]}
-                          </a>
-                        ))}
-                      </div>
-                    </div>
-                  )}
-
-                  {/* 5. Guides & Circulars */}
-                  {(searchResults.guides.length > 0 || searchResults.circulars.length > 0) && (
-                    <div className="py-1.5">
-                      <p className="px-2 pb-1 text-[11px] font-bold text-[var(--text-muted)]">
-                        {isHi ? 'ब्लॉग एवं परिपत्र' : 'Guides & Circulars'}
-                      </p>
-                      {searchResults.guides.map((g) => {
-                        const href = getGuideHref(g.slug);
-                        const acId = `ac-guide-${g.id}`;
-                        const isActive = indexById.get(acId) === activeIndex;
-                        return (
-                          <a
-                            key={g.id}
-                            id={acId}
-                            role="option"
-                            aria-selected={isActive}
-                            href={href}
-                            onMouseEnter={() => setActiveIndex(indexById.get(acId) ?? -1)}
-                            onClick={(e) => {
-                              if (isPlainLeftClick(e) && onNavigatePath) {
-                                e.preventDefault();
-                                onNavigatePath(href);
-                                setDropdownOpen(false);
-                              }
-                            }}
-                            className={`flex items-center justify-between gap-2 rounded-xl px-2.5 py-1.5 text-xs font-medium text-[var(--text-primary)] transition-colors ${
-                              isActive
-                                ? 'bg-[var(--accent-primary)]/10 ring-1 ring-[var(--accent-primary)]/35'
-                                : 'hover:bg-[var(--bg-subtle)]'
-                            }`}
-                          >
-                            <span className="truncate">
-                              {renderHighlightedText(g.title[lang], query)}
-                            </span>
-                            <ChevronRight className="h-3.5 w-3.5 shrink-0 text-[var(--text-muted)]" />
-                          </a>
-                        );
-                      })}
-                      {searchResults.circulars.map((c) => {
-                        const href = getCircularHref(c.id);
-                        const acId = `ac-circ-${c.id}`;
-                        const isActive = indexById.get(acId) === activeIndex;
-                        return (
-                          <a
-                            key={c.id}
-                            id={acId}
-                            role="option"
-                            aria-selected={isActive}
-                            href={href}
-                            onMouseEnter={() => setActiveIndex(indexById.get(acId) ?? -1)}
-                            onClick={(e) => {
-                              if (isPlainLeftClick(e) && onNavigatePath) {
-                                e.preventDefault();
-                                onNavigatePath(href);
-                                setDropdownOpen(false);
-                              }
-                            }}
-                            className={`flex items-center justify-between gap-2 rounded-xl px-2.5 py-1.5 text-xs font-medium text-[var(--text-primary)] transition-colors ${
-                              isActive
-                                ? 'bg-[var(--accent-primary)]/10 ring-1 ring-[var(--accent-primary)]/35'
-                                : 'hover:bg-[var(--bg-subtle)]'
-                            }`}
-                          >
-                            <span className="truncate">
-                              {renderHighlightedText(c.title[lang], query)}
-                            </span>
-                            <ChevronRight className="h-3.5 w-3.5 shrink-0 text-[var(--text-muted)]" />
-                          </a>
-                        );
-                      })}
-                    </div>
-                  )}
-                </div>
-              )}
-
-              {/* Subtle Desktop Keyboard Hint Bar */}
-              <div className="hidden items-center justify-between border-t border-[var(--border-subtle)] bg-[var(--bg-canvas)]/70 px-3 py-1.5 text-[11px] text-[var(--text-muted)] sm:flex">
-                <span className="flex items-center gap-3">
-                  <span>↑↓ {isHi ? 'चुनें' : 'Navigate'}</span>
-                  <span className="inline-flex items-center gap-1">
-                    <CornerDownLeft className="h-3 w-3" aria-hidden="true" />
-                    {isHi ? 'खोलें' : 'Open'}
+                {/* Desktop Keyboard Hint Bar */}
+                <div className="hidden items-center justify-between border-t border-[var(--border-subtle)] bg-[var(--bg-canvas)]/70 px-3 py-1.5 text-[11px] text-[var(--text-muted)] sm:flex">
+                  <span className="flex items-center gap-3">
+                    <span>↑↓ {isHi ? 'चुनें' : 'Navigate'}</span>
+                    <span className="inline-flex items-center gap-1">
+                      <CornerDownLeft className="h-3 w-3" aria-hidden="true" />
+                      {isHi ? 'खोलें' : 'Open'}
+                    </span>
+                    <span>Esc {isHi ? 'बंद करें' : 'Close'}</span>
                   </span>
-                  <span>Esc {isHi ? 'बंद करें' : 'Close'}</span>
-                </span>
-                <span className="font-mono-tabular">
-                  {isMac ? '⌘K' : 'Ctrl+K'}
-                </span>
+                  <span className="font-mono-tabular">
+                    {isMac ? '⌘K' : 'Ctrl+K'}
+                  </span>
+                </div>
               </div>
-            </div>
-          )}
+            )}
+          </div>
+
+          {/* 5 Quick-Search Interactive Suggestion Buttons */}
+          <div className="no-scrollbar mt-3 flex items-center gap-2 overflow-x-auto pb-0.5 sm:flex-wrap">
+            {HERO_QUICK_SEARCH_CHIPS.map((chip) => (
+              <button
+                key={chip.query}
+                type="button"
+                onClick={() => {
+                  setQuery(chip.query);
+                  setDropdownOpen(true);
+                  searchInputRef.current?.focus();
+                }}
+                className="inline-flex h-8.5 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3.5 text-xs font-semibold text-[var(--text-secondary)] shadow-[0_2px_8px_-4px_rgba(30,41,82,0.12)] transition-all hover:border-indigo-300 hover:bg-indigo-50/70 hover:text-[var(--accent-primary)] dark:hover:border-indigo-500/50 dark:hover:bg-indigo-950/50"
+              >
+                {chip.icon === 'flame' && <Flame className={`h-3.5 w-3.5 ${chip.accentClass}`} aria-hidden="true" />}
+                {chip.icon === 'calendar' && <Sparkles className={`h-3.5 w-3.5 ${chip.accentClass}`} aria-hidden="true" />}
+                {chip.icon === 'portal' && <Layers className={`h-3.5 w-3.5 ${chip.accentClass}`} aria-hidden="true" />}
+                {chip.icon === 'mdm' && <BookOpen className={`h-3.5 w-3.5 ${chip.accentClass}`} aria-hidden="true" />}
+                {chip.icon === 'form' && <FileText className={`h-3.5 w-3.5 ${chip.accentClass}`} aria-hidden="true" />}
+                <span>{isHi ? chip.labelHi : chip.labelEn}</span>
+              </button>
+            ))}
+          </div>
         </div>
       </section>
 
-      {/* 1. MINIMISED FAVOURITE & RECENT TOOLS STRIP */}
-      <div className="mt-3 sm:mt-3.5">
+      {/* =====================================================================
+          2. CORE MODULES — 4 Pastel-Tinted Soft-3D Pillar Cards
+          ===================================================================== */}
+      <section aria-labelledby="core-modules-heading" className="mt-7 sm:mt-8">
+        <div className="mb-3.5 flex flex-wrap items-baseline justify-between gap-2">
+          <h2
+            id="core-modules-heading"
+            className="text-base font-bold tracking-tight text-[var(--text-primary)] sm:text-lg"
+          >
+            {isHi ? 'मुख्य मॉड्यूल' : 'Core Modules'}
+          </h2>
+          <div className="no-scrollbar flex items-center gap-3 overflow-x-auto text-xs font-medium text-[var(--text-muted)]">
+            {secondaryPillars.map((p) => (
+              <a
+                key={p.slug}
+                href={getPillarHref(p.slug)}
+                onClick={(e) => {
+                  if (isPlainLeftClick(e) && onNavigatePath) {
+                    e.preventDefault();
+                    onNavigatePath(getPillarHref(p.slug));
+                  }
+                }}
+                className="whitespace-nowrap transition-colors hover:text-[var(--accent-primary)] hover:underline"
+              >
+                {p.shortTitle[lang]}
+              </a>
+            ))}
+            <span aria-hidden="true" className="hidden sm:inline">·</span>
+            <a
+              href={getTopicalMapHref()}
+              onClick={(e) => {
+                if (isPlainLeftClick(e) && onNavigatePath) {
+                  e.preventDefault();
+                  onNavigatePath(getTopicalMapHref());
+                }
+              }}
+              className="whitespace-nowrap font-semibold text-[var(--accent-primary)] hover:underline"
+            >
+              {isHi ? 'सभी 7 पिलर →' : 'All 7 Pillars →'}
+            </a>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 xl:grid-cols-4">
+          {coreModules.map((mod) => (
+            <a
+              key={mod.slug}
+              href={mod.href}
+              onClick={(e) => {
+                if (isPlainLeftClick(e) && onNavigatePath) {
+                  e.preventDefault();
+                  onNavigatePath(mod.href);
+                }
+              }}
+              className={`interactive-card-lift group relative flex min-h-[168px] flex-col justify-between overflow-hidden rounded-2xl border p-5 shadow-[0_4px_18px_-8px_rgba(30,41,82,0.08)] ${mod.cardClass}`}
+            >
+              {/* Soft 3D Illustration anchored neatly on the right */}
+              <div className="pointer-events-none absolute -right-1 -top-1 h-28 w-28 overflow-hidden rounded-bl-3xl opacity-95 transition-transform duration-200 ease-out group-hover:-translate-y-0.5 group-hover:scale-105 sm:h-30 sm:w-30 dark:rounded-2xl dark:opacity-90">
+                <img
+                  src={mod.image}
+                  alt={mod.imageAlt}
+                  width={120}
+                  height={120}
+                  loading="eager"
+                  referrerPolicy="no-referrer"
+                  className="h-full w-full object-cover mix-blend-multiply dark:mix-blend-normal"
+                />
+              </div>
+
+              <div className="relative z-10 max-w-[68%]">
+                <span className={`block text-[11.5px] font-semibold ${mod.badgeClass}`}>
+                  {isHi ? mod.badgeHi : mod.badgeEn}
+                </span>
+                <h3 className="mt-1.5 text-[15.5px] font-bold leading-snug text-[var(--text-primary)] sm:text-[16.5px]">
+                  {isHi ? mod.titleHi : mod.titleEn}
+                </h3>
+                <p className="mt-1 line-clamp-2 text-[11.5px] leading-relaxed text-[var(--text-secondary)]">
+                  {isHi ? mod.subtitleHi : mod.subtitleEn}
+                </p>
+              </div>
+
+              <div className="relative z-10 mt-5 flex items-center gap-1.5 text-xs">
+                <span className="font-mono-tabular font-semibold text-[var(--text-secondary)]">
+                  {mod.pageCount} {isHi ? 'पेज' : 'Pages'}
+                </span>
+                <span aria-hidden="true" className="text-[var(--text-muted)]">·</span>
+                <span className={`font-semibold transition-colors group-hover:underline ${mod.ctaClass}`}>
+                  {isHi ? mod.ctaHi : mod.ctaEn}
+                </span>
+              </div>
+            </a>
+          ))}
+        </div>
+      </section>
+
+      {/* =====================================================================
+          3. MOST POPULAR TOOLS (6 Cards) + RIGHT SIDEBAR (Updates & Quick Links)
+          ===================================================================== */}
+      <section
+        aria-labelledby="most-popular-heading"
+        className="mt-7 grid grid-cols-1 items-start gap-5 xl:mt-8 xl:grid-cols-12"
+      >
+        {/* Left: 6 Vertical Popular Tool Cards */}
+        <div className="xl:col-span-9">
+          <div className="mb-3.5 flex items-center justify-between gap-2">
+            <h2
+              id="most-popular-heading"
+              className="text-base font-bold tracking-tight text-[var(--text-primary)] sm:text-lg"
+            >
+              {isHi ? 'सर्वाधिक लोकप्रिय टूल्स' : 'Most Popular Tools'}
+            </h2>
+            <a
+              href={getWorkspaceHref('calculators-hub')}
+              onClick={(e) => {
+                if (isPlainLeftClick(e)) {
+                  e.preventDefault();
+                  onOpenWorkspace('calculators-hub');
+                }
+              }}
+              className="inline-flex items-center gap-0.5 text-xs font-semibold text-[var(--accent-primary)] hover:underline"
+            >
+              <span>{isHi ? 'सभी कैलकुलेटर' : 'All Calculators'}</span>
+              <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
+            </a>
+          </div>
+
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+            {popularCards.map((card) => (
+              <a
+                key={card.toolKey}
+                href={card.tool.href}
+                onClick={(e) => {
+                  if (isPlainLeftClick(e)) {
+                    e.preventDefault();
+                    openUnifiedTool(card.tool);
+                  }
+                }}
+                className={`interactive-card-lift group flex flex-col justify-between rounded-2xl border bg-[var(--bg-surface)] p-3 text-center shadow-[var(--tile-shadow)] ${card.cardBorder}`}
+              >
+                <div className="flex flex-col items-center">
+                  <div
+                    className={`flex h-16 w-16 items-center justify-center rounded-2xl transition-transform duration-200 ease-out group-hover:-translate-y-0.5 group-hover:scale-105 ${card.iconBg}`}
+                  >
+                    <RichTileSvg icon={card.tool.icon} className="h-10 w-10" />
+                  </div>
+                  <h3 className="mt-3 line-clamp-2 min-h-[2.5rem] text-xs font-bold leading-snug text-[var(--text-primary)] group-hover:text-[var(--accent-primary)]">
+                    {isHi ? card.titleHi : card.titleEn}
+                  </h3>
+                </div>
+                <span
+                  className={`mt-3 inline-flex h-8 w-full items-center justify-center rounded-xl text-[11.5px] font-semibold transition-colors ${card.ctaClass}`}
+                >
+                  {isHi ? card.ctaHi : card.ctaEn}
+                </span>
+              </a>
+            ))}
+          </div>
+        </div>
+
+        {/* Right Sidebar: Latest Updates + 2x2 Official Quick Links */}
+        <aside className="flex flex-col gap-3.5 sm:grid sm:grid-cols-2 xl:col-span-3 xl:flex xl:flex-col">
+          {/* Latest Updates Card */}
+          {latestCircular && (
+            <a
+              href={getCircularHref(latestCircular.id)}
+              onClick={(e) => {
+                if (isPlainLeftClick(e) && onNavigatePath) {
+                  e.preventDefault();
+                  onNavigatePath(getCircularHref(latestCircular.id));
+                }
+              }}
+              className="group rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 shadow-[var(--tile-shadow)] transition-colors hover:border-indigo-300 dark:hover:border-indigo-500/60"
+            >
+              <div className="flex items-center gap-2">
+                <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-rose-50 text-rose-500 dark:bg-rose-950/60 dark:text-rose-300">
+                  <Activity className="h-3.5 w-3.5" aria-hidden="true" />
+                </span>
+                <span className="text-xs font-bold text-[var(--text-primary)]">
+                  {isHi ? 'ताजा अपडेट्स' : 'Latest Updates'}
+                </span>
+              </div>
+              <p className="mt-2 line-clamp-2 text-xs font-medium leading-relaxed text-[var(--text-secondary)] group-hover:text-[var(--accent-primary)]">
+                {latestCircular.title[lang]}
+              </p>
+            </a>
+          )}
+
+          {/* Quick Links 2x2 Official Portals Card */}
+          <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 shadow-[var(--tile-shadow)]">
+            <div className="flex items-center justify-between gap-2">
+              <h2 className="text-xs font-bold text-[var(--text-primary)]">
+                {isHi ? 'त्वरित लिंक' : 'Quick Links'}
+              </h2>
+              <a
+                href={getPortalsHref()}
+                onClick={(e) => {
+                  if (isPlainLeftClick(e) && onNavigatePath) {
+                    e.preventDefault();
+                    onNavigatePath(getPortalsHref());
+                  }
+                }}
+                className="text-[11px] font-semibold text-[var(--accent-primary)] hover:underline"
+              >
+                {isHi ? 'सभी →' : 'All →'}
+              </a>
+            </div>
+            <div className="mt-3 grid grid-cols-2 gap-2">
+              {quickPortals.map((p) => (
+                <a
+                  key={p.id}
+                  href={p.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex min-w-0 items-center gap-2 rounded-xl border border-[var(--border-subtle)] bg-[#f7f9fe] px-2 py-2 text-[11.5px] font-semibold text-[var(--text-primary)] transition-colors hover:border-indigo-300 hover:bg-indigo-50/60 hover:text-[var(--accent-primary)] dark:bg-slate-800/70 dark:hover:bg-indigo-950/50"
+                >
+                  <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-white p-0.5 shadow-2xs ring-1 ring-slate-200/70">
+                    <OfficialPortalLogo portalId={p.id} className="h-4.5 w-4.5" />
+                  </span>
+                  <span className="truncate">{p.name[lang]}</span>
+                </a>
+              ))}
+            </div>
+          </div>
+        </aside>
+      </section>
+
+      {/* =====================================================================
+          4. FAVOURITES, TRENDING MARQUEE & QUICK UTILITY SECTIONS
+          ===================================================================== */}
+      <div className="mt-7 sm:mt-8">
         <PinnedToolsStrip lang={lang} onOpenTool={openUnifiedTool} maxItems={8} compact />
       </div>
 
-      {/* 2. RUNNING TRENDING TOOLS STRIP (Auto-scrolling marquee, pauses on hover) */}
+      {/* Running Trending Tools Strip */}
       <section
         aria-label={isHi ? 'ट्रेंडिंग टूल्स' : 'Trending Tools'}
-        className="mt-2.5 flex items-center gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-1.5 shadow-[var(--tile-shadow)]"
+        className="mt-3 flex items-center gap-2.5 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-2 shadow-[var(--tile-shadow)]"
       >
-        <span className="inline-flex shrink-0 items-center gap-1 text-[11px] font-bold text-[var(--accent-heritage)]">
+        <span className="inline-flex shrink-0 items-center gap-1 text-[11px] font-bold text-orange-600 dark:text-orange-400">
           <Flame className="h-3.5 w-3.5" aria-hidden="true" />
           <span>{isHi ? 'ट्रेंडिंग' : 'Trending'}</span>
         </span>
@@ -1017,7 +1586,7 @@ export function MainHubView({
                   }
                 }}
                 title={tool.title[lang]}
-                className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2 py-1 text-[11px] font-semibold text-[var(--text-primary)] whitespace-nowrap transition-colors hover:border-[var(--accent-primary)] hover:text-[var(--accent-primary)]"
+                className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-[var(--border-subtle)] bg-[#f7f9fe] px-2.5 py-1 text-[11px] font-semibold text-[var(--text-primary)] whitespace-nowrap transition-colors hover:border-indigo-300 hover:bg-indigo-50/70 hover:text-[var(--accent-primary)] dark:bg-slate-800/80 dark:hover:bg-indigo-950/60"
               >
                 <RichTileSvg icon={tool.icon} className="h-3.5 w-3.5 shrink-0" />
                 <span>{tool.shortTitle[lang]}</span>
@@ -1027,9 +1596,9 @@ export function MainHubView({
         </div>
       </section>
 
-      {/* 3A. COMPACT QUICK HUBS (School Setting, Blogs, Videos, Suggestions + Master Backup) */}
-      <section aria-label={isHi ? 'त्वरित अनुभाग' : 'Quick Sections'} className="mt-3 sm:mt-4">
-        <div className="grid grid-cols-2 gap-2 sm:grid-cols-5 sm:gap-2.5">
+      {/* Compact Quick Utility Hubs */}
+      <section aria-label={isHi ? 'त्वरित अनुभाग' : 'Quick Sections'} className="mt-4">
+        <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-5 sm:gap-3">
           {utilityTiles.map((tile) => (
             <IconTile
               key={tile.id}
@@ -1047,13 +1616,13 @@ export function MainHubView({
             <button
               type="button"
               onClick={onOpenBackupModal}
-              className="icon-tile group relative col-span-2 flex min-h-[76px] w-full flex-col items-center justify-center px-2 py-2 text-center hover:border-amber-300/90 sm:col-span-1 sm:min-h-[86px] sm:py-2.5 dark:hover:border-amber-600/60"
+              className="icon-tile group relative col-span-2 flex min-h-[76px] w-full flex-col items-center justify-center px-2 py-2 text-center hover:border-indigo-300/90 sm:col-span-1 sm:min-h-[86px] sm:py-2.5 dark:hover:border-indigo-500/60"
             >
               <span
                 aria-hidden="true"
-                className="flex h-8 w-8 items-center justify-center rounded-[11px] bg-white ring-1 ring-amber-100/90 shadow-[0_8px_22px_-4px_rgba(245,158,11,0.28)] transition-transform duration-200 ease-out group-hover:-translate-y-0.5 group-hover:scale-105 dark:bg-slate-800/95 dark:ring-amber-800/60 sm:h-9 sm:w-9 sm:rounded-[12px]"
+                className="flex h-8 w-8 items-center justify-center rounded-[11px] bg-white ring-1 ring-indigo-100/90 shadow-[0_8px_22px_-4px_rgba(79,70,229,0.22)] transition-transform duration-200 ease-out group-hover:-translate-y-0.5 group-hover:scale-105 dark:bg-slate-800/95 dark:ring-indigo-800/60 sm:h-9 sm:w-9 sm:rounded-[12px]"
               >
-                <DatabaseBackup className="h-4.5 w-4.5 text-amber-600 dark:text-amber-400 sm:h-5 sm:w-5" />
+                <DatabaseBackup className="h-4.5 w-4.5 text-[var(--accent-primary)] sm:h-5 sm:w-5" />
               </span>
               <span className="mt-1.5 line-clamp-2 px-1 text-center text-[10.5px] font-bold leading-snug text-[var(--text-primary)] group-hover:text-[var(--accent-primary)] sm:text-[11.5px]">
                 {isHi ? 'मास्टर डेटा बैकअप' : 'Master Backup'}
@@ -1066,37 +1635,39 @@ export function MainHubView({
         </div>
       </section>
 
-      {/* 3B & 4. MAIN DASHBOARD — CATEGORY FILTER BAR + ALL OPERATIONAL TOOLS */}
-      <section aria-labelledby="main-dashboard-heading" className="mt-5 sm:mt-6">
-        <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
+      {/* =====================================================================
+          5. FULL TOOL DIRECTORY — CATEGORY FILTER BAR + OPERATIONAL GRIDS
+          ===================================================================== */}
+      <section aria-labelledby="main-dashboard-heading" className="mt-8">
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
           <h2
             id="main-dashboard-heading"
-            className="text-xs font-bold tracking-wide text-[var(--text-secondary)]"
+            className="text-base font-bold tracking-tight text-[var(--text-primary)] sm:text-lg"
           >
-            {isHi ? 'मुख्य डैशबोर्ड — सभी टूल्स' : 'Main Dashboard — All Tools'}
+            {isHi ? 'सभी टूल्स एवं डैशबोर्ड श्रेणी' : 'All Tools & Modules'}
           </h2>
-          <span className="font-mono-tabular text-[11px] font-semibold text-[var(--text-muted)]">
+          <span className="font-mono-tabular text-xs font-semibold text-[var(--text-muted)]">
             {selectedCategory === 'all'
               ? `${totalDashboardTools} ${isHi ? 'टूल्स' : 'tools'}`
               : `${visibleSections[0]?.tools.length ?? 0} ${isHi ? 'टूल्स' : 'tools'}`}
           </span>
         </div>
 
-        {/* Option Filter Bar (Click PEEO, Karyalaya, Teacher, etc. to show only tools under that group) */}
+        {/* Category Filter Tabs */}
         <div
           role="tablist"
           aria-label={isHi ? 'श्रेणी अनुसार फ़िल्टर' : 'Filter dashboard tools by category'}
-          className="mb-4 flex flex-wrap items-center gap-1.5"
+          className="mb-5 flex flex-wrap items-center gap-1.5"
         >
           <button
             type="button"
             role="tab"
             aria-selected={selectedCategory === 'all'}
             onClick={() => setSelectedCategory('all')}
-            className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border px-2.5 py-1.5 text-xs font-bold transition-colors ${
+            className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-3 py-1.5 text-xs font-semibold transition-all ${
               selectedCategory === 'all'
-                ? 'border-[var(--accent-primary)] bg-[var(--accent-primary)] text-white shadow-2xs dark:text-slate-950'
-                : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:border-[var(--accent-primary)] hover:text-[var(--text-primary)]'
+                ? 'nav-pill-active border-transparent text-white'
+                : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:border-indigo-300 hover:text-[var(--accent-primary)]'
             }`}
           >
             <span>{isHi ? 'सभी' : 'All'}</span>
@@ -1112,10 +1683,10 @@ export function MainHubView({
                 role="tab"
                 aria-selected={active}
                 onClick={() => setSelectedCategory(sec.id)}
-                className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border px-2.5 py-1.5 text-xs font-bold transition-colors ${
+                className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-3 py-1.5 text-xs font-semibold transition-all ${
                   active
-                    ? 'border-[var(--accent-primary)] bg-[var(--accent-primary)] text-white shadow-2xs dark:text-slate-950'
-                    : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:border-[var(--accent-primary)] hover:text-[var(--text-primary)]'
+                    ? 'nav-pill-active border-transparent text-white'
+                    : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:border-indigo-300 hover:text-[var(--accent-primary)]'
                 }`}
               >
                 <span>{isHi ? sec.hi : sec.en}</span>
@@ -1125,12 +1696,12 @@ export function MainHubView({
           })}
         </div>
 
-        {/* Categorized Tool Grids (PEEO, Karyalaya, Teacher, Incharge, Exam, Shivira, SD Tools, etc.) */}
-        <div className="space-y-5">
+        {/* Categorized Tool Grids */}
+        <div className="space-y-6">
           {visibleSections.map((sec) => (
             <div key={sec.id}>
-              <div className="mb-2 flex items-center justify-between gap-2 border-b border-[var(--border-subtle)] pb-1.5">
-                <h3 className="flex items-center gap-2 text-xs font-extrabold text-[var(--text-primary)] sm:text-[13px]">
+              <div className="mb-2.5 flex items-center justify-between gap-2 border-b border-[var(--border-subtle)] pb-1.5">
+                <h3 className="flex items-center gap-2 text-xs font-bold text-[var(--text-primary)] sm:text-[13.5px]">
                   <span>{isHi ? sec.hi : sec.en}</span>
                   <span className="font-mono-tabular text-[11px] font-medium text-[var(--text-muted)]">
                     · {sec.tools.length}
@@ -1145,10 +1716,10 @@ export function MainHubView({
                         onSelectSubdomain(sec.subdomain!);
                       }
                     }}
-                    className="inline-flex items-center gap-0.5 text-[11px] font-semibold text-[var(--accent-primary)] hover:underline"
+                    className="inline-flex items-center gap-0.5 text-[11.5px] font-semibold text-[var(--accent-primary)] hover:underline"
                   >
                     <span>{isHi ? 'डेस्क खोलें' : 'Open Desk'}</span>
-                    <ChevronRight className="h-3 w-3" aria-hidden="true" />
+                    <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
                   </a>
                 ) : sec.workspaceHref ? (
                   <a
@@ -1159,10 +1730,10 @@ export function MainHubView({
                         onOpenWorkspace(sec.workspaceHref!);
                       }
                     }}
-                    className="inline-flex items-center gap-0.5 text-[11px] font-semibold text-[var(--accent-primary)] hover:underline"
+                    className="inline-flex items-center gap-0.5 text-[11.5px] font-semibold text-[var(--accent-primary)] hover:underline"
                   >
                     <span>{isHi ? 'सभी देखें' : 'View All'}</span>
-                    <ChevronRight className="h-3 w-3" aria-hidden="true" />
+                    <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
                   </a>
                 ) : null}
               </div>
@@ -1198,13 +1769,13 @@ export function MainHubView({
       </section>
 
       {/* Latest Rule-Cited Guides (Clean 2-col strip pointing to /blog/*) */}
-      <section aria-labelledby="suggested-reading-hub-heading" className="mt-6">
-        <div className="mb-2.5 flex items-center justify-between gap-2">
+      <section aria-labelledby="suggested-reading-hub-heading" className="mt-8">
+        <div className="mb-3 flex items-center justify-between gap-2">
           <h2
             id="suggested-reading-hub-heading"
-            className="flex items-center gap-1.5 text-xs font-bold tracking-wide text-[var(--text-secondary)]"
+            className="flex items-center gap-1.5 text-sm font-bold text-[var(--text-primary)]"
           >
-            <BookOpen className="h-3.5 w-3.5 text-[var(--accent-heritage)]" aria-hidden="true" />
+            <BookOpen className="h-4 w-4 text-[var(--accent-primary)]" aria-hidden="true" />
             <span>{isHi ? 'नवीनतम विभागीय ब्लॉग एवं गाइड' : 'Latest Rule-Cited Guides'}</span>
           </h2>
           <a
@@ -1222,7 +1793,7 @@ export function MainHubView({
           </a>
         </div>
 
-        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
           {suggestedReading.map((item) => (
             <a
               key={item.id}
@@ -1233,7 +1804,7 @@ export function MainHubView({
                   onNavigatePath(item.href);
                 }
               }}
-              className="group flex items-center justify-between gap-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3.5 py-2.5 transition-colors hover:border-[var(--accent-primary)]"
+              className="group flex items-center justify-between gap-3 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-3 shadow-[var(--tile-shadow)] transition-colors hover:border-indigo-300 dark:hover:border-indigo-500/60"
             >
               <span className="truncate text-xs font-semibold text-[var(--text-primary)] group-hover:text-[var(--accent-primary)] sm:text-[13px]">
                 {item.title}

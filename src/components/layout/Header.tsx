@@ -59,10 +59,10 @@ export interface HeaderProps {
 }
 
 /**
- * Clean 3-zone header:
- * Zone 1: Brand logo + wordmark
- * Zone 2: 5 concise single-line primary navigation links (desktop) + collapsible mobile nav drawer
- * Zone 3: Quick search button (inner pages), Bookmark Website, Language switcher (Hindi/English), Theme toggle
+ * Clean frosted white header inspired by the redesigned layout:
+ * - Zone 1: Original ShalaSahayak.in logo + single-line wordmark
+ * - Zone 2: Soft-bordered navigation rail with vibrant royal-indigo active pill
+ * - Zone 3: Quick functional actions (Search on inner pages, Master Backup, Bookmark, HI/EN, Theme, Mobile Menu)
  */
 export function Header({
   lang,
@@ -207,7 +207,7 @@ export function Header({
     },
     {
       id: 'portals',
-      label: isHi ? 'पोर्टल ऐप' : 'Portals',
+      label: isHi ? 'पोर्टल ऐप्स' : 'Portals',
       href: getPortalsHref(),
       active: activeNavId === 'portals',
       onClick: () => onNavigatePath(getPortalsHref()),
@@ -245,11 +245,11 @@ export function Header({
   return (
     <header
       ref={headerRef}
-      className="sticky top-0 z-40 border-b border-white/10 bg-[#0b453c] text-white shadow-xs"
+      className="sticky top-0 z-40 border-b border-[var(--border-subtle)] bg-white/90 text-[var(--text-primary)] shadow-[0_2px_16px_-8px_rgba(30,41,82,0.12)] backdrop-blur-md dark:bg-[#0e1528]/90"
     >
       <div className="mx-auto w-full max-w-[1440px] px-3 sm:px-7 lg:px-10">
-        <div className="flex h-13 items-center justify-between gap-2 sm:h-14 sm:gap-3">
-          {/* Zone 1: Brand Identity */}
+        <div className="flex h-14 items-center justify-between gap-3 sm:h-16 sm:gap-6">
+          {/* Zone 1: Original ShalaSahayak.in Logo + Single-Line Brand Title */}
           <a
             href="/"
             onClick={(e) => {
@@ -259,27 +259,27 @@ export function Header({
                 onSelectSubdomain('main');
               }
             }}
-            className="flex min-w-0 shrink-0 items-center gap-2 whitespace-nowrap transition-opacity hover:opacity-90 sm:gap-2.5"
+            className="flex min-w-0 shrink-0 items-center gap-2.5 whitespace-nowrap transition-opacity hover:opacity-90"
           >
-            <span className="flex h-7.5 w-7.5 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-white p-0.5 shadow-xs sm:h-8 sm:w-8">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-white p-0.5 shadow-[0_4px_12px_-3px_rgba(79,70,229,0.22)] ring-1 ring-indigo-100 sm:h-10 sm:w-10 dark:ring-indigo-500/30">
               <img
                 src={BRAND_LOGO_PATH}
                 alt={copy.brandName}
-                width={32}
-                height={32}
+                width={40}
+                height={40}
                 decoding="async"
                 className="h-full w-full object-contain"
               />
             </span>
-            <span className="text-[15px] font-extrabold tracking-tight text-white sm:text-base">
+            <span className="text-[16px] font-bold tracking-tight text-[var(--text-primary)] sm:text-lg">
               {isHi ? 'शाला सहायक' : 'ShalaSahayak'}
             </span>
           </a>
 
-          {/* Zone 2: Minimal Single-Line Navigation (Desktop) */}
+          {/* Zone 2: Soft Floating Navigation Rail (Desktop) */}
           <nav
             aria-label={isHi ? 'मुख्य नेविगेशन' : 'Primary Navigation'}
-            className="hidden items-center gap-1 md:flex"
+            className="hidden items-center gap-1 rounded-full border border-[var(--border-subtle)] bg-[#f2f5fb] p-1 lg:flex dark:bg-slate-900/80"
           >
             {navLinks.map((item) => (
               <a
@@ -292,10 +292,10 @@ export function Header({
                   }
                 }}
                 aria-current={item.active ? 'page' : undefined}
-                className={`rounded-lg px-3 py-1.5 text-xs font-semibold whitespace-nowrap shrink-0 transition-colors ${
+                className={`rounded-full px-3.5 py-1.5 text-[13px] font-semibold whitespace-nowrap shrink-0 transition-all duration-150 ${
                   item.active
-                    ? 'bg-white/16 text-[#f6c445]'
-                    : 'text-emerald-100/90 hover:bg-white/10 hover:text-white'
+                    ? 'nav-pill-active text-white'
+                    : 'text-[var(--text-secondary)] hover:bg-white hover:text-[var(--accent-primary)] dark:hover:bg-slate-800'
                 }`}
               >
                 {item.label}
@@ -303,8 +303,35 @@ export function Header({
             ))}
           </nav>
 
-          {/* Zone 3: Quick Actions */}
-          <div className="relative flex shrink-0 items-center gap-1 sm:gap-1.5" ref={searchRef}>
+          {/* Tablet Condensed Nav */}
+          <nav
+            aria-label={isHi ? 'नेविगेशन' : 'Tablet Navigation'}
+            className="hidden items-center gap-1 rounded-full border border-[var(--border-subtle)] bg-[#f2f5fb] p-1 md:flex lg:hidden dark:bg-slate-900/80"
+          >
+            {navLinks.slice(0, 5).map((item) => (
+              <a
+                key={item.id}
+                href={item.href}
+                onClick={(e) => {
+                  if (isPlainLeftClick(e)) {
+                    e.preventDefault();
+                    item.onClick();
+                  }
+                }}
+                aria-current={item.active ? 'page' : undefined}
+                className={`rounded-full px-2.5 py-1 text-xs font-semibold whitespace-nowrap shrink-0 transition-all duration-150 ${
+                  item.active
+                    ? 'nav-pill-active text-white'
+                    : 'text-[var(--text-secondary)] hover:bg-white hover:text-[var(--accent-primary)] dark:hover:bg-slate-800'
+                }`}
+              >
+                {item.label}
+              </a>
+            ))}
+          </nav>
+
+          {/* Zone 3: Quick Functional Actions */}
+          <div className="relative flex shrink-0 items-center gap-1.5 sm:gap-2" ref={searchRef}>
             {!isHub && (
               <button
                 type="button"
@@ -315,7 +342,7 @@ export function Header({
                 }}
                 aria-label={copy.searchAriaLabel}
                 title={isHi ? 'खोजें' : 'Search'}
-                className="flex h-8.5 w-8.5 shrink-0 items-center justify-center rounded-xl border border-white/15 bg-white/10 text-white transition-colors hover:bg-white/20 sm:h-9 sm:w-9"
+                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[var(--border-subtle)] bg-[#f6f8fd] text-[var(--text-secondary)] transition-colors hover:border-indigo-200 hover:bg-indigo-50 hover:text-[var(--accent-primary)] dark:bg-slate-800/80 dark:hover:bg-indigo-950/60"
               >
                 <Search className="h-4 w-4" aria-hidden="true" />
               </button>
@@ -335,7 +362,7 @@ export function Header({
                     ? 'ऑटो-सेव्ड · मास्टर डेटा एक्सपोर्ट / इम्पोर्ट'
                     : 'Auto-Saved · Master Data Export / Import'
                 }
-                className="flex h-8.5 w-8.5 shrink-0 items-center justify-center rounded-xl border border-white/15 bg-white/10 text-[#f6c445] transition-colors hover:bg-white/20 sm:h-9 sm:w-9"
+                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[var(--border-subtle)] bg-[#f6f8fd] text-[var(--accent-primary)] transition-colors hover:border-indigo-200 hover:bg-indigo-50 dark:bg-slate-800/80 dark:hover:bg-indigo-950/60"
               >
                 <DatabaseBackup className="h-4 w-4" aria-hidden="true" />
               </button>
@@ -362,10 +389,10 @@ export function Header({
                     ? 'पसंदीदा वेबसाइट पिन करें'
                     : 'Pin Website'
               }
-              className={`hidden h-9 w-9 shrink-0 items-center justify-center rounded-xl border transition-colors sm:flex ${
+              className={`hidden h-9 w-9 shrink-0 items-center justify-center rounded-full border transition-colors sm:flex ${
                 siteBookmarked
-                  ? 'border-[#f6c445]/60 bg-[#f6c445]/20 text-[#f6c445]'
-                  : 'border-white/15 bg-white/10 text-white hover:bg-white/20'
+                  ? 'border-indigo-300 bg-indigo-50 text-[var(--accent-primary)] dark:border-indigo-600/60 dark:bg-indigo-950/60'
+                  : 'border-[var(--border-subtle)] bg-[#f6f8fd] text-[var(--text-secondary)] hover:border-indigo-200 hover:bg-indigo-50 hover:text-[var(--accent-primary)] dark:bg-slate-800/80'
               }`}
             >
               <Bookmark
@@ -379,11 +406,11 @@ export function Header({
               onClick={onToggleLang}
               aria-label={copy.langSwitchAria}
               title={copy.langSwitchAria}
-              className="flex h-8.5 items-center gap-1 rounded-xl border border-white/15 bg-white/10 px-2 text-xs font-semibold text-white whitespace-nowrap shrink-0 transition-colors hover:bg-white/20 sm:h-9 sm:gap-1.5 sm:px-2.5"
+              className="flex h-9 items-center gap-1.5 rounded-full border border-[var(--border-subtle)] bg-[#f6f8fd] px-3 text-xs font-semibold text-[var(--text-primary)] whitespace-nowrap shrink-0 transition-colors hover:border-indigo-200 hover:bg-indigo-50 hover:text-[var(--accent-primary)] dark:bg-slate-800/80 dark:hover:bg-indigo-950/60"
             >
-              <Languages className="h-3.5 w-3.5" aria-hidden="true" />
+              <Languages className="h-3.5 w-3.5 text-[var(--accent-primary)]" aria-hidden="true" />
               <span className="sm:hidden">{isHi ? 'EN' : 'हिं'}</span>
-              <span className="hidden sm:inline">{isHi ? 'English' : 'हिंदी'}</span>
+              <span className="hidden sm:inline">{isHi ? 'हिन्दी / EN' : 'EN / हिन्दी'}</span>
             </button>
 
             <button
@@ -391,9 +418,9 @@ export function Header({
               onClick={onToggleTheme}
               aria-label={theme === 'dark' ? copy.themeToLightAria : copy.themeToDarkAria}
               title={theme === 'dark' ? copy.themeToLightAria : copy.themeToDarkAria}
-              className="flex h-8.5 w-8.5 shrink-0 items-center justify-center rounded-xl border border-white/15 bg-white/10 text-white transition-colors hover:bg-white/20 sm:h-9 sm:w-9"
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[var(--border-subtle)] bg-[#f6f8fd] text-[var(--text-secondary)] transition-colors hover:border-indigo-200 hover:bg-indigo-50 hover:text-[var(--accent-primary)] dark:bg-slate-800/80 dark:hover:bg-indigo-950/60"
             >
-              {theme === 'dark' ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+              {theme === 'dark' ? <Sun className="h-4 w-4 text-amber-400" /> : <Moon className="h-4 w-4" />}
             </button>
 
             <button
@@ -404,7 +431,7 @@ export function Header({
               }}
               aria-expanded={mobileMenuOpen}
               aria-label={isHi ? 'मेनू खोलें' : 'Toggle menu'}
-              className="flex h-8.5 w-8.5 shrink-0 items-center justify-center rounded-xl border border-white/15 bg-white/10 text-white transition-colors hover:bg-white/20 md:hidden"
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[var(--border-subtle)] bg-[#f6f8fd] text-[var(--text-primary)] transition-colors hover:border-indigo-200 hover:bg-indigo-50 md:hidden dark:bg-slate-800/80"
             >
               {mobileMenuOpen ? (
                 <X className="h-4 w-4" aria-hidden="true" />
@@ -431,9 +458,9 @@ export function Header({
 
             {/* Compact Quick Search Dropdown (inner pages) */}
             {searchOpen && (
-              <div className="fixed inset-x-3 top-[58px] z-50 mx-auto max-w-lg rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3 text-[var(--text-primary)] shadow-xl sm:absolute sm:inset-x-auto sm:right-0 sm:top-[calc(100%+0.5rem)] sm:w-[400px]">
+              <div className="fixed inset-x-3 top-[62px] z-50 mx-auto max-w-lg rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3 text-[var(--text-primary)] shadow-xl sm:absolute sm:inset-x-auto sm:right-0 sm:top-[calc(100%+0.5rem)] sm:w-[420px]">
                 <div className="relative flex items-center">
-                  <Search className="pointer-events-none absolute left-3 h-4 w-4 text-[var(--text-muted)]" />
+                  <Search className="pointer-events-none absolute left-3 h-4 w-4 text-[var(--accent-primary)]" />
                   <input
                     ref={inputRef}
                     type="search"
@@ -520,7 +547,7 @@ export function Header({
                                   </span>
                                   <span className="truncate">{p.name[lang]}</span>
                                 </span>
-                                <ArrowUpRight className="h-3.5 w-3.5 shrink-0 text-[var(--accent-heritage)]" />
+                                <ArrowUpRight className="h-3.5 w-3.5 shrink-0 text-[var(--accent-primary)]" />
                               </a>
                             ))}
                           </div>
@@ -560,7 +587,7 @@ export function Header({
       {mobileMenuOpen && (
         <nav
           aria-label={isHi ? 'मोबाइल नेविगेशन' : 'Mobile Navigation'}
-          className="border-t border-white/10 bg-[#083830] px-3 py-2.5 md:hidden"
+          className="border-t border-[var(--border-subtle)] bg-white px-3 py-3 shadow-lg md:hidden dark:bg-[#0f162a]"
         >
           <div className="grid grid-cols-3 gap-1.5">
             {navLinks.map((item) => (
@@ -577,8 +604,8 @@ export function Header({
                 aria-current={item.active ? 'page' : undefined}
                 className={`flex h-9 items-center justify-center rounded-xl px-2 text-xs font-semibold text-center transition-colors ${
                   item.active
-                    ? 'bg-white/18 text-[#f6c445]'
-                    : 'bg-white/8 text-emerald-50 hover:bg-white/14'
+                    ? 'nav-pill-active text-white'
+                    : 'bg-[#f2f5fb] text-[var(--text-primary)] hover:bg-indigo-50 hover:text-[var(--accent-primary)] dark:bg-slate-800'
                 }`}
               >
                 {item.label}
@@ -593,12 +620,12 @@ export function Header({
                   setMobileMenuOpen(false);
                 }
               }}
-              className="flex h-9 items-center justify-center rounded-xl bg-white/8 px-2 text-xs font-semibold text-emerald-50 transition-colors hover:bg-white/14"
+              className="flex h-9 items-center justify-center rounded-xl bg-[#f2f5fb] px-2 text-xs font-semibold text-[var(--text-primary)] transition-colors hover:bg-indigo-50 hover:text-[var(--accent-primary)] dark:bg-slate-800"
             >
               {isHi ? 'पीईईओ' : 'PEEO'}
             </a>
           </div>
-          <div className="mt-2 flex items-center justify-between gap-2 border-t border-white/10 pt-2">
+          <div className="mt-2.5 flex items-center justify-between gap-2 border-t border-[var(--border-subtle)] pt-2.5">
             <a
               href={getWorkspaceHref('suggestions-hub')}
               onClick={(e) => {
@@ -608,7 +635,7 @@ export function Header({
                   setMobileMenuOpen(false);
                 }
               }}
-              className="text-xs font-semibold text-[#f6c445] hover:underline"
+              className="text-xs font-semibold text-[var(--accent-primary)] hover:underline"
             >
               {isHi ? 'टूल सुझाव व योगदानकर्ता →' : 'Suggest Tool & Contributors →'}
             </a>
@@ -618,10 +645,10 @@ export function Header({
                 handleBookmarkClick();
                 setMobileMenuOpen(false);
               }}
-              className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-white/20 bg-white/10 px-2.5 text-xs font-semibold text-white"
+              className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[#f6f8fd] px-2.5 text-xs font-semibold text-[var(--text-primary)] dark:bg-slate-800"
             >
               <Bookmark
-                className={`h-3.5 w-3.5 ${siteBookmarked ? 'fill-current text-[#f6c445]' : ''}`}
+                className={`h-3.5 w-3.5 ${siteBookmarked ? 'fill-current text-[var(--accent-primary)]' : ''}`}
                 aria-hidden="true"
               />
               <span>{siteBookmarked ? (isHi ? 'पिन है' : 'Pinned') : isHi ? 'पिन करें' : 'Bookmark'}</span>

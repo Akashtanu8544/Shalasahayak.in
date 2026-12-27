@@ -2,88 +2,88 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 /* ==========================================================================
-   ShalaSahayak.in — Reusable Design Tokens (Shared Across All Subdomains)
-   Theme: Airy Honeycomb Canvas + Elevated White Icon Tiles + Emerald-Navy Banner
+   ShalaSahayak.in — Redesigned Airy Pastel + Royal Indigo Design System
+   60% Airy Ice-White Canvas · 30% Soft White Elevated Cards · 10% Royal Indigo
    ========================================================================== */
 :root {
-  /* 60% Richer Slate-Teal Canvas so white tiles pop cleanly */
-  --bg-canvas: #eaf0f5;
-  --bg-subtle: #dfe8f0;
+  /* 60% Crisp Airy Cool-Neutral Canvas */
+  --bg-canvas: #f4f6fc;
+  --bg-subtle: #ebeff8;
 
-  /* 30% Pure Elevated Tile Surfaces & Whisper Borders */
+  /* 30% Elevated Pure White Surfaces & Whisper Hairline Borders */
   --bg-surface: #ffffff;
-  --bg-surface-hover: #fcfdfe;
-  --border-subtle: #dce5ee;
-  --border-strong: #c2d1df;
-  --tile-shadow: 0 2px 10px -2px rgba(15, 23, 42, 0.045), 0 1px 3px rgba(15, 23, 42, 0.025);
-  --tile-shadow-hover: 0 10px 24px -8px rgba(11, 59, 53, 0.12), 0 2px 6px rgba(15, 23, 42, 0.04);
+  --bg-surface-hover: #fafbff;
+  --border-subtle: #e3e8f4;
+  --border-strong: #c7d2ea;
+  --tile-shadow: 0 4px 18px -6px rgba(30, 41, 82, 0.08), 0 1px 3px rgba(15, 23, 42, 0.03);
+  --tile-shadow-hover: 0 14px 30px -10px rgba(79, 70, 229, 0.16), 0 4px 10px -2px rgba(15, 23, 42, 0.05);
 
-  /* Signature Dark Emerald-to-Navy Banner Tokens */
-  --banner-from: #0b4139;
-  --banner-via: #0e2f3c;
-  --banner-to: #0f172a;
-  --banner-title: #f6c445;
-  --banner-subtitle: #c8efe5;
+  /* Inner-page Desk Banner Gradient (Royal Indigo -> Cobalt -> Slate Navy) */
+  --banner-from: #4338ca;
+  --banner-via: #3730a3;
+  --banner-to: #1e293b;
+  --banner-title: #fde047;
+  --banner-subtitle: #e0e7ff;
 
-  /* Typography Ink Hierarchy */
+  /* Typography Ink Hierarchy (WCAG AA >= 4.5:1) */
   --text-primary: #111827;
-  --text-secondary: #4b5563;
-  --text-muted: #6b7280;
+  --text-secondary: #475569;
+  --text-muted: #64748b;
 
-  /* 10% Institutional Emerald-Navy & Warm Gold Accent Budget */
-  --accent-primary: #0f5247;
-  --accent-primary-hover: #0b3f36;
-  --accent-primary-soft: #e9f5f2;
-  --accent-heritage: #b4692c;
-  --accent-heritage-soft: #fdf4ea;
+  /* 10% Primary Royal Indigo Accent Budget */
+  --accent-primary: #4f46e5;
+  --accent-primary-hover: #4338ca;
+  --accent-primary-soft: #eef2ff;
+  --accent-heritage: #d97706;
+  --accent-heritage-soft: #fff7ed;
 
   /* Radii & Spacing Tokens */
-  --radius-card: 1rem;
-  --radius-control: 0.625rem;
-  --header-height: 3.5rem;
+  --radius-card: 1.125rem;
+  --radius-control: 0.75rem;
+  --header-height: 4rem;
 
-  /* Typography Families */
+  /* Typography Families (preserved) */
   --font-sans: "Plus Jakarta Sans", "Noto Sans Devanagari", system-ui, -apple-system, sans-serif;
   --font-hindi: "Noto Sans Devanagari", "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 
-  /* Deeper hexagonal honeycomb pattern stroke */
-  --hex-stroke: rgba(11, 69, 60, 0.17);
+  /* Subtle ambient glow */
+  --hex-stroke: rgba(79, 70, 229, 0.045);
 }
 
 .dark {
-  /* 60% Deep Obsidian-Navy Canvas */
-  --bg-canvas: #040912;
-  --bg-subtle: #0a1424;
+  /* 60% Deep Indigo-Slate Canvas */
+  --bg-canvas: #0b1020;
+  --bg-subtle: #111830;
 
-  /* 30% Elevated Dark Tile Surfaces */
-  --bg-surface: #121e30;
-  --bg-surface-hover: #17263d;
-  --border-subtle: #1e2e45;
-  --border-strong: #2f4564;
-  --tile-shadow: 0 2px 10px -2px rgba(2, 6, 23, 0.35);
-  --tile-shadow-hover: 0 12px 26px -8px rgba(2, 6, 23, 0.55);
+  /* 30% Elevated Dark Slate Surfaces */
+  --bg-surface: #141c33;
+  --bg-surface-hover: #1a2442;
+  --border-subtle: #243052;
+  --border-strong: #374878;
+  --tile-shadow: 0 4px 18px -6px rgba(2, 6, 23, 0.45);
+  --tile-shadow-hover: 0 16px 32px -10px rgba(2, 6, 23, 0.65);
 
-  /* Banner stays cohesive in Dark Mode */
-  --banner-from: #0a3630;
-  --banner-via: #0e2636;
-  --banner-to: #0d1626;
-  --banner-title: #fbcf58;
-  --banner-subtitle: #b8e6da;
+  /* Cohesive Banner in Dark Mode */
+  --banner-from: #312e81;
+  --banner-via: #1e2954;
+  --banner-to: #0f172a;
+  --banner-title: #fde047;
+  --banner-subtitle: #c7d2fe;
 
   /* Optically Compensated Typography Ink */
   --text-primary: #f1f5f9;
   --text-secondary: #cbd5e1;
   --text-muted: #94a3b8;
 
-  /* 10% Optically Lifted Accents (WCAG AA >= 4.5:1) */
-  --accent-primary: #4fd1b5;
-  --accent-primary-hover: #6ee0c8;
-  --accent-primary-soft: #123332;
-  --accent-heritage: #f0b365;
-  --accent-heritage-soft: #2a2219;
+  /* 10% Optically Lifted Indigo Accent (WCAG AA >= 4.5:1) */
+  --accent-primary: #818cf8;
+  --accent-primary-hover: #a5b4fc;
+  --accent-primary-soft: #1e264a;
+  --accent-heritage: #fbbf24;
+  --accent-heritage-soft: #2e2414;
 
-  --hex-stroke: rgba(148, 163, 184, 0.055);
+  --hex-stroke: rgba(129, 140, 248, 0.06);
 }
 
 @layer base {
@@ -140,27 +140,47 @@
   }
 }
 
-/* Signature Darker Hexagonal Honeycomb Surface Canvas */
+/* Soft Luminous Pastel-Ambient Surface Canvas (class name retained for app-wide compatibility) */
 .honeycomb-canvas {
   background-color: var(--bg-canvas);
   background-image:
-    radial-gradient(ellipse at top, rgba(11, 69, 60, 0.065), transparent 65%),
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='98' viewBox='0 0 56 98'%3E%3Cg fill='none' stroke='%230b453c' stroke-opacity='0.165' stroke-width='1.15'%3E%3Cpath d='M28 66L0 50L0 16L28 0L56 16L56 50L28 66ZM28 100L0 84L0 50L28 34L56 50L56 84L28 100Z'/%3E%3C/g%3E%3C/svg%3E");
-  background-size: 100% 100%, 56px 98px;
+    radial-gradient(ellipse 70% 45% at 12% 0%, rgba(165, 180, 252, 0.22), transparent 62%),
+    radial-gradient(ellipse 55% 40% at 88% 4%, rgba(186, 230, 253, 0.24), transparent 58%),
+    radial-gradient(ellipse 50% 40% at 50% 100%, rgba(167, 243, 208, 0.14), transparent 65%);
 }
 
 .dark .honeycomb-canvas {
   background-image:
-    radial-gradient(ellipse at top, rgba(15, 82, 71, 0.18), transparent 65%),
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='98' viewBox='0 0 56 98'%3E%3Cg fill='none' stroke='%234fd1b5' stroke-opacity='0.14' stroke-width='1.15'%3E%3Cpath d='M28 66L0 50L0 16L28 0L56 16L56 50L28 66ZM28 100L0 84L0 50L28 34L56 50L56 84L28 100Z'/%3E%3C/g%3E%3C/svg%3E");
+    radial-gradient(ellipse 65% 42% at 14% 0%, rgba(79, 70, 229, 0.2), transparent 62%),
+    radial-gradient(ellipse 55% 38% at 88% 5%, rgba(14, 165, 233, 0.14), transparent 58%),
+    radial-gradient(ellipse 50% 40% at 50% 100%, rgba(16, 185, 129, 0.08), transparent 65%);
 }
 
-/* Signature Dark Emerald-to-Navy Header Banner */
+/* Luminous Pastel Welcome Card Surface */
+.welcome-pastel-card {
+  background: linear-gradient(135deg, #eae8ff 0%, #f1effe 48%, #dff1ff 100%);
+  border: 1px solid rgba(199, 210, 254, 0.85);
+  box-shadow: 0 10px 30px -12px rgba(79, 70, 229, 0.18), 0 1px 3px rgba(255, 255, 255, 0.8) inset;
+}
+
+.dark .welcome-pastel-card {
+  background: linear-gradient(135deg, #1d2247 0%, #192241 52%, #13283d 100%);
+  border: 1px solid rgba(99, 102, 241, 0.32);
+  box-shadow: 0 12px 32px -12px rgba(2, 6, 23, 0.55);
+}
+
+/* Royal Indigo Active Navigation Gradient */
+.nav-pill-active {
+  background: linear-gradient(135deg, #5c60f5 0%, #4338ca 100%);
+  box-shadow: 0 6px 16px -6px rgba(67, 56, 202, 0.65);
+}
+
+/* Inner-Page Desk Header Banner */
 .desk-banner {
-  background: linear-gradient(95deg, var(--banner-from) 0%, var(--banner-via) 52%, var(--banner-to) 100%);
+  background: linear-gradient(100deg, var(--banner-from) 0%, var(--banner-via) 50%, var(--banner-to) 100%);
 }
 
-/* Elevated Square Icon Launcher Tile — Smooth Elevation & Subtle Gradient Transition */
+/* Elevated Soft Rounded Icon Launcher Tile */
 .icon-tile {
   position: relative;
   overflow: hidden;
@@ -169,41 +189,41 @@
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-card);
   box-shadow: var(--tile-shadow);
-  transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1),
-    box-shadow 260ms cubic-bezier(0.22, 1, 0.36, 1),
-    border-color 240ms ease,
-    background-color 240ms ease;
+  transition: transform 200ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 200ms cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 180ms ease,
+    background-color 180ms ease;
 }
 
 @media (hover: hover) and (pointer: fine) {
   .icon-tile:hover {
-    transform: translateY(-4px);
+    transform: translateY(-3px);
     border-color: var(--border-strong);
-    box-shadow: 0 14px 30px -10px rgba(11, 59, 53, 0.16), 0 4px 10px -2px rgba(15, 23, 42, 0.06);
+    box-shadow: var(--tile-shadow-hover);
   }
 
   .dark .icon-tile:hover {
-    box-shadow: 0 16px 32px -10px rgba(2, 6, 23, 0.65), 0 0 0 1px rgba(79, 209, 181, 0.14);
+    box-shadow: 0 16px 32px -10px rgba(2, 6, 23, 0.68), 0 0 0 1px rgba(129, 140, 248, 0.24);
   }
 }
 
 .icon-tile:focus-visible {
-  border-color: var(--border-strong);
-  box-shadow: 0 10px 24px -10px rgba(11, 59, 53, 0.14);
+  border-color: var(--accent-primary);
+  box-shadow: 0 10px 24px -10px rgba(79, 70, 229, 0.22);
 }
 
 .icon-tile:active {
   transform: scale(0.985);
 }
 
-/* Smooth Hover Elevation & Subtle Gradient Sheen for Subdomain / Tool Cards */
+/* Smooth Hover Elevation for Feature & Module Cards */
 .interactive-card-lift {
   position: relative;
   overflow: hidden;
   isolation: isolate;
-  transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1),
-    box-shadow 260ms cubic-bezier(0.22, 1, 0.36, 1),
-    border-color 240ms ease;
+  transition: transform 200ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 200ms cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 180ms ease;
 }
 
 .interactive-card-lift::before {
@@ -213,22 +233,22 @@
   z-index: -1;
   pointer-events: none;
   opacity: 0;
-  background: linear-gradient(135deg, rgba(15, 82, 71, 0.055) 0%, rgba(255, 255, 255, 0) 55%, rgba(180, 105, 44, 0.05) 100%);
-  transition: opacity 280ms ease;
+  background: linear-gradient(135deg, rgba(79, 70, 229, 0.045) 0%, rgba(255, 255, 255, 0) 60%, rgba(56, 189, 248, 0.045) 100%);
+  transition: opacity 200ms ease;
 }
 
 .dark .interactive-card-lift::before {
-  background: linear-gradient(135deg, rgba(79, 209, 181, 0.09) 0%, rgba(18, 30, 48, 0) 55%, rgba(240, 179, 101, 0.07) 100%);
+  background: linear-gradient(135deg, rgba(129, 140, 248, 0.08) 0%, rgba(20, 28, 51, 0) 60%, rgba(56, 189, 248, 0.06) 100%);
 }
 
 @media (hover: hover) and (pointer: fine) {
   .interactive-card-lift:hover {
     transform: translateY(-3px);
-    box-shadow: 0 12px 26px -10px rgba(11, 59, 53, 0.14), 0 4px 10px -2px rgba(15, 23, 42, 0.05);
+    box-shadow: 0 16px 32px -12px rgba(30, 41, 82, 0.14), 0 4px 10px -2px rgba(15, 23, 42, 0.04);
   }
 
   .dark .interactive-card-lift:hover {
-    box-shadow: 0 14px 28px -10px rgba(2, 6, 23, 0.6), 0 0 0 1px rgba(79, 209, 181, 0.12);
+    box-shadow: 0 16px 32px -10px rgba(2, 6, 23, 0.62), 0 0 0 1px rgba(129, 140, 248, 0.18);
   }
 
   .interactive-card-lift:hover::before {

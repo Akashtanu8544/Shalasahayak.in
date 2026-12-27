@@ -62,7 +62,7 @@ export function ScrollProgressBar({ routeKey, lang }: ScrollProgressBarProps) {
       className="pointer-events-none fixed inset-x-0 top-0 z-50 h-[3px] bg-transparent"
     >
       <div
-        className="h-full w-full origin-left bg-gradient-to-r from-[#0b4139] via-emerald-500 to-[#f6c445] transition-opacity duration-200 dark:from-emerald-400 dark:via-teal-300 dark:to-[#f6c445]"
+        className="h-full w-full origin-left bg-gradient-to-r from-[#4f46e5] via-[#6366f1] to-[#38bdf8] transition-opacity duration-200 dark:from-indigo-400 dark:via-violet-400 dark:to-sky-300"
         style={{
           transform: `scaleX(${progress / 100})`,
           opacity: progress > 0.5 ? 1 : 0,

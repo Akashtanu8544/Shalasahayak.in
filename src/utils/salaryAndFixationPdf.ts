@@ -118,7 +118,7 @@ const SLIP_AND_FIXATION_EXTRA_CSS = `
     display: flex;
     align-items: center;
     gap: 12px;
-    background: #0b4139;
+    background: #3730a3;
     color: #ffffff;
     padding: 12px 16px;
     border-radius: 6px;
@@ -186,8 +186,8 @@ const SLIP_AND_FIXATION_EXTRA_CSS = `
   .fmt-section-title {
     font-size: 11.5px;
     font-weight: 700;
-    color: #0b4139;
-    border-bottom: 1.5px solid #0b4139;
+    color: #3730a3;
+    border-bottom: 1.5px solid #3730a3;
     padding-bottom: 3px;
     margin: 12px 0 7px;
   }
@@ -197,7 +197,7 @@ const SLIP_AND_FIXATION_EXTRA_CSS = `
     align-items: center;
     gap: 12px;
     background: #e9f5f2;
-    border: 1.5px solid #0f5247;
+    border: 1.5px solid #4f46e5;
     border-radius: 6px;
     padding: 10px 14px;
     margin-top: 12px;
@@ -207,7 +207,7 @@ const SLIP_AND_FIXATION_EXTRA_CSS = `
   .fmt-net-label {
     font-size: 10px;
     font-weight: 700;
-    color: #0f5247;
+    color: #4f46e5;
     text-transform: uppercase;
     letter-spacing: 0.03em;
   }
@@ -219,7 +219,7 @@ const SLIP_AND_FIXATION_EXTRA_CSS = `
   .fmt-net-amount {
     font-size: 18px;
     font-weight: 800;
-    color: #0b4139;
+    color: #3730a3;
     white-space: nowrap;
     font-variant-numeric: tabular-nums;
   }
@@ -238,7 +238,7 @@ const SLIP_AND_FIXATION_EXTRA_CSS = `
     print-color-adjust: exact;
   }
   .fmt-kpi-card.accent {
-    border-color: #0f5247;
+    border-color: #4f46e5;
     background: #e9f5f2;
   }
   .fmt-kpi-label {
@@ -254,13 +254,13 @@ const SLIP_AND_FIXATION_EXTRA_CSS = `
     font-variant-numeric: tabular-nums;
   }
   .fmt-kpi-card.accent .fmt-kpi-val {
-    color: #0b4139;
+    color: #3730a3;
   }
   .fmt-note-box {
     margin-top: 12px;
     padding: 8px 12px;
     background: #f8fafc;
-    border-left: 3px solid #0f5247;
+    border-left: 3px solid #4f46e5;
     font-size: 10px;
     color: #334155;
     line-height: 1.48;

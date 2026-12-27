@@ -39,7 +39,7 @@ interface MultiMonthRow {
 }
 
 function downloadWordDoc(fileName: string, htmlBody: string, title: string) {
-  const fullHtml = `<!DOCTYPE html><html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" lang="en"><head><meta charset="utf-8"><title>${title}</title><style>body{font-family:'Noto Sans Devanagari',Calibri,Arial,sans-serif;font-size:11pt;color:#0f172a;line-height:1.55;margin:24px;}h1,h2,h3{color:#0b4139;margin:6px 0;}table{width:100%;border-collapse:collapse;margin-top:12px;}th,td{border:1px solid #cbd5e1;padding:6px 8px;text-align:left;font-size:10pt;}th{background:#f1f5f9;font-weight:700;}</style></head><body>${htmlBody}</body></html>`;
+  const fullHtml = `<!DOCTYPE html><html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" lang="en"><head><meta charset="utf-8"><title>${title}</title><style>body{font-family:'Noto Sans Devanagari',Calibri,Arial,sans-serif;font-size:11pt;color:#0f172a;line-height:1.55;margin:24px;}h1,h2,h3{color:#3730a3;margin:6px 0;}table{width:100%;border-collapse:collapse;margin-top:12px;}th,td{border:1px solid #cbd5e1;padding:6px 8px;text-align:left;font-size:10pt;}th{background:#f1f5f9;font-weight:700;}</style></head><body>${htmlBody}</body></html>`;
   const blob = new Blob(['\ufeff', fullHtml], { type: 'application/msword;charset=utf-8' });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');

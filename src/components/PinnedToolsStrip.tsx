@@ -65,13 +65,13 @@ export function PinnedToolsStrip({
   return (
     <section
       aria-label={isHi ? 'पसंदीदा एवं हालिया टूल्स' : 'Favourite & Recent Tools'}
-      className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-2 shadow-[var(--tile-shadow)] sm:px-3.5"
+      className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-2.5 shadow-[var(--tile-shadow)] sm:px-4"
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div
           role="tablist"
           aria-label={isHi ? 'टूल्स दृश्य' : 'Tools view'}
-          className="inline-flex items-center gap-1 rounded-lg bg-[var(--bg-subtle)] p-0.5"
+          className="inline-flex items-center gap-1 rounded-full bg-[var(--bg-subtle)] p-0.5"
         >
           <button
             type="button"
@@ -81,9 +81,9 @@ export function PinnedToolsStrip({
               setActiveTab('favourites');
               setCollapsed(false);
             }}
-            className={`inline-flex items-center gap-1 rounded-md px-2 py-1 text-[11px] font-bold whitespace-nowrap transition-colors ${
+            className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-semibold whitespace-nowrap transition-all ${
               activeTab === 'favourites'
-                ? 'bg-amber-400 text-slate-950 shadow-2xs'
+                ? 'nav-pill-active text-white'
                 : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
             }`}
           >
@@ -105,9 +105,9 @@ export function PinnedToolsStrip({
               setActiveTab('recent');
               setCollapsed(false);
             }}
-            className={`inline-flex items-center gap-1 rounded-md px-2 py-1 text-[11px] font-bold whitespace-nowrap transition-colors ${
+            className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-semibold whitespace-nowrap transition-all ${
               activeTab === 'recent'
-                ? 'bg-amber-400 text-slate-950 shadow-2xs'
+                ? 'nav-pill-active text-white'
                 : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
             }`}
           >
@@ -143,13 +143,13 @@ export function PinnedToolsStrip({
       </div>
 
       {!collapsed && (
-        <div className="no-scrollbar mt-2 flex items-center gap-1.5 overflow-x-auto pb-0.5">
+        <div className="no-scrollbar mt-2.5 flex items-center gap-1.5 overflow-x-auto pb-0.5">
           {items.map((tool) => {
             const pinned = isPinned(tool.key);
             return (
               <div
                 key={tool.key}
-                className="group relative flex shrink-0 items-center rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] transition-colors hover:border-[var(--accent-primary)]"
+                className="group relative flex shrink-0 items-center rounded-full border border-[var(--border-subtle)] bg-[#f7f9fe] transition-colors hover:border-indigo-300 dark:bg-slate-800/70"
               >
                 <a
                   href={tool.href}

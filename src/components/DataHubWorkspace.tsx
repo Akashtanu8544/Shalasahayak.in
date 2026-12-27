@@ -450,7 +450,7 @@ export function DataHubWorkspace({ lang, onBack }: DataHubWorkspaceProps) {
           onClick={() => setActiveTab('employees')}
           className={`flex items-center gap-3 rounded-2xl border p-4 text-left transition ${
             activeTab === 'employees'
-              ? 'border-[#0b453c] bg-white shadow-md ring-2 ring-[#0b453c]/15 dark:border-emerald-500 dark:bg-slate-900'
+              ? 'border-[#4338ca] bg-white shadow-md ring-2 ring-[#4338ca]/15 dark:border-emerald-500 dark:bg-slate-900'
               : 'border-slate-200 bg-white/95 hover:border-slate-300 dark:border-slate-800 dark:bg-slate-900/80'
           }`}
         >
@@ -472,7 +472,7 @@ export function DataHubWorkspace({ lang, onBack }: DataHubWorkspaceProps) {
           onClick={() => setActiveTab('students')}
           className={`flex items-center gap-3 rounded-2xl border p-4 text-left transition ${
             activeTab === 'students'
-              ? 'border-[#0b453c] bg-white shadow-md ring-2 ring-[#0b453c]/15 dark:border-emerald-500 dark:bg-slate-900'
+              ? 'border-[#4338ca] bg-white shadow-md ring-2 ring-[#4338ca]/15 dark:border-emerald-500 dark:bg-slate-900'
               : 'border-slate-200 bg-white/95 hover:border-slate-300 dark:border-slate-800 dark:bg-slate-900/80'
           }`}
         >
@@ -494,7 +494,7 @@ export function DataHubWorkspace({ lang, onBack }: DataHubWorkspaceProps) {
           onClick={() => setActiveTab('profile')}
           className={`flex items-center gap-3 rounded-2xl border p-4 text-left transition ${
             activeTab === 'profile'
-              ? 'border-[#0b453c] bg-white shadow-md ring-2 ring-[#0b453c]/15 dark:border-emerald-500 dark:bg-slate-900'
+              ? 'border-[#4338ca] bg-white shadow-md ring-2 ring-[#4338ca]/15 dark:border-emerald-500 dark:bg-slate-900'
               : 'border-slate-200 bg-white/95 hover:border-slate-300 dark:border-slate-800 dark:bg-slate-900/80'
           }`}
         >
@@ -548,7 +548,7 @@ export function DataHubWorkspace({ lang, onBack }: DataHubWorkspaceProps) {
               <button
                 type="button"
                 onClick={() => empFileRef.current?.click()}
-                className="inline-flex items-center gap-2 rounded-xl bg-[#0b453c] px-4 py-2 text-xs font-bold text-white transition hover:bg-[#08352e]"
+                className="inline-flex items-center gap-2 rounded-xl bg-[#4338ca] px-4 py-2 text-xs font-bold text-white transition hover:bg-[#312e81]"
               >
                 <Upload className="h-4 w-4" />
                 <span>
@@ -580,7 +580,7 @@ export function DataHubWorkspace({ lang, onBack }: DataHubWorkspaceProps) {
                 type="checkbox"
                 checked={mergeMode}
                 onChange={(e) => setMergeMode(e.target.checked)}
-                className="h-4 w-4 rounded border-slate-300 text-[#0b453c]"
+                className="h-4 w-4 rounded border-slate-300 text-[#4338ca]"
               />
               <span>{lang === 'en' ? 'Append to existing rows' : 'मौजूदा डेटा में जोड़ें'}</span>
             </label>
@@ -727,7 +727,7 @@ export function DataHubWorkspace({ lang, onBack }: DataHubWorkspaceProps) {
               <button
                 type="button"
                 onClick={() => stuFileRef.current?.click()}
-                className="inline-flex items-center gap-2 rounded-xl bg-[#0b453c] px-4 py-2 text-xs font-bold text-white transition hover:bg-[#08352e]"
+                className="inline-flex items-center gap-2 rounded-xl bg-[#4338ca] px-4 py-2 text-xs font-bold text-white transition hover:bg-[#312e81]"
               >
                 <Upload className="h-4 w-4" />
                 <span>
@@ -759,7 +759,7 @@ export function DataHubWorkspace({ lang, onBack }: DataHubWorkspaceProps) {
                 type="checkbox"
                 checked={mergeMode}
                 onChange={(e) => setMergeMode(e.target.checked)}
-                className="h-4 w-4 rounded border-slate-300 text-[#0b453c]"
+                className="h-4 w-4 rounded border-slate-300 text-[#4338ca]"
               />
               <span>{lang === 'en' ? 'Append to existing rows' : 'मौजूदा डेटा में जोड़ें'}</span>
             </label>
@@ -938,7 +938,7 @@ export function DataHubWorkspace({ lang, onBack }: DataHubWorkspaceProps) {
                   value={schoolProfile[field.key]}
                   onChange={(e) => updateSchoolProfile({ [field.key]: e.target.value })}
                   placeholder={field.ph}
-                  className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-900 focus:border-[#0b453c] focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-950 dark:text-white"
+                  className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-900 focus:border-[#4338ca] focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-950 dark:text-white"
                 />
               </label>
             ))}

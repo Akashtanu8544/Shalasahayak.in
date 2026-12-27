@@ -124,7 +124,7 @@ const DESIGNATION_OPTIONS = [
 ];
 
 const AVATAR_PALETTES = [
-  { bg: '#0F5247', accent: '#F6C445' },
+  { bg: '#4f46e5', accent: '#F6C445' },
   { bg: '#1D4ED8', accent: '#93C5FD' },
   { bg: '#7C3AED', accent: '#DDD6FE' },
   { bg: '#B45309', accent: '#FDE68A' },
@@ -248,7 +248,7 @@ function TeacherIdCard({
     >
       {/* Subtle 2.5px Institutional Hairline Accent */}
       <div
-        className="h-[2.5px] w-full bg-gradient-to-r from-[#0f5247] via-[#1b7a68] to-[#c99738]"
+        className="h-[2.5px] w-full bg-gradient-to-r from-[#4f46e5] via-[#1b7a68] to-[#c99738]"
         aria-hidden="true"
       />
 
@@ -558,7 +558,7 @@ export function ContributorsSection({ lang }: { lang: Language }) {
         aria-label={isHi ? 'नया टूल सुझाएँ व अपना योगदानकर्ता प्रोफ़ाइल बनाएँ' : 'Suggest a Tool and Join Contributors'}
         className="scroll-mt-24 overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-sm"
       >
-        <div className="border-b border-[var(--border-subtle)] bg-gradient-to-r from-[#093c34] to-[#0f5247] px-5 py-4 text-white">
+        <div className="border-b border-[var(--border-subtle)] bg-gradient-to-r from-[#3730a3] to-[#4f46e5] px-5 py-4 text-white">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2.5">
               <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#f6c445] text-slate-950 shadow-xs">

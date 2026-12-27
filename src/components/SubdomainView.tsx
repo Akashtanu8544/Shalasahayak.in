@@ -304,7 +304,7 @@ export function SubdomainView({
             <div className="relative flex-1 sm:w-64">
               <Search
                 aria-hidden="true"
-                className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-emerald-100/80"
+                className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-indigo-100/80"
               />
               <input
                 type="search"
@@ -320,14 +320,14 @@ export function SubdomainView({
                     ? `${subdomain.navLabel.hi} में खोजें`
                     : `Search ${subdomain.navLabel.en} tools`
                 }
-                className="h-9 w-full rounded-xl border border-white/20 bg-white/10 pl-9 pr-8 text-xs font-medium text-white placeholder:text-emerald-100/75 focus:border-[var(--banner-title)] focus:bg-white/15 focus:outline-none"
+                className="h-9 w-full rounded-xl border border-white/20 bg-white/10 pl-9 pr-8 text-xs font-medium text-white placeholder:text-indigo-100/75 focus:border-[var(--banner-title)] focus:bg-white/15 focus:outline-none"
               />
               {searchQuery && (
                 <button
                   type="button"
                   onClick={() => setSearchQuery('')}
                   aria-label={isHi ? 'साफ़ करें' : 'Clear'}
-                  className="absolute right-2 top-1/2 -translate-y-1/2 text-emerald-100 hover:text-white"
+                  className="absolute right-2 top-1/2 -translate-y-1/2 text-indigo-100 hover:text-white"
                 >
                   <X className="h-3.5 w-3.5" />
                 </button>

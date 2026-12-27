@@ -599,7 +599,7 @@ export function printNativeBilingualPdf(
     @page { size: A4 ${orientation}; margin: 8mm; }
     * { box-sizing: border-box; }
     body { font-family: "Noto Sans Devanagari", "Plus Jakarta Sans", sans-serif; color: #0f172a; margin: 0; font-size: 10.5px; background: #ffffff; }
-    .banner { display: flex; align-items: center; gap: 12px; background: #0b4139; color: #ffffff; padding: 10px 14px; border-radius: 6px; margin-bottom: 10px; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .banner { display: flex; align-items: center; gap: 12px; background: #3730a3; color: #ffffff; padding: 10px 14px; border-radius: 6px; margin-bottom: 10px; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
     .banner img { width: 40px; height: 40px; border-radius: 6px; background: #ffffff; padding: 2px; object-fit: contain; flex-shrink: 0; }
     .banner h1 { margin: 0; font-size: 15px; color: #f6c445; line-height: 1.25; }
     .banner p { margin: 2px 0 0; font-size: 10.5px; color: #d1fae5; }
@@ -607,10 +607,10 @@ export function printNativeBilingualPdf(
     table { width: 100%; border-collapse: collapse; font-size: ${isMultiLineGrid ? '9.5px' : '10.5px'}; table-layout: ${isMultiLineGrid ? 'fixed' : 'auto'}; }
     th, td { border: 1px solid #64748b; padding: ${isMultiLineGrid ? '4.5px 4px' : '5.5px 7px'}; text-align: ${isMultiLineGrid ? 'center' : 'left'}; vertical-align: middle; line-height: 1.3; word-wrap: break-word; }
     td.first-col { font-weight: 700; background: #f1f5f9; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-    thead th { background: #0f5247; color: #ffffff; font-weight: 700; text-align: ${isMultiLineGrid ? 'center' : 'left'}; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    thead th { background: #4f46e5; color: #ffffff; font-weight: 700; text-align: ${isMultiLineGrid ? 'center' : 'left'}; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
     tbody tr { page-break-inside: avoid; break-inside: avoid; }
     tbody tr:nth-child(even) { background: #f8fafc; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-    tfoot td { background: #e9f5f2; color: #0b4139; font-weight: 700; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    tfoot td { background: #e9f5f2; color: #3730a3; font-weight: 700; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
     .notes { margin: 9px 0 0; padding-left: 16px; color: #334155; font-size: 9.5px; line-height: 1.45; }
     .sigs { display: flex; justify-content: space-between; margin-top: 26px; gap: 20px; page-break-inside: avoid; break-inside: avoid; }
     .sig-box { flex: 1; text-align: center; font-weight: 700; font-size: 10px; }

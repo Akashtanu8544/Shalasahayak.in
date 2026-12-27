@@ -337,7 +337,7 @@ export function TeacherToolsWorkspace({
       {activeTab === 'lesson-plan' && (
         <div className="space-y-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
           <div className="flex flex-wrap items-center gap-3 rounded-xl bg-slate-50 p-3 dark:bg-slate-950">
-            <span className="text-xs font-bold text-[#0b453c] dark:text-emerald-400">
+            <span className="text-xs font-bold text-[#4338ca] dark:text-emerald-400">
               {lang === 'en' ? 'Select Teacher from Local DB:' : 'लोकल डेटाबेस से शिक्षक चुनें:'}
             </span>
             <select
@@ -441,7 +441,7 @@ export function TeacherToolsWorkspace({
         <div className="space-y-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
           <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-slate-50 p-3 dark:bg-slate-950">
             <div className="flex flex-wrap items-center gap-3">
-              <span className="text-xs font-bold text-[#0b453c] dark:text-emerald-400">
+              <span className="text-xs font-bold text-[#4338ca] dark:text-emerald-400">
                 {lang === 'en' ? 'Auto-fill Employee from Local DB:' : 'लोकल डेटाबेस से कार्मिक चुनें:'}
               </span>
               <select
@@ -575,7 +575,7 @@ export function TeacherToolsWorkspace({
               <button
                 type="button"
                 onClick={applySuggestedFixation}
-                className="flex-1 rounded-xl bg-[#0b453c] px-3 py-2 text-xs font-bold text-white transition hover:bg-[#08352e]"
+                className="flex-1 rounded-xl bg-[#4338ca] px-3 py-2 text-xs font-bold text-white transition hover:bg-[#312e81]"
               >
                 {lang === 'en' ? 'Auto-Suggest Pay' : 'वेतन गणना करें'}
               </button>

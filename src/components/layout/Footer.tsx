@@ -89,7 +89,7 @@ export function Footer({
   };
 
   return (
-    <footer className="mt-8 border-t border-[var(--border-subtle)] md:mt-12 md:border-emerald-950/80 md:bg-[#071512] md:text-slate-300">
+    <footer className="mt-10 border-t border-[var(--border-subtle)] md:mt-14 md:border-indigo-950/60 md:bg-[#0f152a] md:text-slate-300">
       {/* MOBILE VIEW: Minimalist tribute + version badge */}
       <div className="flex flex-wrap items-center justify-center gap-2 px-4 py-5 text-center md:hidden">
         <div className="flex items-center justify-center gap-1.5 text-xs font-medium text-[var(--text-muted)]">
@@ -105,7 +105,7 @@ export function Footer({
         </span>
       </div>
 
-      {/* DESKTOP VIEW: Redesigned architectural institutional footer */}
+      {/* DESKTOP VIEW: Redesigned architectural slate-indigo institutional footer */}
       <div className="hidden md:block">
         <div className="mx-auto w-full max-w-[1440px] px-7 py-11 lg:px-10">
           <div className="grid grid-cols-12 gap-8 lg:gap-10">
@@ -122,7 +122,7 @@ export function Footer({
                   }}
                   className="inline-flex items-center gap-3 transition-opacity hover:opacity-90"
                 >
-                  <span className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-white p-0.5 shadow-sm ring-1 ring-white/15">
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-white p-0.5 shadow-sm ring-1 ring-white/20">
                     <img
                       src={BRAND_LOGO_PATH}
                       alt={copy.brandName}
@@ -136,7 +136,7 @@ export function Footer({
                     <span className="block text-base font-bold tracking-tight text-white">
                       {copy.brandName}
                     </span>
-                    <span className="block text-xs text-emerald-300/80">
+                    <span className="block text-xs text-indigo-300/90">
                       {isHi ? 'राजस्थान विद्यालय सहायक पोर्टल' : 'Rajasthan School Assistant'}
                     </span>
                   </div>
@@ -147,7 +147,7 @@ export function Footer({
                 </p>
               </div>
 
-              <div className="mt-6 flex items-center gap-1.5 text-xs font-medium text-emerald-200/90">
+              <div className="mt-6 flex items-center gap-1.5 text-xs font-medium text-indigo-200/90">
                 <span>{isHi ? 'राजस्थान के शिक्षकों के लिए' : 'Made with'}</span>
                 <Heart className="h-3.5 w-3.5 shrink-0 fill-rose-500 text-rose-500" aria-hidden="true" />
                 <span>{isHi ? 'के साथ निर्मित' : 'for Rajasthan Teachers'}</span>
@@ -170,7 +170,7 @@ export function Footer({
                           onSelectSubdomain(desk.id);
                         }
                       }}
-                      className="block truncate text-slate-400 transition-colors hover:text-emerald-300"
+                      className="block truncate text-slate-400 transition-colors hover:text-indigo-300"
                     >
                       {desk.navLabel[lang]}
                     </a>
@@ -195,7 +195,7 @@ export function Footer({
                           onOpenWorkspace(item.id);
                         }
                       }}
-                      className="block truncate text-slate-400 transition-colors hover:text-emerald-300"
+                      className="block truncate text-slate-400 transition-colors hover:text-indigo-300"
                     >
                       {isHi ? item.hi : item.en}
                     </a>
@@ -233,7 +233,7 @@ export function Footer({
                           onNavigatePath(getPortalsHref());
                         }
                       }}
-                      className="inline-flex items-center gap-1 font-semibold text-amber-300 transition-colors hover:text-amber-200"
+                      className="inline-flex items-center gap-1 font-semibold text-indigo-300 transition-colors hover:text-indigo-200"
                     >
                       <span className="truncate">{isHi ? 'ऑल पोर्टल्स ऐप (/portals)' : 'All Portals App (/portals)'}</span>
                     </a>
@@ -245,7 +245,7 @@ export function Footer({
                 <button
                   type="button"
                   onClick={handleExportDirectoryPdf}
-                  className="inline-flex h-9 w-full items-center justify-center gap-1.5 rounded-lg border border-emerald-500/35 bg-emerald-500/15 px-3 text-xs font-semibold text-emerald-200 transition-colors hover:border-emerald-400/60 hover:bg-emerald-500/25 hover:text-white"
+                  className="inline-flex h-9 w-full items-center justify-center gap-1.5 rounded-lg border border-indigo-400/35 bg-indigo-500/15 px-3 text-xs font-semibold text-indigo-200 transition-colors hover:border-indigo-300/60 hover:bg-indigo-500/25 hover:text-white"
                 >
                   <FileDown className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                   <span className="truncate">{isHi ? 'निर्देशिका PDF' : 'Portal Directory PDF'}</span>
@@ -259,7 +259,7 @@ export function Footer({
             <div className="flex flex-wrap items-center gap-3">
               <p className="shrink-0">{copy.copyrightLine}</p>
               <span
-                className="rounded-md border border-emerald-400/25 bg-emerald-400/10 px-2 py-0.5 font-mono-tabular text-[11px] font-semibold text-emerald-200"
+                className="rounded-md border border-indigo-400/30 bg-indigo-500/15 px-2 py-0.5 font-mono-tabular text-[11px] font-semibold text-indigo-200"
                 title={isHi ? `अंतिम अपडेट: ${APP_UPDATED_DATE}` : `Last updated: ${APP_UPDATED_DATE}`}
               >
                 {APP_VERSION}
@@ -306,7 +306,7 @@ export function Footer({
                     onNavigatePath(getTopicalMapHref());
                   }
                 }}
-                className="whitespace-nowrap transition-colors hover:text-emerald-300"
+                className="whitespace-nowrap transition-colors hover:text-indigo-300"
               >
                 {isHi ? 'टॉपिकल मैप' : 'Topical Map'}
               </a>
@@ -318,14 +318,14 @@ export function Footer({
                     onNavigatePath(getClusterMapHref());
                   }
                 }}
-                className="whitespace-nowrap transition-colors hover:text-emerald-300"
+                className="whitespace-nowrap transition-colors hover:text-indigo-300"
               >
                 {isHi ? 'क्लस्टर मैप' : 'Cluster Map'}
               </a>
-              <a href="/sitemap.xml" className="whitespace-nowrap transition-colors hover:text-emerald-300">
+              <a href="/sitemap.xml" className="whitespace-nowrap transition-colors hover:text-indigo-300">
                 Sitemap
               </a>
-              <a href="/llms.txt" className="whitespace-nowrap transition-colors hover:text-emerald-300">
+              <a href="/llms.txt" className="whitespace-nowrap transition-colors hover:text-indigo-300">
                 LLMs.txt
               </a>
               <a href="/rss.xml" className="whitespace-nowrap transition-colors hover:text-amber-300">

@@ -356,7 +356,7 @@ export function ResourcesWorkspace({
                 onClick={() => setSelectedCategory(cat.id)}
                 className={`rounded-xl border px-3 py-1.5 text-xs font-semibold transition ${
                   selectedCategory === cat.id
-                    ? 'border-[#0b453c] bg-[#0b453c] text-white dark:border-emerald-500 dark:bg-emerald-600'
+                    ? 'border-[#4338ca] bg-[#4338ca] text-white dark:border-emerald-500 dark:bg-emerald-600'
                     : 'border-slate-200 bg-white text-slate-700 hover:border-slate-300 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300'
                 }`}
               >
@@ -376,7 +376,7 @@ export function ResourcesWorkspace({
                     key={g.id}
                     className={`rounded-2xl border p-4 transition ${
                       isSelected
-                        ? 'border-[#0b453c] bg-white shadow-md ring-2 ring-[#0b453c]/10 dark:border-emerald-500 dark:bg-slate-900'
+                        ? 'border-[#4338ca] bg-white shadow-md ring-2 ring-[#4338ca]/10 dark:border-emerald-500 dark:bg-slate-900'
                         : 'border-slate-200 bg-white/90 hover:border-slate-300 dark:border-slate-800 dark:bg-slate-900/70'
                     }`}
                   >
@@ -406,7 +406,7 @@ export function ResourcesWorkspace({
                       <a
                         href={guideHref}
                         onClick={(e) => handleInternalLink(e, guideHref)}
-                        className="inline-flex items-center gap-1 text-[11px] font-bold text-[#0b453c] hover:underline dark:text-emerald-400"
+                        className="inline-flex items-center gap-1 text-[11px] font-bold text-[#4338ca] hover:underline dark:text-emerald-400"
                       >
                         <span>{lang === 'hi' ? 'पृथक पृष्ठ पर पढ़ें' : 'Open Full Article'}</span>
                         <ArrowRight className="h-3 w-3" />
@@ -430,7 +430,7 @@ export function ResourcesWorkspace({
                       <a
                         href={getGuideHref(activeBlog.slug)}
                         onClick={(e) => handleInternalLink(e, getGuideHref(activeBlog.slug))}
-                        className="inline-flex items-center gap-1.5 rounded-xl bg-[#0b453c] px-3 py-1.5 text-xs font-bold text-white hover:opacity-90 dark:bg-emerald-600"
+                        className="inline-flex items-center gap-1.5 rounded-xl bg-[#4338ca] px-3 py-1.5 text-xs font-bold text-white hover:opacity-90 dark:bg-emerald-600"
                       >
                         <span>{lang === 'hi' ? 'पूर्ण गाइड पेज खोलें' : 'Open Dedicated Guide Page'}</span>
                         <ArrowRight className="h-3.5 w-3.5" />
@@ -543,7 +543,7 @@ export function ResourcesWorkspace({
                         key={idx}
                         className="rounded-xl border border-slate-100 bg-slate-50/70 p-3.5 dark:border-slate-800 dark:bg-slate-950/60"
                       >
-                        <p className="text-xs font-bold text-[#0b453c] dark:text-emerald-400">
+                        <p className="text-xs font-bold text-[#4338ca] dark:text-emerald-400">
                           {st.heading[lang]}
                         </p>
                         <p className="mt-1 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
@@ -565,7 +565,7 @@ export function ResourcesWorkspace({
                             key={pl.href}
                             href={pl.href}
                             onClick={(e) => handleInternalLink(e, pl.href)}
-                            className="flex items-center justify-between gap-2 rounded-xl border border-slate-200 bg-slate-50/70 p-3 text-xs font-bold text-slate-900 transition hover:border-[#0b453c] dark:border-slate-800 dark:bg-slate-950 dark:text-white"
+                            className="flex items-center justify-between gap-2 rounded-xl border border-slate-200 bg-slate-50/70 p-3 text-xs font-bold text-slate-900 transition hover:border-[#4338ca] dark:border-slate-800 dark:bg-slate-950 dark:text-white"
                           >
                             <span className="leading-snug">{pl.label[lang]}</span>
                             <ArrowRight className="h-3.5 w-3.5 shrink-0 text-emerald-700 dark:text-emerald-400" />

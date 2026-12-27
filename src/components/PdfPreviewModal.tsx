@@ -444,7 +444,7 @@ export function PdfPreviewModal({ siteLang }: PdfPreviewModalProps) {
                 display: 'flex',
                 alignItems: 'center',
                 gap: '14px',
-                backgroundColor: '#0b4139',
+                backgroundColor: '#3730a3',
                 color: '#ffffff',
                 padding: '14px 18px',
                 borderRadius: '10px',
@@ -547,7 +547,7 @@ export function PdfPreviewModal({ siteLang }: PdfPreviewModalProps) {
                     <th
                       key={idx}
                       style={{
-                        backgroundColor: '#0f5247',
+                        backgroundColor: '#4f46e5',
                         color: '#ffffff',
                         border: '1px solid #94a3b8',
                         padding: '7px 9px',
@@ -595,7 +595,7 @@ export function PdfPreviewModal({ siteLang }: PdfPreviewModalProps) {
                         key={idx}
                         style={{
                           backgroundColor: '#e9f5f2',
-                          color: '#0b4139',
+                          color: '#3730a3',
                           border: '1px solid #94a3b8',
                           padding: '7px 9px',
                           fontWeight: 700,
@@ -616,7 +616,7 @@ export function PdfPreviewModal({ siteLang }: PdfPreviewModalProps) {
                   marginTop: '14px',
                   padding: '10px 14px',
                   backgroundColor: '#f8fafc',
-                  borderLeft: '3px solid #0f5247',
+                  borderLeft: '3px solid #4f46e5',
                   borderRadius: '4px',
                   fontSize: '11px',
                   color: '#334155',

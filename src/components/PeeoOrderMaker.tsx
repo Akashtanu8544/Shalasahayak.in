@@ -528,7 +528,7 @@ export function PeeoOrderMaker({
                 type="button"
                 onClick={syncFromLocalDb}
                 disabled={employees.length === 0}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-[#0b453c] px-3.5 py-2 text-xs font-bold text-white transition hover:bg-[#08352e] disabled:opacity-40"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-[#4338ca] px-3.5 py-2 text-xs font-bold text-white transition hover:bg-[#312e81] disabled:opacity-40"
               >
                 <Database className="h-4 w-4" />
                 <span>
@@ -728,7 +728,7 @@ export function PeeoOrderMaker({
         <div className="grid gap-5 lg:grid-cols-2">
           <div className="space-y-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
             <div className="flex items-center gap-2">
-              <CheckSquare className="h-5 w-5 text-[#0b453c] dark:text-emerald-400" />
+              <CheckSquare className="h-5 w-5 text-[#4338ca] dark:text-emerald-400" />
               <h2 className="text-sm font-bold text-slate-900 dark:text-white">
                 {lang === 'en' ? 'Verification Checklist' : 'सत्यापन जांच सूची'}
               </h2>
@@ -746,7 +746,7 @@ export function PeeoOrderMaker({
                     onChange={(e) =>
                       setCheckedMap((prev) => ({ ...prev, [item.id]: e.target.checked }))
                     }
-                    className="mt-0.5 h-4 w-4 rounded border-slate-300 text-[#0b453c]"
+                    className="mt-0.5 h-4 w-4 rounded border-slate-300 text-[#4338ca]"
                   />
                   <span className="font-medium text-slate-800 dark:text-slate-200">
                     {lang === 'en' ? item.en : item.hi}
@@ -810,7 +810,7 @@ export function PeeoOrderMaker({
           <div className="space-y-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <FileCheck2 className="h-5 w-5 text-[#0b453c] dark:text-emerald-400" />
+                <FileCheck2 className="h-5 w-5 text-[#4338ca] dark:text-emerald-400" />
                 <h2 className="text-sm font-bold text-slate-900 dark:text-white">
                   {lang === 'en' ? 'Live Local DB Enrollment Audit' : 'लोकल डेटाबेस नामांकन सारांश'}
                 </h2>

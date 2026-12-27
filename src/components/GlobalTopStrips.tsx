@@ -126,7 +126,7 @@ export function GlobalTopStrips({
       <div
         role="region"
         aria-label={isHi ? 'शिक्षक टूल सुझाव एवं योगदानकर्ता आमंत्रण' : 'Teacher tool suggestions and contributor invitation'}
-        className="border-b border-amber-300/60 bg-gradient-to-r from-[#093c34] via-[#0d4f44] to-[#093c34] text-white dark:border-amber-500/30"
+        className="border-b border-indigo-400/40 bg-gradient-to-r from-[#3730a3] via-[#4f46e5] to-[#3730a3] text-white dark:border-indigo-500/30"
       >
         <div className="mx-auto flex max-w-[1440px] items-center justify-between gap-2 px-3 py-1.5 sm:flex-wrap sm:px-7 sm:py-2 lg:px-10">
           <div className="flex min-w-0 flex-1 items-center gap-2">

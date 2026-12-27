@@ -530,7 +530,7 @@ export function ExamWorkspace({
                 className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900"
               >
                 <div className="mb-3 flex items-center justify-between">
-                  <h2 className="text-sm font-bold text-[#0b453c] dark:text-emerald-400">
+                  <h2 className="text-sm font-bold text-[#4338ca] dark:text-emerald-400">
                     {lang === 'en' ? `Room ${room.roomNo}` : `परीक्षा कक्ष ${room.roomNo}`}
                   </h2>
                   <span className="font-mono-tabular text-xs font-semibold text-slate-500">
@@ -629,7 +629,7 @@ export function ExamWorkspace({
                 key={room.roomNo}
                 className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900"
               >
-                <h2 className="mb-3 text-sm font-bold text-[#0b453c] dark:text-emerald-400">
+                <h2 className="mb-3 text-sm font-bold text-[#4338ca] dark:text-emerald-400">
                   {lang === 'en' ? `Room ${room.roomNo}` : `कक्ष ${room.roomNo}`} ({room.benches.length} Benches)
                 </h2>
                 <table className="w-full border-collapse text-left text-xs">
@@ -705,7 +705,7 @@ export function ExamWorkspace({
 
           <div className="flex items-center justify-between text-xs text-slate-500">
             <span className="inline-flex items-center gap-1.5">
-              <Users className="h-4 w-4 text-[#0b453c]" />
+              <Users className="h-4 w-4 text-[#4338ca]" />
               {employees.length > 0
                 ? `${employees.length} Local DB staff auto-rotated across shifts`
                 : 'Using placeholder staff (Import Employees in Data Hub to use real names)'}

@@ -300,7 +300,7 @@ export function UsefulToolsWorkspace({
           </div>
 
           {/* Live Royal Card Preview */}
-          <div className="flex flex-col justify-between rounded-2xl border-2 border-amber-400/70 bg-gradient-to-b from-[#0b453c] via-[#0d3a3c] to-[#0a1d2e] p-6 text-center text-white shadow-lg lg:col-span-5">
+          <div className="flex flex-col justify-between rounded-2xl border-2 border-amber-400/70 bg-gradient-to-b from-[#4338ca] via-[#312e81] to-[#0a1d2e] p-6 text-center text-white shadow-lg lg:col-span-5">
             <div className="space-y-2">
               <Sparkles className="mx-auto h-6 w-6 text-[#f6c445]" />
               <p className="text-[11px] font-bold tracking-widest text-amber-300 uppercase">
@@ -353,7 +353,7 @@ export function UsefulToolsWorkspace({
                   onClick={() => handleTemplateChange(t.id)}
                   className={`rounded-xl px-3 py-1.5 text-xs font-bold transition ${
                     templateKey === t.id
-                      ? 'bg-[#0b453c] text-white'
+                      ? 'bg-[#4338ca] text-white'
                       : 'bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300'
                   }`}
                 >
@@ -363,7 +363,7 @@ export function UsefulToolsWorkspace({
             </div>
 
             <div className="flex flex-wrap items-center gap-3 rounded-xl bg-slate-50 p-3 dark:bg-slate-950">
-              <span className="text-xs font-bold text-[#0b453c] dark:text-emerald-400">
+              <span className="text-xs font-bold text-[#4338ca] dark:text-emerald-400">
                 {lang === 'en' ? 'Auto-fill from Local DB:' : 'लोकल डेटाबेस से चुनें:'}
               </span>
               <select
