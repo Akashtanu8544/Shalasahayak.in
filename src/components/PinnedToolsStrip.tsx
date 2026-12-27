@@ -160,12 +160,12 @@ export function PinnedToolsStrip({
                     }
                   }}
                   title={tool.title[lang]}
-                  className="flex items-center gap-1.5 py-1 pl-1.5 pr-1 text-[11px] font-semibold text-[var(--text-primary)] whitespace-nowrap hover:text-[var(--accent-primary)]"
+                  className="flex items-center gap-2 py-1.5 pl-1.5 pr-1 text-[11.5px] font-semibold text-[var(--text-primary)] whitespace-nowrap hover:text-[var(--accent-primary)]"
                 >
-                  <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-md bg-white shadow-2xs ring-1 ring-slate-200/70 dark:bg-slate-800 dark:ring-slate-700">
-                    <RichTileSvg icon={tool.icon} className="h-3.5 w-3.5" />
+                  <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-white shadow-2xs ring-1 ring-slate-200/70 dark:bg-slate-800 dark:ring-slate-700">
+                    <RichTileSvg icon={tool.icon} className="h-4.5 w-4.5" />
                   </span>
-                  <span className="max-w-[120px] truncate">{tool.shortTitle[lang]}</span>
+                  <span className="max-w-[140px] truncate">{tool.shortTitle[lang]}</span>
                 </a>
                 <button
                   type="button"

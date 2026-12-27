@@ -21,7 +21,10 @@ import type {
   WorkspaceToolId,
 } from './types/portal';
 import {
+  extractLocaleFromPath,
   getComparisonHref,
+  getExplicitLocalePath,
+  getLocalizedPath,
   getParentSubdomainId,
   getPillarHref,
   getRouteKey,
@@ -37,8 +40,8 @@ import {
 const CookieConsentBanner = lazy(() =>
   import('./components/CookieConsentBanner').then((m) => ({ default: m.CookieConsentBanner }))
 );
-const PageSeoContentSection = lazy(() =>
-  import('./components/PageSeoContentSection').then((m) => ({ default: m.PageSeoContentSection }))
+const SmartInternalLinksStrip = lazy(() =>
+  import('./components/SmartInternalLinksStrip').then((m) => ({ default: m.SmartInternalLinksStrip }))
 );
 const PdfPreviewModal = lazy(() =>
   import('./components/PdfPreviewModal').then((m) => ({ default: m.PdfPreviewModal }))
@@ -186,6 +189,10 @@ const BlogsEditorialHub = lazy(() =>
  * meta descriptions, and JSON-LD 1:1 for crawlers. Users can toggle Hindi ('hi') anytime.
  */
 function readInitialLanguage(): Language {
+  if (typeof window !== 'undefined') {
+    const { lang: urlLang } = extractLocaleFromPath(window.location.pathname);
+    if (urlLang === 'hi' || urlLang === 'en') return urlLang;
+  }
   try {
     const saved = localStorage.getItem('shalasahayak_lang');
     if (saved === 'hi' || saved === 'en') return saved;
@@ -263,19 +270,41 @@ function AppShell() {
         recordToolUse(`calc:${nextRoute.id}`);
       }
 
-      const nextPath = getRoutePath(nextRoute);
+      const baseNextPath = getRoutePath(nextRoute);
+      const nextPath =
+        lang === 'hi'
+          ? getLocalizedPath(baseNextPath, 'hi')
+          : typeof window !== 'undefined' && extractLocaleFromPath(window.location.pathname).lang === 'en'
+            ? getExplicitLocalePath(baseNextPath, 'en')
+            : baseNextPath;
       setRoute(nextRoute);
       setUrlSearchQuery('');
       if (typeof window !== 'undefined' && (window.location.pathname !== nextPath || window.location.search)) {
         try {
-          window.history.pushState({ route: nextRoute }, '', nextPath);
+          window.history.pushState({ route: nextRoute, lang }, '', nextPath);
         } catch {
           // Ignore history restrictions in sandboxed environments
         }
       }
       window.scrollTo({ top: 0, behavior: 'smooth' });
     },
-    [recordToolUse]
+    [lang, recordToolUse]
+  );
+
+  const handleSwitchLanguage = useCallback(
+    (nextLang: Language) => {
+      setLang(nextLang);
+      const basePath = getRoutePath(route);
+      const explicitPath = getExplicitLocalePath(basePath, nextLang);
+      if (typeof window !== 'undefined' && window.location.pathname !== explicitPath) {
+        try {
+          window.history.pushState({ route, lang: nextLang }, '', `${explicitPath}${window.location.search}`);
+        } catch {
+          // Ignore sandboxed history restrictions
+        }
+      }
+    },
+    [route]
   );
 
   const navigateToPath = useCallback(
@@ -283,11 +312,35 @@ function AppShell() {
       const hashIdx = href.indexOf('#');
       const pathPart = hashIdx >= 0 ? href.slice(0, hashIdx) || '/' : href;
       const hashId = hashIdx >= 0 ? href.slice(hashIdx + 1) : '';
+      const { lang: targetLocale } = extractLocaleFromPath(pathPart);
       const parsed = parseLocationToRoute(pathPart);
+      if (targetLocale === 'hi' || targetLocale === 'en') {
+        setLang(targetLocale);
+        const targetPath = getExplicitLocalePath(getRoutePath(parsed), targetLocale);
+        setRoute(parsed);
+        setUrlSearchQuery('');
+        if (typeof window !== 'undefined') {
+          try {
+            window.history.pushState({ route: parsed, lang: targetLocale }, '', hashId ? `${targetPath}#${hashId}` : targetPath);
+          } catch {
+            // Ignore sandboxed history restrictions
+          }
+        }
+        if (hashId) {
+          window.setTimeout(() => {
+            document.getElementById(hashId)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          }, 120);
+        } else {
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+        return;
+      }
       navigateToRoute(parsed);
       if (hashId && typeof window !== 'undefined') {
         try {
-          window.history.replaceState({ route: parsed }, '', `${getRoutePath(parsed)}#${hashId}`);
+          const curPath =
+            lang === 'hi' ? getLocalizedPath(getRoutePath(parsed), 'hi') : getRoutePath(parsed);
+          window.history.replaceState({ route: parsed, lang }, '', `${curPath}#${hashId}`);
         } catch {
           // Ignore sandboxed history restrictions
         }
@@ -299,27 +352,38 @@ function AppShell() {
         }, 120);
       }
     },
-    [navigateToRoute]
+    [lang, navigateToRoute]
   );
 
-  // Normalize legacy .html or deduplicated /utility/* address bar paths to canonical URL without reload
+  // Normalize legacy .html or deduplicated /utility/* address bar paths while preserving /hi & /en prefixes
   useEffect(() => {
     if (typeof window === 'undefined') return;
     if (route.kind !== 'not-found') {
-      const canonicalPath = getRoutePath(route);
-      if (window.location.pathname !== canonicalPath) {
+      const canonicalBase = getRoutePath(route);
+      const { lang: prefixLang } = extractLocaleFromPath(window.location.pathname);
+      const desiredPath =
+        prefixLang === 'hi'
+          ? getLocalizedPath(canonicalBase, 'hi')
+          : prefixLang === 'en'
+            ? getExplicitLocalePath(canonicalBase, 'en')
+            : canonicalBase;
+      if (window.location.pathname !== desiredPath) {
         try {
-          window.history.replaceState({ route }, '', `${canonicalPath}${window.location.search}`);
+          window.history.replaceState({ route, lang }, '', `${desiredPath}${window.location.search}`);
         } catch {
           // Ignore history restrictions
         }
       }
     }
-  }, [route]);
+  }, [lang, route]);
 
   // Listen for browser Back/Forward buttons
   useEffect(() => {
     const handlePopState = () => {
+      const { lang: urlLang } = extractLocaleFromPath(window.location.pathname);
+      if (urlLang === 'hi' || urlLang === 'en') {
+        setLang(urlLang);
+      }
       setRoute(parseLocationToRoute(window.location.pathname, window.location.search));
       setUrlSearchQuery(readQueryParamQ());
       window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
@@ -392,8 +456,12 @@ function AppShell() {
       if (cancelled) return;
 
       const rich = getPageRichContent(route);
-      const path = getRoutePath(route);
-      const breadcrumb = getRouteBreadcrumb(route, lang);
+      const basePath = getRoutePath(route);
+      const localizedPath = getLocalizedPath(basePath, lang);
+      const breadcrumb = getRouteBreadcrumb(route, lang).map((c) => ({
+        ...c,
+        path: getLocalizedPath(c.path, lang),
+      }));
       const isLegal = route.kind === 'legal';
       const parentPillar = route.kind !== 'not-found' && !isLegal ? getPillarForRoute(route) : null;
 
@@ -401,25 +469,25 @@ function AppShell() {
         route.kind === 'pillar'
           ? getClusterSpokesForPillar(route.slug).map((spoke) => ({
               name: spoke.title[lang],
-              path: spoke.href,
+              path: getLocalizedPath(spoke.href, lang),
               description: spoke.description[lang],
             }))
           : route.kind === 'topical-map'
             ? PILLAR_TOPICS.map((p) => ({
                 name: p.title[lang],
-                path: getPillarHref(p.slug),
+                path: getLocalizedPath(getPillarHref(p.slug), lang),
                 description: p.heroSummary[lang],
               }))
             : route.kind === 'cluster-map'
               ? [
                   ...PILLAR_TOPICS.map((p) => ({
                     name: p.title[lang],
-                    path: getPillarHref(p.slug),
+                    path: getLocalizedPath(getPillarHref(p.slug), lang),
                     description: p.heroSummary[lang],
                   })),
                   ...COMPARISON_PAGES.map((c) => ({
                     name: c.title[lang],
-                    path: getComparisonHref(c.slug),
+                    path: getLocalizedPath(getComparisonHref(c.slug), lang),
                     description: c.seoDescription[lang],
                   })),
                 ]
@@ -467,7 +535,7 @@ function AppShell() {
       const gscEntities = isLegal ? legalMetaBySection[route.id].entities : getSeoEntitiesForRoute(route);
       const interlinkUrls = isLegal
         ? []
-        : getSemanticInterlinksForRoute(route, 8).map((item) => item.href);
+        : getSemanticInterlinksForRoute(route, 8).map((item) => getLocalizedPath(item.href, lang));
       const gscFaqs = isLegal ? [] : getGscIntentFaqsForRoute(route);
       const seenFaqQuestions = new Set(rich.faqs.map((f) => f.question.en.toLowerCase()));
       const combinedFaqs = [
@@ -487,8 +555,8 @@ function AppShell() {
         {
           title: rich.seoTitle[lang],
           description: rich.seoDescription[lang],
-          path,
-          canonicalUrl: `https://shalasahayak.in${path === '/' ? '/' : path}`,
+          path: localizedPath,
+          canonicalUrl: `https://shalasahayak.in${localizedPath === '/' ? '/' : localizedPath}`,
           breadcrumb,
           schemaType: rich.schemaType,
           modifiedTime: rich.updatedISO || '2026-12-11',
@@ -1185,7 +1253,7 @@ function AppShell() {
         isHub={route.kind === 'hub'}
         activeNavId={activeNavId}
         initialSearchQuery={urlSearchQuery}
-        onToggleLang={() => setLang((prev) => (prev === 'en' ? 'hi' : 'en'))}
+        onToggleLang={() => handleSwitchLanguage(lang === 'en' ? 'hi' : 'en')}
         onToggleTheme={() => setTheme((prev) => (prev === 'light' ? 'dark' : 'light'))}
         onSelectSubdomain={handleSelectSubdomain}
         onOpenCalculator={handleOpenCalculator}
@@ -1202,15 +1270,15 @@ function AppShell() {
           {renderPrimaryPage()}
         </Suspense>
 
-        {deferredReady && route.kind !== 'not-found' && route.kind !== 'blog' && route.kind !== 'portals' && (
+        {route.kind !== 'not-found' && (
           <Suspense fallback={null}>
-            <div className="defer-paint">
-              <PageSeoContentSection
-                route={route}
-                lang={lang}
-                onNavigatePath={navigateToPath}
-              />
-            </div>
+            <SmartInternalLinksStrip
+              route={route}
+              lang={lang}
+              onNavigatePath={navigateToPath}
+              onSwitchLanguage={handleSwitchLanguage}
+              hideShare={route.kind === 'blog'}
+            />
           </Suspense>
         )}
       </main>
@@ -1222,6 +1290,7 @@ function AppShell() {
           onOpenWorkspace={handleOpenWorkspace}
           onOpenLegal={handleOpenLegal}
           onNavigatePath={navigateToPath}
+          onSwitchLanguage={handleSwitchLanguage}
         />
       </div>
 

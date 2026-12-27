@@ -56,11 +56,13 @@ import {
   isPlainLeftClick,
 } from '../utils/routes';
 import { OFFICIAL_FORM_CATALOG } from '../utils/officialFormPrint';
+import { TELEGRAM_GROUP_URL } from '../utils/siteConstants';
 import { formatTeacherNameForLang } from '../utils/transliterateName';
 import { IconTile } from './IconTile';
 import { OfficialPortalLogo } from './OfficialPortalLogo';
 import { PinnedToolsStrip } from './PinnedToolsStrip';
 import { RichTileSvg } from './RichColorIcons';
+import { Telegram3DIcon } from './SocialShareBar';
 
 const HERO_QUICK_SEARCH_CHIPS: Array<{
   query: string;
@@ -937,12 +939,24 @@ export function MainHubView({
                   ? 'भाषा बदलने पर आपका नाम स्वतः हिंदी / English में दिखेगा'
                   : 'Your name auto-converts between English & हिन्दी'
                 : isHi
-                  ? 'अपना नाम जोड़ें — भाषा बदलने पर स्वतः हिंदी / English में बदलेगा'
-                  : 'Add your name — auto-converts with site language'}
+                  ? 'राजस्थान शिक्षकों, PEEO व कार्यालयों हेतु'
+                  : 'For Rajasthan Teachers, PEEOs & Offices'}
             </p>
+
+            {/* Join Telegram Group CTA directly below Namaste / Welcome */}
+            <a
+              href={TELEGRAM_GROUP_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="group mt-3.5 inline-flex h-9 w-full items-center justify-center gap-2 rounded-xl border border-sky-200/90 bg-white/90 px-3.5 text-xs font-bold text-[#0c4a6e] shadow-[0_6px_16px_-6px_rgba(34,158,217,0.38)] transition-all hover:-translate-y-0.5 hover:border-sky-400 hover:bg-white hover:shadow-[0_8px_20px_-6px_rgba(34,158,217,0.5)] dark:border-sky-700/60 dark:bg-sky-950/60 dark:text-sky-100 dark:hover:bg-sky-900/70"
+            >
+              <Telegram3DIcon className="h-5 w-5 shrink-0 transition-transform group-hover:scale-105" />
+              <span>{isHi ? 'टेलीग्राम ग्रुप से जुड़ें' : 'Join Telegram Group'}</span>
+              <ArrowUpRight className="h-3.5 w-3.5 shrink-0 opacity-75" aria-hidden="true" />
+            </a>
           </div>
 
-          <div className="mt-5 grid grid-cols-3 gap-2.5 border-t border-indigo-200/70 pt-4 dark:border-indigo-400/20">
+          <div className="mt-4 grid grid-cols-3 gap-2.5 border-t border-indigo-200/70 pt-3.5 dark:border-indigo-400/20">
             <div className="flex items-start gap-2">
               <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-xl bg-white/80 text-indigo-600 shadow-2xs dark:bg-indigo-500/20 dark:text-indigo-300">
                 <Wrench className="h-3.5 w-3.5" aria-hidden="true" />
@@ -1158,13 +1172,8 @@ export function MainHubView({
                                   <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-white shadow-2xs ring-1 ring-slate-200/70 dark:bg-slate-800 dark:ring-slate-700">
                                     <RichTileSvg icon={formTool.icon} className="h-4 w-4" />
                                   </span>
-                                  <span className="min-w-0 flex-1">
-                                    <span className="block truncate">
-                                      {renderHighlightedText(formTool.title[lang], query)}
-                                    </span>
-                                    <span className="block truncate text-[10.5px] font-normal text-[var(--text-muted)]">
-                                      {isHi ? 'आधिकारिक प्रपत्र · प्रिंट-रेडी PDF' : 'Official Form · Print-ready PDF'}
-                                    </span>
+                                  <span className="min-w-0 flex-1 truncate">
+                                    {renderHighlightedText(formTool.title[lang], query)}
                                   </span>
                                 </a>
                                 <button
@@ -1510,9 +1519,6 @@ export function MainHubView({
                 <h3 className="mt-1.5 text-[15.5px] font-bold leading-snug text-[var(--text-primary)] sm:text-[16.5px]">
                   {isHi ? mod.titleHi : mod.titleEn}
                 </h3>
-                <p className="mt-1 line-clamp-2 text-[11.5px] leading-relaxed text-[var(--text-secondary)]">
-                  {isHi ? mod.subtitleHi : mod.subtitleEn}
-                </p>
               </div>
 
               <div className="relative z-10 mt-5 flex items-center gap-1.5 text-xs">
@@ -1691,9 +1697,9 @@ export function MainHubView({
                   }
                 }}
                 title={tool.title[lang]}
-                className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-[var(--border-subtle)] bg-[#f7f9fe] px-2.5 py-1 text-[11px] font-semibold text-[var(--text-primary)] whitespace-nowrap transition-colors hover:border-indigo-300 hover:bg-indigo-50/70 hover:text-[var(--accent-primary)] dark:bg-slate-800/80 dark:hover:bg-indigo-950/60"
+                className="inline-flex shrink-0 items-center gap-2 rounded-full border border-[var(--border-subtle)] bg-[#f7f9fe] px-3 py-1.5 text-[11.5px] font-semibold text-[var(--text-primary)] whitespace-nowrap transition-colors hover:border-indigo-300 hover:bg-indigo-50/70 hover:text-[var(--accent-primary)] dark:bg-slate-800/80 dark:hover:bg-indigo-950/60"
               >
-                <RichTileSvg icon={tool.icon} className="h-3.5 w-3.5 shrink-0" />
+                <RichTileSvg icon={tool.icon} className="h-4.5 w-4.5 shrink-0" />
                 <span>{tool.shortTitle[lang]}</span>
               </a>
             ))}
@@ -1702,16 +1708,15 @@ export function MainHubView({
       </section>
 
       {/* Compact Quick Utility Hubs */}
-      <section aria-label={isHi ? 'त्वरित अनुभाग' : 'Quick Sections'} className="mt-4">
-        <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-5 sm:gap-3">
+      <section aria-label={isHi ? 'त्वरित अनुभाग' : 'Quick Sections'} className="mt-5">
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-5 sm:gap-3.5">
           {utilityTiles.map((tile) => (
             <IconTile
               key={tile.id}
               label={tile.label}
-              sublabel={tile.sublabel}
               icon={tile.icon}
               tone={tile.tone}
-              size="mini"
+              size="compact"
               href={tile.href}
               onClick={tile.onClick}
             />
@@ -1721,19 +1726,16 @@ export function MainHubView({
             <button
               type="button"
               onClick={onOpenBackupModal}
-              className="icon-tile group relative col-span-2 flex min-h-[76px] w-full flex-col items-center justify-center px-2 py-2 text-center hover:border-indigo-300/90 sm:col-span-1 sm:min-h-[86px] sm:py-2.5 dark:hover:border-indigo-500/60"
+              className="interactive-card-lift group relative col-span-2 flex min-h-[124px] w-full flex-col items-center justify-center overflow-hidden rounded-2xl border border-indigo-100/90 bg-[var(--bg-surface)] px-2.5 py-3.5 text-center shadow-[var(--tile-shadow)] hover:border-indigo-300 sm:col-span-1 sm:min-h-[140px] sm:py-4.5 dark:border-indigo-900/55 dark:hover:border-indigo-500/70"
             >
               <span
                 aria-hidden="true"
-                className="flex h-8 w-8 items-center justify-center rounded-[11px] bg-white ring-1 ring-indigo-100/90 shadow-[0_8px_22px_-4px_rgba(79,70,229,0.22)] transition-transform duration-200 ease-out group-hover:-translate-y-0.5 group-hover:scale-105 dark:bg-slate-800/95 dark:ring-indigo-800/60 sm:h-9 sm:w-9 sm:rounded-[12px]"
+                className="flex h-14 w-14 items-center justify-center rounded-2xl bg-indigo-50/95 ring-1 ring-indigo-100/90 shadow-[0_8px_20px_-6px_rgba(99,102,241,0.28)] transition-transform duration-200 ease-out group-hover:-translate-y-0.5 group-hover:scale-105 dark:bg-indigo-950/55 dark:ring-indigo-800/55 sm:h-16 sm:w-16 sm:rounded-[20px]"
               >
-                <DatabaseBackup className="h-4.5 w-4.5 text-[var(--accent-primary)] sm:h-5 sm:w-5" />
+                <DatabaseBackup className="h-8 w-8 text-[var(--accent-primary)] sm:h-9 sm:w-9" />
               </span>
-              <span className="mt-1.5 line-clamp-2 px-1 text-center text-[10.5px] font-bold leading-snug text-[var(--text-primary)] group-hover:text-[var(--accent-primary)] sm:text-[11.5px]">
+              <span className="mt-2.5 line-clamp-2 min-h-[2.3rem] px-1 text-center text-[12px] font-bold leading-snug text-[var(--text-primary)] group-hover:text-[var(--accent-primary)] sm:mt-3 sm:text-[13px]">
                 {isHi ? 'मास्टर डेटा बैकअप' : 'Master Backup'}
-              </span>
-              <span className="mt-0.5 block truncate text-[10px] font-medium text-[var(--text-muted)]">
-                {isHi ? 'एक्सपोर्ट / इम्पोर्ट' : 'Export / Import'}
               </span>
             </button>
           )}
@@ -1843,7 +1845,7 @@ export function MainHubView({
                 ) : null}
               </div>
 
-              <div className="grid grid-cols-3 gap-2 sm:grid-cols-5 sm:gap-2.5 md:grid-cols-6 lg:grid-cols-7">
+              <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 xl:grid-cols-6">
                 {sec.tools.map((tool) => (
                   <IconTile
                     key={tool.key}

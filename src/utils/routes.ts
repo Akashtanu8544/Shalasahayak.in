@@ -416,12 +416,66 @@ function normalizePath(rawPath: string): string {
 }
 
 /**
- * Resolves any extensionless URL path (or legacy .html / ?desk= URL) into a strongly-typed AppRoute.
- * Unknown paths resolve explicitly to `{ kind: 'not-found', path }` instead of soft-404ing to hub.
+ * Extracts an optional leading `/hi` or `/en` language prefix from a URL pathname.
+ * Examples:
+ *  - `/hi` -> `{ lang: 'hi', strippedPath: '/' }`
+ *  - `/hi/shaladarpan-school-login` -> `{ lang: 'hi', strippedPath: '/shaladarpan-school-login' }`
+ *  - `/en` -> `{ lang: 'en', strippedPath: '/' }`
+ *  - `/shaladarpan-school-login` -> `{ lang: null, strippedPath: '/shaladarpan-school-login' }`
+ */
+export function extractLocaleFromPath(pathname: string): {
+  lang: 'en' | 'hi' | null;
+  strippedPath: string;
+} {
+  const norm = normalizePath(pathname);
+  if (norm === '/hi' || norm === '/hi/') {
+    return { lang: 'hi', strippedPath: '/' };
+  }
+  if (norm.startsWith('/hi/')) {
+    return { lang: 'hi', strippedPath: norm.slice(3) || '/' };
+  }
+  if (norm === '/en' || norm === '/en/') {
+    return { lang: 'en', strippedPath: '/' };
+  }
+  if (norm.startsWith('/en/')) {
+    return { lang: 'en', strippedPath: norm.slice(3) || '/' };
+  }
+  return { lang: null, strippedPath: norm };
+}
+
+/**
+ * Returns the canonical URL path for a given base path and language.
+ * English uses clean root paths (`/`, `/slug`) to preserve existing search rankings;
+ * Hindi uses dedicated `/hi` prefix (`/hi`, `/hi/slug`).
+ */
+export function getLocalizedPath(basePath: string, lang: 'en' | 'hi'): string {
+  const clean = normalizePath(extractLocaleFromPath(basePath).strippedPath);
+  if (lang === 'hi') {
+    return clean === '/' ? '/hi' : `/hi${clean}`;
+  }
+  return clean;
+}
+
+/**
+ * Returns the explicit prefixed URL path (`/en`, `/en/slug` or `/hi`, `/hi/slug`)
+ * for interactive language switcher navigation and user-facing language links.
+ */
+export function getExplicitLocalePath(basePath: string, lang: 'en' | 'hi'): string {
+  const clean = normalizePath(extractLocaleFromPath(basePath).strippedPath);
+  if (lang === 'hi') {
+    return clean === '/' ? '/hi' : `/hi${clean}`;
+  }
+  return clean === '/' ? '/en' : `/en${clean}`;
+}
+
+/**
+ * Resolves any extensionless URL path (including `/hi/*`, `/en/*`, legacy `.html`, or `?desk=`)
+ * into a strongly-typed AppRoute. Unknown paths resolve explicitly to `{ kind: 'not-found', path }`.
  */
 export function parseLocationToRoute(pathname: string, search = ''): AppRoute {
   const rawPath = normalizePath(pathname);
-  const path = rawPath === '/' ? '/' : rawPath.replace(/\.html$/i, '');
+  const { strippedPath } = extractLocaleFromPath(rawPath);
+  const path = strippedPath === '/' ? '/' : strippedPath.replace(/\.html$/i, '');
 
   if (path === '/') {
     if (search) {
@@ -627,13 +681,17 @@ export const LEGACY_EXACT_PATH_REDIRECTS: Record<string, string> = {
 export function getLegacyHtmlRedirectTarget(pathname: string): string | null {
   const cleaned = pathname.split('#')[0].split('?')[0].trim();
   const isHtmlRequest = /\.html$/i.test(cleaned);
-  const norm = normalizePath(isHtmlRequest ? cleaned.replace(/\.html$/i, '') : cleaned);
+  const { lang: prefixLang, strippedPath } = extractLocaleFromPath(
+    isHtmlRequest ? cleaned.replace(/\.html$/i, '') : cleaned
+  );
+  const norm = normalizePath(strippedPath);
 
   if (isHtmlRequest && cleaned.toLowerCase() === '/index.html') {
     return '/';
   }
   if (norm in LEGACY_EXACT_PATH_REDIRECTS) {
-    return LEGACY_EXACT_PATH_REDIRECTS[norm];
+    const dest = LEGACY_EXACT_PATH_REDIRECTS[norm];
+    return prefixLang === 'hi' ? getLocalizedPath(dest, 'hi') : dest;
   }
   if (isHtmlRequest) {
     const route = parseLocationToRoute(cleaned);

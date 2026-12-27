@@ -37,6 +37,7 @@ import {
   getComparisonHref,
   getLegacyHtmlRedirectTarget,
   getLegalHref,
+  getLocalizedPath,
   getPillarHref,
   getRoutePath,
   getTopicalMapHref,
@@ -169,14 +170,42 @@ function resolveWorkflowDiagram(
  * at build time so search engines and AI crawlers see clean H1s, unique legal templates,
  * editorial author bylines, circular sources, full guide sections, and zero duplicate Quick Answer echoes.
  */
+function localizeInternalHrefsForHindi(html: string): string {
+  return html.replace(/href="(\/[^"]*)"/g, (full, rawHref: string) => {
+    if (
+      rawHref === '/hi' ||
+      rawHref.startsWith('/hi/') ||
+      rawHref === '/en' ||
+      rawHref.startsWith('/en/') ||
+      rawHref.startsWith('/assets/') ||
+      rawHref.startsWith('/api/') ||
+      rawHref.startsWith('/src/') ||
+      /\.(xml|txt|json|webmanifest|pdf|png|jpe?g|webp|svg|ico|css|js)$/i.test(
+        rawHref.split(/[?#]/)[0] || '',
+      )
+    ) {
+      return full;
+    }
+    const [pathAndQuery, hash] = rawHref.split('#');
+    const [onlyPath, query] = (pathAndQuery || '/').split('?');
+    const localized = getLocalizedPath(onlyPath || '/', 'hi');
+    const rebuilt = `${localized}${query ? `?${query}` : ''}${hash ? `#${hash}` : ''}`;
+    return `href="${rebuilt}"`;
+  });
+}
+
 function buildPrerenderedRootHtml(
   route: AppRoute,
   crumbs: Array<{name: string; path: string}>,
+  lang: 'en' | 'hi' = 'en',
 ): string {
+  const isHi = lang === 'hi';
   const rich = getPageRichContent(route);
   const isLegal = route.kind === 'legal';
   const linkCtx = isLegal ? null : getInternalLinkContextForRoute(route, 6);
   const diagram = resolveWorkflowDiagram(route, linkCtx?.pillar.slug);
+  const basePath = getRoutePath(route);
+  const altLangPath = isHi ? getLocalizedPath(basePath, 'en') : getLocalizedPath(basePath, 'hi');
   const diagramHtml = [
     '<figure style="margin:0 0 1.25rem;">',
     `<img src="${diagram.src}" width="960" height="280" alt="${escapeHtml(diagram.alt)}" loading="lazy" decoding="async" style="width:100%;height:auto;border-radius:12px;border:1px solid #e2e8f0;" />`,
@@ -185,15 +214,16 @@ function buildPrerenderedRootHtml(
 
   const headerHtml = [
     '<header style="border-bottom:1px solid #d1d5db;padding-bottom:0.75rem;margin-bottom:1.25rem;display:flex;flex-wrap:wrap;gap:0.75rem;align-items:center;justify-content:space-between;">',
-    `<a href="/" style="display:inline-flex;align-items:center;gap:0.5rem;font-weight:700;font-size:1.1rem;color:#4338ca;text-decoration:none;"><img src="${BRAND_LOGO_PATH}" width="28" height="28" alt="ShalaSahayak" style="border-radius:6px;object-fit:contain;background:#fff;" /><span>ShalaSahayak.in (शाला सहायक)</span></a>`,
+    `<a href="${isHi ? '/hi' : '/'}" style="display:inline-flex;align-items:center;gap:0.5rem;font-weight:700;font-size:1.1rem;color:#4338ca;text-decoration:none;"><img src="${BRAND_LOGO_PATH}" width="28" height="28" alt="ShalaSahayak" style="border-radius:6px;object-fit:contain;background:#fff;" /><span>ShalaSahayak.in (शाला सहायक)</span></a>`,
     `<nav aria-label="Primary Navigation" style="display:flex;flex-wrap:wrap;gap:0.75rem;font-size:0.875rem;">` +
-      `<a href="${escapeHtml(getWorkspaceHref('eighth-cpc'))}">8th CPC Calculator</a>` +
-      `<a href="${escapeHtml(getWorkspaceHref('da-orders-ifms'))}">DA 60-63% &amp; IFMS 3.0</a>` +
-      `<a href="${escapeHtml(getWorkspaceHref('service-forms-kit'))}">MACP &amp; 9-18-27 Forms</a>` +
-      `<a href="${escapeHtml(getWorkspaceHref('timetable'))}">Timetable Maker</a>` +
-      `<a href="/blogs">Blogs &amp; Rule Guides</a>` +
-      `<a href="${escapeHtml(getWorkspaceHref('employee-suite'))}">67+ Employee Suite</a>` +
-      `<a href="${escapeHtml(getTopicalMapHref())}">Topical Map</a>` +
+      `<a href="${escapeHtml(getWorkspaceHref('eighth-cpc'))}">${isHi ? '8वां वेतन कैलकुलेटर' : '8th CPC Calculator'}</a>` +
+      `<a href="${escapeHtml(getWorkspaceHref('da-orders-ifms'))}">${isHi ? 'DA 60-63% व IFMS 3.0' : 'DA 60-63% &amp; IFMS 3.0'}</a>` +
+      `<a href="${escapeHtml(getWorkspaceHref('service-forms-kit'))}">${isHi ? 'MACP व 9-18-27 प्रपत्र' : 'MACP &amp; 9-18-27 Forms'}</a>` +
+      `<a href="${escapeHtml(getWorkspaceHref('timetable'))}">${isHi ? 'समय-सारणी' : 'Timetable Maker'}</a>` +
+      `<a href="/blogs">${isHi ? 'ब्लॉग व नियम गाइड' : 'Blogs &amp; Rule Guides'}</a>` +
+      `<a href="${escapeHtml(getWorkspaceHref('employee-suite'))}">${isHi ? '67+ कार्मिक टूल्स' : '67+ Employee Suite'}</a>` +
+      `<a href="${escapeHtml(getTopicalMapHref())}">${isHi ? 'टॉपिकल मैप' : 'Topical Map'}</a>` +
+      `<a href="${escapeHtml(altLangPath)}" data-lang-switch="true" style="font-weight:700;color:#4338ca;">${isHi ? 'English' : 'हिंदी'}</a>` +
       '</nav>',
     '</header>',
     `<nav aria-label="Breadcrumb" style="font-size:0.85rem;margin-bottom:1rem;">${crumbs
@@ -216,12 +246,12 @@ function buildPrerenderedRootHtml(
 
   const footerHtml = [
     '<footer style="margin-top:2rem;border-top:1px solid #d1d5db;padding-top:1rem;font-size:0.85rem;">',
-    `<p>ShalaSahayak.in — Independent bilingual utility portal for Rajasthan Government school teachers, Principals, PEEOs, and DDOs. ` +
-      `<a href="${escapeHtml(getLegalHref('about'))}">About Us</a> · ` +
-      `<a href="${escapeHtml(getLegalHref('privacy'))}">Privacy Policy</a> · ` +
-      `<a href="${escapeHtml(getLegalHref('terms'))}">Terms of Use</a> · ` +
-      `<a href="${escapeHtml(getLegalHref('disclaimer'))}">Disclaimer</a> · ` +
-      `<a href="${escapeHtml(getLegalHref('contact'))}">Contact Us</a> · ` +
+    `<p>${isHi ? 'शाला सहायक (ShalaSahayak.in) — राजस्थान के राजकीय शिक्षकों, प्रधानाचार्यों, PEEO और DDO के लिए स्वतंत्र द्विभाषी पोर्टल।' : 'ShalaSahayak.in — Independent bilingual utility portal for Rajasthan Government school teachers, Principals, PEEOs, and DDOs.'} ` +
+      `<a href="${escapeHtml(getLegalHref('about'))}">${isHi ? 'हमारे बारे में' : 'About Us'}</a> · ` +
+      `<a href="${escapeHtml(getLegalHref('privacy'))}">${isHi ? 'गोपनीयता नीति' : 'Privacy Policy'}</a> · ` +
+      `<a href="${escapeHtml(getLegalHref('terms'))}">${isHi ? 'उपयोग की शर्तें' : 'Terms of Use'}</a> · ` +
+      `<a href="${escapeHtml(getLegalHref('disclaimer'))}">${isHi ? 'अस्वीकरण' : 'Disclaimer'}</a> · ` +
+      `<a href="${escapeHtml(getLegalHref('contact'))}">${isHi ? 'संपर्क करें' : 'Contact Us'}</a> · ` +
       `<span>v${escapeHtml(ssrVersion)}</span></p>`,
     '</footer>',
   ];
@@ -229,11 +259,11 @@ function buildPrerenderedRootHtml(
   const faqsHtml =
     rich.faqs.length > 0
       ? [
-          '<section aria-label="Frequently Asked Questions">',
-          '<h2>Frequently Asked Questions</h2>',
+          `<section aria-label="${isHi ? 'अक्सर पूछे जाने वाले प्रश्न' : 'Frequently Asked Questions'}">`,
+          `<h2>${isHi ? 'अक्सर पूछे जाने वाले प्रश्न (FAQ)' : 'Frequently Asked Questions'}</h2>`,
           ...rich.faqs.map(
             (f) =>
-              `<div class="ss-faq-item"><h3>${escapeHtml(f.question.en)}</h3><p class="aeo-faq-answer">${escapeHtml(f.answer.en)}</p></div>`,
+              `<div class="ss-faq-item"><h3>${escapeHtml(isHi ? f.question.hi : f.question.en)}</h3><p class="aeo-faq-answer">${escapeHtml(isHi ? f.answer.hi : f.answer.en)}</p></div>`,
           ),
           '</section>',
         ]
@@ -243,16 +273,16 @@ function buildPrerenderedRootHtml(
   if (isLegal) {
     const legalSectionsHtml = rich.steps.map((s, idx) => {
       const idAttr = route.id === 'about' && idx === 0 ? ' id="editorial-desk"' : '';
-      return `<section${idAttr}><h2>${escapeHtml(s.heading.en)}</h2><p>${escapeHtml(s.body.en)}</p></section>`;
+      return `<section${idAttr}><h2>${escapeHtml(s.heading[lang])}</h2><p>${escapeHtml(s.body[lang])}</p></section>`;
     });
 
     const legalNotesHtml =
-      rich.rulesAndNotes.en.length > 0
+      rich.rulesAndNotes[lang].length > 0
         ? [
             '<section aria-label="Policy and Contact Information">',
-            '<h2>Key Policy &amp; Contact Details</h2>',
+            `<h2>${isHi ? 'प्रमुख नीति व संपर्क विवरण' : 'Key Policy &amp; Contact Details'}</h2>`,
             '<ul>',
-            ...rich.rulesAndNotes.en.map((note) => `<li>${escapeHtml(note)}</li>`),
+            ...rich.rulesAndNotes[lang].map((note) => `<li>${escapeHtml(note)}</li>`),
             '</ul>',
             '</section>',
           ]
@@ -262,10 +292,10 @@ function buildPrerenderedRootHtml(
       rich.relatedLinks.length > 0
         ? [
             '<section aria-label="Trust and Policy Pages">',
-            '<h2>Policy &amp; Editorial Pages</h2>',
+            `<h2>${isHi ? 'नीति व संपादकीय पृष्ठ' : 'Policy &amp; Editorial Pages'}</h2>`,
             '<ul>',
             ...rich.relatedLinks.map(
-              (link) => `<li><a href="${escapeHtml(link.href)}">${escapeHtml(link.label.en)}</a></li>`,
+              (link) => `<li><a href="${escapeHtml(link.href)}">${escapeHtml(link.label[lang])}</a></li>`,
             ),
             '</ul>',
             '</section>',
@@ -275,30 +305,29 @@ function buildPrerenderedRootHtml(
     const legalMeta = LEGAL_SCHEMA_META[route.id];
     const legalSummaryTableHtml = [
       '<section aria-label="Document Overview Table" data-geo="reference-table">',
-      '<h2>Document Summary &amp; Editorial Governance</h2>',
+      `<h2>${isHi ? 'दस्तावेज़ सारांश व संपादकीय प्रशासन' : 'Document Summary &amp; Editorial Governance'}</h2>`,
       '<div style="overflow-x:auto;">',
       '<table style="width:100%;border-collapse:collapse;margin:0.5rem 0;">',
-      '<thead><tr><th style="border:1px solid #cbd5e1;padding:0.45rem;text-align:left;background:#f8fafc;">Attribute</th><th style="border:1px solid #cbd5e1;padding:0.45rem;text-align:left;background:#f8fafc;">Details</th></tr></thead>',
+      `<thead><tr><th style="border:1px solid #cbd5e1;padding:0.45rem;text-align:left;background:#f8fafc;">${isHi ? 'विशेषता' : 'Attribute'}</th><th style="border:1px solid #cbd5e1;padding:0.45rem;text-align:left;background:#f8fafc;">${isHi ? 'विवरण' : 'Details'}</th></tr></thead>`,
       '<tbody>',
-      `<tr><td style="border:1px solid #cbd5e1;padding:0.45rem;">Document</td><td style="border:1px solid #cbd5e1;padding:0.45rem;">${escapeHtml(rich.blogHeadline.en)}</td></tr>`,
-      `<tr><td style="border:1px solid #cbd5e1;padding:0.45rem;">Scope &amp; Audience</td><td style="border:1px solid #cbd5e1;padding:0.45rem;">${escapeHtml(legalMeta.audience)}</td></tr>`,
-      '<tr><td style="border:1px solid #cbd5e1;padding:0.45rem;">Data Processing</td><td style="border:1px solid #cbd5e1;padding:0.45rem;">100% browser-local utility calculation (zero server storage of personal payroll/student records)</td></tr>',
-      '<tr><td style="border:1px solid #cbd5e1;padding:0.45rem;">Editorial Contact</td><td style="border:1px solid #cbd5e1;padding:0.45rem;"><a href="mailto:support@shalasahayak.in">support@shalasahayak.in</a></td></tr>',
-      `<tr><td style="border:1px solid #cbd5e1;padding:0.45rem;">Last Updated</td><td style="border:1px solid #cbd5e1;padding:0.45rem;"><time datetime="${escapeHtml(rich.updatedISO)}">${escapeHtml(rich.updatedISO)}</time></td></tr>`,
+      `<tr><td style="border:1px solid #cbd5e1;padding:0.45rem;">${isHi ? 'दस्तावेज़' : 'Document'}</td><td style="border:1px solid #cbd5e1;padding:0.45rem;">${escapeHtml(rich.blogHeadline[lang])}</td></tr>`,
+      `<tr><td style="border:1px solid #cbd5e1;padding:0.45rem;">${isHi ? 'दायरा' : 'Scope &amp; Audience'}</td><td style="border:1px solid #cbd5e1;padding:0.45rem;">${escapeHtml(legalMeta.audience)}</td></tr>`,
+      `<tr><td style="border:1px solid #cbd5e1;padding:0.45rem;">${isHi ? 'डेटा प्रोसेसिंग' : 'Data Processing'}</td><td style="border:1px solid #cbd5e1;padding:0.45rem;">${isHi ? '100% ब्राउज़र-लोकल गणना (सर्वर पर कोई व्यक्तिगत डेटा संग्रहीत नहीं)' : '100% browser-local utility calculation (zero server storage of personal payroll/student records)'}</td></tr>`,
+      `<tr><td style="border:1px solid #cbd5e1;padding:0.45rem;">${isHi ? 'संपर्क' : 'Editorial Contact'}</td><td style="border:1px solid #cbd5e1;padding:0.45rem;"><a href="mailto:support@shalasahayak.in">support@shalasahayak.in</a></td></tr>`,
+      `<tr><td style="border:1px solid #cbd5e1;padding:0.45rem;">${isHi ? 'अंतिम अद्यतन' : 'Last Updated'}</td><td style="border:1px solid #cbd5e1;padding:0.45rem;"><time datetime="${escapeHtml(rich.updatedISO)}">${escapeHtml(rich.updatedISO)}</time></td></tr>`,
       '</tbody></table>',
       '</div>',
       '</section>',
     ];
 
-    return [
+    const legalOut = [
       '<div class="ss-prerender" style="max-width:960px;margin:0 auto;padding:1.5rem 1rem;font-family:\'Plus Jakarta Sans\',system-ui,sans-serif;line-height:1.65;">',
       ...headerHtml,
       '<main>',
       '<article>',
-      `<h1 style="font-size:1.6rem;font-weight:700;margin-bottom:0.5rem;">${escapeHtml(rich.blogHeadline.en)}</h1>`,
+      `<h1 style="font-size:1.6rem;font-weight:700;margin-bottom:0.5rem;">${escapeHtml(rich.blogHeadline[lang])}</h1>`,
       `<p style="font-size:0.85rem;color:#475569;margin-bottom:1rem;">Published by <a rel="author" href="/about-us#editorial-desk">Dr. Rajeshwar Sharma · ShalaSahayak Editorial Desk</a> · Last updated <time datetime="${escapeHtml(rich.updatedISO)}">${escapeHtml(rich.updatedISO)}</time></p>`,
-      ...rich.overviewParagraphs.en.map((p) => `<p>${escapeHtml(p)}</p>`),
-      ...rich.overviewParagraphs.hi.map((p) => `<p lang="hi">${escapeHtml(p)}</p>`),
+      ...rich.overviewParagraphs[lang].map((p) => `<p>${escapeHtml(p)}</p>`),
       ...legalSummaryTableHtml,
       ...legalSectionsHtml,
       ...legalNotesHtml,
@@ -309,6 +338,7 @@ function buildPrerenderedRootHtml(
       ...footerHtml,
       '</div>',
     ].join('\n');
+    return isHi ? localizeInternalHrefsForHindi(legalOut) : legalOut;
   }
 
   // 1b. Dedicated Rule-Cited Editorial Blog Article Template (/blog/:slug)
@@ -318,9 +348,9 @@ function buildPrerenderedRootHtml(
     const otherPosts = BLOG_POSTS.filter((p) => p.slug !== post.slug).slice(0, 4);
     const tableHtml = [
       '<section aria-label="Worked Reference Table">',
-      `<h2>${escapeHtml(post.referenceTable.captionEn)}</h2>`,
+      `<h2>${escapeHtml(isHi ? post.referenceTable.captionHi : post.referenceTable.captionEn)}</h2>`,
       '<table style="width:100%;border-collapse:collapse;margin:0.75rem 0;">',
-      `<thead><tr>${post.referenceTable.headersEn.map((h) => `<th style="border:1px solid #cbd5e1;padding:0.4rem;text-align:left;">${escapeHtml(h)}</th>`).join('')}</tr></thead>`,
+      `<thead><tr>${(isHi ? post.referenceTable.headersHi : post.referenceTable.headersEn).map((h) => `<th style="border:1px solid #cbd5e1;padding:0.4rem;text-align:left;">${escapeHtml(h)}</th>`).join('')}</tr></thead>`,
       '<tbody>',
       ...post.referenceTable.rows.map(
         (r) =>
@@ -331,65 +361,64 @@ function buildPrerenderedRootHtml(
     ];
     const sectionsHtml = post.sections.flatMap((sec) => [
       '<section>',
-      `<h2>${escapeHtml(sec.headingEn)}</h2>`,
-      `<p>${escapeHtml(sec.bodyEn)}</p>`,
-      `<p lang="hi">${escapeHtml(sec.bodyHi)}</p>`,
-      ...(sec.bulletsEn && sec.bulletsEn.length > 0
-        ? ['<ul>', ...sec.bulletsEn.map((b) => `<li>${escapeHtml(b)}</li>`), '</ul>']
+      `<h2>${escapeHtml(isHi ? sec.headingHi : sec.headingEn)}</h2>`,
+      `<p>${escapeHtml(isHi ? sec.bodyHi : sec.bodyEn)}</p>`,
+      ...((isHi ? sec.bulletsHi : sec.bulletsEn)?.length
+        ? ['<ul>', ...(isHi ? sec.bulletsHi! : sec.bulletsEn!).map((b) => `<li>${escapeHtml(b)}</li>`), '</ul>']
         : []),
       '</section>',
     ]);
     const toolWorkflowHtml = [
       '<section aria-label="Related Interactive Tools">',
-      '<h2>Interactive Tools Used in This Workflow</h2>',
+      `<h2>${isHi ? 'इस प्रक्रिया के लिए उपयोगी टूल्स' : 'Interactive Tools Used in This Workflow'}</h2>`,
       '<ul>',
       ...post.relatedTools.map(
         (t) =>
-          `<li><a href="${escapeHtml(t.href)}">${escapeHtml(t.titleEn)}</a> — ${escapeHtml(t.noteEn)}</li>`,
+          `<li><a href="${escapeHtml(t.href)}">${escapeHtml(isHi ? t.titleHi : t.titleEn)}</a> — ${escapeHtml(isHi ? t.noteHi : t.noteEn)}</li>`,
       ),
       '</ul>',
       '</section>',
     ];
     const moreBlogsHtml = [
       '<section aria-label="More Editorial Guides">',
-      '<h2>More Rajasthan Education Guides</h2>',
+      `<h2>${isHi ? 'अन्य राजस्थान शिक्षा गाइड' : 'More Rajasthan Education Guides'}</h2>`,
       '<ul>',
-      ...otherPosts.map((p) => `<li><a href="/blog/${escapeHtml(p.slug)}">${escapeHtml(p.titleEn)}</a></li>`),
-      '<li><a href="/blogs">Browse All Rajasthan Education Blogs &amp; Rule Guides</a></li>',
+      ...otherPosts.map((p) => `<li><a href="/blog/${escapeHtml(p.slug)}">${escapeHtml(isHi ? p.titleHi : p.titleEn)}</a></li>`),
+      `<li><a href="/blogs">${isHi ? 'सभी राजस्थान शिक्षा ब्लॉग व नियम गाइड देखें' : 'Browse All Rajasthan Education Blogs &amp; Rule Guides'}</a></li>`,
       '</ul>',
       '</section>',
     ];
 
-    return [
+    const blogOut = [
       '<div class="ss-prerender" style="max-width:960px;margin:0 auto;padding:1.5rem 1rem;font-family:\'Plus Jakarta Sans\',system-ui,sans-serif;line-height:1.65;">',
       ...headerHtml,
       '<main>',
       '<article>',
-      `<p style="font-size:0.82rem;font-weight:700;color:#4338ca;margin:0 0 0.35rem;">${escapeHtml(catMeta.labelEn)} · ${post.readMinutes} min read</p>`,
-      `<h1 style="font-size:1.65rem;font-weight:700;margin:0 0 0.5rem;">${escapeHtml(post.titleEn)}</h1>`,
-      `<p class="ss-byline" style="font-size:0.85rem;color:#475569;margin:0 0 0.9rem;">By <a rel="author" href="/about-us#editorial-desk">Dr. Rajeshwar Sharma</a> (Senior Rajasthan Education &amp; DDO Payroll Analyst · ShalaSahayak Editorial Desk) · Official Reference: ${escapeHtml(post.officialRef)} · Updated <time datetime="${escapeHtml(post.updatedISO)}">${escapeHtml(post.updatedISO)}</time></p>`,
+      `<p style="font-size:0.82rem;font-weight:700;color:#4338ca;margin:0 0 0.35rem;">${escapeHtml(isHi ? catMeta.labelHi : catMeta.labelEn)} · ${post.readMinutes} ${isHi ? 'मिनट पढ़ें' : 'min read'}</p>`,
+      `<h1 style="font-size:1.65rem;font-weight:700;margin:0 0 0.5rem;">${escapeHtml(isHi ? post.titleHi : post.titleEn)}</h1>`,
+      `<p class="ss-byline" style="font-size:0.85rem;color:#475569;margin:0 0 0.9rem;">By <a rel="author" href="/about-us#editorial-desk">Dr. Rajeshwar Sharma</a> · Official Reference: ${escapeHtml(post.officialRef)} · Updated <time datetime="${escapeHtml(post.updatedISO)}">${escapeHtml(post.updatedISO)}</time></p>`,
       ...diagramHtml,
       `<section class="aeo-direct-answer" data-aeo="direct-answer" style="background:#eef2ff;border:1px solid #c7d2fe;border-radius:10px;padding:0.9rem 1rem;margin-bottom:1rem;">`,
-      `<p style="margin:0 0 0.4rem;"><strong>Summary:</strong> ${escapeHtml(post.metaDescriptionEn)}</p>`,
-      `<p style="margin:0;"><a href="${escapeHtml(post.primaryTool.href)}" style="font-weight:700;color:#4338ca;">${escapeHtml(post.primaryTool.titleEn)} →</a> (${escapeHtml(post.primaryTool.noteEn)})</p>`,
+      `<p style="margin:0 0 0.4rem;"><strong>${isHi ? 'सारांश:' : 'Summary:'}</strong> ${escapeHtml(isHi ? post.metaDescriptionHi : post.metaDescriptionEn)}</p>`,
+      `<p style="margin:0;"><a href="${escapeHtml(post.primaryTool.href)}" style="font-weight:700;color:#4338ca;">${escapeHtml(isHi ? post.primaryTool.titleHi : post.primaryTool.titleEn)} →</a> (${escapeHtml(isHi ? post.primaryTool.noteHi : post.primaryTool.noteEn)})</p>`,
       '</section>',
       ...(post.portalLauncher
         ? [
             '<section aria-label="Direct Official Portal Login Links">',
-            `<h2>${escapeHtml(post.portalLauncher.groupTitle.en)}</h2>`,
+            `<h2>${escapeHtml(post.portalLauncher.groupTitle[lang])}</h2>`,
             '<ul>',
             ...post.portalLauncher.items.map(
               (item) =>
-                `<li><a href="${escapeHtml(item.url)}" rel="noopener noreferrer">${escapeHtml(item.title.en)}</a> — ${escapeHtml(item.subtitle.en)}</li>`,
+                `<li><a href="${escapeHtml(item.url)}" rel="noopener noreferrer">${escapeHtml(item.title[lang])}</a> — ${escapeHtml(item.subtitle[lang])}</li>`,
             ),
             '</ul>',
             ...(post.portalLauncher.showServerChecker
               ? [
-                  '<h3>All 5 ShalaDarpan Server Mirrors</h3>',
+                  `<h3>${isHi ? 'सभी 5 शालादर्पण सर्वर मिरर' : 'All 5 ShalaDarpan Server Mirrors'}</h3>`,
                   '<ul>',
                   ...SHALADARPAN_SERVER_LINKS.map(
                     (s) =>
-                      `<li><a href="${escapeHtml(s.url)}" rel="noopener noreferrer">${escapeHtml(s.label.en)}</a> — ${escapeHtml(s.subtitle.en)}</li>`,
+                      `<li><a href="${escapeHtml(s.url)}" rel="noopener noreferrer">${escapeHtml(s.label[lang])}</a> — ${escapeHtml(s.subtitle[lang])}</li>`,
                   ),
                   '</ul>',
                 ]
@@ -407,6 +436,7 @@ function buildPrerenderedRootHtml(
       ...footerHtml,
       '</div>',
     ].join('\n');
+    return isHi ? localizeInternalHrefsForHindi(blogOut) : blogOut;
   }
 
   // 1c. Dedicated Editorial Blog Hub Template (/blogs)
@@ -416,45 +446,45 @@ function buildPrerenderedRootHtml(
       if (catPosts.length === 0) return [];
       return [
         '<section>',
-        `<h2>${escapeHtml(cat.labelEn)} (${escapeHtml(cat.labelHi)})</h2>`,
+        `<h2>${escapeHtml(isHi ? cat.labelHi : cat.labelEn)} (${escapeHtml(isHi ? cat.labelEn : cat.labelHi)})</h2>`,
         '<ul>',
         ...catPosts.map(
           (p) =>
-            `<li><a href="/blog/${escapeHtml(p.slug)}"><strong>${escapeHtml(p.titleEn)}</strong></a> — ${escapeHtml(p.metaDescriptionEn)} (<a href="${escapeHtml(p.primaryTool.href)}">${escapeHtml(p.primaryTool.titleEn)}</a>)</li>`,
+            `<li><a href="/blog/${escapeHtml(p.slug)}"><strong>${escapeHtml(isHi ? p.titleHi : p.titleEn)}</strong></a> — ${escapeHtml(isHi ? p.metaDescriptionHi : p.metaDescriptionEn)} (<a href="${escapeHtml(p.primaryTool.href)}">${escapeHtml(isHi ? p.primaryTool.titleHi : p.primaryTool.titleEn)}</a>)</li>`,
         ),
         '</ul>',
         '</section>',
       ];
     });
-    return [
+    const blogsHubOut = [
       '<div class="ss-prerender" style="max-width:960px;margin:0 auto;padding:1.5rem 1rem;font-family:\'Plus Jakarta Sans\',system-ui,sans-serif;line-height:1.65;">',
       ...headerHtml,
       '<main>',
       '<article>',
-      '<h1 style="font-size:1.65rem;font-weight:700;margin-bottom:0.5rem;">Rajasthan Education Blogs &amp; Rule-Cited Guides</h1>',
+      `<h1 style="font-size:1.65rem;font-weight:700;margin-bottom:0.5rem;">${isHi ? 'राजस्थान शिक्षा ब्लॉग व नियम-आधारित गाइड' : 'Rajasthan Education Blogs &amp; Rule-Cited Guides'}</h1>`,
       `<p class="ss-byline" style="font-size:0.85rem;color:#475569;margin:0 0 0.9rem;">Published by <a rel="author" href="/about-us#editorial-desk">Dr. Rajeshwar Sharma · ShalaSahayak Editorial Desk</a> · Last verified <time datetime="${escapeHtml(rich.updatedISO)}">${escapeHtml(rich.updatedISO)}</time></p>`,
       ...diagramHtml,
       '<section class="aeo-direct-answer" data-aeo="direct-answer" aria-label="Summary" style="background:#eef2ff;border:1px solid #c7d2fe;border-radius:10px;padding:0.9rem 1rem;margin-bottom:1rem;">',
-      `<p style="margin:0 0 0.4rem;"><strong>Quick Summary:</strong> ${escapeHtml(buildDirectAnswerText(rich, 'en'))}</p>`,
-      `<p lang="hi" style="margin:0;font-size:0.92rem;"><strong>संक्षिप्त सारांश:</strong> ${escapeHtml(buildDirectAnswerText(rich, 'hi'))}</p>`,
+      `<p style="margin:0 0 0.4rem;"><strong>${isHi ? 'संक्षिप्त सारांश:' : 'Quick Summary:'}</strong> ${escapeHtml(buildDirectAnswerText(rich, lang))}</p>`,
+      `<p style="margin:0;font-size:0.92rem;"><strong>${isHi ? 'Quick Summary:' : 'संक्षिप्त सारांश:'}</strong> ${escapeHtml(buildDirectAnswerText(rich, isHi ? 'en' : 'hi'))}</p>`,
       '</section>',
       '<section aria-label="Rajasthan Education Blog Index Table">',
-      '<h2>Complete Rajasthan Education Blog &amp; Rule Guide Index</h2>',
+      `<h2>${isHi ? 'संपूर्ण राजस्थान शिक्षा ब्लॉग व नियम गाइड सूची' : 'Complete Rajasthan Education Blog &amp; Rule Guide Index'}</h2>`,
       '<table style="width:100%;border-collapse:collapse;margin:0.75rem 0;">',
-      '<thead><tr><th style="border:1px solid #cbd5e1;padding:0.4rem;text-align:left;">Guide Topic</th><th style="border:1px solid #cbd5e1;padding:0.4rem;text-align:left;">Official Rule Reference</th><th style="border:1px solid #cbd5e1;padding:0.4rem;text-align:left;">Companion Tool</th></tr></thead>',
+      `<thead><tr><th style="border:1px solid #cbd5e1;padding:0.4rem;text-align:left;">${isHi ? 'गाइड विषय' : 'Guide Topic'}</th><th style="border:1px solid #cbd5e1;padding:0.4rem;text-align:left;">${isHi ? 'आधिकारिक नियम संदर्भ' : 'Official Rule Reference'}</th><th style="border:1px solid #cbd5e1;padding:0.4rem;text-align:left;">${isHi ? 'संबंधित टूल' : 'Companion Tool'}</th></tr></thead>`,
       '<tbody>',
       ...BLOG_POSTS.map(
         (p) =>
-          `<tr><td style="border:1px solid #cbd5e1;padding:0.4rem;"><a href="/blog/${escapeHtml(p.slug)}">${escapeHtml(p.titleEn)}</a></td><td style="border:1px solid #cbd5e1;padding:0.4rem;">${escapeHtml(p.officialRef)}</td><td style="border:1px solid #cbd5e1;padding:0.4rem;"><a href="${escapeHtml(p.primaryTool.href)}">${escapeHtml(p.primaryTool.titleEn)}</a></td></tr>`,
+          `<tr><td style="border:1px solid #cbd5e1;padding:0.4rem;"><a href="/blog/${escapeHtml(p.slug)}">${escapeHtml(isHi ? p.titleHi : p.titleEn)}</a></td><td style="border:1px solid #cbd5e1;padding:0.4rem;">${escapeHtml(p.officialRef)}</td><td style="border:1px solid #cbd5e1;padding:0.4rem;"><a href="${escapeHtml(p.primaryTool.href)}">${escapeHtml(isHi ? p.primaryTool.titleHi : p.primaryTool.titleEn)}</a></td></tr>`,
       ),
       '</tbody></table>',
       '</section>',
       ...groupedHtml,
       '<section aria-label="Departmental Handbooks">',
-      '<h2>Deep Departmental Handbooks &amp; Checklists</h2>',
+      `<h2>${isHi ? 'विस्तृत विभागीय हैंडबुक व चेकलिस्ट' : 'Deep Departmental Handbooks &amp; Checklists'}</h2>`,
       '<ul>',
       ...GUIDES.map(
-        (g) => `<li><a href="/guide/${escapeHtml(g.slug)}">${escapeHtml(g.title.en)}</a> — ${escapeHtml(g.summary.en)}</li>`,
+        (g) => `<li><a href="/guide/${escapeHtml(g.slug)}">${escapeHtml(g.title[lang])}</a> — ${escapeHtml(g.summary[lang])}</li>`,
       ),
       '</ul>',
       '</section>',
@@ -464,12 +494,15 @@ function buildPrerenderedRootHtml(
       ...footerHtml,
       '</div>',
     ].join('\n');
+    return isHi ? localizeInternalHrefsForHindi(blogsHubOut) : blogsHubOut;
   }
 
   const h1Text =
     route.kind === 'hub'
-      ? 'ShalaSahayak — Rajasthan Teacher, IFMS 3.0 & ShalaDarpan Tools'
-      : rich.blogHeadline.en;
+      ? isHi
+        ? 'शाला सहायक — राजस्थान शिक्षक, IFMS 3.0 व शालादर्पण टूल्स'
+        : 'ShalaSahayak — Rajasthan Teacher, IFMS 3.0 & ShalaDarpan Tools'
+      : rich.blogHeadline[lang];
   const directAnswerEn = buildDirectAnswerText(rich, 'en');
   const directAnswerHi = buildDirectAnswerText(rich, 'hi');
 
@@ -725,19 +758,28 @@ function buildPrerenderedRootHtml(
         : linkCtx
           ? [
               '<section aria-label="Parent Pillar and Sibling Cluster Links">',
-              `<h2>Related ${escapeHtml(linkCtx.pillar.shortTitle.en)} Resources</h2>`,
-              `<p>Topic Hub: <a href="${escapeHtml(linkCtx.pillarHref)}">${escapeHtml(linkCtx.pillar.title.en)}</a> | <a href="${escapeHtml(getTopicalMapHref())}">Full Topical Map</a> | <a href="${escapeHtml(getClusterMapHref())}">Interactive Cluster Map</a></p>`,
+              `<h2>${isHi ? `संबंधित ${escapeHtml(linkCtx.pillar.shortTitle.hi)} संसाधन` : `Related ${escapeHtml(linkCtx.pillar.shortTitle.en)} Resources`}</h2>`,
+              `<p>${isHi ? 'प्रमुख पिलर' : 'Topic Hub'}: <a href="${escapeHtml(linkCtx.pillarHref)}">${escapeHtml(linkCtx.pillar.title[lang])}</a> | <a href="${escapeHtml(getTopicalMapHref())}">${isHi ? 'संपूर्ण टॉपिकल मैप' : 'Full Topical Map'}</a> | <a href="${escapeHtml(getClusterMapHref())}">${isHi ? 'इंटरैक्टिव क्लस्टर मैप' : 'Interactive Cluster Map'}</a></p>`,
               '<ul>',
               ...linkCtx.siblings.map(
-                (s) => `<li><a href="${escapeHtml(s.href)}">${escapeHtml(s.title.en)}</a></li>`,
+                (s) => `<li><a href="${escapeHtml(s.href)}">${escapeHtml(s.title[lang])}</a></li>`,
               ),
               '</ul>',
               '</section>',
             ]
           : [];
 
-  const stepsSectionTitle =
-    route.kind === 'circular'
+  const stepsSectionTitle = isHi
+    ? route.kind === 'circular'
+      ? 'प्रमुख कार्यवाही बिंदु व अनुपालन चरण'
+      : route.kind === 'workspace' || route.kind === 'calculator' || route.kind === 'suite-tool'
+        ? 'इस टूल का उपयोग कैसे करें'
+        : route.kind === 'subdomain' || route.kind === 'pillar' || route.kind === 'hub'
+          ? 'प्रमुख कार्यप्रवाह व शामिल टूल्स'
+          : route.kind === 'comparison'
+            ? 'निर्णय रूपरेखा व चयन मानदंड'
+            : 'चरणबद्ध प्रक्रिया'
+    : route.kind === 'circular'
       ? 'Key Action Points & Compliance Steps'
       : route.kind === 'workspace' || route.kind === 'calculator' || route.kind === 'suite-tool'
         ? 'How to Use This Tool'
@@ -754,7 +796,7 @@ function buildPrerenderedRootHtml(
           `<h2>${escapeHtml(stepsSectionTitle)}</h2>`,
           '<ol>',
           ...rich.steps.map(
-            (s) => `<li><strong>${escapeHtml(s.heading.en)}</strong>: ${escapeHtml(s.body.en)}</li>`,
+            (s) => `<li><strong>${escapeHtml(s.heading[lang])}</strong>: ${escapeHtml(s.body[lang])}</li>`,
           ),
           '</ol>',
           '</section>',
@@ -762,12 +804,12 @@ function buildPrerenderedRootHtml(
       : [];
 
   const rulesHtml =
-    rich.rulesAndNotes.en.length > 0
+    rich.rulesAndNotes[lang].length > 0
       ? [
-          '<section aria-label="Departmental Rules and Verification Notes">',
-          '<h2>Rajasthan Department Rules &amp; Verification Notes</h2>',
+          `<section aria-label="${isHi ? 'विभागीय नियम व सत्यापन नोट्स' : 'Departmental Rules and Verification Notes'}">`,
+          `<h2>${isHi ? 'राजस्थान विभागीय नियम व सत्यापन नोट्स' : 'Rajasthan Department Rules &amp; Verification Notes'}</h2>`,
           '<ul>',
-          ...rich.rulesAndNotes.en.map((note) => `<li>${escapeHtml(note)}</li>`),
+          ...rich.rulesAndNotes[lang].map((note) => `<li>${escapeHtml(note)}</li>`),
           '</ul>',
           '</section>',
         ]
@@ -776,11 +818,11 @@ function buildPrerenderedRootHtml(
   const relatedHtml =
     rich.relatedLinks.length > 0
       ? [
-          '<section aria-label="Related ShalaSahayak Tools">',
-          '<h2>Related ShalaSahayak Tools &amp; Pages</h2>',
+          `<section aria-label="${isHi ? 'संबंधित शाला सहायक टूल्स' : 'Related ShalaSahayak Tools'}">`,
+          `<h2>${isHi ? 'संबंधित शाला सहायक टूल्स व पृष्ठ' : 'Related ShalaSahayak Tools &amp; Pages'}</h2>`,
           '<ul>',
           ...rich.relatedLinks.map(
-            (link) => `<li><a href="${escapeHtml(link.href)}">${escapeHtml(link.label.en)}</a></li>`,
+            (link) => `<li><a href="${escapeHtml(link.href)}">${escapeHtml(link.label[lang])}</a></li>`,
           ),
           '</ul>',
           '</section>',
@@ -799,19 +841,71 @@ function buildPrerenderedRootHtml(
     const matched = getBlogPostsForToolPath(getRoutePath(route), 3);
     if (matched.length === 0) return [];
     return [
-      '<section aria-label="Supporting Rule Guides and Walkthroughs">',
-      '<h2>Supporting Rule Guides &amp; Walkthroughs</h2>',
+      `<section aria-label="${isHi ? 'संबंधित नियम गाइड व ब्लॉग' : 'Supporting Rule Guides and Walkthroughs'}">`,
+      `<h2>${isHi ? 'संबंधित नियम गाइड व विस्तृत लेख' : 'Supporting Rule Guides &amp; Walkthroughs'}</h2>`,
       '<ul>',
       ...matched.map(
         (post) =>
-          `<li><a href="/blog/${escapeHtml(post.slug)}">${escapeHtml(post.titleEn)}</a> — ${escapeHtml(post.officialRef)}</li>`,
+          `<li><a href="/blog/${escapeHtml(post.slug)}">${escapeHtml(isHi ? post.titleHi : post.titleEn)}</a> — ${escapeHtml(post.officialRef)}</li>`,
       ),
       '</ul>',
       '</section>',
     ];
   })();
 
-  return [
+  return isHi ? localizeInternalHrefsForHindi(
+    [
+      '<div class="ss-prerender" style="max-width:960px;margin:0 auto;padding:1.5rem 1rem;font-family:\'Plus Jakarta Sans\',system-ui,sans-serif;line-height:1.65;">',
+      ...headerHtml,
+      '<main>',
+      '<article>',
+      `<h1 style="font-size:1.6rem;font-weight:700;margin-bottom:0.5rem;">${escapeHtml(h1Text)}</h1>`,
+      ...bylineHtml,
+      ...diagramHtml,
+      '<section class="aeo-direct-answer" data-aeo="direct-answer" aria-label="संक्षिप्त सारांश" style="background:#eef2ff;border:1px solid #c7d2fe;border-radius:10px;padding:0.9rem 1rem;margin-bottom:1rem;">',
+      `<p style="margin:0;"><strong>संक्षिप्त सारांश:</strong> ${escapeHtml(directAnswerHi)}</p>`,
+      '</section>',
+      ...(linkCtx
+        ? [
+            '<section data-geo="facts" aria-label="प्रमुख तथ्य व नियम संदर्भ" style="margin-bottom:1rem;">',
+            '<dl style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:0.5rem;font-size:0.88rem;">',
+            `<div><dt style="font-weight:700;">अधिकार क्षेत्र व नियम</dt><dd style="margin:0;">${escapeHtml(
+              route.kind === 'workspace' &&
+                [
+                  'form-children-declaration',
+                  'form-medical-gazetted',
+                  'form-ccl-account',
+                  'form-ccl-application',
+                  'form-life-certificate',
+                ].includes(route.id)
+                ? 'Rajasthan Service Rules (RSR) 1951 · DOP व वित्त विभाग नियम'
+                : linkCtx.pillar.statutoryEntities.slice(0, 3).join(' · '),
+            )}</dd></div>`,
+            `<div><dt style="font-weight:700;">उपयोगकर्ता वर्ग</dt><dd style="margin:0;">${escapeHtml(linkCtx.pillar.targetAudience.hi)}</dd></div>`,
+            `<div><dt style="font-weight:700;">डेटा गोपनीयता</dt><dd style="margin:0;">100% ब्राउज़र-लोकल गणना (सर्वर पर कोई डेटा अपलोड नहीं)</dd></div>`,
+            `<div><dt style="font-weight:700;">अंतिम सत्यापन</dt><dd style="margin:0;"><time datetime="${escapeHtml(rich.updatedISO)}">${escapeHtml(rich.updatedISO)}</time> (हिंदी / EN)</dd></div>`,
+            '</dl>',
+            '</section>',
+          ]
+        : []),
+      ...remainingOverviewHi.map((p) => `<p>${escapeHtml(p)}</p>`),
+      ...circularSourceHtml,
+      ...portalLauncherHtml,
+      ...guideDeepSectionsHtml,
+      ...comparisonTableHtml,
+      ...ssrRefTableHtml,
+      ...stepsHtml,
+      ...faqsHtml,
+      ...rulesHtml,
+      ...supportingBlogsHtml,
+      ...pillarClusterLinksHtml,
+      ...relatedHtml,
+      '</article>',
+      '</main>',
+      ...footerHtml,
+      '</div>',
+    ].join('\n'),
+  ) : [
     '<div class="ss-prerender" style="max-width:960px;margin:0 auto;padding:1.5rem 1rem;font-family:\'Plus Jakarta Sans\',system-ui,sans-serif;line-height:1.65;">',
     ...headerHtml,
     '<main>',
@@ -866,23 +960,45 @@ function buildPrerenderedRootHtml(
   ].join('\n');
 }
 
-function buildStaticHtmlForRoute(templateHtml: string, route: AppRoute): string {
-  const routePath = getRoutePath(route);
-  const canonicalUrl = `${SITE_ORIGIN}${routePath}`;
+function buildStaticHtmlForRoute(
+  templateHtml: string,
+  route: AppRoute,
+  lang: 'en' | 'hi' = 'en',
+): string {
+  const isHi = lang === 'hi';
+  const baseRoutePath = getRoutePath(route);
+  const enPath = getLocalizedPath(baseRoutePath, 'en');
+  const hiPath = getLocalizedPath(baseRoutePath, 'hi');
+  const enCanonicalUrl = `${SITE_ORIGIN}${enPath}`;
+  const hiCanonicalUrl = `${SITE_ORIGIN}${hiPath}`;
+  const canonicalUrl = isHi ? hiCanonicalUrl : enCanonicalUrl;
+  const routePath = baseRoutePath;
   const rich = getPageRichContent(route);
-  const crumbs = getRouteBreadcrumb(route, 'en');
+  const crumbs = getRouteBreadcrumb(route, lang).map((c) => ({
+    ...c,
+    path: getLocalizedPath(c.path, lang),
+  }));
   const isLegal = route.kind === 'legal';
   const noindex = isNoindexRoute(route);
   const linkCtx = isLegal ? null : getInternalLinkContextForRoute(route, 6);
 
-  const title = rich.seoTitle.en;
-  const description = rich.seoDescription.en;
+  const title = rich.seoTitle[lang];
+  const description = rich.seoDescription[lang];
   const ogType = rich.schemaType === 'Article' ? 'article' : 'website';
 
-  const prerenderedRoot = buildPrerenderedRootHtml(route, crumbs);
+  const prerenderedRoot = buildPrerenderedRootHtml(route, crumbs, lang);
   const wordCount = stripHtmlWordCount(prerenderedRoot);
 
   let html = templateHtml;
+  html = html.replace(/<html\s+lang="[^"]*"/i, `<html lang="${isHi ? 'hi-IN' : 'en-IN'}"`);
+  html = html.replace(
+    /<meta\s+property="og:locale"\s+content="[^"]*"\s*\/>/i,
+    `<meta property="og:locale" content="${isHi ? 'hi_IN' : 'en_IN'}" />`,
+  );
+  html = html.replace(
+    /<meta\s+property="og:locale:alternate"\s+content="[^"]*"\s*\/>/i,
+    `<meta property="og:locale:alternate" content="${isHi ? 'en_IN' : 'hi_IN'}" />`,
+  );
 
   // Keep Organization + WebSite JSON-LD on homepage ONLY; inner pages link via @id
   if (route.kind !== 'hub') {
@@ -1035,7 +1151,7 @@ function buildStaticHtmlForRoute(templateHtml: string, route: AppRoute): string 
           applicationCategory: 'EducationalApplication',
           operatingSystem: 'All',
           isAccessibleForFree: true,
-          inLanguage: ['en-IN', 'hi-IN'],
+          inLanguage: isHi ? 'hi-IN' : 'en-IN',
           description,
           audience: educationalAudience,
           about: aboutEntities,
@@ -1056,7 +1172,7 @@ function buildStaticHtmlForRoute(templateHtml: string, route: AppRoute): string 
             name: title,
             url: canonicalUrl,
             dateModified: rich.updatedISO,
-            inLanguage: ['en-IN', 'hi-IN'],
+            inLanguage: isHi ? 'hi-IN' : 'en-IN',
             description,
             isAccessibleForFree: true,
             about: aboutEntities,
@@ -1078,7 +1194,7 @@ function buildStaticHtmlForRoute(templateHtml: string, route: AppRoute): string 
               datePublished: rich.updatedISO,
               dateModified: rich.updatedISO,
               wordCount,
-              inLanguage: ['en-IN', 'hi-IN'],
+              inLanguage: isHi ? 'hi-IN' : 'en-IN',
               description,
               ...(hasSpeakableSelectors ? {speakable: speakableSpec} : {}),
               audience: educationalAudience,
@@ -1112,7 +1228,7 @@ function buildStaticHtmlForRoute(templateHtml: string, route: AppRoute): string 
               url: canonicalUrl,
               dateModified: rich.updatedISO,
               isAccessibleForFree: true,
-              inLanguage: ['en-IN', 'hi-IN'],
+              inLanguage: isHi ? 'hi-IN' : 'en-IN',
               description,
               audience: educationalAudience,
               about: aboutEntities,
@@ -1126,8 +1242,9 @@ function buildStaticHtmlForRoute(templateHtml: string, route: AppRoute): string 
   if (!noindex) {
     extraHeadTags.push(
       `<meta name="keywords" content="${escapeHtml(keywordsStr)}" />`,
-      `<link rel="alternate" hreflang="en-IN" href="${escapeHtml(canonicalUrl)}" />`,
-      `<link rel="alternate" hreflang="x-default" href="${escapeHtml(canonicalUrl)}" />`,
+      `<link rel="alternate" hreflang="en-IN" href="${escapeHtml(enCanonicalUrl)}" />`,
+      `<link rel="alternate" hreflang="hi-IN" href="${escapeHtml(hiCanonicalUrl)}" />`,
+      `<link rel="alternate" hreflang="x-default" href="${escapeHtml(enCanonicalUrl)}" />`,
     );
   }
 
@@ -1485,16 +1602,32 @@ function shalasahayakStaticHtmlPlugin(): Plugin {
 
       for (const route of allRoutesToRender) {
         const routePath = getRoutePath(route);
-        const renderedHtml = buildStaticHtmlForRoute(templateHtml, route);
+        const enHtml = buildStaticHtmlForRoute(templateHtml, route, 'en');
+        const hiHtml = buildStaticHtmlForRoute(templateHtml, route, 'hi');
 
         if (routePath === '/') {
-          fs.writeFileSync(indexHtmlPath, renderedHtml, 'utf-8');
+          // Canonical English root
+          fs.writeFileSync(indexHtmlPath, enHtml, 'utf-8');
+          // Dedicated Hindi canonical landing page (/hi)
+          fs.writeFileSync(path.join(distDir, 'hi.html'), hiHtml, 'utf-8');
+          // HTTP 200 English alias (/en) canonicalizing to root /
+          fs.writeFileSync(path.join(distDir, 'en.html'), enHtml, 'utf-8');
         } else {
-          // Emit dist/<route>.html so Cloudflare Pages & Express serve /<route> directly at HTTP 200
-          const relativeFile = `${routePath.replace(/^\//, '')}.html`;
-          const outPath = path.join(distDir, relativeFile);
-          fs.mkdirSync(path.dirname(outPath), {recursive: true});
-          fs.writeFileSync(outPath, renderedHtml, 'utf-8');
+          const cleanRel = routePath.replace(/^\//, '');
+          // Canonical English page (/<route>)
+          const outEnPath = path.join(distDir, `${cleanRel}.html`);
+          fs.mkdirSync(path.dirname(outEnPath), {recursive: true});
+          fs.writeFileSync(outEnPath, enHtml, 'utf-8');
+
+          // Dedicated Hindi canonical page (/hi/<route>)
+          const outHiPath = path.join(distDir, 'hi', `${cleanRel}.html`);
+          fs.mkdirSync(path.dirname(outHiPath), {recursive: true});
+          fs.writeFileSync(outHiPath, hiHtml, 'utf-8');
+
+          // HTTP 200 English alias (/en/<route>) canonicalizing to /<route>
+          const outEnAliasPath = path.join(distDir, 'en', `${cleanRel}.html`);
+          fs.mkdirSync(path.dirname(outEnAliasPath), {recursive: true});
+          fs.writeFileSync(outEnAliasPath, enHtml, 'utf-8');
         }
       }
 

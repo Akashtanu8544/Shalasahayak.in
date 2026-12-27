@@ -16,7 +16,9 @@ import {
 import type { Language } from '../types/portal';
 import { exportTablePdf } from '../utils/pdfExport';
 import { isPlainLeftClick } from '../utils/routes';
+import { DEFAULT_SITE_ORIGIN } from '../utils/siteConstants';
 import { PortalLoginDeck } from './PortalLoginDeck';
+import { SocialShareBar } from './SocialShareBar';
 
 interface BlogArticlePageProps {
   slug: BlogPostSlug;
@@ -114,6 +116,16 @@ export function BlogArticlePage({ slug, lang, onNavigatePath }: BlogArticlePageP
           </span>
         </div>
       </header>
+
+      {/* 3D Original Share Bar (Telegram, WhatsApp, X, Copy Link) */}
+      <div className="my-4">
+        <SocialShareBar
+          title={isHi ? post.titleHi : post.titleEn}
+          url={`${DEFAULT_SITE_ORIGIN}${isHi ? '/hi' : ''}/blog/${post.slug}`}
+          lang={lang}
+          compact
+        />
+      </div>
 
       {/* Minimalistic Icon-Based Login Launcher (for portal-login editorial blogs) */}
       {post.portalLauncher && (
@@ -298,6 +310,15 @@ export function BlogArticlePage({ slug, lang, onNavigatePath }: BlogArticlePageP
           {isHi ? post.primaryTool.titleHi : post.primaryTool.titleEn}
           <ArrowRight className="h-3.5 w-3.5" />
         </a>
+      </div>
+
+      {/* Bottom 3D Share Bar */}
+      <div className="my-5">
+        <SocialShareBar
+          title={isHi ? post.titleHi : post.titleEn}
+          url={`${DEFAULT_SITE_ORIGIN}${isHi ? '/hi' : ''}/blog/${post.slug}`}
+          lang={lang}
+        />
       </div>
 
       {/* More Editorial Guides */}

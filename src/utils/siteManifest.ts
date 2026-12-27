@@ -21,6 +21,7 @@ import {
   getCalculatorHref,
   getClusterMapHref,
   getLegalHref,
+  getLocalizedPath,
   getPillarHref,
   getRoutePath,
   getTopicalMapHref,
@@ -162,32 +163,57 @@ export function buildSitemapXml(origin = DEFAULT_SITE_ORIGIN): string {
   const urls: string[] = [];
   for (const route of routes) {
     if (urls.length >= MAX_URLS_PER_SITEMAP) break;
-    const routePath = getRoutePath(route);
-    const loc = encodeSitemapUrl(origin, routePath);
-    if (seenLocs.has(loc)) continue;
-    seenLocs.add(loc);
-
+    const basePath = getRoutePath(route);
+    const enLoc = encodeSitemapUrl(origin, getLocalizedPath(basePath, 'en'));
+    const hiLoc = encodeSitemapUrl(origin, getLocalizedPath(basePath, 'hi'));
     const rich = getPageRichContent(route);
     const lastmod = normalizeW3cDate(rich.updatedISO, todayISO);
+    const escapedEn = escapeXml(enLoc);
+    const escapedHi = escapeXml(hiLoc);
 
-    const escapedLoc = escapeXml(loc);
-    // Clean modern Sitemaps.org XML: clean extensionless canonical URLs (no redundant single-URL hreflang loops)
-    urls.push(
-      [
-        '  <url>',
-        `    <loc>${escapedLoc}</loc>`,
-        `    <lastmod>${escapeXml(lastmod)}</lastmod>`,
-        '    <image:image>',
-        `      <image:loc>${escapeXml(ogImageUrl)}</image:loc>`,
-        '    </image:image>',
-        '  </url>',
-      ].join('\n')
-    );
+    const alternateLinks = [
+      `    <xhtml:link rel="alternate" hreflang="en-IN" href="${escapedEn}" />`,
+      `    <xhtml:link rel="alternate" hreflang="hi-IN" href="${escapedHi}" />`,
+      `    <xhtml:link rel="alternate" hreflang="x-default" href="${escapedEn}" />`,
+    ];
+
+    if (!seenLocs.has(enLoc)) {
+      seenLocs.add(enLoc);
+      urls.push(
+        [
+          '  <url>',
+          `    <loc>${escapedEn}</loc>`,
+          `    <lastmod>${escapeXml(lastmod)}</lastmod>`,
+          ...alternateLinks,
+          '    <image:image>',
+          `      <image:loc>${escapeXml(ogImageUrl)}</image:loc>`,
+          '    </image:image>',
+          '  </url>',
+        ].join('\n')
+      );
+    }
+
+    if (urls.length < MAX_URLS_PER_SITEMAP && !seenLocs.has(hiLoc)) {
+      seenLocs.add(hiLoc);
+      urls.push(
+        [
+          '  <url>',
+          `    <loc>${escapedHi}</loc>`,
+          `    <lastmod>${escapeXml(lastmod)}</lastmod>`,
+          ...alternateLinks,
+          '    <image:image>',
+          `      <image:loc>${escapeXml(ogImageUrl)}</image:loc>`,
+          '    </image:image>',
+          '  </url>',
+        ].join('\n')
+      );
+    }
   }
 
   return [
     '<?xml version="1.0" encoding="UTF-8"?>',
     '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"',
+    '        xmlns:xhtml="http://www.w3.org/1999/xhtml"',
     '        xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">',
     ...urls,
     '</urlset>',

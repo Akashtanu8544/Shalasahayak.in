@@ -1,11 +1,15 @@
-import { ArrowUpRight, FileDown, Heart } from 'lucide-react';
+import { ArrowUpRight, FileDown, Heart, Languages, Sparkles } from 'lucide-react';
 import { UI_COPY } from '../../data/i18n';
 import { OFFICIAL_GOVT_PORTALS } from '../../data/toolDirectory';
+import { PILLAR_TOPICS } from '../../data/topicalMap';
 import { SUBDOMAINS } from '../../data/subdomains';
 import type { Language, LegalSectionId, SubdomainId, WorkspaceToolId } from '../../types/portal';
 import {
   getClusterMapHref,
+  getExplicitLocalePath,
   getLegalHref,
+  getLocalizedPath,
+  getPillarHref,
   getPortalsHref,
   getSubdomainHref,
   getTopicalMapHref,
@@ -13,7 +17,8 @@ import {
   isPlainLeftClick,
 } from '../../utils/routes';
 import { APP_UPDATED_DATE, APP_VERSION } from '../../utils/appVersion';
-import { BRAND_LOGO_PATH } from '../../utils/siteConstants';
+import { BRAND_LOGO_PATH, TELEGRAM_GROUP_URL } from '../../utils/siteConstants';
+import { Telegram3DIcon } from '../SocialShareBar';
 
 export interface FooterProps {
   lang: Language;
@@ -21,6 +26,7 @@ export interface FooterProps {
   onOpenWorkspace: (id: WorkspaceToolId) => void;
   onOpenLegal: (section: LegalSectionId) => void;
   onNavigatePath?: (href: string) => void;
+  onSwitchLanguage?: (nextLang: Language) => void;
 }
 
 const FEATURED_TOOL_LINKS: Array<{
@@ -37,9 +43,10 @@ const FEATURED_TOOL_LINKS: Array<{
 ];
 
 /**
- * Shared modular Footer:
- * - Mobile (< md): Hides the full footer and renders only a quiet "Made with love for Rajasthan teachers" tribute.
- * - Desktop (md+): Refined, architectural dark emerald-slate institutional footer with restored ShalaSahayak logo.
+ * Modern Architectural Footer:
+ * - Clean slate-indigo layered surface matching the redesigned royal-indigo design system.
+ * - Includes Join Telegram Group 3D CTA, explicit /en & /hi bilingual switcher,
+ *   all 7 Authority Pillars, Popular Tools, Official Portals, Directory PDF, and clean legal/SEO links.
  */
 export function Footer({
   lang,
@@ -47,10 +54,20 @@ export function Footer({
   onOpenWorkspace,
   onOpenLegal,
   onNavigatePath,
+  onSwitchLanguage,
 }: FooterProps) {
   const isHi = lang === 'hi';
   const copy = UI_COPY[lang];
   const primaryDesks = SUBDOMAINS.filter((s) => s.id !== 'main');
+
+  const toHref = (path: string) => getLocalizedPath(path, lang);
+
+  const handleLink = (e: React.MouseEvent<HTMLAnchorElement>, href: string) => {
+    if (onNavigatePath && isPlainLeftClick(e)) {
+      e.preventDefault();
+      onNavigatePath(href);
+    }
+  };
 
   const handleExportDirectoryPdf = async () => {
     const { exportTablePdf } = await import('../../utils/pdfExport');
@@ -89,88 +106,235 @@ export function Footer({
   };
 
   return (
-    <footer className="mt-10 border-t border-[var(--border-subtle)] md:mt-14 md:border-indigo-950/60 md:bg-[#0f152a] md:text-slate-300">
-      {/* MOBILE VIEW: Minimalist tribute + version badge */}
-      <div className="flex flex-wrap items-center justify-center gap-2 px-4 py-5 text-center md:hidden">
-        <div className="flex items-center justify-center gap-1.5 text-xs font-medium text-[var(--text-muted)]">
-          <span>{isHi ? 'राजस्थान के शिक्षकों के लिए' : 'Made with'}</span>
-          <Heart className="h-3.5 w-3.5 shrink-0 fill-rose-500 text-rose-500" aria-hidden="true" />
-          <span>{isHi ? 'के साथ निर्मित' : 'for Rajasthan Teachers'}</span>
-        </div>
-        <span
-          className="rounded border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-1.5 py-0.5 font-mono-tabular text-[10.5px] font-semibold text-[var(--text-secondary)]"
-          title={isHi ? `अपडेट दिनांक: ${APP_UPDATED_DATE}` : `Updated: ${APP_UPDATED_DATE}`}
+    <footer className="relative mt-8 overflow-hidden border-t border-indigo-900/50 bg-gradient-to-b from-[#111936] via-[#0d142c] to-[#080d1e] text-slate-300 md:mt-10">
+      {/* Subtle Top Luminous Accent Hairline */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-indigo-400/70 to-transparent"
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -top-28 left-1/2 h-56 w-[640px] -translate-x-1/2 rounded-full bg-indigo-500/12 blur-3xl"
+      />
+
+      {/* MOBILE FOOTER: Compact Modern Card with Telegram CTA, Language Switch, Tribute & Version */}
+      <div className="relative px-4 py-6 text-center md:hidden">
+        <a
+          href={TELEGRAM_GROUP_URL}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex h-10 w-full max-w-xs items-center justify-center gap-2 rounded-xl border border-sky-400/35 bg-sky-500/15 px-4 text-xs font-bold text-white shadow-sm transition-colors hover:bg-sky-500/25"
         >
-          {APP_VERSION}
-        </span>
+          <Telegram3DIcon className="h-5 w-5 shrink-0" />
+          <span>{isHi ? 'टेलीग्राम ग्रुप से जुड़ें' : 'Join Telegram Group'}</span>
+          <ArrowUpRight className="h-3.5 w-3.5 opacity-80" aria-hidden="true" />
+        </a>
+
+        <div className="mt-4 flex items-center justify-center gap-2">
+          <a
+            href={getExplicitLocalePath('/', 'en')}
+            onClick={(e) => {
+              if (onSwitchLanguage && isPlainLeftClick(e)) {
+                e.preventDefault();
+                onSwitchLanguage('en');
+              }
+            }}
+            className={`rounded-full px-3 py-1 text-[11px] font-bold transition-colors ${
+              !isHi
+                ? 'bg-indigo-500 text-white'
+                : 'border border-white/15 bg-white/5 text-slate-300'
+            }`}
+          >
+            English (/en)
+          </a>
+          <a
+            href={getExplicitLocalePath('/', 'hi')}
+            onClick={(e) => {
+              if (onSwitchLanguage && isPlainLeftClick(e)) {
+                e.preventDefault();
+                onSwitchLanguage('hi');
+              }
+            }}
+            className={`rounded-full px-3 py-1 text-[11px] font-bold transition-colors ${
+              isHi
+                ? 'bg-indigo-500 text-white'
+                : 'border border-white/15 bg-white/5 text-slate-300'
+            }`}
+          >
+            हिंदी (/hi)
+          </a>
+        </div>
+
+        <div className="mt-4 flex flex-wrap items-center justify-center gap-x-3 gap-y-1.5 text-[11px] text-slate-400">
+          {(
+            [
+              { id: 'about', label: copy.aboutLink },
+              { id: 'privacy', label: copy.privacyLink },
+              { id: 'terms', label: copy.termsLink },
+              { id: 'contact', label: copy.contactLink },
+            ] as const
+          ).map((item) => (
+            <a
+              key={item.id}
+              href={toHref(getLegalHref(item.id))}
+              onClick={(e) => {
+                if (isPlainLeftClick(e)) {
+                  e.preventDefault();
+                  onOpenLegal(item.id);
+                }
+              }}
+              className="hover:text-white"
+            >
+              {item.label}
+            </a>
+          ))}
+        </div>
+
+        <div className="mt-4 flex flex-wrap items-center justify-center gap-2 border-t border-white/10 pt-4">
+          <div className="flex items-center justify-center gap-1.5 text-xs font-medium text-indigo-200/90">
+            <span>{isHi ? 'राजस्थान के शिक्षकों के लिए' : 'Made with'}</span>
+            <Heart className="h-3.5 w-3.5 shrink-0 fill-rose-500 text-rose-500" aria-hidden="true" />
+            <span>{isHi ? 'के साथ निर्मित' : 'for Rajasthan Teachers'}</span>
+          </div>
+          <span
+            className="rounded-md border border-indigo-400/30 bg-indigo-500/15 px-1.5 py-0.5 font-mono-tabular text-[10.5px] font-semibold text-indigo-200"
+            title={isHi ? `अपडेट दिनांक: ${APP_UPDATED_DATE}` : `Updated: ${APP_UPDATED_DATE}`}
+          >
+            {APP_VERSION}
+          </span>
+        </div>
       </div>
 
-      {/* DESKTOP VIEW: Redesigned architectural slate-indigo institutional footer */}
-      <div className="hidden md:block">
+      {/* DESKTOP MODERN FOOTER */}
+      <div className="relative hidden md:block">
         <div className="mx-auto w-full max-w-[1440px] px-7 py-11 lg:px-10">
-          <div className="grid grid-cols-12 gap-8 lg:gap-10">
-            {/* Brand Column */}
-            <div className="col-span-4 flex flex-col justify-between pr-4">
+          {/* Top Feature Strip: Brand + Telegram Group + Bilingual /en & /hi Switch */}
+          <div className="mb-9 flex flex-wrap items-center justify-between gap-5 rounded-2xl border border-white/10 bg-white/[0.04] px-6 py-4.5 backdrop-blur-xs">
+            <a
+              href={toHref('/')}
+              onClick={(e) => {
+                if (isPlainLeftClick(e)) {
+                  e.preventDefault();
+                  onSelectSubdomain('main');
+                }
+              }}
+              className="inline-flex items-center gap-3.5 transition-opacity hover:opacity-90"
+            >
+              <span className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-white p-0.5 shadow-md ring-2 ring-indigo-300/35">
+                <img
+                  src={BRAND_LOGO_PATH}
+                  alt={copy.brandName}
+                  width={44}
+                  height={44}
+                  decoding="async"
+                  className="h-full w-full object-contain"
+                />
+              </span>
               <div>
+                <span className="block text-base font-extrabold tracking-tight text-white">
+                  {copy.brandName}
+                </span>
+                <span className="block text-xs text-indigo-200/80">
+                  {isHi
+                    ? 'राजस्थान शिक्षक, शालादर्पण एवं IFMS 3.0 डिजिटल केंद्र'
+                    : 'Rajasthan Teacher, ShalaDarpan & IFMS 3.0 Hub'}
+                </span>
+              </div>
+            </a>
+
+            <div className="flex flex-wrap items-center gap-3">
+              {/* Explicit /en & /hi SEO Language Selector */}
+              <div className="inline-flex items-center gap-1 rounded-xl border border-white/12 bg-slate-900/60 p-1">
+                <Languages className="ml-1.5 mr-0.5 h-3.5 w-3.5 text-indigo-300" aria-hidden="true" />
                 <a
-                  href="/"
+                  href={getExplicitLocalePath('/', 'en')}
                   onClick={(e) => {
-                    if (isPlainLeftClick(e)) {
+                    if (onSwitchLanguage && isPlainLeftClick(e)) {
                       e.preventDefault();
-                      onSelectSubdomain('main');
+                      onSwitchLanguage('en');
                     }
                   }}
-                  className="inline-flex items-center gap-3 transition-opacity hover:opacity-90"
+                  className={`rounded-lg px-2.5 py-1 text-xs font-bold transition-all ${
+                    !isHi
+                      ? 'bg-indigo-500 text-white shadow-sm'
+                      : 'text-slate-300 hover:bg-white/10 hover:text-white'
+                  }`}
                 >
-                  <span className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-white p-0.5 shadow-sm ring-1 ring-white/20">
-                    <img
-                      src={BRAND_LOGO_PATH}
-                      alt={copy.brandName}
-                      width={40}
-                      height={40}
-                      decoding="async"
-                      className="h-full w-full object-contain"
-                    />
-                  </span>
-                  <div className="text-left">
-                    <span className="block text-base font-bold tracking-tight text-white">
-                      {copy.brandName}
-                    </span>
-                    <span className="block text-xs text-indigo-300/90">
-                      {isHi ? 'राजस्थान विद्यालय सहायक पोर्टल' : 'Rajasthan School Assistant'}
-                    </span>
-                  </div>
+                  EN
                 </a>
-
-                <p className="mt-4 max-w-sm text-xs leading-relaxed text-slate-400">
-                  {copy.disclaimerBody}
-                </p>
+                <a
+                  href={getExplicitLocalePath('/', 'hi')}
+                  onClick={(e) => {
+                    if (onSwitchLanguage && isPlainLeftClick(e)) {
+                      e.preventDefault();
+                      onSwitchLanguage('hi');
+                    }
+                  }}
+                  className={`rounded-lg px-2.5 py-1 text-xs font-bold transition-all ${
+                    isHi
+                      ? 'bg-indigo-500 text-white shadow-sm'
+                      : 'text-slate-300 hover:bg-white/10 hover:text-white'
+                  }`}
+                >
+                  हिंदी
+                </a>
               </div>
 
-              <div className="mt-6 flex items-center gap-1.5 text-xs font-medium text-indigo-200/90">
-                <span>{isHi ? 'राजस्थान के शिक्षकों के लिए' : 'Made with'}</span>
-                <Heart className="h-3.5 w-3.5 shrink-0 fill-rose-500 text-rose-500" aria-hidden="true" />
-                <span>{isHi ? 'के साथ निर्मित' : 'for Rajasthan Teachers'}</span>
-              </div>
+              <a
+                href={TELEGRAM_GROUP_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="group inline-flex h-10 items-center gap-2 rounded-xl border border-sky-400/40 bg-gradient-to-r from-sky-500/20 to-indigo-500/20 px-4 text-xs font-bold text-white shadow-sm transition-all hover:border-sky-300/70 hover:from-sky-500/30 hover:to-indigo-500/30"
+              >
+                <Telegram3DIcon className="h-5 w-5 shrink-0 transition-transform group-hover:scale-105" />
+                <span>{isHi ? 'टेलीग्राम ग्रुप से जुड़ें' : 'Join Telegram Group'}</span>
+                <ArrowUpRight className="h-3.5 w-3.5 opacity-80" aria-hidden="true" />
+              </a>
+            </div>
+          </div>
+
+          {/* 4-Column Structured Link Grid */}
+          <div className="grid grid-cols-12 gap-8 lg:gap-10">
+            {/* Column 1: 7 Authority Pillars */}
+            <div className="col-span-4">
+              <h2 className="text-xs font-bold uppercase tracking-wider text-indigo-300">
+                {isHi ? '7 प्रमुख शिक्षा पिलर' : '7 Education Pillars'}
+              </h2>
+              <ul className="mt-4 space-y-2.5 text-xs">
+                {PILLAR_TOPICS.map((pillar) => (
+                  <li key={pillar.slug}>
+                    <a
+                      href={toHref(getPillarHref(pillar.slug))}
+                      onClick={(e) => handleLink(e, toHref(getPillarHref(pillar.slug)))}
+                      className="inline-flex items-center gap-2 text-slate-300 transition-colors hover:text-white"
+                    >
+                      <span className="font-mono-tabular text-[10px] font-bold text-indigo-400">
+                        0{pillar.number}
+                      </span>
+                      <span className="truncate">{pillar.shortTitle[lang]}</span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
             </div>
 
-            {/* Desks & Modules */}
+            {/* Column 2: Desks & Sections */}
             <div className="col-span-3">
-              <h2 className="text-xs font-semibold tracking-wide text-white">
+              <h2 className="text-xs font-bold uppercase tracking-wider text-indigo-300">
                 {copy.footerSubdomainsHeading}
               </h2>
               <ul className="mt-4 grid grid-cols-2 gap-x-4 gap-y-2.5 text-xs">
                 {primaryDesks.map((desk) => (
                   <li key={desk.id}>
                     <a
-                      href={getSubdomainHref(desk.id)}
+                      href={toHref(getSubdomainHref(desk.id))}
                       onClick={(e) => {
                         if (isPlainLeftClick(e)) {
                           e.preventDefault();
                           onSelectSubdomain(desk.id);
                         }
                       }}
-                      className="block truncate text-slate-400 transition-colors hover:text-indigo-300"
+                      className="block truncate text-slate-300 transition-colors hover:text-white"
                     >
                       {desk.navLabel[lang]}
                     </a>
@@ -179,23 +343,23 @@ export function Footer({
               </ul>
             </div>
 
-            {/* Featured Tools & Forms */}
+            {/* Column 3: Popular Tools & Forms */}
             <div className="col-span-3">
-              <h2 className="text-xs font-semibold tracking-wide text-white">
+              <h2 className="text-xs font-bold uppercase tracking-wider text-indigo-300">
                 {isHi ? 'प्रमुख टूल्स एवं प्रपत्र' : 'Popular Tools & Forms'}
               </h2>
               <ul className="mt-4 space-y-2.5 text-xs">
                 {FEATURED_TOOL_LINKS.map((item) => (
                   <li key={item.id}>
                     <a
-                      href={getWorkspaceHref(item.id)}
+                      href={toHref(getWorkspaceHref(item.id))}
                       onClick={(e) => {
                         if (isPlainLeftClick(e)) {
                           e.preventDefault();
                           onOpenWorkspace(item.id);
                         }
                       }}
-                      className="block truncate text-slate-400 transition-colors hover:text-indigo-300"
+                      className="block truncate text-slate-300 transition-colors hover:text-white"
                     >
                       {isHi ? item.hi : item.en}
                     </a>
@@ -204,11 +368,11 @@ export function Footer({
               </ul>
             </div>
 
-            {/* Quick Actions & Top Portals */}
+            {/* Column 4: Official Portals & Directory PDF */}
             <div className="col-span-2 flex flex-col justify-between">
               <div>
-                <h2 className="text-xs font-semibold tracking-wide text-white">
-                  {isHi ? 'आधिकारिक लिंक' : 'Official Links'}
+                <h2 className="text-xs font-bold uppercase tracking-wider text-indigo-300">
+                  {isHi ? 'आधिकारिक पोर्टल' : 'Official Portals'}
                 </h2>
                 <ul className="mt-4 space-y-2.5 text-xs">
                   {OFFICIAL_GOVT_PORTALS.slice(0, 4).map((p) => (
@@ -217,7 +381,7 @@ export function Footer({
                         href={p.url}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1 text-slate-400 transition-colors hover:text-amber-300"
+                        className="inline-flex items-center gap-1 text-slate-300 transition-colors hover:text-amber-300"
                       >
                         <span className="truncate">{p.name[lang]}</span>
                         <ArrowUpRight className="h-3 w-3 shrink-0 opacity-70" aria-hidden="true" />
@@ -226,40 +390,44 @@ export function Footer({
                   ))}
                   <li>
                     <a
-                      href={getPortalsHref()}
-                      onClick={(e) => {
-                        if (onNavigatePath && isPlainLeftClick(e)) {
-                          e.preventDefault();
-                          onNavigatePath(getPortalsHref());
-                        }
-                      }}
-                      className="inline-flex items-center gap-1 font-semibold text-indigo-300 transition-colors hover:text-indigo-200"
+                      href={toHref(getPortalsHref())}
+                      onClick={(e) => handleLink(e, toHref(getPortalsHref()))}
+                      className="inline-flex items-center gap-1 font-semibold text-indigo-300 transition-colors hover:text-white"
                     >
-                      <span className="truncate">{isHi ? 'ऑल पोर्टल्स ऐप (/portals)' : 'All Portals App (/portals)'}</span>
+                      <span className="truncate">
+                        {isHi ? 'ऑल पोर्टल्स ऐप' : 'All Portals App'}
+                      </span>
                     </a>
                   </li>
                 </ul>
               </div>
 
-              <div className="mt-5">
-                <button
-                  type="button"
-                  onClick={handleExportDirectoryPdf}
-                  className="inline-flex h-9 w-full items-center justify-center gap-1.5 rounded-lg border border-indigo-400/35 bg-indigo-500/15 px-3 text-xs font-semibold text-indigo-200 transition-colors hover:border-indigo-300/60 hover:bg-indigo-500/25 hover:text-white"
-                >
-                  <FileDown className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                  <span className="truncate">{isHi ? 'निर्देशिका PDF' : 'Portal Directory PDF'}</span>
-                </button>
-              </div>
+              <button
+                type="button"
+                onClick={handleExportDirectoryPdf}
+                className="mt-5 inline-flex h-9 w-full items-center justify-center gap-1.5 rounded-xl border border-indigo-400/35 bg-indigo-500/15 px-3 text-xs font-semibold text-indigo-100 transition-colors hover:border-indigo-300/60 hover:bg-indigo-500/25 hover:text-white"
+              >
+                <FileDown className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                <span className="truncate">{isHi ? 'निर्देशिका PDF' : 'Directory PDF'}</span>
+              </button>
             </div>
           </div>
 
+          {/* Disclaimer Line */}
+          <p className="mt-8 border-t border-white/10 pt-5 text-[11.5px] leading-relaxed text-slate-400">
+            {copy.disclaimerBody}
+          </p>
+
           {/* Bottom Hairline Legal, Version & Discovery Bar */}
-          <div className="mt-9 flex flex-wrap items-center justify-between gap-4 border-t border-white/10 pt-5 text-xs text-slate-400">
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-4 border-t border-white/10 pt-4 text-xs text-slate-400">
             <div className="flex flex-wrap items-center gap-3">
-              <p className="shrink-0">{copy.copyrightLine}</p>
+              <p className="shrink-0 text-slate-300">{copy.copyrightLine}</p>
+              <span className="inline-flex items-center gap-1 text-indigo-200/85">
+                <Heart className="h-3 w-3 fill-rose-500 text-rose-500" aria-hidden="true" />
+                <span>{isHi ? 'राजस्थान के शिक्षकों हेतु' : 'Rajasthan Teachers'}</span>
+              </span>
               <span
-                className="rounded-md border border-indigo-400/30 bg-indigo-500/15 px-2 py-0.5 font-mono-tabular text-[11px] font-semibold text-indigo-200"
+                className="rounded-md border border-indigo-400/35 bg-indigo-500/20 px-2 py-0.5 font-mono-tabular text-[11px] font-semibold text-indigo-100"
                 title={isHi ? `अंतिम अपडेट: ${APP_UPDATED_DATE}` : `Last updated: ${APP_UPDATED_DATE}`}
               >
                 {APP_VERSION}
@@ -268,7 +436,7 @@ export function Footer({
 
             <nav
               aria-label={isHi ? 'फ़ुटर नीति व साइटमैप लिंक' : 'Footer Policy and Sitemap Links'}
-              className="flex flex-wrap items-center justify-end gap-x-5 gap-y-1.5"
+              className="flex flex-wrap items-center justify-end gap-x-4 gap-y-1.5"
             >
               {(
                 [
@@ -281,7 +449,7 @@ export function Footer({
               ).map((item) => (
                 <a
                   key={item.id}
-                  href={getLegalHref(item.id)}
+                  href={toHref(getLegalHref(item.id))}
                   onClick={(e) => {
                     if (isPlainLeftClick(e)) {
                       e.preventDefault();
@@ -299,33 +467,24 @@ export function Footer({
               </span>
 
               <a
-                href={getTopicalMapHref()}
-                onClick={(e) => {
-                  if (onNavigatePath && isPlainLeftClick(e)) {
-                    e.preventDefault();
-                    onNavigatePath(getTopicalMapHref());
-                  }
-                }}
-                className="whitespace-nowrap transition-colors hover:text-indigo-300"
+                href={toHref(getTopicalMapHref())}
+                onClick={(e) => handleLink(e, toHref(getTopicalMapHref()))}
+                className="whitespace-nowrap transition-colors hover:text-indigo-200"
               >
                 {isHi ? 'टॉपिकल मैप' : 'Topical Map'}
               </a>
               <a
-                href={getClusterMapHref()}
-                onClick={(e) => {
-                  if (onNavigatePath && isPlainLeftClick(e)) {
-                    e.preventDefault();
-                    onNavigatePath(getClusterMapHref());
-                  }
-                }}
-                className="whitespace-nowrap transition-colors hover:text-indigo-300"
+                href={toHref(getClusterMapHref())}
+                onClick={(e) => handleLink(e, toHref(getClusterMapHref()))}
+                className="inline-flex items-center gap-1 whitespace-nowrap transition-colors hover:text-indigo-200"
               >
-                {isHi ? 'कीवर्ड ऑटो-टूल' : 'Keyword Auto-Tool'}
+                <Sparkles className="h-3 w-3 text-indigo-400" aria-hidden="true" />
+                <span>{isHi ? 'कीवर्ड ऑटो-टूल' : 'Keyword Auto-Tool'}</span>
               </a>
-              <a href="/sitemap.xml" className="whitespace-nowrap transition-colors hover:text-indigo-300">
+              <a href="/sitemap.xml" className="whitespace-nowrap transition-colors hover:text-indigo-200">
                 Sitemap
               </a>
-              <a href="/llms.txt" className="whitespace-nowrap transition-colors hover:text-indigo-300">
+              <a href="/llms.txt" className="whitespace-nowrap transition-colors hover:text-indigo-200">
                 LLMs.txt
               </a>
               <a href="/rss.xml" className="whitespace-nowrap transition-colors hover:text-amber-300">

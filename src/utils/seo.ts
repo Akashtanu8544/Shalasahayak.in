@@ -1,4 +1,5 @@
 import type { Language } from '../types/portal';
+import { extractLocaleFromPath, getLocalizedPath } from './routes';
 import { BRAND_LOGO_PATH } from './siteConstants';
 
 export interface PageSeoMetadata {
@@ -152,8 +153,13 @@ export function syncPageSeo(meta: PageSeoMetadata, lang: Language): void {
     if (el) el.remove();
   };
 
-  const cleanPath = meta.path === '/' ? '/' : meta.path.replace(/\.html$/i, '');
-  const liveUrl = `${SITE_ORIGIN}${cleanPath}`;
+  const rawCleanPath = meta.path === '/' ? '/' : meta.path.replace(/\.html$/i, '');
+  const basePath = extractLocaleFromPath(rawCleanPath).strippedPath || '/';
+  const enPath = basePath;
+  const hiPath = getLocalizedPath(basePath, 'hi');
+  const enUrl = `${SITE_ORIGIN}${enPath}`;
+  const hiUrl = `${SITE_ORIGIN}${hiPath}`;
+  const liveUrl = lang === 'hi' ? hiUrl : enUrl;
   const ogType = meta.schemaType === 'Article' ? 'article' : 'website';
   const effectiveRobotsMode =
     meta.robotsMode ?? (meta.noindex ? 'noindex-nofollow' : 'index');
@@ -211,6 +217,32 @@ export function syncPageSeo(meta: PageSeoMetadata, lang: Language): void {
     canonicalEl.href = liveUrl;
   }
 
+  // Reciprocal bilingual hreflang tags (en-IN, hi-IN, x-default)
+  const upsertHreflang = (hreflang: string, href: string | null) => {
+    const selector = `link[rel="alternate"][hreflang="${hreflang}"]`;
+    let el = document.querySelector<HTMLLinkElement>(selector);
+    if (!href) {
+      if (el) el.remove();
+      return;
+    }
+    if (!el) {
+      el = document.createElement('link');
+      el.rel = 'alternate';
+      el.hreflang = hreflang;
+      document.head.appendChild(el);
+    }
+    el.href = href;
+  };
+  if (isNoindex) {
+    upsertHreflang('en-IN', null);
+    upsertHreflang('hi-IN', null);
+    upsertHreflang('x-default', null);
+  } else {
+    upsertHreflang('en-IN', enUrl);
+    upsertHreflang('hi-IN', hiUrl);
+    upsertHreflang('x-default', enUrl);
+  }
+
   // Remove any legacy deprecated script IDs if present
   upsertJsonLd('ld-howto', null);
   upsertJsonLd('ld-product-rating', null);
@@ -218,7 +250,7 @@ export function syncPageSeo(meta: PageSeoMetadata, lang: Language): void {
   upsertJsonLd('ld-faq', null);
 
   // 0. Root Organization + WebSite JSON-LD on homepage ONLY
-  if (cleanPath === '/' && !isNoindex) {
+  if (basePath === '/' && !isNoindex) {
     upsertJsonLd('ld-organization', buildOrganizationSchema());
     upsertJsonLd('ld-website', buildWebSiteSchema());
   } else {
@@ -267,7 +299,7 @@ export function syncPageSeo(meta: PageSeoMetadata, lang: Language): void {
       applicationCategory: 'EducationalApplication',
       operatingSystem: 'All',
       isAccessibleForFree: true,
-      inLanguage: ['en-IN', 'hi-IN'],
+      inLanguage: lang === 'hi' ? 'hi-IN' : 'en-IN',
       description: meta.description,
       audience: EDUCATIONAL_AUDIENCE,
       ...(aboutNodes ? { about: aboutNodes } : {}),
@@ -299,7 +331,7 @@ export function syncPageSeo(meta: PageSeoMetadata, lang: Language): void {
       url: liveUrl,
       image: OG_IMAGE_URL,
       isAccessibleForFree: true,
-      inLanguage: ['en-IN', 'hi-IN'],
+      inLanguage: lang === 'hi' ? 'hi-IN' : 'en-IN',
       speakable: SPEAKABLE_SPEC,
       audience: EDUCATIONAL_AUDIENCE,
       ...(aboutNodes ? { about: aboutNodes } : {}),
@@ -336,7 +368,7 @@ export function syncPageSeo(meta: PageSeoMetadata, lang: Language): void {
       description: meta.description,
       url: liveUrl,
       isAccessibleForFree: true,
-      inLanguage: ['en-IN', 'hi-IN'],
+      inLanguage: lang === 'hi' ? 'hi-IN' : 'en-IN',
       ...(aboutNodes ? { about: aboutNodes } : {}),
       ...(keywordsStr ? { keywords: keywordsStr } : {}),
       ...(meta.modifiedTime ? { dateModified: meta.modifiedTime } : {}),
@@ -354,7 +386,7 @@ export function syncPageSeo(meta: PageSeoMetadata, lang: Language): void {
       description: meta.description,
       url: liveUrl,
       isAccessibleForFree: true,
-      inLanguage: ['en-IN', 'hi-IN'],
+      inLanguage: lang === 'hi' ? 'hi-IN' : 'en-IN',
       audience: EDUCATIONAL_AUDIENCE,
       ...(aboutNodes ? { about: aboutNodes } : {}),
       ...(keywordsStr ? { keywords: keywordsStr } : {}),
