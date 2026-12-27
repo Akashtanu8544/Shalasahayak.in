@@ -45,6 +45,7 @@ import {
   type AppRoute,
 } from '../utils/routes';
 import { OFFICIAL_FORM_CATALOG, type OfficialFormCatalogEntry } from '../utils/officialFormPrint';
+import { UNIQUE_OFFICIAL_FORM_SEO } from './officialFormSeoUnique';
 
 export interface PageFaqItem {
   question: BilingualText;
@@ -3424,6 +3425,50 @@ function buildOfficialFormTopicSpec(entry: OfficialFormCatalogEntry): TopicSpec 
   const peerForms = OFFICIAL_FORM_CATALOG.filter(
     (other) => other.id !== entry.id && other.category === entry.category
   ).slice(0, 3);
+  const unique = UNIQUE_OFFICIAL_FORM_SEO[entry.id];
+  if (unique) {
+    return {
+      title: {
+        en: unique.seoTitleEn
+          ? unique.seoTitleEn.replace(/\s*\|\s*ShalaSahayak$/i, '')
+          : entry.title.en.length > 52
+            ? entry.shortTitle.en
+            : entry.title.en,
+        hi: entry.title.hi,
+      },
+      seoDesc: {
+        en: unique.seoDescEn ?? `${entry.description.en} Official ${entry.statutoryRef} format with auto-calculation & A4 PDF print.`,
+        hi: unique.seoDescHi ?? `${entry.description.hi} आधिकारिक ${entry.statutoryRef} प्रारूप—स्वचालित गणना व A4 PDF प्रिंट।`,
+      },
+      schemaType: 'WebApplication',
+      departmentRef: {
+        en: unique.departmentRefEn,
+        hi: unique.departmentRefHi,
+      },
+      overviewEn: unique.overviewEn,
+      overviewHi: unique.overviewHi,
+      prereqEn: [
+        `Active reference records needed for ${entry.shortTitle.en} (${entry.referencePdfLabel}).`,
+        `Applicable Rajasthan rule verified: ${entry.statutoryRef}.`,
+      ],
+      prereqHi: [
+        `${entry.shortTitle.hi} (${entry.referencePdfLabel}) हेतु अद्यतन सेवा/कार्यालय विवरण।`,
+        `लागू नियम पुष्टि: ${entry.statutoryRef}।`,
+      ],
+      steps: unique.steps,
+      rulesEn: unique.rulesEn,
+      rulesHi: unique.rulesHi,
+      faqs: unique.faqs,
+      related: [
+        { label: { en: 'DDO Budget Allotment & Expenditure Tracker', hi: 'डीडीओ बजट आवंटन एवं व्यय ट्रैकर' }, href: getWorkspaceHref('ddo-budget-tracker'), tag: { en: 'DDO', hi: 'डीडीओ' } },
+        ...peerForms.map((peer) => ({
+          label: peer.shortTitle,
+          href: getWorkspaceHref(peer.id),
+          tag: { en: 'Official Form', hi: 'आधिकारिक फॉर्म' },
+        })),
+      ],
+    };
+  }
   return {
     title: {
       en: entry.title.en.length > 52 ? entry.shortTitle.en : entry.title.en,
@@ -3439,65 +3484,46 @@ function buildOfficialFormTopicSpec(entry: OfficialFormCatalogEntry): TopicSpec 
       hi: `राजस्थान सरकार — ${entry.statutoryRef}`,
     },
     overviewEn: [
-      `${entry.title.en} generates the ${entry.referencePdfLabel} document used in Rajasthan schools and offices under ${entry.statutoryRef}. ${entry.description.en}`,
-      `Fields map directly to ${entry.shortTitle.en} filing requirements (${entry.keywords.slice(0, 4).join(', ')}), letting staff prepare clean A4 copies ready for signature without retyping scanned PDFs.`,
+      `${entry.title.en} produces the ${entry.referencePdfLabel} document for Rajasthan schools under ${entry.statutoryRef}. ${entry.description.en}`,
+      `Designed around ${entry.shortTitle.en} fields (${entry.keywords.slice(0, 4).join(', ')}) for clean A4 signature-ready printing.`,
     ],
     overviewHi: [
-      `${entry.title.hi} टूल राजस्थान के विद्यालयों व कार्यालयों में ${entry.statutoryRef} के अंतर्गत प्रयुक्त ${entry.referencePdfLabel} प्रारूप तैयार करता है। ${entry.description.hi}`,
-      `इस प्रपत्र में ${entry.shortTitle.hi} हेतु आवश्यक सभी विवरण स्पष्ट रूप से व्यवस्थित हैं ताकि हस्ताक्षर-योग्य A4 प्रति तुरंत निकाली जा सके।`,
+      `${entry.title.hi} टूल राजस्थान विद्यालयों में ${entry.statutoryRef} के अंतर्गत प्रयुक्त ${entry.referencePdfLabel} प्रारूप तैयार करता है। ${entry.description.hi}`,
     ],
     prereqEn: [
-      `Office dispatch/order reference and employee records required for ${entry.shortTitle.en}.`,
-      `Current ${entry.statutoryRef} applicability verified against your service register or office file.`,
+      `Office dispatch reference and employee records for ${entry.shortTitle.en}.`,
     ],
     prereqHi: [
-      `${entry.shortTitle.hi} हेतु कार्यालय जावक क्रमांक एवं संबंधित कार्मिक का अद्यतन विवरण।`,
-      `सेवा पंजिका के अनुसार ${entry.statutoryRef} नियम की पुष्टि।`,
+      `${entry.shortTitle.hi} हेतु कार्यालय जावक क्रमांक एवं कार्मिक विवरण।`,
     ],
     steps: [
       {
-        heading: { en: `Enter ${entry.shortTitle.en} Particulars`, hi: `${entry.shortTitle.hi} का विवरण भरें` },
+        heading: { en: `Fill ${entry.shortTitle.en} Details`, hi: `${entry.shortTitle.hi} का विवरण भरें` },
         body: {
-          en: `Populate the required ${entry.shortTitle.en} fields manually or pick an existing staff record, confirming ${entry.referencePdfLabel} headings and dispatch dates.`,
-          hi: `${entry.shortTitle.hi} के सभी आवश्यक कॉलम मैन्युअली भरें या डेटा हब से कार्मिक चुनकर ${entry.referencePdfLabel} शीर्षक व दिनांक की पुष्टि करें।`,
+          en: `Enter all required ${entry.shortTitle.en} columns and verify ${entry.referencePdfLabel} dates.`,
+          hi: `${entry.shortTitle.hi} के सभी आवश्यक कॉलम भरकर ${entry.referencePdfLabel} दिनांक सत्यापित करें।`,
         },
       },
       {
-        heading: { en: `Check ${entry.statutoryRef} Totals & Clauses`, hi: `${entry.statutoryRef} गणना एवं खंड सत्यापित करें` },
+        heading: { en: `Export ${entry.shortTitle.en} PDF`, hi: `${entry.shortTitle.hi} PDF डाउनलोड करें` },
         body: {
-          en: `Confirm every date, balance, or sanction line computed for ${entry.title.en} before printing your office copy.`,
-          hi: `प्रिंट निकालने से पूर्व ${entry.title.hi} में प्रदर्शित सभी दिनांक, योग एवं स्वीकृति वाक्यों का मिलान करें।`,
-        },
-      },
-      {
-        heading: { en: `Download ${entry.shortTitle.en} A4 PDF`, hi: `${entry.shortTitle.hi} A4 PDF डाउनलोड करें` },
-        body: {
-          en: `Export the formatted ${entry.referencePdfLabel} print copy for DDO/Principal signature or compare side by side with the linked reference PDF.`,
-          hi: `प्रधानाचार्य/DDO हस्ताक्षर हेतु तैयार ${entry.referencePdfLabel} PDF डाउनलोड करें या संलग्न संदर्भ PDF से मिलान करें।`,
+          en: `Download the A4 copy formatted for DDO/Principal signature.`,
+          hi: `प्रधानाचार्य/DDO हस्ताक्षर हेतु तैयार A4 PDF डाउनलोड करें।`,
         },
       },
     ],
     rulesEn: [
-      `Follows ${entry.statutoryRef} format specifications for ${entry.referencePdfLabel} (${entry.shortTitle.en}).`,
-      `All ${entry.shortTitle.en} entries stay inside your browser session with no remote upload.`,
+      `Follows ${entry.statutoryRef} specifications for ${entry.referencePdfLabel}.`,
     ],
     rulesHi: [
-      `${entry.shortTitle.hi} प्रारूप ${entry.statutoryRef} एवं ${entry.referencePdfLabel} दिशानिर्देशों के अनुरूप है।`,
-      `${entry.shortTitle.hi} का संपूर्ण डेटा केवल आपके ब्राउज़र में सुरक्षित रहता है।`,
+      `${entry.shortTitle.hi} प्रारूप ${entry.statutoryRef} दिशानिर्देशों के अनुरूप है।`,
     ],
     faqs: [
       {
-        question: { en: `What statutory authority governs ${entry.shortTitle.en}?`, hi: `${entry.shortTitle.hi} किस विभागीय नियम के अंतर्गत जारी किया जाता है?` },
+        question: { en: `Which rule governs ${entry.shortTitle.en}?`, hi: `${entry.shortTitle.hi} किस नियम के अंतर्गत जारी होता है?` },
         answer: {
-          en: `${entry.title.en} follows ${entry.statutoryRef} and corresponds to official Rajasthan proforma ${entry.referencePdfLabel}.`,
-          hi: `${entry.title.hi} प्रपत्र ${entry.statutoryRef} के अधीन है और आधिकारिक राजस्थान प्रारूप ${entry.referencePdfLabel} से मेल खाता है।`,
-        },
-      },
-      {
-        question: { en: `Can ${entry.shortTitle.en} be pre-filled for multiple staff?`, hi: `क्या ${entry.shortTitle.hi} को अनेक कार्मिकों के लिए शीघ्र तैयार किया जा सकता है?` },
-        answer: {
-          en: `Yes — once your school roster is imported in ShalaSahayak, select each employee to pre-fill ${entry.shortTitle.en} fields in seconds.`,
-          hi: `हाँ — विद्यालय सूची इम्पोर्ट होने पर किसी भी कार्मिक को चुनकर ${entry.shortTitle.hi} के विवरण सेकंडों में भरे जा सकते हैं।`,
+          en: `${entry.title.en} follows ${entry.statutoryRef} (${entry.referencePdfLabel}).`,
+          hi: `${entry.title.hi} प्रपत्र ${entry.statutoryRef} (${entry.referencePdfLabel}) के अधीन है।`,
         },
       },
     ],

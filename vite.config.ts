@@ -28,6 +28,9 @@ import {
   getInternalLinkContextForRoute,
   PILLAR_TOPICS,
 } from './src/data/topicalMap';
+import {UNIQUE_OFFICIAL_FORM_SEO} from './src/data/officialFormSeoUnique';
+import {getClusterKeywordsForPath} from './src/data/seoKeywordGraph';
+import {mergeRouteKeywords} from './src/data/trendingKeywords';
 import type {LegalSectionId} from './src/types/portal';
 import {
   getClusterMapHref,
@@ -182,7 +185,7 @@ function buildPrerenderedRootHtml(
 
   const headerHtml = [
     '<header style="border-bottom:1px solid #d1d5db;padding-bottom:0.75rem;margin-bottom:1.25rem;display:flex;flex-wrap:wrap;gap:0.75rem;align-items:center;justify-content:space-between;">',
-    `<a href="/" style="display:inline-flex;align-items:center;gap:0.5rem;font-weight:700;font-size:1.1rem;color:#0b453c;text-decoration:none;"><img src="${BRAND_LOGO_PATH}" width="28" height="28" alt="ShalaSahayak" style="border-radius:6px;object-fit:contain;background:#fff;" /><span>ShalaSahayak.in (शाला सहायक)</span></a>`,
+    `<a href="/" style="display:inline-flex;align-items:center;gap:0.5rem;font-weight:700;font-size:1.1rem;color:#4338ca;text-decoration:none;"><img src="${BRAND_LOGO_PATH}" width="28" height="28" alt="ShalaSahayak" style="border-radius:6px;object-fit:contain;background:#fff;" /><span>ShalaSahayak.in (शाला सहायक)</span></a>`,
     `<nav aria-label="Primary Navigation" style="display:flex;flex-wrap:wrap;gap:0.75rem;font-size:0.875rem;">` +
       `<a href="${escapeHtml(getWorkspaceHref('eighth-cpc'))}">8th CPC Calculator</a>` +
       `<a href="${escapeHtml(getWorkspaceHref('da-orders-ifms'))}">DA 60-63% &amp; IFMS 3.0</a>` +
@@ -362,13 +365,13 @@ function buildPrerenderedRootHtml(
       ...headerHtml,
       '<main>',
       '<article>',
-      `<p style="font-size:0.82rem;font-weight:700;color:#0b453c;margin:0 0 0.35rem;">${escapeHtml(catMeta.labelEn)} · ${post.readMinutes} min read</p>`,
+      `<p style="font-size:0.82rem;font-weight:700;color:#4338ca;margin:0 0 0.35rem;">${escapeHtml(catMeta.labelEn)} · ${post.readMinutes} min read</p>`,
       `<h1 style="font-size:1.65rem;font-weight:700;margin:0 0 0.5rem;">${escapeHtml(post.titleEn)}</h1>`,
       `<p class="ss-byline" style="font-size:0.85rem;color:#475569;margin:0 0 0.9rem;">By <a rel="author" href="/about-us#editorial-desk">Dr. Rajeshwar Sharma</a> (Senior Rajasthan Education &amp; DDO Payroll Analyst · ShalaSahayak Editorial Desk) · Official Reference: ${escapeHtml(post.officialRef)} · Updated <time datetime="${escapeHtml(post.updatedISO)}">${escapeHtml(post.updatedISO)}</time></p>`,
       ...diagramHtml,
-      `<section class="aeo-direct-answer" data-aeo="direct-answer" style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:10px;padding:0.9rem 1rem;margin-bottom:1rem;">`,
+      `<section class="aeo-direct-answer" data-aeo="direct-answer" style="background:#eef2ff;border:1px solid #c7d2fe;border-radius:10px;padding:0.9rem 1rem;margin-bottom:1rem;">`,
       `<p style="margin:0 0 0.4rem;"><strong>Summary:</strong> ${escapeHtml(post.metaDescriptionEn)}</p>`,
-      `<p style="margin:0;"><a href="${escapeHtml(post.primaryTool.href)}" style="font-weight:700;color:#0b453c;">${escapeHtml(post.primaryTool.titleEn)} →</a> (${escapeHtml(post.primaryTool.noteEn)})</p>`,
+      `<p style="margin:0;"><a href="${escapeHtml(post.primaryTool.href)}" style="font-weight:700;color:#4338ca;">${escapeHtml(post.primaryTool.titleEn)} →</a> (${escapeHtml(post.primaryTool.noteEn)})</p>`,
       '</section>',
       ...(post.portalLauncher
         ? [
@@ -431,7 +434,7 @@ function buildPrerenderedRootHtml(
       '<h1 style="font-size:1.65rem;font-weight:700;margin-bottom:0.5rem;">Rajasthan Education Blogs &amp; Rule-Cited Guides</h1>',
       `<p class="ss-byline" style="font-size:0.85rem;color:#475569;margin:0 0 0.9rem;">Published by <a rel="author" href="/about-us#editorial-desk">Dr. Rajeshwar Sharma · ShalaSahayak Editorial Desk</a> · Last verified <time datetime="${escapeHtml(rich.updatedISO)}">${escapeHtml(rich.updatedISO)}</time></p>`,
       ...diagramHtml,
-      '<section class="aeo-direct-answer" data-aeo="direct-answer" aria-label="Summary" style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:10px;padding:0.9rem 1rem;margin-bottom:1rem;">',
+      '<section class="aeo-direct-answer" data-aeo="direct-answer" aria-label="Summary" style="background:#eef2ff;border:1px solid #c7d2fe;border-radius:10px;padding:0.9rem 1rem;margin-bottom:1rem;">',
       `<p style="margin:0 0 0.4rem;"><strong>Quick Summary:</strong> ${escapeHtml(buildDirectAnswerText(rich, 'en'))}</p>`,
       `<p lang="hi" style="margin:0;font-size:0.92rem;"><strong>संक्षिप्त सारांश:</strong> ${escapeHtml(buildDirectAnswerText(rich, 'hi'))}</p>`,
       '</section>',
@@ -704,6 +707,18 @@ function buildPrerenderedRootHtml(
             '<li><a href="/circular/circ-mdm-rates-2025">PM POSHAN Mid-Day Meal Conversion Cost Rates Circular</a></li>',
             '<li><a href="/circular/circ-ifms-ddo-verify">IFMS 3.0 Monthly DDO Verification Circular</a></li>',
             '<li><a href="/circular/circ-udise-apaar-sync">UDISE+ &amp; APAAR / PEN Sync Circular</a></li>',
+            '<li><a href="/videos">Video Guides &amp; Rajasthan Education Tutorials Hub</a></li>',
+            '<li><a href="/leave-sanction-office-order-maker">Leave Sanction Office Order Maker (CL / PL / Medical)</a></li>',
+            '<li><a href="/life-non-employment-certificate-maker">Life &amp; Non-Employment Certificate Maker</a></li>',
+            '<li><a href="/ga-141-continuous-service-certificate">GA-141 Continuous Service Certificate Generator</a></li>',
+            '<li><a href="/suggestions">Teacher Suggestions &amp; New Tool Requests</a></li>',
+            '<li><a href="/rajasthan-hra-rate-checker">Rajasthan HRA Rate Checker (10% &amp; 20% Cities)</a></li>',
+            '<li><a href="/utility/pay-fixation-confirmation-probation-trainee">2-Year Probation Confirmation &amp; Pay Fixation Calculator</a></li>',
+            '<li><a href="/utility/sna-single-nodal-account-tracker">SNA Single Nodal Account &amp; Grant Compliance Tracker</a></li>',
+            '<li><a href="/utility/ifms-3-shala-darpan-monthly-ddo-compliance-guide">IFMS 3.0 &amp; ShalaDarpan Monthly DDO Compliance Guide</a></li>',
+            '<li><a href="/guide/ga-55-download-income-tax-fy-2026-27-old-vs-new-regime">GA-55 Download &amp; Income Tax FY 2026-27 Old vs New Regime Guide</a></li>',
+            '<li><a href="/guide/rajasthan-service-rules-rsr-1951-retirement-ops-leave-guide">Rajasthan Service Rules (RSR) 1951 Retirement, OPS &amp; Leave Guide</a></li>',
+            '<li><a href="/cluster-map">SEO Cluster Map &amp; Trending Keyword Auto-Adder Tool</a></li>',
             '</ul>',
             '</section>',
           ]
@@ -804,7 +819,7 @@ function buildPrerenderedRootHtml(
     `<h1 style="font-size:1.6rem;font-weight:700;margin-bottom:0.5rem;">${escapeHtml(h1Text)}</h1>`,
     ...bylineHtml,
     ...diagramHtml,
-    '<section class="aeo-direct-answer" data-aeo="direct-answer" aria-label="Summary" style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:10px;padding:0.9rem 1rem;margin-bottom:1rem;">',
+    '<section class="aeo-direct-answer" data-aeo="direct-answer" aria-label="Summary" style="background:#eef2ff;border:1px solid #c7d2fe;border-radius:10px;padding:0.9rem 1rem;margin-bottom:1rem;">',
     `<p style="margin:0 0 0.4rem;"><strong>Quick Summary:</strong> ${escapeHtml(directAnswerEn)}</p>`,
     `<p lang="hi" style="margin:0;font-size:0.92rem;"><strong>संक्षिप्त सारांश:</strong> ${escapeHtml(directAnswerHi)}</p>`,
     '</section>',
@@ -812,7 +827,18 @@ function buildPrerenderedRootHtml(
       ? [
           '<section data-geo="facts" aria-label="Key Facts and Statutory Reference" style="margin-bottom:1rem;">',
           '<dl style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:0.5rem;font-size:0.88rem;">',
-          `<div><dt style="font-weight:700;">Jurisdiction &amp; Authority</dt><dd style="margin:0;">${escapeHtml(linkCtx.pillar.statutoryEntities.slice(0, 3).join(' · '))}</dd></div>`,
+          `<div><dt style="font-weight:700;">Jurisdiction &amp; Authority</dt><dd style="margin:0;">${escapeHtml(
+            route.kind === 'workspace' &&
+              [
+                'form-children-declaration',
+                'form-medical-gazetted',
+                'form-ccl-account',
+                'form-ccl-application',
+                'form-life-certificate',
+              ].includes(route.id)
+              ? 'Rajasthan Service Rules (RSR) 1951 · DOP & Finance Department Norms'
+              : linkCtx.pillar.statutoryEntities.slice(0, 3).join(' · '),
+          )}</dd></div>`,
           `<div><dt style="font-weight:700;">Target Audience</dt><dd style="margin:0;">${escapeHtml(linkCtx.pillar.targetAudience.en)}</dd></div>`,
           `<div><dt style="font-weight:700;">Data Privacy</dt><dd style="margin:0;">100% Client-Side Browser Computation (Zero Server PII Storage)</dd></div>`,
           `<div><dt style="font-weight:700;">Last Verified</dt><dd style="margin:0;"><time datetime="${escapeHtml(rich.updatedISO)}">${escapeHtml(rich.updatedISO)}</time> (Bilingual EN/HI)</dd></div>`,
@@ -932,15 +958,42 @@ function buildStaticHtmlForRoute(templateHtml: string, route: AppRoute): string 
   );
 
   const legalMeta = isLegal ? LEGAL_SCHEMA_META[route.id] : null;
+  const RSR_SERVICE_FORM_IDS = new Set([
+    'form-children-declaration',
+    'form-medical-gazetted',
+    'form-ccl-account',
+    'form-ccl-application',
+    'form-life-certificate',
+  ]);
+  const isRsrServiceForm = route.kind === 'workspace' && RSR_SERVICE_FORM_IDS.has(route.id);
   const aboutEntities = (
-    legalMeta ? legalMeta.entities : linkCtx!.pillar.statutoryEntities.slice(0, 6)
+    legalMeta
+      ? legalMeta.entities
+      : isRsrServiceForm
+        ? [
+            'Rajasthan Service Rules (RSR) 1951',
+            'Department of Personnel (DOP) Rajasthan',
+            'Finance Department Rajasthan',
+            'Service Book & DDO Compliance',
+          ]
+        : linkCtx!.pillar.statutoryEntities.slice(0, 6)
   ).map((entity) => ({
     '@type': 'Thing',
     name: entity,
   }));
-  const keywordsStr = (
-    legalMeta ? legalMeta.keywords : linkCtx!.pillar.primaryKeywords.slice(0, 8)
-  ).join(', ');
+  const uniqueFormKeywords =
+    route.kind === 'workspace' && UNIQUE_OFFICIAL_FORM_SEO[route.id]
+      ? UNIQUE_OFFICIAL_FORM_SEO[route.id].keywords
+      : [];
+  const routeKeywords = legalMeta
+    ? legalMeta.keywords
+    : mergeRouteKeywords(
+        routePath,
+        [...uniqueFormKeywords, ...getClusterKeywordsForPath(routePath)],
+        linkCtx!.pillar.primaryKeywords,
+        14,
+      );
+  const keywordsStr = routeKeywords.join(', ');
 
   const breadcrumbSchema = {
     '@context': 'https://schema.org',
@@ -1069,6 +1122,14 @@ function buildStaticHtmlForRoute(templateHtml: string, route: AppRoute): string 
             };
 
   const extraHeadTags: string[] = [];
+
+  if (!noindex) {
+    extraHeadTags.push(
+      `<meta name="keywords" content="${escapeHtml(keywordsStr)}" />`,
+      `<link rel="alternate" hreflang="en-IN" href="${escapeHtml(canonicalUrl)}" />`,
+      `<link rel="alternate" hreflang="x-default" href="${escapeHtml(canonicalUrl)}" />`,
+    );
+  }
 
   // Only emit OpenGraph article:* meta tags on pages with og:type="article"
   if (ogType === 'article' && linkCtx && !noindex) {
@@ -1213,7 +1274,7 @@ function buildStatic404Html(templateHtml: string): string {
 
   const notFoundBody = [
     '<main style="max-width:720px;margin:4rem auto;padding:2rem;font-family:\'Plus Jakarta Sans\',system-ui,sans-serif;line-height:1.6;">',
-    `<p style="display:flex;align-items:center;gap:0.5rem;font-weight:700;color:#0b453c;letter-spacing:0.06em;text-transform:uppercase;font-size:0.8rem;"><img src="${BRAND_LOGO_PATH}" width="24" height="24" alt="ShalaSahayak" style="border-radius:5px;object-fit:contain;background:#fff;" /><span>HTTP 404 · ShalaSahayak.in</span></p>`,
+    `<p style="display:flex;align-items:center;gap:0.5rem;font-weight:700;color:#4338ca;letter-spacing:0.06em;text-transform:uppercase;font-size:0.8rem;"><img src="${BRAND_LOGO_PATH}" width="24" height="24" alt="ShalaSahayak" style="border-radius:5px;object-fit:contain;background:#fff;" /><span>HTTP 404 · ShalaSahayak.in</span></p>`,
     '<h1 style="font-size:1.85rem;font-weight:700;margin:0.5rem 0 1rem;">Page Not Found (पृष्ठ उपलब्ध नहीं है)</h1>',
     '<p>The page you requested does not exist or has moved to a clean extensionless URL. Use the links below to continue to ShalaSahayak Rajasthan Education tools.</p>',
     '<ul style="margin-top:1.25rem;line-height:2;">',

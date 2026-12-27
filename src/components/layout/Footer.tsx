@@ -320,7 +320,7 @@ export function Footer({
                 }}
                 className="whitespace-nowrap transition-colors hover:text-indigo-300"
               >
-                {isHi ? 'क्लस्टर मैप' : 'Cluster Map'}
+                {isHi ? 'कीवर्ड ऑटो-टूल' : 'Keyword Auto-Tool'}
               </a>
               <a href="/sitemap.xml" className="whitespace-nowrap transition-colors hover:text-indigo-300">
                 Sitemap

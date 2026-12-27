@@ -37,6 +37,7 @@ import {
   getAllIndexableRoutes,
 } from '../utils/siteManifest';
 import { Card } from './ui/Card';
+import { TrendingKeywordAutoTool } from './TrendingKeywordAutoTool';
 
 interface ClusterMapPageProps {
   lang: Language;
@@ -764,6 +765,9 @@ export function ClusterMapPage({ lang, onNavigatePath }: ClusterMapPageProps) {
           </table>
         </div>
       </Card>
+
+      {/* 4b. Auto-Add Trending Keywords Engine */}
+      <TrendingKeywordAutoTool lang={lang} onNavigatePath={onNavigatePath} />
 
       {/* 5. Expanded Keyword Universe & Intent-to-Page-Type Alignment */}
       <Card as="section" padding="lg" className="mt-6">

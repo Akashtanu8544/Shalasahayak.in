@@ -1198,3 +1198,29 @@ export function getExtraKeywordsForToolPath(toolHref: string): string[] {
   const cluster = PATH_TO_CLUSTER.get(toolHref);
   return cluster ? cluster.keywords : [];
 }
+
+/**
+ * Normalizes a route path and returns matching curated cluster keywords for SSR meta/JSON-LD.
+ */
+export function getClusterKeywordsForPath(routePath: string): string[] {
+  const norm = routePath === '/' ? '/' : routePath.replace(/\/$/, '');
+  const direct = PATH_TO_CLUSTER.get(norm);
+  if (direct) return direct.keywords;
+  const matched = SEO_CLUSTERS.filter((cluster) =>
+    cluster.primaryLinks.some((link) => (link.href === '/' ? '/' : link.href.replace(/\/$/, '')) === norm)
+  );
+  if (matched.length === 0) return [];
+  const seen = new Set<string>();
+  const out: string[] = [];
+  for (const cluster of matched) {
+    for (const kw of cluster.keywords) {
+      const key = kw.toLowerCase();
+      if (!seen.has(key)) {
+        seen.add(key);
+        out.push(kw);
+      }
+    }
+  }
+  return out;
+}
+
