@@ -157,9 +157,9 @@ const FEATURED_CORE_MODULES: FeaturedModuleDef[] = [
     image: examModuleImg,
     imageAlt: '3D illustration of school exam desk with answer sheet and checklist',
     cardClass:
-      'border-[#cfe3ff] bg-[#eff6ff] hover:border-[#93c5fd] dark:border-sky-800/60 dark:bg-sky-950/35 dark:hover:border-sky-600/80',
-    badgeClass: 'text-sky-700 dark:text-sky-300',
-    ctaClass: 'text-blue-700 hover:text-blue-800 dark:text-sky-300',
+      'border-[#c6d8fc] bg-[#dde8fe] hover:border-[#9ebbf7] dark:border-blue-800/55 dark:bg-[#192746] dark:hover:border-blue-600/70',
+    badgeClass: 'text-[#1e3a8a] dark:text-blue-300',
+    ctaClass: 'text-[#111827] hover:text-[#3b5bdb] dark:text-blue-200',
   },
   {
     slug: 'shivira-panchang-academic-calendar',
@@ -174,9 +174,9 @@ const FEATURED_CORE_MODULES: FeaturedModuleDef[] = [
     image: shiviraModuleImg,
     imageAlt: '3D illustration of Shivira school calendar with alarm clock and flags',
     cardClass:
-      'border-[#feddc4] bg-[#fff7ed] hover:border-[#fdba74] dark:border-orange-800/60 dark:bg-orange-950/30 dark:hover:border-orange-600/80',
-    badgeClass: 'text-orange-700 dark:text-orange-300',
-    ctaClass: 'text-orange-700 hover:text-orange-800 dark:text-orange-300',
+      'border-[#f4dab0] bg-[#fdecc8] hover:border-[#e8be7d] dark:border-amber-800/55 dark:bg-[#332713] dark:hover:border-amber-600/70',
+    badgeClass: 'text-[#92400e] dark:text-amber-300',
+    ctaClass: 'text-[#111827] hover:text-[#b45309] dark:text-amber-200',
   },
   {
     slug: 'shaladarpan-udise-digital-school-tools',
@@ -191,9 +191,9 @@ const FEATURED_CORE_MODULES: FeaturedModuleDef[] = [
     image: shalaModuleImg,
     imageAlt: '3D illustration of digital portal monitor with verified PDF document',
     cardClass:
-      'border-[#e1d7fe] bg-[#f5f3ff] hover:border-[#c4b5fd] dark:border-violet-800/60 dark:bg-violet-950/35 dark:hover:border-violet-600/80',
-    badgeClass: 'text-violet-700 dark:text-violet-300',
-    ctaClass: 'text-violet-700 hover:text-violet-800 dark:text-violet-300',
+      'border-[#d8c7f5] bg-[#ebe0fa] hover:border-[#bca1ea] dark:border-violet-800/55 dark:bg-[#261c3d] dark:hover:border-violet-600/70',
+    badgeClass: 'text-[#5b21b6] dark:text-violet-300',
+    ctaClass: 'text-[#111827] hover:text-[#6d28d9] dark:text-violet-200',
   },
   {
     slug: 'student-welfare-mdm-schemes-rsr-rules',
@@ -208,9 +208,9 @@ const FEATURED_CORE_MODULES: FeaturedModuleDef[] = [
     image: mdmModuleImg,
     imageAlt: '3D illustration of PM POSHAN mid-day meal cooking pot with wheat and coins',
     cardClass:
-      'border-[#bbf0d6] bg-[#ecfdf5] hover:border-[#6ee7b7] dark:border-emerald-800/60 dark:bg-emerald-950/30 dark:hover:border-emerald-600/80',
-    badgeClass: 'text-emerald-700 dark:text-emerald-300',
-    ctaClass: 'text-emerald-700 hover:text-emerald-800 dark:text-emerald-300',
+      'border-[#b9e3cf] bg-[#d8f1e5] hover:border-[#8fd0b2] dark:border-emerald-800/55 dark:bg-[#132f26] dark:hover:border-emerald-600/70',
+    badgeClass: 'text-[#065f46] dark:text-emerald-300',
+    ctaClass: 'text-[#111827] hover:text-[#047857] dark:text-emerald-200',
   },
 ];
 
@@ -232,9 +232,9 @@ const POPULAR_TOOL_CARDS: PopularCardDef[] = [
     titleHi: 'DA 60–63% IFMS 3.0 कैलकुलेटर',
     ctaEn: 'Calculate',
     ctaHi: 'गणना करें',
-    cardBorder: 'border-blue-100 hover:border-blue-300 dark:border-blue-900/60 dark:hover:border-blue-600/70',
-    iconBg: 'bg-blue-50/90 dark:bg-blue-950/50',
-    ctaClass: 'bg-blue-50 text-blue-700 hover:bg-blue-100 dark:bg-blue-950/60 dark:text-blue-200',
+    cardBorder: 'border-[#e7eaf1] hover:border-[#a8c3f9] dark:border-[#232d45] dark:hover:border-blue-700/70',
+    iconBg: 'bg-[#d3e2fd] dark:bg-[#1a294a]',
+    ctaClass: 'bg-[#f3f4f8] text-[#111827] group-hover:bg-[#111827] group-hover:text-white dark:bg-slate-800 dark:text-slate-100 dark:group-hover:bg-slate-100 dark:group-hover:text-[#111827]',
   },
   {
     toolKey: 'ws:fixation',
@@ -242,9 +242,9 @@ const POPULAR_TOOL_CARDS: PopularCardDef[] = [
     titleHi: 'वेतन वृद्धि व एरियर कैलकुलेटर',
     ctaEn: 'Check Now',
     ctaHi: 'चेक करें',
-    cardBorder: 'border-teal-100 hover:border-teal-300 dark:border-teal-900/60 dark:hover:border-teal-600/70',
-    iconBg: 'bg-teal-50/90 dark:bg-teal-950/50',
-    ctaClass: 'bg-teal-50 text-teal-700 hover:bg-teal-100 dark:bg-teal-950/60 dark:text-teal-200',
+    cardBorder: 'border-[#e7eaf1] hover:border-[#9fdac0] dark:border-[#232d45] dark:hover:border-emerald-700/70',
+    iconBg: 'bg-[#d1efe2] dark:bg-[#14332a]',
+    ctaClass: 'bg-[#f3f4f8] text-[#111827] group-hover:bg-[#111827] group-hover:text-white dark:bg-slate-800 dark:text-slate-100 dark:group-hover:bg-slate-100 dark:group-hover:text-[#111827]',
   },
   {
     toolKey: 'suite:form-10e-income-tax-relief-section-89-1',
@@ -252,9 +252,9 @@ const POPULAR_TOOL_CARDS: PopularCardDef[] = [
     titleHi: 'आयकर गणना 10E एवं 89(1)',
     ctaEn: 'Start Tax',
     ctaHi: 'गणना शुरू करें',
-    cardBorder: 'border-indigo-100 hover:border-indigo-300 dark:border-indigo-900/60 dark:hover:border-indigo-600/70',
-    iconBg: 'bg-indigo-50/90 dark:bg-indigo-950/50',
-    ctaClass: 'bg-indigo-50 text-indigo-700 hover:bg-indigo-100 dark:bg-indigo-950/60 dark:text-indigo-200',
+    cardBorder: 'border-[#e7eaf1] hover:border-[#c8b0f0] dark:border-[#232d45] dark:hover:border-violet-700/70',
+    iconBg: 'bg-[#e4d7f8] dark:bg-[#2a1f42]',
+    ctaClass: 'bg-[#f3f4f8] text-[#111827] group-hover:bg-[#111827] group-hover:text-white dark:bg-slate-800 dark:text-slate-100 dark:group-hover:bg-slate-100 dark:group-hover:text-[#111827]',
   },
   {
     toolKey: 'ws:incharge-lado',
@@ -262,9 +262,9 @@ const POPULAR_TOOL_CARDS: PopularCardDef[] = [
     titleHi: 'शालादर्पण विद्यार्थी सत्यापन',
     ctaEn: 'Verify Now',
     ctaHi: 'सत्यापन करें',
-    cardBorder: 'border-violet-100 hover:border-violet-300 dark:border-violet-900/60 dark:hover:border-violet-600/70',
-    iconBg: 'bg-violet-50/90 dark:bg-violet-950/50',
-    ctaClass: 'bg-violet-50 text-violet-700 hover:bg-violet-100 dark:bg-violet-950/60 dark:text-violet-200',
+    cardBorder: 'border-[#e7eaf1] hover:border-[#f1adc9] dark:border-[#232d45] dark:hover:border-pink-700/70',
+    iconBg: 'bg-[#fad7e6] dark:bg-[#3a1c2d]',
+    ctaClass: 'bg-[#f3f4f8] text-[#111827] group-hover:bg-[#111827] group-hover:text-white dark:bg-slate-800 dark:text-slate-100 dark:group-hover:bg-slate-100 dark:group-hover:text-[#111827]',
   },
   {
     toolKey: 'ws:mdm-shaladarpan-hub',
@@ -272,9 +272,9 @@ const POPULAR_TOOL_CARDS: PopularCardDef[] = [
     titleHi: 'MDM दैनिक ट्रैकर',
     ctaEn: 'Open Tracker',
     ctaHi: 'ट्रैकर खोलें',
-    cardBorder: 'border-emerald-100 hover:border-emerald-300 dark:border-emerald-900/60 dark:hover:border-emerald-600/70',
-    iconBg: 'bg-emerald-50/90 dark:bg-emerald-950/50',
-    ctaClass: 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100 dark:bg-emerald-950/60 dark:text-emerald-200',
+    cardBorder: 'border-[#e7eaf1] hover:border-[#f0cf51] dark:border-[#232d45] dark:hover:border-amber-700/70',
+    iconBg: 'bg-[#fde785] dark:bg-[#3b3012]',
+    ctaClass: 'bg-[#f3f4f8] text-[#111827] group-hover:bg-[#111827] group-hover:text-white dark:bg-slate-800 dark:text-slate-100 dark:group-hover:bg-slate-100 dark:group-hover:text-[#111827]',
   },
   {
     toolKey: 'ws:shivira-holidays',
@@ -282,9 +282,9 @@ const POPULAR_TOOL_CARDS: PopularCardDef[] = [
     titleHi: 'शिविरा अवकाश तालिका 2026–27',
     ctaEn: 'View List',
     ctaHi: 'सूची देखें',
-    cardBorder: 'border-orange-100 hover:border-orange-300 dark:border-orange-900/60 dark:hover:border-orange-600/70',
-    iconBg: 'bg-orange-50/90 dark:bg-orange-950/50',
-    ctaClass: 'bg-orange-50 text-orange-700 hover:bg-orange-100 dark:bg-orange-950/60 dark:text-orange-200',
+    cardBorder: 'border-[#e7eaf1] hover:border-[#f0c688] dark:border-[#232d45] dark:hover:border-orange-700/70',
+    iconBg: 'bg-[#fce2bd] dark:bg-[#3b2714]',
+    ctaClass: 'bg-[#f3f4f8] text-[#111827] group-hover:bg-[#111827] group-hover:text-white dark:bg-slate-800 dark:text-slate-100 dark:group-hover:bg-slate-100 dark:group-hover:text-[#111827]',
   },
 ];
 
@@ -893,7 +893,7 @@ export function MainHubView({
               </form>
             ) : (
               <div className="flex items-start justify-between gap-2">
-                <p className="min-w-0 text-xl font-bold tracking-tight text-[#1e1b4b] sm:text-[23px] dark:text-white">
+                <p className="min-w-0 text-xl font-bold tracking-tight text-[#111827] sm:text-[23px] dark:text-white">
                   {displayTeacherName
                     ? isHi
                       ? `नमस्कार ${displayTeacherName}!`
@@ -926,14 +926,14 @@ export function MainHubView({
                         ? 'अपना नाम जोड़ें'
                         : 'Add name'
                   }
-                  className="mt-0.5 inline-flex h-7 shrink-0 items-center gap-1 rounded-full border border-indigo-200/90 bg-white/80 px-2.5 text-[11px] font-semibold text-indigo-700 shadow-2xs transition-colors hover:bg-white dark:border-indigo-400/35 dark:bg-indigo-500/20 dark:text-indigo-200 dark:hover:bg-indigo-500/30"
+                  className="mt-0.5 inline-flex h-7 shrink-0 items-center gap-1 rounded-full bg-white/80 px-2.5 text-[11px] font-semibold text-[#111827] transition-colors hover:bg-white dark:bg-slate-800/80 dark:text-blue-200 dark:hover:bg-slate-700"
                 >
                   <Pencil className="h-3 w-3" aria-hidden="true" />
                   <span>{teacherName ? (isHi ? 'बदलें' : 'Edit') : isHi ? 'नाम जोड़ें' : 'Add Name'}</span>
                 </button>
               </div>
             )}
-            <p className="mt-1 text-xs font-medium text-[#475569] sm:text-[13px] dark:text-indigo-200/80">
+            <p className="mt-1 text-xs font-medium text-[#334155] sm:text-[13px] dark:text-blue-200/80">
               {displayTeacherName
                 ? isHi
                   ? 'भाषा बदलने पर आपका नाम स्वतः हिंदी / English में दिखेगा'
@@ -943,12 +943,12 @@ export function MainHubView({
                   : 'For Rajasthan Teachers, PEEOs & Offices'}
             </p>
 
-            {/* Join Telegram Group CTA directly below Namaste / Welcome */}
+            {/* Join Telegram Group CTA — deep obsidian pill button inspired by reference primary CTA */}
             <a
               href={TELEGRAM_GROUP_URL}
               target="_blank"
               rel="noopener noreferrer"
-              className="group mt-3.5 inline-flex h-9 w-full items-center justify-center gap-2 rounded-xl border border-sky-200/90 bg-white/90 px-3.5 text-xs font-bold text-[#0c4a6e] shadow-[0_6px_16px_-6px_rgba(34,158,217,0.38)] transition-all hover:-translate-y-0.5 hover:border-sky-400 hover:bg-white hover:shadow-[0_8px_20px_-6px_rgba(34,158,217,0.5)] dark:border-sky-700/60 dark:bg-sky-950/60 dark:text-sky-100 dark:hover:bg-sky-900/70"
+              className="group mt-4 inline-flex h-10 w-full items-center justify-center gap-2 rounded-full bg-[#111827] px-4 text-xs font-bold text-white shadow-[0_8px_18px_-8px_rgba(15,23,42,0.55)] transition-all hover:-translate-y-0.5 hover:bg-[#1e293b] dark:bg-[#f8fafc] dark:text-[#0f172a] dark:hover:bg-[#e2e8f0]"
             >
               <Telegram3DIcon className="h-5 w-5 shrink-0 transition-transform group-hover:scale-105" />
               <span>{isHi ? 'टेलीग्राम ग्रुप से जुड़ें' : 'Join Telegram Group'}</span>
@@ -956,44 +956,44 @@ export function MainHubView({
             </a>
           </div>
 
-          <div className="mt-4 grid grid-cols-3 gap-2.5 border-t border-indigo-200/70 pt-3.5 dark:border-indigo-400/20">
+          <div className="mt-4 grid grid-cols-3 gap-2.5 border-t border-[#111827]/12 pt-3.5 dark:border-blue-300/15">
             <div className="flex items-start gap-2">
-              <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-xl bg-white/80 text-indigo-600 shadow-2xs dark:bg-indigo-500/20 dark:text-indigo-300">
+              <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-white/75 text-[#111827] dark:bg-blue-500/20 dark:text-blue-200">
                 <Wrench className="h-3.5 w-3.5" aria-hidden="true" />
               </span>
               <div className="min-w-0">
-                <span className="block font-mono-tabular text-sm font-bold leading-none text-[#1e1b4b] sm:text-[15px] dark:text-white">
+                <span className="block font-mono-tabular text-sm font-bold leading-none text-[#111827] sm:text-[15px] dark:text-white">
                   {totalDashboardTools}+
                 </span>
-                <span className="mt-1 block truncate text-[10.5px] font-medium text-[#475569] dark:text-indigo-200/75">
+                <span className="mt-1 block truncate text-[10.5px] font-medium text-[#334155] dark:text-blue-200/75">
                   {isHi ? 'एक्टिव टूल्स' : 'Active Tools'}
                 </span>
               </div>
             </div>
 
             <div className="flex items-start gap-2">
-              <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-xl bg-white/80 text-sky-600 shadow-2xs dark:bg-sky-500/20 dark:text-sky-300">
+              <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-white/75 text-[#111827] dark:bg-blue-500/20 dark:text-blue-200">
                 <Layers className="h-3.5 w-3.5" aria-hidden="true" />
               </span>
               <div className="min-w-0">
-                <span className="block font-mono-tabular text-sm font-bold leading-none text-[#1e1b4b] sm:text-[15px] dark:text-white">
+                <span className="block font-mono-tabular text-sm font-bold leading-none text-[#111827] sm:text-[15px] dark:text-white">
                   {PILLAR_TOPICS.length}
                 </span>
-                <span className="mt-1 block truncate text-[10.5px] font-medium text-[#475569] dark:text-indigo-200/75">
+                <span className="mt-1 block truncate text-[10.5px] font-medium text-[#334155] dark:text-blue-200/75">
                   {isHi ? 'मुख्य पिलर' : 'Core Pillars'}
                 </span>
               </div>
             </div>
 
             <div className="flex items-start gap-2">
-              <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-xl bg-white/80 text-emerald-600 shadow-2xs dark:bg-emerald-500/20 dark:text-emerald-300">
+              <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-white/75 text-[#111827] dark:bg-blue-500/20 dark:text-blue-200">
                 <Clock className="h-3.5 w-3.5" aria-hidden="true" />
               </span>
               <div className="min-w-0">
-                <span className="block font-mono-tabular text-sm font-bold leading-none text-[#1e1b4b] sm:text-[15px] dark:text-white">
+                <span className="block font-mono-tabular text-sm font-bold leading-none text-[#111827] sm:text-[15px] dark:text-white">
                   24/7
                 </span>
-                <span className="mt-1 block truncate text-[10.5px] font-medium text-[#475569] dark:text-indigo-200/75">
+                <span className="mt-1 block truncate text-[10.5px] font-medium text-[#334155] dark:text-blue-200/75">
                   {isHi ? 'निःशुल्क PDF' : 'Free & Local'}
                 </span>
               </div>
@@ -1581,16 +1581,16 @@ export function MainHubView({
               >
                 <div className="flex flex-col items-center">
                   <div
-                    className={`flex h-16 w-16 items-center justify-center rounded-2xl transition-transform duration-200 ease-out group-hover:-translate-y-0.5 group-hover:scale-105 ${card.iconBg}`}
+                    className={`flex h-16 w-16 items-center justify-center rounded-full transition-transform duration-200 ease-out group-hover:-translate-y-0.5 group-hover:scale-105 ${card.iconBg}`}
                   >
-                    <RichTileSvg icon={card.tool.icon} className="h-10 w-10" />
+                    <RichTileSvg icon={card.tool.icon} className="h-9 w-9" />
                   </div>
                   <h3 className="mt-3 line-clamp-2 min-h-[2.5rem] text-xs font-bold leading-snug text-[var(--text-primary)] group-hover:text-[var(--accent-primary)]">
                     {isHi ? card.titleHi : card.titleEn}
                   </h3>
                 </div>
                 <span
-                  className={`mt-3 inline-flex h-8 w-full items-center justify-center rounded-xl text-[11.5px] font-semibold transition-colors ${card.ctaClass}`}
+                  className={`mt-3 inline-flex h-8 w-full items-center justify-center rounded-full text-[11.5px] font-semibold transition-colors ${card.ctaClass}`}
                 >
                   {isHi ? card.ctaHi : card.ctaEn}
                 </span>
@@ -1673,13 +1673,13 @@ export function MainHubView({
         <PinnedToolsStrip lang={lang} onOpenTool={openUnifiedTool} maxItems={8} compact />
       </div>
 
-      {/* Running Trending Tools Strip */}
+      {/* Running Trending Tools Strip — Warm Buttercup highlight inspired by reference "Today's five" */}
       <section
         aria-label={isHi ? 'ट्रेंडिंग टूल्स' : 'Trending Tools'}
-        className="mt-3 flex items-center gap-2.5 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-2 shadow-[var(--tile-shadow)]"
+        className="buttercup-highlight-card mt-3.5 flex items-center gap-3 rounded-2xl px-3.5 py-2.5 sm:px-4"
       >
-        <span className="inline-flex shrink-0 items-center gap-1 text-[11px] font-bold text-orange-600 dark:text-orange-400">
-          <Flame className="h-3.5 w-3.5" aria-hidden="true" />
+        <span className="inline-flex shrink-0 items-center gap-1.5 text-[11.5px] font-bold text-[#111827] dark:text-amber-200">
+          <Flame className="h-4 w-4 text-[#b45309] dark:text-amber-300" aria-hidden="true" />
           <span>{isHi ? 'ट्रेंडिंग' : 'Trending'}</span>
         </span>
         <div className="ss-marquee-viewport min-w-0 flex-1 overflow-hidden">
@@ -1697,7 +1697,7 @@ export function MainHubView({
                   }
                 }}
                 title={tool.title[lang]}
-                className="inline-flex shrink-0 items-center gap-2 rounded-full border border-[var(--border-subtle)] bg-[#f7f9fe] px-3 py-1.5 text-[11.5px] font-semibold text-[var(--text-primary)] whitespace-nowrap transition-colors hover:border-indigo-300 hover:bg-indigo-50/70 hover:text-[var(--accent-primary)] dark:bg-slate-800/80 dark:hover:bg-indigo-950/60"
+                className="inline-flex shrink-0 items-center gap-2 rounded-full border border-[#111827]/12 bg-white/95 px-3 py-1.5 text-[11.5px] font-semibold text-[#111827] whitespace-nowrap transition-colors hover:bg-[#111827] hover:text-white dark:border-amber-200/20 dark:bg-slate-900/75 dark:text-amber-50 dark:hover:bg-amber-200 dark:hover:text-[#111827]"
               >
                 <RichTileSvg icon={tool.icon} className="h-4.5 w-4.5 shrink-0" />
                 <span>{tool.shortTitle[lang]}</span>
@@ -1726,13 +1726,13 @@ export function MainHubView({
             <button
               type="button"
               onClick={onOpenBackupModal}
-              className="interactive-card-lift group relative col-span-2 flex min-h-[124px] w-full flex-col items-center justify-center overflow-hidden rounded-2xl border border-indigo-100/90 bg-[var(--bg-surface)] px-2.5 py-3.5 text-center shadow-[var(--tile-shadow)] hover:border-indigo-300 sm:col-span-1 sm:min-h-[140px] sm:py-4.5 dark:border-indigo-900/55 dark:hover:border-indigo-500/70"
+              className="interactive-card-lift group relative col-span-2 flex min-h-[124px] w-full flex-col items-center justify-center overflow-hidden rounded-2xl border border-[#e7eaf1] bg-[var(--bg-surface)] px-2.5 py-3.5 text-center shadow-[var(--tile-shadow)] hover:border-[#a8c3f9] sm:col-span-1 sm:min-h-[140px] sm:py-4.5 dark:border-[#232d45] dark:hover:border-blue-700/70"
             >
               <span
                 aria-hidden="true"
-                className="flex h-14 w-14 items-center justify-center rounded-2xl bg-indigo-50/95 ring-1 ring-indigo-100/90 shadow-[0_8px_20px_-6px_rgba(99,102,241,0.28)] transition-transform duration-200 ease-out group-hover:-translate-y-0.5 group-hover:scale-105 dark:bg-indigo-950/55 dark:ring-indigo-800/55 sm:h-16 sm:w-16 sm:rounded-[20px]"
+                className="flex h-14 w-14 items-center justify-center rounded-full bg-[#d3e2fd] transition-transform duration-200 ease-out group-hover:-translate-y-0.5 group-hover:scale-105 dark:bg-[#1a294a] sm:h-16 sm:w-16"
               >
-                <DatabaseBackup className="h-8 w-8 text-[var(--accent-primary)] sm:h-9 sm:w-9" />
+                <DatabaseBackup className="h-7.5 w-7.5 text-[#111827] dark:text-blue-200 sm:h-8.5 sm:w-8.5" />
               </span>
               <span className="mt-2.5 line-clamp-2 min-h-[2.3rem] px-1 text-center text-[12px] font-bold leading-snug text-[var(--text-primary)] group-hover:text-[var(--accent-primary)] sm:mt-3 sm:text-[13px]">
                 {isHi ? 'मास्टर डेटा बैकअप' : 'Master Backup'}
@@ -1760,21 +1760,21 @@ export function MainHubView({
           </span>
         </div>
 
-        {/* Category Filter Tabs */}
+        {/* Category Filter Tabs — Soft neutral tray with white rounded pills & obsidian active state */}
         <div
           role="tablist"
           aria-label={isHi ? 'श्रेणी अनुसार फ़िल्टर' : 'Filter dashboard tools by category'}
-          className="mb-5 flex flex-wrap items-center gap-1.5"
+          className="mb-5 flex flex-wrap items-center gap-1.5 rounded-2xl bg-[#f3f4f8] p-2 dark:bg-[#141b2d]"
         >
           <button
             type="button"
             role="tab"
             aria-selected={selectedCategory === 'all'}
             onClick={() => setSelectedCategory('all')}
-            className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-3 py-1.5 text-xs font-semibold transition-all ${
+            className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-all ${
               selectedCategory === 'all'
-                ? 'nav-pill-active border-transparent text-white'
-                : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:border-indigo-300 hover:text-[var(--accent-primary)]'
+                ? 'nav-pill-active border-transparent'
+                : 'border-[#e7eaf1] bg-white text-[#111827] hover:border-[#cfd6e3] dark:border-[#232d45] dark:bg-[#1b2438] dark:text-slate-200'
             }`}
           >
             <span>{isHi ? 'सभी' : 'All'}</span>
@@ -1790,10 +1790,10 @@ export function MainHubView({
                 role="tab"
                 aria-selected={active}
                 onClick={() => setSelectedCategory(sec.id)}
-                className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-3 py-1.5 text-xs font-semibold transition-all ${
+                className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-all ${
                   active
-                    ? 'nav-pill-active border-transparent text-white'
-                    : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:border-indigo-300 hover:text-[var(--accent-primary)]'
+                    ? 'nav-pill-active border-transparent'
+                    : 'border-[#e7eaf1] bg-white text-[#111827] hover:border-[#cfd6e3] dark:border-[#232d45] dark:bg-[#1b2438] dark:text-slate-200'
                 }`}
               >
                 <span>{isHi ? sec.hi : sec.en}</span>

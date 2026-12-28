@@ -2,44 +2,49 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 /* ==========================================================================
-   ShalaSahayak.in — Redesigned Airy Pastel + Royal Indigo Design System
-   60% Airy Ice-White Canvas · 30% Soft White Elevated Cards · 10% Royal Indigo
+   ShalaSahayak.in — Calm Pastel, Periwinkle, Buttercup & Obsidian Design System
+   60% Crisp Porcelain Canvas · 30% Clean White Cards · 10% Obsidian Ink & Pastels
    ========================================================================== */
 :root {
-  /* 60% Crisp Airy Cool-Neutral Canvas */
-  --bg-canvas: #f4f6fc;
-  --bg-subtle: #ebeff8;
+  /* 60% Crisp Porcelain White Canvas */
+  --bg-canvas: #fafbfd;
+  --bg-subtle: #f3f4f8;
 
-  /* 30% Elevated Pure White Surfaces & Whisper Hairline Borders */
+  /* 30% Pure White Surfaces & Whisper Hairline Borders */
   --bg-surface: #ffffff;
-  --bg-surface-hover: #fafbff;
-  --border-subtle: #e3e8f4;
-  --border-strong: #c7d2ea;
-  --tile-shadow: 0 4px 18px -6px rgba(30, 41, 82, 0.08), 0 1px 3px rgba(15, 23, 42, 0.03);
-  --tile-shadow-hover: 0 14px 30px -10px rgba(79, 70, 229, 0.16), 0 4px 10px -2px rgba(15, 23, 42, 0.05);
+  --bg-surface-hover: #fcfcfe;
+  --border-subtle: #e7eaf1;
+  --border-strong: #cfd6e3;
+  --tile-shadow: 0 2px 10px -4px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.03);
+  --tile-shadow-hover: 0 12px 26px -10px rgba(15, 23, 42, 0.12), 0 3px 8px -2px rgba(15, 23, 42, 0.04);
 
-  /* Inner-page Desk Banner Gradient (Royal Indigo -> Cobalt -> Slate Navy) */
-  --banner-from: #4338ca;
-  --banner-via: #3730a3;
-  --banner-to: #1e293b;
-  --banner-title: #fde047;
-  --banner-subtitle: #e0e7ff;
+  /* Inner-page Desk Banner (Serene Obsidian Navy + Soft Periwinkle Accent) */
+  --banner-from: #111827;
+  --banner-via: #1e293b;
+  --banner-to: #273452;
+  --banner-title: #fde68a;
+  --banner-subtitle: #dbeafe;
 
   /* Typography Ink Hierarchy (WCAG AA >= 4.5:1) */
   --text-primary: #111827;
   --text-secondary: #475569;
   --text-muted: #64748b;
 
-  /* 10% Primary Royal Indigo Accent Budget */
-  --accent-primary: #4f46e5;
-  --accent-primary-hover: #4338ca;
-  --accent-primary-soft: #eef2ff;
+  /* Primary Interactive Accent (Calm Royal-Periwinkle Blue for links & focus) */
+  --accent-primary: #3b5bdb;
+  --accent-primary-hover: #2f4ac0;
+  --accent-primary-soft: #e8efff;
+  --accent-ink: #111827;
+  --accent-ink-hover: #1e293b;
+  --accent-butter: #fde68a;
+  --accent-butter-strong: #f6d55c;
+  --accent-periwinkle: #d5e3ff;
   --accent-heritage: #d97706;
-  --accent-heritage-soft: #fff7ed;
+  --accent-heritage-soft: #fff8dc;
 
   /* Radii & Spacing Tokens */
-  --radius-card: 1.125rem;
-  --radius-control: 0.75rem;
+  --radius-card: 1.25rem;
+  --radius-control: 0.875rem;
   --header-height: 4rem;
 
   /* Typography Families (preserved) */
@@ -47,43 +52,48 @@
   --font-hindi: "Noto Sans Devanagari", "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 
-  /* Subtle ambient glow */
-  --hex-stroke: rgba(79, 70, 229, 0.045);
+  /* Subtle dot pattern token */
+  --hex-stroke: rgba(15, 23, 42, 0.05);
 }
 
 .dark {
-  /* 60% Deep Indigo-Slate Canvas */
-  --bg-canvas: #0b1020;
-  --bg-subtle: #111830;
+  /* 60% Deep Obsidian-Slate Canvas */
+  --bg-canvas: #0c111d;
+  --bg-subtle: #141b2d;
 
   /* 30% Elevated Dark Slate Surfaces */
-  --bg-surface: #141c33;
-  --bg-surface-hover: #1a2442;
-  --border-subtle: #243052;
-  --border-strong: #374878;
-  --tile-shadow: 0 4px 18px -6px rgba(2, 6, 23, 0.45);
-  --tile-shadow-hover: 0 16px 32px -10px rgba(2, 6, 23, 0.65);
+  --bg-surface: #131a2b;
+  --bg-surface-hover: #1a2338;
+  --border-subtle: #232d45;
+  --border-strong: #364566;
+  --tile-shadow: 0 4px 18px -6px rgba(2, 6, 23, 0.5);
+  --tile-shadow-hover: 0 16px 32px -10px rgba(2, 6, 23, 0.68);
 
   /* Cohesive Banner in Dark Mode */
-  --banner-from: #312e81;
-  --banner-via: #1e2954;
+  --banner-from: #141c30;
+  --banner-via: #19243d;
   --banner-to: #0f172a;
-  --banner-title: #fde047;
-  --banner-subtitle: #c7d2fe;
+  --banner-title: #fde68a;
+  --banner-subtitle: #bfdbfe;
 
   /* Optically Compensated Typography Ink */
   --text-primary: #f1f5f9;
   --text-secondary: #cbd5e1;
   --text-muted: #94a3b8;
 
-  /* 10% Optically Lifted Indigo Accent (WCAG AA >= 4.5:1) */
-  --accent-primary: #818cf8;
-  --accent-primary-hover: #a5b4fc;
-  --accent-primary-soft: #1e264a;
-  --accent-heritage: #fbbf24;
-  --accent-heritage-soft: #2e2414;
+  /* Optically Lifted Periwinkle Accent (WCAG AA >= 4.5:1) */
+  --accent-primary: #93b4ff;
+  --accent-primary-hover: #bfdbfe;
+  --accent-primary-soft: #1b2847;
+  --accent-ink: #f8fafc;
+  --accent-ink-hover: #e2e8f0;
+  --accent-butter: #3d3316;
+  --accent-butter-strong: #6b581e;
+  --accent-periwinkle: #1a2847;
+  --accent-heritage: #fcd34d;
+  --accent-heritage-soft: #2e2511;
 
-  --hex-stroke: rgba(129, 140, 248, 0.06);
+  --hex-stroke: rgba(147, 180, 255, 0.08);
 }
 
 @layer base {
@@ -140,44 +150,75 @@
   }
 }
 
-/* Soft Luminous Pastel-Ambient Surface Canvas (class name retained for app-wide compatibility) */
+/* Clean Porcelain Canvas with Whisper Periwinkle & Warm Buttercup Ambient Hints */
 .honeycomb-canvas {
   background-color: var(--bg-canvas);
   background-image:
-    radial-gradient(ellipse 70% 45% at 12% 0%, rgba(165, 180, 252, 0.22), transparent 62%),
-    radial-gradient(ellipse 55% 40% at 88% 4%, rgba(186, 230, 253, 0.24), transparent 58%),
-    radial-gradient(ellipse 50% 40% at 50% 100%, rgba(167, 243, 208, 0.14), transparent 65%);
+    radial-gradient(ellipse 60% 35% at 10% 0%, rgba(213, 227, 255, 0.32), transparent 62%),
+    radial-gradient(ellipse 45% 30% at 92% 2%, rgba(253, 230, 138, 0.16), transparent 60%);
 }
 
 .dark .honeycomb-canvas {
   background-image:
-    radial-gradient(ellipse 65% 42% at 14% 0%, rgba(79, 70, 229, 0.2), transparent 62%),
-    radial-gradient(ellipse 55% 38% at 88% 5%, rgba(14, 165, 233, 0.14), transparent 58%),
-    radial-gradient(ellipse 50% 40% at 50% 100%, rgba(16, 185, 129, 0.08), transparent 65%);
+    radial-gradient(ellipse 60% 36% at 12% 0%, rgba(59, 91, 219, 0.14), transparent 62%),
+    radial-gradient(ellipse 45% 30% at 90% 4%, rgba(253, 230, 138, 0.05), transparent 58%);
 }
 
-/* Luminous Pastel Welcome Card Surface */
+/* Serene Soft Periwinkle Hero Welcome Card (inspired by reference image) */
 .welcome-pastel-card {
-  background: linear-gradient(135deg, #eae8ff 0%, #f1effe 48%, #dff1ff 100%);
-  border: 1px solid rgba(199, 210, 254, 0.85);
-  box-shadow: 0 10px 30px -12px rgba(79, 70, 229, 0.18), 0 1px 3px rgba(255, 255, 255, 0.8) inset;
+  position: relative;
+  overflow: hidden;
+  background-color: #d6e4ff;
+  background-image:
+    radial-gradient(rgba(15, 23, 42, 0.075) 1.5px, transparent 1.5px),
+    linear-gradient(140deg, #dbe8ff 0%, #cfdffb 100%);
+  background-size: 18px 18px, 100% 100%;
+  background-position: right top, center;
+  border: 1px solid #c3d5fa;
+  box-shadow: 0 8px 24px -14px rgba(15, 23, 42, 0.16);
 }
 
 .dark .welcome-pastel-card {
-  background: linear-gradient(135deg, #1d2247 0%, #192241 52%, #13283d 100%);
-  border: 1px solid rgba(99, 102, 241, 0.32);
-  box-shadow: 0 12px 32px -12px rgba(2, 6, 23, 0.55);
+  background-color: #182542;
+  background-image:
+    radial-gradient(rgba(147, 180, 255, 0.12) 1.5px, transparent 1.5px),
+    linear-gradient(140deg, #1b2a4b 0%, #15213c 100%);
+  background-size: 18px 18px, 100% 100%;
+  border: 1px solid rgba(147, 180, 255, 0.22);
+  box-shadow: 0 12px 32px -14px rgba(2, 6, 23, 0.58);
 }
 
-/* Royal Indigo Active Navigation Gradient */
+/* Warm Buttercup Highlight Strip (inspired by reference "Today's five" card) */
+.buttercup-highlight-card {
+  background: linear-gradient(135deg, #feea8e 0%, #fde272 100%);
+  border: 1px solid #f2d45e;
+  color: #111827;
+  box-shadow: 0 6px 18px -12px rgba(161, 98, 7, 0.22);
+}
+
+.dark .buttercup-highlight-card {
+  background: linear-gradient(135deg, #352c13 0%, #2a2210 100%);
+  border: 1px solid rgba(253, 224, 71, 0.28);
+  color: #fef3c7;
+  box-shadow: 0 8px 22px -12px rgba(2, 6, 23, 0.5);
+}
+
+/* Deep Obsidian Active Pill (calm, crisp high-contrast primary control) */
 .nav-pill-active {
-  background: linear-gradient(135deg, #5c60f5 0%, #4338ca 100%);
-  box-shadow: 0 6px 16px -6px rgba(67, 56, 202, 0.65);
+  background: #111827;
+  color: #ffffff;
+  box-shadow: 0 4px 12px -4px rgba(15, 23, 42, 0.4);
+}
+
+.dark .nav-pill-active {
+  background: #e2e8f0;
+  color: #0f172a;
+  box-shadow: 0 4px 12px -4px rgba(2, 6, 23, 0.5);
 }
 
 /* Inner-Page Desk Header Banner */
 .desk-banner {
-  background: linear-gradient(100deg, var(--banner-from) 0%, var(--banner-via) 50%, var(--banner-to) 100%);
+  background: linear-gradient(105deg, var(--banner-from) 0%, var(--banner-via) 58%, var(--banner-to) 100%);
 }
 
 /* Elevated Soft Rounded Icon Launcher Tile */
@@ -197,19 +238,19 @@
 
 @media (hover: hover) and (pointer: fine) {
   .icon-tile:hover {
-    transform: translateY(-3px);
+    transform: translateY(-2px);
     border-color: var(--border-strong);
     box-shadow: var(--tile-shadow-hover);
   }
 
   .dark .icon-tile:hover {
-    box-shadow: 0 16px 32px -10px rgba(2, 6, 23, 0.68), 0 0 0 1px rgba(129, 140, 248, 0.24);
+    box-shadow: 0 16px 32px -10px rgba(2, 6, 23, 0.68), 0 0 0 1px rgba(147, 180, 255, 0.22);
   }
 }
 
 .icon-tile:focus-visible {
   border-color: var(--accent-primary);
-  box-shadow: 0 10px 24px -10px rgba(79, 70, 229, 0.22);
+  box-shadow: 0 10px 24px -10px rgba(59, 91, 219, 0.22);
 }
 
 .icon-tile:active {
@@ -233,22 +274,22 @@
   z-index: -1;
   pointer-events: none;
   opacity: 0;
-  background: linear-gradient(135deg, rgba(79, 70, 229, 0.045) 0%, rgba(255, 255, 255, 0) 60%, rgba(56, 189, 248, 0.045) 100%);
+  background: linear-gradient(135deg, rgba(15, 23, 42, 0.025) 0%, rgba(255, 255, 255, 0) 60%, rgba(213, 227, 255, 0.14) 100%);
   transition: opacity 200ms ease;
 }
 
 .dark .interactive-card-lift::before {
-  background: linear-gradient(135deg, rgba(129, 140, 248, 0.08) 0%, rgba(20, 28, 51, 0) 60%, rgba(56, 189, 248, 0.06) 100%);
+  background: linear-gradient(135deg, rgba(147, 180, 255, 0.07) 0%, rgba(19, 26, 43, 0) 60%, rgba(253, 230, 138, 0.04) 100%);
 }
 
 @media (hover: hover) and (pointer: fine) {
   .interactive-card-lift:hover {
-    transform: translateY(-3px);
-    box-shadow: 0 16px 32px -12px rgba(30, 41, 82, 0.14), 0 4px 10px -2px rgba(15, 23, 42, 0.04);
+    transform: translateY(-2px);
+    box-shadow: 0 14px 28px -12px rgba(15, 23, 42, 0.12), 0 4px 10px -2px rgba(15, 23, 42, 0.03);
   }
 
   .dark .interactive-card-lift:hover {
-    box-shadow: 0 16px 32px -10px rgba(2, 6, 23, 0.62), 0 0 0 1px rgba(129, 140, 248, 0.18);
+    box-shadow: 0 16px 32px -10px rgba(2, 6, 23, 0.62), 0 0 0 1px rgba(147, 180, 255, 0.16);
   }
 
   .interactive-card-lift:hover::before {

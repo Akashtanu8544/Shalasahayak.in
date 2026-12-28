@@ -106,15 +106,15 @@ export function Footer({
   };
 
   return (
-    <footer className="relative mt-8 overflow-hidden border-t border-indigo-900/50 bg-gradient-to-b from-[#111936] via-[#0d142c] to-[#080d1e] text-slate-300 md:mt-10">
-      {/* Subtle Top Luminous Accent Hairline */}
+    <footer className="relative mt-8 overflow-hidden border-t border-slate-800/80 bg-gradient-to-b from-[#111827] via-[#0e1523] to-[#090e1a] text-slate-300 md:mt-10">
+      {/* Subtle Top Hairline Accent */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-indigo-400/70 to-transparent"
+        className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#d5e3ff]/45 to-transparent"
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -top-28 left-1/2 h-56 w-[640px] -translate-x-1/2 rounded-full bg-indigo-500/12 blur-3xl"
+        className="pointer-events-none absolute -top-28 left-1/2 h-56 w-[640px] -translate-x-1/2 rounded-full bg-[#3b5bdb]/12 blur-3xl"
       />
 
       {/* MOBILE FOOTER: Compact Modern Card with Telegram CTA, Language Switch, Tribute & Version */}
@@ -141,7 +141,7 @@ export function Footer({
             }}
             className={`rounded-full px-3 py-1 text-[11px] font-bold transition-colors ${
               !isHi
-                ? 'bg-indigo-500 text-white'
+                ? 'bg-[#fde785] text-[#111827]'
                 : 'border border-white/15 bg-white/5 text-slate-300'
             }`}
           >
@@ -157,7 +157,7 @@ export function Footer({
             }}
             className={`rounded-full px-3 py-1 text-[11px] font-bold transition-colors ${
               isHi
-                ? 'bg-indigo-500 text-white'
+                ? 'bg-[#fde785] text-[#111827]'
                 : 'border border-white/15 bg-white/5 text-slate-300'
             }`}
           >
@@ -256,7 +256,7 @@ export function Footer({
                   }}
                   className={`rounded-lg px-2.5 py-1 text-xs font-bold transition-all ${
                     !isHi
-                      ? 'bg-indigo-500 text-white shadow-sm'
+                      ? 'bg-[#fde785] text-[#111827] shadow-sm'
                       : 'text-slate-300 hover:bg-white/10 hover:text-white'
                   }`}
                 >
@@ -272,7 +272,7 @@ export function Footer({
                   }}
                   className={`rounded-lg px-2.5 py-1 text-xs font-bold transition-all ${
                     isHi
-                      ? 'bg-indigo-500 text-white shadow-sm'
+                      ? 'bg-[#fde785] text-[#111827] shadow-sm'
                       : 'text-slate-300 hover:bg-white/10 hover:text-white'
                   }`}
                 >
@@ -427,7 +427,7 @@ export function Footer({
                 <span>{isHi ? 'राजस्थान के शिक्षकों हेतु' : 'Rajasthan Teachers'}</span>
               </span>
               <span
-                className="rounded-md border border-indigo-400/35 bg-indigo-500/20 px-2 py-0.5 font-mono-tabular text-[11px] font-semibold text-indigo-100"
+                className="rounded-md border border-[#d5e3ff]/25 bg-[#d5e3ff]/10 px-2 py-0.5 font-mono-tabular text-[11px] font-semibold text-[#dbeafe]"
                 title={isHi ? `अंतिम अपडेट: ${APP_UPDATED_DATE}` : `Last updated: ${APP_UPDATED_DATE}`}
               >
                 {APP_VERSION}

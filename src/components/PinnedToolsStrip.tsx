@@ -83,7 +83,7 @@ export function PinnedToolsStrip({
             }}
             className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-semibold whitespace-nowrap transition-all ${
               activeTab === 'favourites'
-                ? 'nav-pill-active text-white'
+                ? 'nav-pill-active'
                 : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
             }`}
           >
@@ -107,7 +107,7 @@ export function PinnedToolsStrip({
             }}
             className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-semibold whitespace-nowrap transition-all ${
               activeTab === 'recent'
-                ? 'nav-pill-active text-white'
+                ? 'nav-pill-active'
                 : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
             }`}
           >
@@ -149,7 +149,7 @@ export function PinnedToolsStrip({
             return (
               <div
                 key={tool.key}
-                className="group relative flex shrink-0 items-center rounded-full border border-[var(--border-subtle)] bg-[#f7f9fe] transition-colors hover:border-indigo-300 dark:bg-slate-800/70"
+                className="group relative flex shrink-0 items-center rounded-full border border-[var(--border-subtle)] bg-[#f7f8fb] transition-colors hover:border-[#cfd6e3] dark:bg-slate-800/70"
               >
                 <a
                   href={tool.href}
@@ -162,8 +162,8 @@ export function PinnedToolsStrip({
                   title={tool.title[lang]}
                   className="flex items-center gap-2 py-1.5 pl-1.5 pr-1 text-[11.5px] font-semibold text-[var(--text-primary)] whitespace-nowrap hover:text-[var(--accent-primary)]"
                 >
-                  <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-white shadow-2xs ring-1 ring-slate-200/70 dark:bg-slate-800 dark:ring-slate-700">
-                    <RichTileSvg icon={tool.icon} className="h-4.5 w-4.5" />
+                  <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-white shadow-2xs ring-1 ring-slate-200/70 dark:bg-slate-800 dark:ring-slate-700">
+                    <RichTileSvg icon={tool.icon} className="h-4 w-4" />
                   </span>
                   <span className="max-w-[140px] truncate">{tool.shortTitle[lang]}</span>
                 </a>

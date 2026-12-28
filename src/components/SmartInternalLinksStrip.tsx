@@ -138,7 +138,7 @@ export function SmartInternalLinksStrip({
                 key={item.href}
                 href={toHref(item.href)}
                 onClick={(e) => handleNav(e, toHref(item.href))}
-                className="inline-flex items-center gap-1 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 py-1 text-[11.5px] font-medium text-[var(--text-secondary)] transition-colors hover:border-indigo-300 hover:bg-indigo-50/70 hover:text-[var(--accent-primary)] dark:hover:border-indigo-600/60 dark:hover:bg-indigo-950/50"
+                className="inline-flex items-center gap-1 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 py-1 text-[11.5px] font-medium text-[var(--text-secondary)] transition-colors hover:border-[#a8c3f9] hover:bg-[#e8efff]/70 hover:text-[var(--accent-primary)] dark:hover:border-[#3b5bdb]/60 dark:hover:bg-[#1a294a]/70"
               >
                 <span>{item.anchor[lang]}</span>
                 <ArrowRight className="h-3 w-3 shrink-0 opacity-60" aria-hidden="true" />
@@ -154,7 +154,7 @@ export function SmartInternalLinksStrip({
                     key={sib.href}
                     href={toHref(sib.href)}
                     onClick={(e) => handleNav(e, toHref(sib.href))}
-                    className="inline-flex items-center gap-1 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 py-1 text-[11.5px] font-medium text-[var(--text-secondary)] transition-colors hover:border-indigo-300 hover:bg-indigo-50/70 hover:text-[var(--accent-primary)] dark:hover:border-indigo-600/60 dark:hover:bg-indigo-950/50"
+                    className="inline-flex items-center gap-1 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 py-1 text-[11.5px] font-medium text-[var(--text-secondary)] transition-colors hover:border-[#a8c3f9] hover:bg-[#e8efff]/70 hover:text-[var(--accent-primary)] dark:hover:border-[#3b5bdb]/60 dark:hover:bg-[#1a294a]/70"
                   >
                     <span>{sib.title[lang]}</span>
                     <ArrowRight className="h-3 w-3 shrink-0 opacity-60" aria-hidden="true" />
@@ -196,7 +196,7 @@ export function SmartInternalLinksStrip({
               onClick={(e) => handleNav(e, toHref(getClusterMapHref()))}
               className="inline-flex items-center gap-1 hover:text-[var(--accent-primary)] hover:underline"
             >
-              <Sparkles className="h-3 w-3 text-indigo-500" aria-hidden="true" />
+              <Sparkles className="h-3 w-3 text-[var(--accent-primary)]" aria-hidden="true" />
               <span>{isHi ? 'ट्रेंडिंग कीवर्ड ऑटो-टूल' : 'Trending Keyword Auto-Tool'}</span>
             </a>
           </div>

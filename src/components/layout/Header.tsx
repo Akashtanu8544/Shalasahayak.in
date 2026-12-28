@@ -245,7 +245,7 @@ export function Header({
   return (
     <header
       ref={headerRef}
-      className="sticky top-0 z-40 border-b border-[var(--border-subtle)] bg-white/90 text-[var(--text-primary)] shadow-[0_2px_16px_-8px_rgba(30,41,82,0.12)] backdrop-blur-md dark:bg-[#0e1528]/90"
+      className="sticky top-0 z-40 border-b border-[var(--border-subtle)] bg-white/95 text-[var(--text-primary)] backdrop-blur-md dark:bg-[#0c111d]/92"
     >
       <div className="mx-auto w-full max-w-[1440px] px-3 sm:px-7 lg:px-10">
         <div className="flex h-14 items-center justify-between gap-3 sm:h-16 sm:gap-6">
@@ -261,7 +261,7 @@ export function Header({
             }}
             className="flex min-w-0 shrink-0 items-center gap-2.5 whitespace-nowrap transition-opacity hover:opacity-90"
           >
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-white p-0.5 shadow-[0_4px_12px_-3px_rgba(79,70,229,0.22)] ring-1 ring-indigo-100 sm:h-10 sm:w-10 dark:ring-indigo-500/30">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full bg-white p-0.5 ring-1 ring-[#e7eaf1] sm:h-10 sm:w-10 dark:ring-slate-700">
               <img
                 src={BRAND_LOGO_PATH}
                 alt={copy.brandName}
@@ -279,7 +279,7 @@ export function Header({
           {/* Zone 2: Soft Floating Navigation Rail (Desktop) */}
           <nav
             aria-label={isHi ? 'मुख्य नेविगेशन' : 'Primary Navigation'}
-            className="hidden items-center gap-1 rounded-full border border-[var(--border-subtle)] bg-[#f2f5fb] p-1 lg:flex dark:bg-slate-900/80"
+            className="hidden items-center gap-1 rounded-full bg-[#f3f4f8] p-1 lg:flex dark:bg-slate-800/80"
           >
             {navLinks.map((item) => (
               <a
@@ -294,8 +294,8 @@ export function Header({
                 aria-current={item.active ? 'page' : undefined}
                 className={`rounded-full px-3.5 py-1.5 text-[13px] font-semibold whitespace-nowrap shrink-0 transition-all duration-150 ${
                   item.active
-                    ? 'nav-pill-active text-white'
-                    : 'text-[var(--text-secondary)] hover:bg-white hover:text-[var(--accent-primary)] dark:hover:bg-slate-800'
+                    ? 'nav-pill-active'
+                    : 'text-[var(--text-secondary)] hover:bg-white hover:text-[var(--text-primary)] dark:hover:bg-slate-700/80 dark:hover:text-white'
                 }`}
               >
                 {item.label}
@@ -306,7 +306,7 @@ export function Header({
           {/* Tablet Condensed Nav */}
           <nav
             aria-label={isHi ? 'नेविगेशन' : 'Tablet Navigation'}
-            className="hidden items-center gap-1 rounded-full border border-[var(--border-subtle)] bg-[#f2f5fb] p-1 md:flex lg:hidden dark:bg-slate-900/80"
+            className="hidden items-center gap-1 rounded-full bg-[#f3f4f8] p-1 md:flex lg:hidden dark:bg-slate-800/80"
           >
             {navLinks.slice(0, 5).map((item) => (
               <a
@@ -321,8 +321,8 @@ export function Header({
                 aria-current={item.active ? 'page' : undefined}
                 className={`rounded-full px-2.5 py-1 text-xs font-semibold whitespace-nowrap shrink-0 transition-all duration-150 ${
                   item.active
-                    ? 'nav-pill-active text-white'
-                    : 'text-[var(--text-secondary)] hover:bg-white hover:text-[var(--accent-primary)] dark:hover:bg-slate-800'
+                    ? 'nav-pill-active'
+                    : 'text-[var(--text-secondary)] hover:bg-white hover:text-[var(--text-primary)] dark:hover:bg-slate-700/80 dark:hover:text-white'
                 }`}
               >
                 {item.label}
@@ -342,7 +342,7 @@ export function Header({
                 }}
                 aria-label={copy.searchAriaLabel}
                 title={isHi ? 'खोजें' : 'Search'}
-                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[var(--border-subtle)] bg-[#f6f8fd] text-[var(--text-secondary)] transition-colors hover:border-indigo-200 hover:bg-indigo-50 hover:text-[var(--accent-primary)] dark:bg-slate-800/80 dark:hover:bg-indigo-950/60"
+                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#f3f4f8] text-[#111827] transition-colors hover:bg-[#e5e9f2] dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700"
               >
                 <Search className="h-4 w-4" aria-hidden="true" />
               </button>
@@ -362,7 +362,7 @@ export function Header({
                     ? 'ऑटो-सेव्ड · मास्टर डेटा एक्सपोर्ट / इम्पोर्ट'
                     : 'Auto-Saved · Master Data Export / Import'
                 }
-                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[var(--border-subtle)] bg-[#f6f8fd] text-[var(--accent-primary)] transition-colors hover:border-indigo-200 hover:bg-indigo-50 dark:bg-slate-800/80 dark:hover:bg-indigo-950/60"
+                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#f3f4f8] text-[#111827] transition-colors hover:bg-[#e5e9f2] dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700"
               >
                 <DatabaseBackup className="h-4 w-4" aria-hidden="true" />
               </button>
@@ -389,10 +389,10 @@ export function Header({
                     ? 'पसंदीदा वेबसाइट पिन करें'
                     : 'Pin Website'
               }
-              className={`hidden h-9 w-9 shrink-0 items-center justify-center rounded-full border transition-colors sm:flex ${
+              className={`hidden h-9 w-9 shrink-0 items-center justify-center rounded-full transition-colors sm:flex ${
                 siteBookmarked
-                  ? 'border-indigo-300 bg-indigo-50 text-[var(--accent-primary)] dark:border-indigo-600/60 dark:bg-indigo-950/60'
-                  : 'border-[var(--border-subtle)] bg-[#f6f8fd] text-[var(--text-secondary)] hover:border-indigo-200 hover:bg-indigo-50 hover:text-[var(--accent-primary)] dark:bg-slate-800/80'
+                  ? 'bg-[#fde785] text-[#111827] hover:bg-[#f6d55c] dark:bg-amber-500/25 dark:text-amber-200'
+                  : 'bg-[#f3f4f8] text-[#111827] hover:bg-[#e5e9f2] dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700'
               }`}
             >
               <Bookmark
@@ -406,7 +406,7 @@ export function Header({
               onClick={onToggleLang}
               aria-label={copy.langSwitchAria}
               title={copy.langSwitchAria}
-              className="flex h-9 items-center gap-1.5 rounded-full border border-[var(--border-subtle)] bg-[#f6f8fd] px-3 text-xs font-semibold text-[var(--text-primary)] whitespace-nowrap shrink-0 transition-colors hover:border-indigo-200 hover:bg-indigo-50 hover:text-[var(--accent-primary)] dark:bg-slate-800/80 dark:hover:bg-indigo-950/60"
+              className="flex h-9 items-center gap-1.5 rounded-full bg-[#f3f4f8] px-3 text-xs font-semibold text-[#111827] whitespace-nowrap shrink-0 transition-colors hover:bg-[#e5e9f2] dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700"
             >
               <Languages className="h-3.5 w-3.5 text-[var(--accent-primary)]" aria-hidden="true" />
               <span className="sm:hidden">{isHi ? 'EN' : 'हिं'}</span>
@@ -418,9 +418,9 @@ export function Header({
               onClick={onToggleTheme}
               aria-label={theme === 'dark' ? copy.themeToLightAria : copy.themeToDarkAria}
               title={theme === 'dark' ? copy.themeToLightAria : copy.themeToDarkAria}
-              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[var(--border-subtle)] bg-[#f6f8fd] text-[var(--text-secondary)] transition-colors hover:border-indigo-200 hover:bg-indigo-50 hover:text-[var(--accent-primary)] dark:bg-slate-800/80 dark:hover:bg-indigo-950/60"
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#f3f4f8] text-[#111827] transition-colors hover:bg-[#e5e9f2] dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700"
             >
-              {theme === 'dark' ? <Sun className="h-4 w-4 text-amber-400" /> : <Moon className="h-4 w-4" />}
+              {theme === 'dark' ? <Sun className="h-4 w-4 text-amber-300" /> : <Moon className="h-4 w-4" />}
             </button>
 
             <button
@@ -431,7 +431,7 @@ export function Header({
               }}
               aria-expanded={mobileMenuOpen}
               aria-label={isHi ? 'मेनू खोलें' : 'Toggle menu'}
-              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[var(--border-subtle)] bg-[#f6f8fd] text-[var(--text-primary)] transition-colors hover:border-indigo-200 hover:bg-indigo-50 md:hidden dark:bg-slate-800/80"
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#f3f4f8] text-[#111827] transition-colors hover:bg-[#e5e9f2] md:hidden dark:bg-slate-800 dark:text-slate-100"
             >
               {mobileMenuOpen ? (
                 <X className="h-4 w-4" aria-hidden="true" />
@@ -604,8 +604,8 @@ export function Header({
                 aria-current={item.active ? 'page' : undefined}
                 className={`flex h-9 items-center justify-center rounded-xl px-2 text-xs font-semibold text-center transition-colors ${
                   item.active
-                    ? 'nav-pill-active text-white'
-                    : 'bg-[#f2f5fb] text-[var(--text-primary)] hover:bg-indigo-50 hover:text-[var(--accent-primary)] dark:bg-slate-800'
+                    ? 'nav-pill-active'
+                    : 'bg-[#f3f4f8] text-[var(--text-primary)] hover:bg-[#e8efff] hover:text-[var(--accent-primary)] dark:bg-slate-800'
                 }`}
               >
                 {item.label}
@@ -620,7 +620,7 @@ export function Header({
                   setMobileMenuOpen(false);
                 }
               }}
-              className="flex h-9 items-center justify-center rounded-xl bg-[#f2f5fb] px-2 text-xs font-semibold text-[var(--text-primary)] transition-colors hover:bg-indigo-50 hover:text-[var(--accent-primary)] dark:bg-slate-800"
+              className="flex h-9 items-center justify-center rounded-xl bg-[#f3f4f8] px-2 text-xs font-semibold text-[var(--text-primary)] transition-colors hover:bg-[#e8efff] hover:text-[var(--accent-primary)] dark:bg-slate-800"
             >
               {isHi ? 'पीईईओ' : 'PEEO'}
             </a>
