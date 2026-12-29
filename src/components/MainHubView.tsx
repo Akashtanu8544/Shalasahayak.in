@@ -1448,7 +1448,7 @@ export function MainHubView({
           ===================================================================== */}
       <section aria-label={isHi ? 'योगदानकर्ता आमंत्रण बैनर' : 'Contributor Invitation Banner'} className="mt-5 sm:mt-6">
         <a
-          href="/contributor#apply"
+          href="/contributor#apply-form"
           className="buttercup-highlight-card group relative flex flex-col gap-4 overflow-hidden rounded-[22px] p-5 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_14px_30px_-14px_rgba(17,24,39,0.28)] sm:flex-row sm:items-center sm:justify-between sm:gap-6 sm:px-7 sm:py-6"
         >
           <div className="min-w-0 flex-1 space-y-2">
