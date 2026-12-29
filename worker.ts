@@ -162,6 +162,28 @@ export default {
       });
     }
 
+    // 4b. Dedicated standalone Contributor-cum-Reviewer Portal & Admin Panel routes
+    if (isReadRequest && (url.pathname === '/contributor' || url.pathname === '/hi/contributor' || url.pathname === '/en/contributor')) {
+      const targetUrl = new URL('/contributor.html', url.origin);
+      const res = await env.ASSETS.fetch(new Request(targetUrl.toString(), request));
+      if (res.status === 200) {
+        const headers = new Headers(res.headers);
+        headers.set('Content-Type', 'text/html; charset=utf-8');
+        headers.set('Cache-Control', HTML_CACHE_CONTROL);
+        return new Response(request.method === 'HEAD' ? null : res.body, { status: 200, headers });
+      }
+    }
+    if (isReadRequest && (url.pathname === '/contributor-admin' || url.pathname === '/contributor/admin')) {
+      const targetUrl = new URL('/contributor-admin.html', url.origin);
+      const res = await env.ASSETS.fetch(new Request(targetUrl.toString(), request));
+      if (res.status === 200) {
+        const headers = new Headers(res.headers);
+        headers.set('Content-Type', 'text/html; charset=utf-8');
+        headers.set('Cache-Control', 'no-store');
+        return new Response(request.method === 'HEAD' ? null : res.body, { status: 200, headers });
+      }
+    }
+
     // 5. Serve pre-rendered static asset and enforce clean headers on 404, HTML & discovery endpoints
     const assetResponse = await env.ASSETS.fetch(request);
     const contentType = assetResponse.headers.get('content-type') || '';

@@ -19,6 +19,7 @@ import {
   buildSitemapXml,
 } from './src/utils/siteManifest';
 import { getLegacyHtmlRedirectTarget, isKnownIndexablePath } from './src/utils/routes';
+import { registerContributorPortalRoutes } from './server-contributor';
 
 const PORT = 3000;
 const IS_PROD = process.env.NODE_ENV === 'production';
@@ -738,6 +739,30 @@ async function startServer() {
 
     res.status(201).json({ contributor: newContributor });
   });
+
+  // =========================================================================
+  // 2c. Contributor-cum-Reviewer Portal API (D1-compatible schema)
+  // =========================================================================
+  registerContributorPortalRoutes(app, checkRateLimit);
+
+  // Serve standalone zero-dependency Contributor Portal & Admin Panel HTML
+  const resolveStaticHtml = (fileName: string) => {
+    const prodFile = path.resolve(ROOT_DIR, 'dist', fileName);
+    const pubFile = path.resolve(ROOT_DIR, 'public', fileName);
+    return fs.existsSync(prodFile) ? prodFile : pubFile;
+  };
+  const sendStandaloneHtml = (fileName: string, noindex = false) => (_req: express.Request, res: express.Response) => {
+    const target = resolveStaticHtml(fileName);
+    if (!fs.existsSync(target)) {
+      res.status(404).type('text/plain').send('Not Found');
+      return;
+    }
+    res.setHeader('Content-Type', 'text/html; charset=utf-8');
+    res.setHeader('Cache-Control', noindex ? 'no-store' : 'public, max-age=300');
+    res.sendFile(target);
+  };
+  app.get(['/contributor', '/hi/contributor', '/en/contributor'], sendStandaloneHtml('contributor.html', false));
+  app.get(['/contributor-admin', '/contributor/admin'], sendStandaloneHtml('contributor-admin.html', true));
 
   // =========================================================================
   // 3. Permanent 301 Redirects for /index.html, Trailing Slashes & Legacy Routes

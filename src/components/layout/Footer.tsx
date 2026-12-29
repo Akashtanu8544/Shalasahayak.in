@@ -467,6 +467,12 @@ export function Footer({
               </span>
 
               <a
+                href="/contributor"
+                className="whitespace-nowrap font-semibold text-[#fde785] transition-colors hover:text-white"
+              >
+                {isHi ? 'योगदानकर्ता पोर्टल' : 'Contributor Portal'}
+              </a>
+              <a
                 href={toHref(getTopicalMapHref())}
                 onClick={(e) => handleLink(e, toHref(getTopicalMapHref()))}
                 className="whitespace-nowrap transition-colors hover:text-indigo-200"
