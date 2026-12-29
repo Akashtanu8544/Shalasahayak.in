@@ -742,7 +742,9 @@ async function startServer() {
   // =========================================================================
   // 2c. Single-page Contributor Info & Google Form Invite Page (/contributor)
   // =========================================================================
-  app.get(['/contributor', '/hi/contributor', '/en/contributor'], (_req: express.Request, res: express.Response) => {
+  app.get(
+    ['/contributor', '/contributors', '/hi/contributor', '/en/contributor', '/hi/contributors', '/en/contributors'],
+    (_req: express.Request, res: express.Response) => {
     const prodFile = path.resolve(ROOT_DIR, 'dist', 'contributor.html');
     const pubFile = path.resolve(ROOT_DIR, 'public', 'contributor.html');
     const target = fs.existsSync(prodFile) ? prodFile : pubFile;

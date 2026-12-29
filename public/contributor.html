@@ -89,10 +89,18 @@
       background-image: radial-gradient(rgba(17, 24, 39, 0.08) 1px, transparent 1px);
       background-size: 18px 18px;
       border: 1px solid var(--periwinkle-border);
-      border-radius: 26px; padding: 34px 32px;
+      border-radius: 26px; padding: 30px 30px;
       box-shadow: var(--shadow);
+      display: grid; grid-template-columns: 1.35fr 0.85fr; gap: 28px; align-items: center;
     }
-    @media (max-width: 680px) { .hero { padding: 24px 20px; border-radius: 22px; } }
+    .hero-poster {
+      display: block; border-radius: 20px; overflow: hidden;
+      border: 3px solid #fff; box-shadow: 0 12px 28px -12px rgba(17, 24, 39, 0.28);
+      background: #fff; transition: transform 0.2s ease;
+    }
+    .hero-poster:hover { transform: translateY(-2px); text-decoration: none; }
+    .hero-poster img { display: block; width: 100%; height: auto; aspect-ratio: 1 / 1; object-fit: cover; }
+    @media (max-width: 820px) { .hero { grid-template-columns: 1fr; padding: 22px 18px; gap: 20px; } .hero-poster { max-width: 340px; margin: 0 auto; width: 100%; } }
     .eyebrow {
       display: inline-flex; align-items: center; gap: 7px;
       background: #111827; color: var(--butter);
@@ -246,21 +254,32 @@
   <main class="container">
     <!-- 1. Hero Invitation -->
     <section class="hero">
-      <span class="eyebrow" data-i18n="eyebrow">★ विशेष आमंत्रण • 100% आपकी कमाई</span>
-      <h1 data-i18n="heroTitle">आदरणीय गुरुजन, मौका है आपके पास… shalasahayak.in पर Contributor बनें!</h1>
-      <p class="hero-copy" data-i18n="heroCopy">
-        हमें रोज़मर्रा के विद्यालयी एवं कार्यालयी काम में आने वाले टूल्स के सुझाव दें और पाएँ अपने सुझाए या विकसित किए गए टूल्स से आजीवन कमाई — Lifetime Earning (100% आपकी)।
-      </p>
-      <div class="hero-pills">
-        <span class="hero-pill" data-i18n="hp1">₹ 100% नेट रेवेन्यू शेयर</span>
-        <span class="hero-pill" data-i18n="hp2">★ हर टूल पर Special Mention बैज</span>
-        <span class="hero-pill" data-i18n="hp3">✓ यूनिक Contributor ID</span>
-        <span class="hero-pill" data-i18n="hp4">✈ चयनित होने पर Telegram Invite</span>
+      <div>
+        <span class="eyebrow" data-i18n="eyebrow">★ विशेष आमंत्रण • 100% आपकी कमाई</span>
+        <h1 data-i18n="heroTitle">आदरणीय गुरुजन, मौका है आपके पास… shalasahayak.in पर Contributor बनें!</h1>
+        <p class="hero-copy" data-i18n="heroCopy">
+          हमें रोज़मर्रा के विद्यालयी एवं कार्यालयी काम में आने वाले टूल्स के सुझाव दें और पाएँ अपने सुझाए या विकसित किए गए टूल्स से आजीवन कमाई — Lifetime Earning (100% आपकी)।
+        </p>
+        <div class="hero-pills">
+          <span class="hero-pill" data-i18n="hp1">₹ 100% नेट रेवेन्यू शेयर</span>
+          <span class="hero-pill" data-i18n="hp2">★ हर टूल पर Special Mention बैज</span>
+          <span class="hero-pill" data-i18n="hp3">✓ यूनिक Contributor ID</span>
+          <span class="hero-pill" data-i18n="hp4">✈ चयनित होने पर Telegram Invite</span>
+        </div>
+        <div class="cta-row">
+          <a class="btn btn-primary" href="#apply-form" data-i18n="heroCta">अभी Google Form से अप्लाई करें ↓</a>
+          <a class="btn btn-outline" href="#program-info" data-i18n="heroInfoCta">पूरी जानकारी पढ़ें</a>
+        </div>
       </div>
-      <div class="cta-row">
-        <a class="btn btn-primary" href="#apply-form" data-i18n="heroCta">अभी Google Form से अप्लाई करें ↓</a>
-        <a class="btn btn-outline" href="#program-info" data-i18n="heroInfoCta">पूरी जानकारी पढ़ें</a>
-      </div>
+      <a class="hero-poster" href="#apply-form" aria-label="Apply as ShalaSahayak Contributor">
+        <img
+          src="/assets/aistudio/Gemini_Generated_Image_4ba7b1303c03e3f5_726b0287.png"
+          alt="शिक्षक बनें Contributor — 100% आजीवन कमाई | shalasahayak.in"
+          width="600"
+          height="600"
+          decoding="async"
+        />
+      </a>
     </section>
 
     <!-- 2. Telegram Next-Steps Highlight -->
@@ -405,9 +424,9 @@
 
     // =========================================================================
     // CONFIG: Paste your Google Form URL below (docs.google.com/forms/... or forms.gle/...)
-    // Example: "https://docs.google.com/forms/d/e/YOUR_FORM_ID/viewform"
+    // Example: "https://docs.google.com/forms/d/e/1FAIpQLSflwpMvQk4W5rl7HixnpS1tuGLwCZFDu1RSQfA2Ug4Jb54c5A/viewform?usp=dialog"
     // =========================================================================
-    const GOOGLE_FORM_URL = "";
+    const GOOGLE_FORM_URL = "https://docs.google.com/forms/d/e/1FAIpQLSflwpMvQk4W5rl7HixnpS1tuGLwCZFDu1RSQfA2Ug4Jb54c5A/viewform?usp=dialog";
     const TELEGRAM_GROUP_URL = "https://t.me/shalasahayak";
 
     function resolveSafeGoogleFormUrls(raw) {

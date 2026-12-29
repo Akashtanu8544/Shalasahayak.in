@@ -1444,23 +1444,36 @@ export function MainHubView({
       </section>
 
       {/* =====================================================================
-          1b. FULL-FLEDGED CONTRIBUTOR INVITATION BANNER -> /contributor#apply
+          1b. FULL-FLEDGED CONTRIBUTOR INVITATION BANNER -> /contributor#apply-form
           ===================================================================== */}
       <section aria-label={isHi ? 'योगदानकर्ता आमंत्रण बैनर' : 'Contributor Invitation Banner'} className="mt-5 sm:mt-6">
         <a
           href="/contributor#apply-form"
-          className="buttercup-highlight-card group relative flex flex-col gap-4 overflow-hidden rounded-[22px] p-5 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_14px_30px_-14px_rgba(17,24,39,0.28)] sm:flex-row sm:items-center sm:justify-between sm:gap-6 sm:px-7 sm:py-6"
+          className="buttercup-highlight-card group relative flex flex-col gap-4 overflow-hidden rounded-[22px] p-4 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_14px_30px_-14px_rgba(17,24,39,0.28)] sm:flex-row sm:items-center sm:justify-between sm:gap-6 sm:p-5 lg:px-6"
         >
-          <div className="min-w-0 flex-1 space-y-2">
-            <div className="flex flex-wrap items-center gap-2">
+          {/* Attached Contributor Invitation Poster */}
+          <div className="mx-auto w-36 shrink-0 overflow-hidden rounded-2xl border-2 border-white/90 bg-white shadow-md sm:mx-0 sm:w-32 md:w-36 lg:w-40">
+            <img
+              src="/assets/aistudio/Gemini_Generated_Image_4ba7b1303c03e3f5_726b0287.png"
+              alt={isHi ? 'शिक्षक बनें Contributor — 100% आजीवन कमाई | shalasahayak.in' : 'Become a ShalaSahayak Contributor — 100% Lifetime Earning'}
+              width={160}
+              height={160}
+              loading="lazy"
+              decoding="async"
+              className="aspect-square h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+            />
+          </div>
+
+          <div className="min-w-0 flex-1 space-y-2 text-center sm:text-left">
+            <div className="flex flex-wrap items-center justify-center gap-2 sm:justify-start">
               <span className="inline-flex items-center gap-1.5 rounded-full bg-[#111827] px-3 py-1 text-[11px] font-bold text-[#fde785] dark:bg-[#fde785] dark:text-[#111827]">
                 <Sparkles className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                 <span>{isHi ? 'विशेष आमंत्रण • 100% आपकी कमाई' : 'Special Invite • 100% Yours'}</span>
               </span>
-              <span className="inline-flex items-center rounded-full border border-[#111827]/15 bg-white/75 px-2.5 py-0.5 text-[11px] font-bold text-[#111827] dark:border-white/20 dark:bg-white/10 dark:text-[#fde785]">
+              <span className="inline-flex items-center rounded-full border border-[#111827]/15 bg-white/80 px-2.5 py-0.5 text-[11px] font-bold text-[#111827] dark:border-white/20 dark:bg-white/10 dark:text-[#fde785]">
                 {isHi ? '₹ Lifetime Earning' : '₹ Lifetime Earning'}
               </span>
-              <span className="inline-flex items-center rounded-full border border-[#111827]/15 bg-white/75 px-2.5 py-0.5 text-[11px] font-bold text-[#111827] dark:border-white/20 dark:bg-white/10 dark:text-[#fde785]">
+              <span className="inline-flex items-center rounded-full border border-[#111827]/15 bg-white/80 px-2.5 py-0.5 text-[11px] font-bold text-[#111827] dark:border-white/20 dark:bg-white/10 dark:text-[#fde785]">
                 {isHi ? '★ Special Mention बैज' : '★ Special Mention Badge'}
               </span>
             </div>
@@ -1471,20 +1484,20 @@ export function MainHubView({
                 : 'Respected Educators, Here is Your Chance… Become a Contributor on shalasahayak.in!'}
             </h2>
 
-            <p className="max-w-3xl text-[13.5px] font-medium leading-relaxed text-[#27200a] dark:text-[#fde68a]/90 sm:text-[14.5px]">
+            <p className="max-w-2xl text-[13.5px] font-medium leading-relaxed text-[#27200a] dark:text-[#fde68a]/90 sm:text-[14.5px]">
               {isHi
-                ? 'हमें रोज़मर्रा के काम में आने वाले टूल्स के सुझाव दें और पाएँ अपने सुझाए गए टूल्स से Lifetime Earning (100% आपकी)।'
-                : 'Suggest practical tools that help in daily school work and earn Lifetime Earnings from your suggested tools (100% yours).'}
+                ? 'हमें रोज़मर्रा के काम में आने वाले टूल्स के सुझाव दें और पाएँ अपने सुझाए गए टूल्स से Lifetime Earning (100% आपकी)। अप्लाई करें!'
+                : 'Suggest practical tools that help in daily school work and earn Lifetime Earnings from your suggested tools (100% yours). Apply now!'}
             </p>
           </div>
 
-          <div className="flex shrink-0 flex-wrap items-center gap-2.5 sm:flex-col sm:items-end">
+          <div className="flex shrink-0 flex-col items-center gap-1.5 sm:items-end">
             <span className="inline-flex h-11 items-center justify-center gap-2 rounded-full bg-[#111827] px-6 text-sm font-extrabold text-white shadow-sm transition-transform duration-150 group-hover:scale-[1.03] group-hover:bg-[#1f2937] dark:bg-[#fde785] dark:text-[#111827]">
               <span>{isHi ? 'अप्लाई करें' : 'Apply Now'}</span>
               <ChevronRight className="h-4 w-4 transition-transform duration-150 group-hover:translate-x-0.5" aria-hidden="true" />
             </span>
             <span className="text-[11px] font-semibold text-[#451a03]/85 dark:text-[#fde68a]/80">
-              {isHi ? 'यूनिक ID + सर्टिफिकेट + टेलीग्राम ग्रुप' : 'Unique ID + Certificate + Telegram Group'}
+              {isHi ? 'Google Form + Telegram Invite' : 'Google Form + Telegram Invite'}
             </span>
           </div>
         </a>

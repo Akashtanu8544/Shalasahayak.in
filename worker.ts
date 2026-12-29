@@ -163,7 +163,15 @@ export default {
     }
 
     // 4b. Dedicated single-page Contributor Info & Invite route (/contributor)
-    if (isReadRequest && (url.pathname === '/contributor' || url.pathname === '/hi/contributor' || url.pathname === '/en/contributor')) {
+    if (
+      isReadRequest &&
+      (url.pathname === '/contributor' ||
+        url.pathname === '/contributors' ||
+        url.pathname === '/hi/contributor' ||
+        url.pathname === '/en/contributor' ||
+        url.pathname === '/hi/contributors' ||
+        url.pathname === '/en/contributors')
+    ) {
       const targetUrl = new URL('/contributor.html', url.origin);
       const res = await env.ASSETS.fetch(new Request(targetUrl.toString(), request));
       if (res.status === 200) {
