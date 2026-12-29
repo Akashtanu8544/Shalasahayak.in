@@ -969,7 +969,13 @@
           document.getElementById('generated-cid').textContent = d.contributorId;
           document.getElementById('apply-success-box').style.display = 'block';
         }
-        if (d.channel) state.channel = d.channel;
+        if (d.channel) {
+          state.channel = d.channel;
+          document.querySelectorAll('.channel-btn').forEach((x) => {
+            x.classList.toggle('btn-primary', x.dataset.channel === d.channel);
+            x.classList.toggle('btn-secondary', x.dataset.channel !== d.channel);
+          });
+        }
         if (d.ratings) {
           Object.assign(state.ratings, d.ratings);
           paintStars();
@@ -1009,8 +1015,9 @@
           b.classList.toggle('on', Number(b.dataset.v) <= val);
         });
       });
-      const avg = count ? (sum / 5).toFixed(1) : '0.0';
-      document.getElementById('avg-score-val').textContent = `${avg} / 5`;
+      const avg = count ? (sum / count).toFixed(1) : '0.0';
+      document.getElementById('avg-score-val').textContent =
+        count > 0 && count < 5 ? `${avg} / 5 (${count}/5)` : `${avg} / 5`;
     }
 
     document.querySelectorAll('.stars').forEach((wrap) => {
@@ -1153,8 +1160,13 @@
       }
     });
 
-    document.getElementById('copy-cid-btn').addEventListener('click', () => {
-      navigator.clipboard?.writeText(state.contributorId || '').catch(() => {});
+    document.getElementById('copy-cid-btn').addEventListener('click', (e) => {
+      const btn = e.currentTarget;
+      navigator.clipboard?.writeText(state.contributorId || '').then(() => {
+        const prev = btn.textContent;
+        btn.textContent = state.lang === 'en' ? '✓ Copied!' : '✓ कॉपी हुआ!';
+        setTimeout(() => { btn.textContent = prev; }, 1600);
+      }).catch(() => {});
     });
 
     // Step 2 Save
@@ -1294,7 +1306,7 @@
 
       const firstSlug = (d.tools && d.tools[0] && d.tools[0].tool_slug) || 'your-tool-slug';
       document.getElementById('embed-snippet-box').textContent =
-        `<div id="ss-credit-badge"></div>\n<script>\nfetch("${API_BASE || 'https://shalasahayak.in'}/api/tools/${firstSlug}/credit")\n  .then(r => r.json()).then(d => {\n    if (d.attributed) document.getElementById("ss-credit-badge").textContent = "★ " + d.badge_text;\n  });\n</script>`;
+        `<div id="ss-credit-badge"></div>\n<script>\nfetch("${API_BASE || 'https://shalasahayak.in'}/api/tools/${firstSlug}/credit")\n  .then(r => r.json()).then(d => {\n    if (d.attributed) document.getElementById("ss-credit-badge").textContent = "★ " + d.badge_text;\n  });\n<\/script>`;
 
       const sum = d.revenue_summary || {};
       document.getElementById('kpi-visits').textContent = Number(sum.visits || 0).toLocaleString('en-IN');
@@ -1338,15 +1350,38 @@
 
     document.getElementById('refresh-status-btn').addEventListener('click', refreshMyStatus);
     document.getElementById('refresh-approved-btn').addEventListener('click', refreshMyStatus);
-    document.getElementById('copy-approved-cid').addEventListener('click', () => {
-      navigator.clipboard?.writeText(state.contributorId || '').catch(() => {});
+    document.getElementById('copy-approved-cid').addEventListener('click', (e) => {
+      const btn = e.currentTarget;
+      navigator.clipboard?.writeText(state.contributorId || '').then(() => {
+        const prev = btn.textContent;
+        btn.textContent = state.lang === 'en' ? '✓ Copied!' : '✓ कॉपी हुआ!';
+        setTimeout(() => { btn.textContent = prev; }, 1600);
+      }).catch(() => {});
     });
-    document.getElementById('copy-embed-btn').addEventListener('click', () => {
-      navigator.clipboard?.writeText(document.getElementById('embed-snippet-box').textContent || '').catch(() => {});
+    document.getElementById('copy-embed-btn').addEventListener('click', (e) => {
+      const btn = e.currentTarget;
+      navigator.clipboard?.writeText(document.getElementById('embed-snippet-box').textContent || '').then(() => {
+        const prev = btn.textContent;
+        btn.textContent = state.lang === 'en' ? '✓ Copied!' : '✓ कॉपी हुआ!';
+        setTimeout(() => { btn.textContent = prev; }, 1600);
+      }).catch(() => {});
     });
 
     loadDraft();
     paintStars();
+
+    // Support direct links such as /contributor#apply, #download, #review, #agreement, #status
+    const validSteps = ['info', 'apply', 'download', 'review', 'agreement', 'status'];
+    const initialHash = window.location.hash.replace(/^#\/?/, '').toLowerCase();
+    if (validSteps.includes(initialHash)) {
+      goStep(initialHash);
+    }
+    window.addEventListener('hashchange', () => {
+      const h = window.location.hash.replace(/^#\/?/, '').toLowerCase();
+      if (validSteps.includes(h) && h !== state.step) {
+        goStep(h);
+      }
+    });
   })();
   </script>
 </body>

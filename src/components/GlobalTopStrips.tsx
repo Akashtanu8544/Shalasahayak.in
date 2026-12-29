@@ -180,12 +180,11 @@ export function GlobalTopStrips({
               <span className="hidden sm:inline">{isHi ? 'सुझाव दें / टूल माँगें' : 'Suggest a Tool'}</span>
             </a>
             <a
-              href="/suggestions#contributors"
-              onClick={(e) => handleInternalLink(e, '/suggestions#contributors')}
+              href="/contributor#apply"
               className="hidden h-7 items-center gap-1 rounded-lg border border-white/25 bg-white/10 px-2.5 text-[11px] font-semibold text-white whitespace-nowrap transition-colors hover:bg-white/20 sm:inline-flex sm:text-xs"
             >
               <IdCard className="h-3.5 w-3.5 shrink-0 text-[#f6c445]" aria-hidden="true" />
-              <span>{isHi ? 'योगदानकर्ता शिक्षक' : 'Contributors'}</span>
+              <span>{isHi ? 'योगदानकर्ता बनें' : 'Become Contributor'}</span>
             </a>
           </div>
         </div>

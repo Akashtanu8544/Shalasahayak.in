@@ -522,7 +522,7 @@
           })
         });
         document.getElementById('tool-snippet-preview').textContent =
-          `<div id="ss-credit-badge"></div>\n<script>\nfetch("${API_BASE || 'https://shalasahayak.in'}/api/tools/${slug}/credit")\n  .then(r => r.json()).then(d => {\n    if (d.attributed) document.getElementById("ss-credit-badge").textContent = "★ " + d.badge_text;\n  });\n</script>`;
+          `<div id="ss-credit-badge"></div>\n<script>\nfetch("${API_BASE || 'https://shalasahayak.in'}/api/tools/${slug}/credit")\n  .then(r => r.json()).then(d => {\n    if (d.attributed) document.getElementById("ss-credit-badge").textContent = "★ " + d.badge_text;\n  });\n<\/script>`;
         showAlert('tool-alert', `Tool attribution saved for ${slug}.`, 'ok');
         await loadDashboard();
       } catch (err) {
