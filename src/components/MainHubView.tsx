@@ -1454,10 +1454,10 @@ export function MainHubView({
           {/* Attached Contributor Invitation Poster */}
           <div className="mx-auto w-36 shrink-0 overflow-hidden rounded-2xl border-2 border-white/90 bg-white shadow-md sm:mx-0 sm:w-32 md:w-36 lg:w-40">
             <img
-              src="/assets/aistudio/Gemini_Generated_Image_4ba7b1303c03e3f5_726b0287.png"
+              src="/assets/contributor-banner-400.webp"
               alt={isHi ? 'शिक्षक बनें Contributor — 100% आजीवन कमाई | shalasahayak.in' : 'Become a ShalaSahayak Contributor — 100% Lifetime Earning'}
-              width={160}
-              height={160}
+              width={400}
+              height={400}
               loading="lazy"
               decoding="async"
               className="aspect-square h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"

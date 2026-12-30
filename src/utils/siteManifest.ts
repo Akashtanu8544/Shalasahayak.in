@@ -210,6 +210,35 @@ export function buildSitemapXml(origin = DEFAULT_SITE_ORIGIN): string {
     }
   }
 
+  // Standalone Contributor Program page (/contributor & /hi/contributor)
+  const contributorEnLoc = encodeSitemapUrl(origin, '/contributor');
+  const contributorHiLoc = encodeSitemapUrl(origin, '/hi/contributor');
+  const contributorOgUrl = encodeSitemapUrl(origin, '/assets/contributor-og-1200x630.jpg');
+  const escapedContribEn = escapeXml(contributorEnLoc);
+  const escapedContribHi = escapeXml(contributorHiLoc);
+  const contribAlternates = [
+    `    <xhtml:link rel="alternate" hreflang="en-IN" href="${escapedContribEn}" />`,
+    `    <xhtml:link rel="alternate" hreflang="hi-IN" href="${escapedContribHi}" />`,
+    `    <xhtml:link rel="alternate" hreflang="x-default" href="${escapedContribEn}" />`,
+  ];
+  for (const loc of [contributorEnLoc, contributorHiLoc]) {
+    if (urls.length < MAX_URLS_PER_SITEMAP && !seenLocs.has(loc)) {
+      seenLocs.add(loc);
+      urls.push(
+        [
+          '  <url>',
+          `    <loc>${escapeXml(loc)}</loc>`,
+          `    <lastmod>${escapeXml(todayISO)}</lastmod>`,
+          ...contribAlternates,
+          '    <image:image>',
+          `      <image:loc>${escapeXml(contributorOgUrl)}</image:loc>`,
+          '    </image:image>',
+          '  </url>',
+        ].join('\n')
+      );
+    }
+  }
+
   return [
     '<?xml version="1.0" encoding="UTF-8"?>',
     '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"',
@@ -441,6 +470,7 @@ export function buildLlmsTxt(origin = DEFAULT_SITE_ORIGIN): string {
     `- [Structured JSON Catalog (ai-catalog.json)](${base}/ai-catalog.json): Machine-readable Pillar-Cluster graph with search intents and URLs.`,
     `- [XML Sitemap](${base}/sitemap.xml): All ${allRoutes.length} indexable extensionless canonical URLs.`,
     `- [RSS Feed](${base}/rss.xml): Latest circulars, guides, and utility updates.`,
+    `- [Contributor Program (/contributor)](${base}/contributor): Educator invitation page to suggest practical daily school tools for lifetime 100% revenue share.`,
     '',
     '## Authority Pillars (Topical Hubs)',
     '',

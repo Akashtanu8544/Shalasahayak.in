@@ -1,7 +1,7 @@
 import { ExternalLink, IdCard, Lightbulb, Sparkles } from 'lucide-react';
 import { getToolByKey } from '../data/toolDirectory';
 import type { Language } from '../types/portal';
-import { isPlainLeftClick, type AppRoute } from '../utils/routes';
+import { type AppRoute } from '../utils/routes';
 import { OfficialPortalLogo } from './OfficialPortalLogo';
 
 export interface GlobalTopStripsProps {
@@ -104,21 +104,10 @@ export function isCalculatorRoute(route: AppRoute): boolean {
 export function GlobalTopStrips({
   route,
   lang,
-  onNavigatePath,
 }: GlobalTopStripsProps) {
   const isHi = lang === 'hi';
   const showPortalBar = !isCalculatorRoute(route);
   const isHub = route.kind === 'hub';
-
-  const handleInternalLink = (
-    e: React.MouseEvent<HTMLAnchorElement>,
-    href: string
-  ) => {
-    if (isPlainLeftClick(e)) {
-      e.preventDefault();
-      onNavigatePath(href);
-    }
-  };
 
   return (
     <div className="w-full">
@@ -171,8 +160,7 @@ export function GlobalTopStrips({
 
           <div className="flex shrink-0 items-center gap-1.5">
             <a
-              href="/suggestions#suggest-tool"
-              onClick={(e) => handleInternalLink(e, '/suggestions#suggest-tool')}
+              href="/contributor#apply-form"
               className="inline-flex h-7 items-center gap-1 rounded-lg bg-[#f6c445] px-2.5 text-[11px] font-bold text-slate-950 whitespace-nowrap shadow-xs transition-opacity hover:opacity-90 sm:text-xs"
             >
               <Lightbulb className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />

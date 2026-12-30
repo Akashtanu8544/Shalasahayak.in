@@ -1,6 +1,6 @@
 import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
 import { GlobalAutoSaveBridge } from './components/GlobalAutoSaveBridge';
-import { Footer, Header, type PrimaryNavId } from './components/layout';
+import { Footer, Header, StandaloneToolLayout, type PrimaryNavId } from './components/layout';
 import { MainHubView } from './components/MainHubView';
 import { MasterBackupModal } from './components/MasterBackupModal';
 import { ScrollProgressBar } from './components/ScrollProgressBar';
@@ -1267,7 +1267,32 @@ function AppShell() {
 
       <main key={restoreRevision} id="main-content" className="flex-1">
         <Suspense fallback={<WorkspaceLoadingFallback lang={lang} />}>
-          {renderPrimaryPage()}
+          {(() => {
+            const isStandaloneToolRoute =
+              route.kind === 'calculator' ||
+              route.kind === 'suite-tool' ||
+              (route.kind === 'workspace' &&
+                route.id !== 'formats-hub' &&
+                route.id !== 'calculators-hub' &&
+                route.id !== 'blogs-hub' &&
+                route.id !== 'videos-hub' &&
+                route.id !== 'suggestions-hub' &&
+                route.id !== 'employee-suite');
+
+            const pageNode = renderPrimaryPage();
+            if (isStandaloneToolRoute) {
+              return (
+                <StandaloneToolLayout
+                  route={route}
+                  lang={lang}
+                  onNavigatePath={navigateToPath}
+                >
+                  {pageNode}
+                </StandaloneToolLayout>
+              );
+            }
+            return pageNode;
+          })()}
         </Suspense>
 
         {route.kind !== 'not-found' && (

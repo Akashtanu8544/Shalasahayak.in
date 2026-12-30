@@ -21,7 +21,14 @@ const APEX_HOST = 'shalasahayak.in';
 const ADS_TXT_BODY = `google.com, ${ADSENSE_PUBLISHER_ID}, DIRECT, f08c47fec0942fa0\n`;
 const HTML_CACHE_CONTROL =
   'public, max-age=300, s-maxage=86400, stale-while-revalidate=604800';
+const IMMUTABLE_ASSET_CACHE_CONTROL = 'public, max-age=31536000, immutable';
 const DISCOVERY_CACHE_CONTROL = 'public, max-age=3600, s-maxage=86400';
+
+function applySecurityHeaders(headers: Headers): void {
+  headers.set('X-Content-Type-Options', 'nosniff');
+  headers.set('Referrer-Policy', 'strict-origin-when-cross-origin');
+  headers.set('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
+}
 const DISCOVERY_CONTENT_TYPES: Record<string, string> = {
   '/robots.txt': 'text/plain; charset=utf-8',
   '/sitemap.xml': 'application/xml; charset=utf-8',
@@ -178,6 +185,10 @@ export default {
         const headers = new Headers(res.headers);
         headers.set('Content-Type', 'text/html; charset=utf-8');
         headers.set('Cache-Control', HTML_CACHE_CONTROL);
+        applySecurityHeaders(headers);
+        if (!headers.has('Link')) {
+          headers.set('Link', DISCOVERY_LINK_HEADER);
+        }
         return new Response(request.method === 'HEAD' ? null : res.body, { status: 200, headers });
       }
     }
@@ -218,9 +229,21 @@ export default {
         headers.set('Content-Type', 'text/html; charset=utf-8');
       }
       headers.set('Cache-Control', HTML_CACHE_CONTROL);
+      applySecurityHeaders(headers);
       if (!headers.has('Link') && assetResponse.status === 200) {
         headers.set('Link', DISCOVERY_LINK_HEADER);
       }
+      return new Response(assetResponse.body, {
+        status: assetResponse.status,
+        statusText: assetResponse.statusText,
+        headers,
+      });
+    }
+
+    if (url.pathname.startsWith('/assets/') && assetResponse.status === 200) {
+      const headers = new Headers(assetResponse.headers);
+      headers.set('Cache-Control', IMMUTABLE_ASSET_CACHE_CONTROL);
+      headers.set('X-Content-Type-Options', 'nosniff');
       return new Response(assetResponse.body, {
         status: assetResponse.status,
         statusText: assetResponse.statusText,
