@@ -214,8 +214,25 @@ function buildInfographicSvgForRoute(route: AppRoute): {slug: string; svg: strin
     categoryLabelEn,
     categoryLabelHi,
     keywords,
+    logoDataUri: getBrandLogoDataUri(),
   });
   return {slug, svg};
+}
+
+let cachedBrandLogoDataUri: string | undefined;
+function getBrandLogoDataUri(): string | undefined {
+  if (cachedBrandLogoDataUri !== undefined) return cachedBrandLogoDataUri || undefined;
+  try {
+    const logoFile = path.resolve(process.cwd(), 'public/assets/aistudio/images_ed79f2c5.jpeg');
+    if (fs.existsSync(logoFile)) {
+      cachedBrandLogoDataUri = `data:image/jpeg;base64,${fs.readFileSync(logoFile).toString('base64')}`;
+      return cachedBrandLogoDataUri;
+    }
+  } catch {
+    // Fallback to absolute URL inside SVG generator
+  }
+  cachedBrandLogoDataUri = '';
+  return undefined;
 }
 
 function getInfographicMap(): Map<string, string> {

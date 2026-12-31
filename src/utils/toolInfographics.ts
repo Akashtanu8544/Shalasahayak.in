@@ -27,6 +27,7 @@ export interface ToolInfographicMeta {
   categoryLabelHi: string;
   keywords: string[];
   officialRef?: string;
+  logoDataUri?: string;
 }
 
 interface Palette {
@@ -343,8 +344,12 @@ export function buildToolInfographicSvg(meta: ToolInfographicMeta): string {
     `${meta.subtitleEn} Free bilingual English & Hindi Rajasthan Education Department tool infographic on ${displayUrl}.`
   );
 
+  const logoHref = escapeXml(
+    meta.logoDataUri || 'https://shalasahayak.in/assets/aistudio/images_ed79f2c5.jpeg'
+  );
+
   return `<?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-labelledby="t d">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-labelledby="t d">
   <title id="t">${svgTitle}</title>
   <desc id="d">${svgDesc}</desc>
   <defs>
@@ -356,6 +361,12 @@ export function buildToolInfographicSvg(meta: ToolInfographicMeta): string {
       <stop offset="0%" stop-color="${p.accent}"/>
       <stop offset="100%" stop-color="#fde785"/>
     </linearGradient>
+    <clipPath id="ssLogoClip">
+      <rect x="72" y="56" width="52" height="52" rx="14"/>
+    </clipPath>
+    <clipPath id="ssLogoClipSm">
+      <rect x="72" y="544" width="36" height="36" rx="9"/>
+    </clipPath>
     <filter id="cardShadow" x="-5%" y="-5%" width="110%" height="115%">
       <feDropShadow dx="0" dy="14" stdDeviation="18" flood-color="#020617" flood-opacity="0.35"/>
     </filter>
@@ -372,17 +383,17 @@ export function buildToolInfographicSvg(meta: ToolInfographicMeta): string {
   </g>
   <rect x="36" y="32" width="1128" height="10" rx="5" fill="url(#bar)"/>
 
-  <!-- Header Row -->
+  <!-- Header Row with Original ShalaSahayak.in Logo -->
   <g font-family="'Plus Jakarta Sans', 'Noto Sans Devanagari', system-ui, -apple-system, sans-serif">
-    <circle cx="96" cy="82" r="24" fill="${p.bgStart}"/>
-    <text x="96" y="89" font-size="18" font-weight="800" fill="#fde785" text-anchor="middle">SS</text>
-    <text x="134" y="79" font-size="20" font-weight="800" fill="#0f172a">ShalaSahayak.in</text>
-    <text x="134" y="99" font-size="13" font-weight="600" fill="#64748b">Rajasthan School Utility Infographic · Bilingual EN / HI</text>
+    <rect x="70" y="54" width="56" height="56" rx="15" fill="#ffffff" stroke="#e2e8f0" stroke-width="2"/>
+    <image href="${logoHref}" xlink:href="${logoHref}" x="72" y="56" width="52" height="52" preserveAspectRatio="xMidYMid slice" clip-path="url(#ssLogoClip)"/>
+    <text x="140" y="79" font-size="21" font-weight="800" fill="#0f172a">ShalaSahayak.in</text>
+    <text x="140" y="100" font-size="13" font-weight="600" fill="#64748b">Rajasthan School Utility Infographic · Bilingual EN / HI</text>
 
-    <rect x="860" y="62" width="268" height="36" rx="18" fill="${p.badgeBg}"/>
-    <text x="994" y="85" font-size="13" font-weight="700" fill="${p.badgeText}" text-anchor="middle">${escapeXml(clampText(meta.categoryLabelEn, 28))}</text>
+    <rect x="860" y="64" width="268" height="36" rx="18" fill="${p.badgeBg}"/>
+    <text x="994" y="87" font-size="13" font-weight="700" fill="${p.badgeText}" text-anchor="middle">${escapeXml(clampText(meta.categoryLabelEn, 28))}</text>
 
-    <line x1="72" y1="116" x2="1128" y2="116" stroke="#e2e8f0" stroke-width="1.5"/>
+    <line x1="72" y1="120" x2="1128" y2="120" stroke="#e2e8f0" stroke-width="1.5"/>
 
     <!-- Left Content Column -->
     <text x="72" y="172" font-size="38" font-weight="800" fill="#0f172a">
@@ -433,11 +444,13 @@ export function buildToolInfographicSvg(meta: ToolInfographicMeta): string {
     <!-- Right-side Bespoke Tool Preview Mockup -->
     ${renderToolPreviewMockup(theme, p)}
 
-    <!-- Bottom Bar -->
+    <!-- Bottom Bar with Original ShalaSahayak.in Logo -->
     <rect x="36" y="528" width="1128" height="70" rx="0" fill="#111827"/>
     <rect x="36" y="528" width="1128" height="4" fill="#fde785"/>
     <rect x="36" y="570" width="1128" height="28" rx="28" fill="#111827"/>
-    <text x="72" y="569" font-size="19" font-weight="700" fill="#ffffff">${escapeXml(clampText(displayUrl, 66))}</text>
+    <rect x="70" y="542" width="40" height="40" rx="10" fill="#ffffff"/>
+    <image href="${logoHref}" xlink:href="${logoHref}" x="72" y="544" width="36" height="36" preserveAspectRatio="xMidYMid slice" clip-path="url(#ssLogoClipSm)"/>
+    <text x="122" y="569" font-size="18" font-weight="700" fill="#ffffff">${escapeXml(clampText(displayUrl, 60))}</text>
     <rect x="868" y="544" width="260" height="38" rx="19" fill="#fde785"/>
     <text x="998" y="568" font-size="14" font-weight="800" fill="#111827" text-anchor="middle">Open Free Online Tool →</text>
   </g>
