@@ -112,11 +112,17 @@ const LEGAL_SCHEMA_META: Record<
 };
 
 function stripHtmlWordCount(htmlFragment: string): number {
+  const articleMatch = htmlFragment.match(/<article\b[^>]*>([\s\S]*?)<\/article>/i);
   const mainMatch = htmlFragment.match(/<main\b[^>]*>([\s\S]*?)<\/main>/i);
-  const scope = mainMatch ? mainMatch[1] : htmlFragment;
+  const scope = articleMatch ? articleMatch[1] : mainMatch ? mainMatch[1] : htmlFragment;
   return scope
     .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, ' ')
     .replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, ' ')
+    .replace(/<nav\b[^>]*>[\s\S]*?<\/nav>/gi, ' ')
+    .replace(
+      /<section\b[^>]*aria-label="(?:More Editorial Guides|Related Interactive Tools|Related ShalaSahayak Tools|Parent Pillar and Sibling Cluster Links|Supporting Rule Guides and Walkthroughs)"[^>]*>[\s\S]*?<\/section>/gi,
+      ' ',
+    )
     .replace(/<[^>]+>/g, ' ')
     .replace(/&[a-z0-9#]+;/gi, ' ')
     .replace(/\s+/g, ' ')
@@ -1335,7 +1341,43 @@ function buildStaticHtmlForRoute(
     );
   }
 
-  // Visible FAQ HTML remains rendered inside <div id="root">; retired FAQPage JSON-LD is omitted.
+  // Emit FAQPage JSON-LD (Question & Answer rich snippet schema) for all blog & Article pages with visible FAQs
+  if (!noindex && (route.kind === 'blog' || rich.schemaType === 'Article')) {
+    const rawFaqs =
+      route.kind === 'blog'
+        ? (getBlogPostBySlug(route.slug) ?? BLOG_POSTS[0]).faqs.map((f) => ({
+            question: (isHi ? f.qHi : f.qEn).trim(),
+            answer: (isHi ? f.aHi : f.aEn).trim(),
+          }))
+        : rich.faqs.map((f) => ({
+            question: (isHi ? f.question.hi : f.question.en).trim(),
+            answer: (isHi ? f.answer.hi : f.answer.en).trim(),
+          }));
+
+    const validFaqs = rawFaqs.filter(
+      (item) => item.question.length > 0 && item.answer.length > 0,
+    );
+
+    if (validFaqs.length > 0) {
+      const faqSchema = {
+        '@context': 'https://schema.org',
+        '@type': 'FAQPage',
+        '@id': `${canonicalUrl}#faq`,
+        inLanguage: isHi ? 'hi-IN' : 'en-IN',
+        mainEntity: validFaqs.map((item) => ({
+          '@type': 'Question',
+          name: item.question,
+          acceptedAnswer: {
+            '@type': 'Answer',
+            text: item.answer,
+          },
+        })),
+      };
+      extraHeadTags.push(
+        `<script type="application/ld+json" id="ld-faq">${safeJsonLd(faqSchema)}</script>`,
+      );
+    }
+  }
 
   if (extraHeadTags.length > 0) {
     html = html.replace('</head>', `    ${extraHeadTags.join('\n    ')}\n  </head>`);

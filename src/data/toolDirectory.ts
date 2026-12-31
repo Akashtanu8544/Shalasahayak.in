@@ -194,6 +194,15 @@ export const OFFICIAL_GOVT_PORTALS: OfficialPortalIconItem[] = [
     tone: 'indigo',
     keywords: ['rajkaj', 'efile', 'apar', 'राजकाज'],
   },
+  {
+    id: 'pm-poshan',
+    name: { en: 'PM POSHAN / MDM', hi: 'PM पोषण / MDM' },
+    hostDisplay: 'pmposhan.education.gov.in',
+    url: 'https://pmposhan.education.gov.in',
+    icon: 'utensils',
+    tone: 'orange',
+    keywords: ['mdm', 'pm poshan', 'mid day meal', 'पोषाहार', 'मिड डे मील'],
+  },
 ];
 
 export type UnifiedToolKind = 'workspace' | 'suite' | 'calculator';
@@ -663,8 +672,8 @@ const CORE_WORKSPACES: UnifiedToolItem[] = [
     shortTitle: { en: 'Working Days', hi: 'कार्य दिवस' },
     icon: 'calendar',
     tone: 'amber',
-    primaryCategory: 'shivira',
-    desks: makeDesks('shivira'),
+    primaryCategory: 'calculators-hub',
+    desks: makeDesks('calculators-hub'),
     isCalculator: true,
     keywords: ['shivira', 'working days', 'teaching hours', 'rte 200', '220 days', 'कार्य दिवस'],
   },
@@ -691,8 +700,8 @@ const CORE_WORKSPACES: UnifiedToolItem[] = [
     shortTitle: { en: 'TC & Bonafide', hi: 'TC / बोनाफाइड' },
     icon: 'file-check',
     tone: 'sky',
-    primaryCategory: 'peeo',
-    desks: makeDesks('peeo'),
+    primaryCategory: 'formats-hub',
+    desks: makeDesks('formats-hub'),
     isFormat: true,
     keywords: ['tc', 'transfer certificate', 'bonafide', 'character certificate', 'apaar', 'pen', 'टीसी'],
   },
@@ -705,8 +714,8 @@ const CORE_WORKSPACES: UnifiedToolItem[] = [
     shortTitle: { en: 'Marksheet Maker', hi: 'मार्कशीट मेकर' },
     icon: 'award',
     tone: 'indigo',
-    primaryCategory: 'exam',
-    desks: makeDesks('exam'),
+    primaryCategory: 'formats-hub',
+    desks: makeDesks('formats-hub'),
     isFormat: true,
     keywords: ['marksheet', 'result register', 'cce', 'local exam', 'csv', 'मार्कशीट', 'परीक्षा परिणाम'],
   },
@@ -733,8 +742,8 @@ const CORE_WORKSPACES: UnifiedToolItem[] = [
     shortTitle: { en: 'Samagra UC', hi: 'समग्र UC' },
     icon: 'file-spreadsheet',
     tone: 'teal',
-    primaryCategory: 'office',
-    desks: makeDesks('office'),
+    primaryCategory: 'formats-hub',
+    desks: makeDesks('formats-hub'),
     isFormat: true,
     keywords: ['samagra shiksha', 'composite grant', 'csg', 'pfms', 'sna', 'uc', 'gfr 12a', 'उपयोगिता प्रमाण पत्र'],
   },
@@ -797,8 +806,8 @@ function inferSuiteIconAndTone(sectionId: string, format: string): { icon: TileI
  * - All remaining unique tools -> their single owning SubdomainId (peeo, office, teacher, exam, shivira, tools, blogs)
  */
 function resolveSuitePrimaryCategory(tool: (typeof SUITE_TOOLS)[number]): ToolCategoryId {
-  if (tool.sectionId === 'documents') return 'formats-hub';
-  if (tool.format === 'CALC') return 'calculators-hub';
+  if (tool.sectionId === 'documents' || tool.format === 'ORDER') return 'formats-hub';
+  if (tool.format === 'CALC' || tool.format === 'AUDIT') return 'calculators-hub';
   return getSuiteToolSubdomain(tool);
 }
 

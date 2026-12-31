@@ -1,6 +1,6 @@
 import type { Language } from '../types/portal';
 import { extractLocaleFromPath, getLocalizedPath } from './routes';
-import { BRAND_LOGO_PATH } from './siteConstants';
+import { BRAND_LOGO_PATH, TELEGRAM_GROUP_URL } from './siteConstants';
 
 export interface PageSeoMetadata {
   title: string;
@@ -66,6 +66,7 @@ function buildOrganizationSchema(): Record<string, unknown> {
     description:
       'Independent bilingual Rajasthan Education Department utility portal providing 100% browser-side 7th/8th CPC salary, DA arrear (60%–63%), IFMS 3.0, ShalaDarpan, RBSE exam, Shivira, and MDM calculators and official formats.',
     url: `${SITE_ORIGIN}/`,
+    sameAs: [TELEGRAM_GROUP_URL],
     mainEntityOfPage: `${SITE_ORIGIN}/about-us#editorial-desk`,
     publishingPrinciples: `${SITE_ORIGIN}/disclaimer`,
     correctionsPolicy: `${SITE_ORIGIN}/contact-us`,
@@ -416,6 +417,8 @@ export function syncPageSeo(meta: PageSeoMetadata, lang: Language): void {
     upsertJsonLd('ld-itemlist', null);
   }
 
-  // Retired FAQPage JSON-LD is intentionally omitted (visible Q&A remains rendered in HTML)
-  upsertJsonLd('ld-faq', null);
+  // Preserve FAQPage JSON-LD on Article/blog routes (managed by BlogArticlePage & SSR pre-render)
+  if (meta.schemaType !== 'Article') {
+    upsertJsonLd('ld-faq', null);
+  }
 }

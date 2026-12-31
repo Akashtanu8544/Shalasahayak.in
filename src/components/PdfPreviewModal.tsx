@@ -44,6 +44,7 @@ export function PdfPreviewModal({ siteLang }: PdfPreviewModalProps) {
   const [previewLang, setPreviewLang] = useState<Language>(siteLang);
   const [orientation, setOrientation] = useState<'portrait' | 'landscape'>('portrait');
   const [downloading, setDownloading] = useState(false);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const sheetRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -53,6 +54,7 @@ export function PdfPreviewModal({ siteLang }: PdfPreviewModalProps) {
       setPreviewLang(nextReq.lang ?? siteLang);
       setOrientation(nextReq.orientation ?? 'portrait');
       setDownloading(false);
+      setErrorMsg(null);
     });
     const unsubHtml = subscribeOfficialHtmlPreview((nextReq) => {
       setTableRequest(null);
@@ -60,6 +62,7 @@ export function PdfPreviewModal({ siteLang }: PdfPreviewModalProps) {
       setPreviewLang(nextReq.lang ?? siteLang);
       setOrientation(nextReq.orientation ?? 'portrait');
       setDownloading(false);
+      setErrorMsg(null);
     });
     return () => {
       unsubTable();
@@ -101,8 +104,15 @@ export function PdfPreviewModal({ siteLang }: PdfPreviewModalProps) {
     const handleOfficialDownloadPdf = async () => {
       if (downloading || !sheetRef.current) return;
       setDownloading(true);
+      setErrorMsg(null);
       try {
         await downloadHindiCanvasPdf(sheetRef.current, htmlRequest.fileName, orientation);
+      } catch {
+        setErrorMsg(
+          isHi
+            ? 'PDF डाउनलोड करने में समस्या आई। कृपया बगल वाला "प्रिंट करें" बटन दबाकर "Save as PDF" चुनें।'
+            : 'Direct PDF download encountered an issue. Please click "Print" and choose "Save as PDF".'
+        );
       } finally {
         setDownloading(false);
       }
@@ -126,12 +136,13 @@ export function PdfPreviewModal({ siteLang }: PdfPreviewModalProps) {
         aria-labelledby="pdf-preview-modal-title"
         className="fixed inset-0 z-50 flex flex-col bg-slate-950/75 backdrop-blur-xs"
       >
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-700/80 bg-[#072b25] px-3 py-2 text-white shadow-md sm:px-6 sm:py-3">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-700/80 bg-[#111827] px-3 py-2 text-white shadow-md sm:px-6 sm:py-3">
           <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-2.5">
             <span className="flex h-7.5 w-7.5 shrink-0 items-center justify-center rounded-lg bg-white p-0.5 shadow-xs sm:h-8 sm:w-8">
               <img
                 src={BRAND_LOGO_PATH}
                 alt="ShalaSahayak"
+                crossOrigin="anonymous"
                 className="h-full w-full object-contain"
               />
             </span>
@@ -219,11 +230,28 @@ export function PdfPreviewModal({ siteLang }: PdfPreviewModalProps) {
           </div>
         </div>
 
+        {errorMsg && (
+          <div
+            role="alert"
+            className="flex flex-wrap items-center justify-between gap-2 border-b border-amber-400/50 bg-amber-950/90 px-4 py-2 text-xs font-medium text-amber-100 sm:px-6"
+          >
+            <span>{errorMsg}</span>
+            <button
+              type="button"
+              onClick={handleOfficialPrint}
+              className="inline-flex h-7 items-center gap-1.5 rounded-lg bg-[#fde785] px-3 text-[11px] font-bold text-[#111827]"
+            >
+              <Printer className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>{isHi ? 'प्रिंट / Save PDF' : 'Print / Save PDF'}</span>
+            </button>
+          </div>
+        )}
+
         <div className="flex-1 overflow-auto p-2.5 sm:p-6">
           <p className="mb-2 text-center text-[11px] font-medium text-indigo-100/80 sm:hidden">
             {isHi ? '↔ पूरा A4 दस्तावेज़ देखने के लिए बाएँ-दाएँ स्क्रॉल करें' : '↔ Scroll left/right to inspect full A4 document'}
           </p>
-          <style>{scopedOfficialCss}</style>
+          <style data-official-pdf-scoped="true">{scopedOfficialCss}</style>
           <div
             className="mx-auto shadow-2xl"
             style={{
@@ -272,12 +300,13 @@ export function PdfPreviewModal({ siteLang }: PdfPreviewModalProps) {
   const useDevanagariRenderer = previewLang === 'hi' || payloadHasDevanagari(localized);
   const localizedFileName =
     previewLang === 'hi' && !tableRequest.fileName.includes('-hi')
-      ? tableRequest.fileName.replace(/(\.pdf)?$/i, '-hindi.pdf')
+      ? `${tableRequest.fileName.replace(/\.pdf$/i, '')}-hindi.pdf`
       : tableRequest.fileName;
 
   const handleDownloadPdf = async () => {
     if (downloading) return;
     setDownloading(true);
+    setErrorMsg(null);
     try {
       if (useDevanagariRenderer && sheetRef.current) {
         await downloadHindiCanvasPdf(sheetRef.current, localizedFileName, orientation);
@@ -288,6 +317,12 @@ export function PdfPreviewModal({ siteLang }: PdfPreviewModalProps) {
           fileName: localizedFileName,
         });
       }
+    } catch {
+      setErrorMsg(
+        previewLang === 'hi'
+          ? 'PDF डाउनलोड करने में समस्या आई। कृपया "प्रिंट करें" बटन दबाकर "Save as PDF" चुनें।'
+          : 'Direct PDF download encountered an issue. Please click "Print" and choose "Save as PDF".'
+      );
     } finally {
       setDownloading(false);
     }
@@ -307,12 +342,13 @@ export function PdfPreviewModal({ siteLang }: PdfPreviewModalProps) {
       className="fixed inset-0 z-50 flex flex-col bg-slate-950/75 backdrop-blur-xs"
     >
       {/* Top Preview Toolbar */}
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-700/80 bg-[#072b25] px-3 py-2 text-white shadow-md sm:px-6 sm:py-3">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-700/80 bg-[#111827] px-3 py-2 text-white shadow-md sm:px-6 sm:py-3">
         <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-2.5">
           <span className="flex h-7.5 w-7.5 shrink-0 items-center justify-center rounded-lg bg-white p-0.5 shadow-xs sm:h-8 sm:w-8">
             <img
               src={BRAND_LOGO_PATH}
               alt="ShalaSahayak"
+              crossOrigin="anonymous"
               className="h-full w-full object-contain"
             />
           </span>
@@ -407,6 +443,23 @@ export function PdfPreviewModal({ siteLang }: PdfPreviewModalProps) {
         </div>
       </div>
 
+      {errorMsg && (
+        <div
+          role="alert"
+          className="flex flex-wrap items-center justify-between gap-2 border-b border-amber-400/50 bg-amber-950/90 px-4 py-2 text-xs font-medium text-amber-100 sm:px-6"
+        >
+          <span>{errorMsg}</span>
+          <button
+            type="button"
+            onClick={handlePrint}
+            className="inline-flex h-7 items-center gap-1.5 rounded-lg bg-[#fde785] px-3 text-[11px] font-bold text-[#111827]"
+          >
+            <Printer className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>{previewLang === 'hi' ? 'प्रिंट / Save PDF' : 'Print / Save PDF'}</span>
+          </button>
+        </div>
+      )}
+
       {/* Scrollable A4 Paper Preview Stage */}
       <div className="flex-1 overflow-auto p-2.5 sm:p-6">
         <p className="mb-2 text-center text-[11px] font-medium text-indigo-100/80 sm:hidden">
@@ -467,6 +520,7 @@ export function PdfPreviewModal({ siteLang }: PdfPreviewModalProps) {
                 <img
                   src={BRAND_LOGO_PATH}
                   alt="ShalaSahayak Logo"
+                  crossOrigin="anonymous"
                   style={{ width: '100%', height: '100%', objectFit: 'contain' }}
                 />
               </div>

@@ -44,6 +44,7 @@ export function CategoryHubWorkspace({
   const { isPinned, togglePin, servingFilter, setServingFilter } = useUserPrefs();
   const [searchQuery, setSearchQuery] = useState('');
   const [formatTab, setFormatTab] = useState<'all' | 'official' | 'orders'>('all');
+  const [calcTab, setCalcTab] = useState<'all' | 'salary' | 'tax' | 'service' | 'school'>('all');
   const [onlyFilterMatches, setOnlyFilterMatches] = useState(false);
 
   const activeFilterMeta = useMemo(() => getActiveFilterMeta(servingFilter), [servingFilter]);
@@ -64,17 +65,26 @@ export function CategoryHubWorkspace({
 
   const baseFilteredTools = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
+    const matchesCalcGroup = (tool: UnifiedToolItem): boolean => {
+      if (calcTab === 'all') return true;
+      const hay = `${tool.targetId} ${tool.title.en} ${tool.keywords.join(' ')}`.toLowerCase();
+      if (calcTab === 'tax') return /(tax|ga-55|10e|89\(1\)|audit|tds)/.test(hay);
+      if (calcTab === 'service') return /(macp|acp|probation|pension|gratuity|promotion|leave|ccl|rsr|retirement)/.test(hay);
+      if (calcTab === 'school') return /(mdm|rte|age|grade|working days|percent)/.test(hay);
+      return /(salary|da |8th|fixation|arrear|hra)/.test(hay);
+    };
     return allTools.filter((tool) => {
       if (hubKind === 'formats-hub') {
         if (formatTab === 'official' && !OFFICIAL_FORM_KEYS.has(tool.key)) return false;
         if (formatTab === 'orders' && OFFICIAL_FORM_KEYS.has(tool.key)) return false;
       }
+      if (hubKind === 'calculators-hub' && !matchesCalcGroup(tool)) return false;
       if (!q) return true;
       return [tool.title.en, tool.title.hi, tool.shortTitle.en, tool.shortTitle.hi, ...tool.keywords].some(
         (field) => field.toLowerCase().includes(q)
       );
     });
-  }, [allTools, formatTab, hubKind, searchQuery]);
+  }, [allTools, calcTab, formatTab, hubKind, searchQuery]);
 
   const matchedCount = useMemo(() => {
     if (servingFilter === 'all') return 0;
@@ -236,14 +246,14 @@ export function CategoryHubWorkspace({
         </div>
       ) : (
         <>
-          {/* Optional sub-tabs for Formats */}
+          {/* Sub-tabs for Formats Hub */}
           {hubKind === 'formats-hub' && (
             <div className="mb-4 flex items-center gap-1.5 overflow-x-auto no-scrollbar">
               {(
                 [
                   { id: 'all', hi: `सभी (${allTools.length})`, en: `All (${allTools.length})` },
                   { id: 'official', hi: '19 राजकीय PDF प्रपत्र', en: '19 Official Govt PDFs' },
-                  { id: 'orders', hi: 'Excel / PDF / Word पैक', en: 'Excel / PDF / Word Packs' },
+                  { id: 'orders', hi: 'आदेश, प्रमाण-पत्र व Excel/Word पैक', en: 'Orders, Certs & Excel/Word Packs' },
                 ] as const
               ).map((tab) => (
                 <button
@@ -252,6 +262,34 @@ export function CategoryHubWorkspace({
                   onClick={() => setFormatTab(tab.id)}
                   className={`h-8 rounded-xl px-3 text-xs font-semibold whitespace-nowrap shrink-0 transition-colors ${
                     formatTab === tab.id
+                      ? 'bg-[var(--accent-primary)] text-white dark:text-slate-950'
+                      : 'border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                  }`}
+                >
+                  {isHi ? tab.hi : tab.en}
+                </button>
+              ))}
+            </div>
+          )}
+
+          {/* Sub-tabs for Calculators Hub */}
+          {hubKind === 'calculators-hub' && (
+            <div className="mb-4 flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+              {(
+                [
+                  { id: 'all', hi: `सभी (${allTools.length})`, en: `All (${allTools.length})` },
+                  { id: 'salary', hi: 'वेतन, DA व HRA', en: 'Salary, DA & HRA' },
+                  { id: 'tax', hi: 'आयकर व ऑडिट', en: 'Income Tax & Audit' },
+                  { id: 'service', hi: 'सेवा, MACP व पेंशन', en: 'Service, MACP & Pension' },
+                  { id: 'school', hi: 'विद्यालय व छात्र', en: 'School & Student' },
+                ] as const
+              ).map((tab) => (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => setCalcTab(tab.id)}
+                  className={`h-8 rounded-xl px-3 text-xs font-semibold whitespace-nowrap shrink-0 transition-colors ${
+                    calcTab === tab.id
                       ? 'bg-[var(--accent-primary)] text-white dark:text-slate-950'
                       : 'border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
                   }`}

@@ -38,8 +38,9 @@ export function subscribePdfPreview(listener: PdfPreviewListener): () => void {
 }
 
 function getActiveWebsiteLanguage(): Language {
-  if (typeof document !== 'undefined' && document.documentElement.lang === 'hi') {
-    return 'hi';
+  if (typeof document !== 'undefined') {
+    const htmlLang = (document.documentElement.lang || '').toLowerCase();
+    if (htmlLang.startsWith('hi')) return 'hi';
   }
   return 'en';
 }
@@ -191,11 +192,43 @@ function sanitizePdfText(value: string | number): string {
   return String(value ?? '').replace(/₹/g, 'Rs. ');
 }
 
+function normalizePdfFileName(fileName: string): string {
+  const cleaned = (fileName || 'shalasahayak-document.pdf')
+    .trim()
+    .replace(/[\\/:*?"<>|]+/g, '-')
+    .replace(/\s+/g, '-');
+  return /\.pdf$/i.test(cleaned) ? cleaned : `${cleaned}.pdf`;
+}
+
+/**
+ * Reliable PDF saver with Blob anchor fallback so downloads work across Android, iOS Safari,
+ * desktop Chromium/Firefox, and embedded iframes.
+ */
+function savePdfDoc(doc: { save: (name: string) => void; output: (type: 'blob') => Blob }, fileName: string): void {
+  const safeName = normalizePdfFileName(fileName);
+  try {
+    const blob = doc.output('blob');
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = safeName;
+    a.rel = 'noopener';
+    document.body.appendChild(a);
+    a.click();
+    window.setTimeout(() => {
+      if (a.parentNode) a.parentNode.removeChild(a);
+      URL.revokeObjectURL(url);
+    }, 1500);
+  } catch {
+    doc.save(safeName);
+  }
+}
+
 let cachedLogoDataUrl: string | null = null;
-async function loadLogoDataUrl(): Promise<string | null> {
+export async function loadLogoDataUrl(): Promise<string | null> {
   if (cachedLogoDataUrl) return cachedLogoDataUrl;
   try {
-    const res = await fetch(BRAND_LOGO_PATH);
+    const res = await fetch(BRAND_LOGO_PATH, { cache: 'force-cache' });
     if (!res.ok) return null;
     const blob = await res.blob();
     return await new Promise<string | null>((resolve) => {
@@ -212,6 +245,46 @@ async function loadLogoDataUrl(): Promise<string | null> {
   }
 }
 
+function waitForFontsAndImages(targetDoc: Document, timeoutMs = 1500): Promise<void> {
+  const fontsPromise = targetDoc.fonts?.ready ?? Promise.resolve();
+  const imgs = Array.from(targetDoc.querySelectorAll('img'));
+  const imgPromises = imgs.map((img) => {
+    if (img.complete) return Promise.resolve();
+    return new Promise<void>((resolve) => {
+      img.addEventListener('load', () => resolve(), { once: true });
+      img.addEventListener('error', () => resolve(), { once: true });
+    });
+  });
+  return Promise.race([
+    Promise.all([fontsPromise, ...imgPromises]).then(() => undefined),
+    new Promise<void>((resolve) => window.setTimeout(resolve, timeoutMs)),
+  ]);
+}
+
+/**
+ * Strips modern CSS color functions (oklch, oklab, lab, lch, color-mix) inside cloned
+ * stylesheets so html2canvas never throws a parser error on Tailwind v4 CSS rules.
+ */
+function sanitizeClonedStylesForCanvas(clonedDoc: Document): void {
+  const styleTags = Array.from(clonedDoc.querySelectorAll('style'));
+  for (const tag of styleTags) {
+    const raw = tag.textContent || '';
+    if (/(oklch|oklab|color-mix|\blab\(|\blch\()/i.test(raw)) {
+      // Remove only external Tailwind utility sheets outside the preview sheet's inline styles
+      if (!tag.hasAttribute('data-official-pdf-scoped')) {
+        tag.remove();
+      }
+    }
+  }
+  const linkTags = Array.from(clonedDoc.querySelectorAll('link[rel="stylesheet"]'));
+  for (const link of linkTags) {
+    const href = link.getAttribute('href') || '';
+    if (!href.includes('fonts.googleapis.com')) {
+      link.remove();
+    }
+  }
+}
+
 /**
  * Opens the bilingual A4 PDF Preview Modal before downloading.
  * Automatically picks English or Hindi based on the active website language.
@@ -225,6 +298,10 @@ export function exportTablePdf(options: PdfTableOptions): void {
       requestedMode: 'download',
     };
     previewListeners.forEach((fn) => fn(req));
+    return;
+  }
+  if (activeLang === 'hi' || payloadHasDevanagari(options)) {
+    printNativeBilingualPdf(options, activeLang);
     return;
   }
   void downloadVectorEnglishPdf(options);
@@ -256,7 +333,7 @@ export function printBilingualPdfSheet(
 
 /**
  * Direct vector A4 PDF download using jsPDF + jspdf-autotable (used for English/Latin PDFs).
- * Embeds the official ShalaSahayak logo cleanly in the document header.
+ * Safely falls back to the native bilingual print engine if Devanagari glyphs are present.
  */
 export async function downloadVectorEnglishPdf({
   title,
@@ -270,6 +347,26 @@ export async function downloadVectorEnglishPdf({
   orientation = 'portrait',
   fileName,
 }: PdfTableOptions): Promise<void> {
+  if (
+    payloadHasDevanagari({
+      title,
+      subtitle,
+      metaRows,
+      columns,
+      rows,
+      summaryRow,
+      notes,
+      signatures,
+      orientation,
+    })
+  ) {
+    printNativeBilingualPdf(
+      { title, subtitle, metaRows, columns, rows, summaryRow, notes, signatures, orientation },
+      'hi'
+    );
+    return;
+  }
+
   const [{ default: jsPDF }, { default: autoTable }] = await Promise.all([
     import('jspdf'),
     import('jspdf-autotable'),
@@ -284,36 +381,43 @@ export async function downloadVectorEnglishPdf({
   const pageHeight = doc.internal.pageSize.getHeight();
   const margin = 12;
 
-  // Dark Emerald-Navy Header Banner
-  doc.setFillColor(11, 65, 57);
+  // Harmonized ShalaSahayak Deep Obsidian-Indigo Header Banner
+  doc.setFillColor(17, 24, 39);
   doc.roundedRect(margin, 10, pageWidth - margin * 2, 20, 2.5, 2.5, 'F');
 
   const logoDataUrl = await loadLogoDataUrl();
   let textStartX = margin + 4;
   if (logoDataUrl) {
-    doc.setFillColor(255, 255, 255);
-    doc.roundedRect(margin + 3, 12.5, 15, 15, 2, 2, 'F');
-    doc.addImage(logoDataUrl, 'JPEG', margin + 3.8, 13.3, 13.4, 13.4);
-    textStartX = margin + 21;
+    try {
+      doc.setFillColor(255, 255, 255);
+      doc.roundedRect(margin + 3, 12.5, 15, 15, 2, 2, 'F');
+      doc.addImage(logoDataUrl, 'JPEG', margin + 3.8, 13.3, 13.4, 13.4);
+      textStartX = margin + 21;
+    } catch {
+      // Ignore logo decode error so PDF still downloads cleanly
+    }
   }
 
-  doc.setTextColor(246, 196, 69);
+  doc.setTextColor(253, 231, 133);
   doc.setFont('helvetica', 'bold');
-  doc.setFontSize(12.5);
-  doc.text(sanitizePdfText(title), textStartX, 18.5);
+  doc.setFontSize(12);
+  const titleMaxW = pageWidth - margin - textStartX - 3;
+  const titleLines = doc.splitTextToSize(sanitizePdfText(title), titleMaxW);
+  doc.text(titleLines[0] ?? sanitizePdfText(title), textStartX, 18.5);
 
   if (subtitle) {
-    doc.setTextColor(200, 239, 229);
+    doc.setTextColor(219, 234, 254);
     doc.setFont('helvetica', 'normal');
-    doc.setFontSize(8.5);
-    doc.text(sanitizePdfText(subtitle), textStartX, 24.5);
+    doc.setFontSize(8.2);
+    const subLines = doc.splitTextToSize(sanitizePdfText(subtitle), titleMaxW);
+    doc.text(subLines[0] ?? '', textStartX, 24.5);
   }
 
   let cursorY = 35;
 
   if (metaRows.length > 0) {
-    doc.setDrawColor(220, 228, 236);
-    doc.setFillColor(247, 250, 252);
+    doc.setDrawColor(203, 213, 225);
+    doc.setFillColor(248, 250, 252);
     const colsPerRow = orientation === 'landscape' ? 3 : 2;
     const rowCount = Math.ceil(metaRows.length / colsPerRow);
     const boxHeight = rowCount * 6.5 + 4;
@@ -327,13 +431,16 @@ export async function downloadVectorEnglishPdf({
       const y = cursorY + 2 + r * 6.5;
 
       doc.setFont('helvetica', 'bold');
-      doc.setFontSize(8);
-      doc.setTextColor(71, 85, 105);
-      doc.text(`${sanitizePdfText(item.label)}: `, x, y);
-      const labelW = doc.getTextWidth(`${sanitizePdfText(item.label)}: `);
+      doc.setFontSize(7.8);
+      doc.setTextColor(51, 65, 85);
+      const labelTxt = `${sanitizePdfText(item.label)}: `;
+      doc.text(labelTxt, x, y);
+      const labelW = doc.getTextWidth(labelTxt);
       doc.setFont('helvetica', 'normal');
       doc.setTextColor(15, 23, 42);
-      doc.text(sanitizePdfText(item.value), x + labelW, y);
+      const maxValW = Math.max(12, colWidth - labelW - 2);
+      const valLine = doc.splitTextToSize(sanitizePdfText(item.value), maxValW)[0] ?? '';
+      doc.text(valLine, x + labelW, y);
     });
 
     cursorY += boxHeight + 3;
@@ -351,15 +458,16 @@ export async function downloadVectorEnglishPdf({
     theme: 'grid',
     styles: {
       font: 'helvetica',
-      fontSize: orientation === 'landscape' ? 7.5 : 8.5,
+      fontSize: orientation === 'landscape' ? 7.5 : 8.4,
       cellPadding: orientation === 'landscape' ? 2 : 2.6,
-      lineColor: [215, 224, 233],
+      lineColor: [203, 213, 225],
       lineWidth: 0.2,
-      textColor: [15, 23, 42],
+      textColor: [17, 24, 39],
       valign: 'middle',
+      overflow: 'linebreak',
     },
     headStyles: {
-      fillColor: [15, 82, 71],
+      fillColor: [55, 48, 163],
       textColor: [255, 255, 255],
       fontStyle: 'bold',
     },
@@ -367,8 +475,8 @@ export async function downloadVectorEnglishPdf({
       fillColor: [248, 250, 252],
     },
     footStyles: {
-      fillColor: [233, 245, 242],
-      textColor: [11, 65, 57],
+      fillColor: [238, 242, 255],
+      textColor: [49, 46, 129],
       fontStyle: 'bold',
     },
     didDrawPage: () => {
@@ -402,6 +510,10 @@ export async function downloadVectorEnglishPdf({
     doc.setTextColor(71, 85, 105);
     notes.forEach((note) => {
       const lines = doc.splitTextToSize(`* ${sanitizePdfText(note)}`, pageWidth - margin * 2);
+      if (afterTableY + lines.length * 4 > pageHeight - 16) {
+        doc.addPage();
+        afterTableY = 18;
+      }
       doc.text(lines, margin, afterTableY);
       afterTableY += lines.length * 4 + 1;
     });
@@ -412,7 +524,7 @@ export async function downloadVectorEnglishPdf({
       doc.addPage();
       afterTableY = 24;
     } else {
-      afterTableY = Math.max(afterTableY + 12, pageHeight - 24);
+      afterTableY = Math.max(afterTableY + 14, pageHeight - 24);
     }
     const sigWidth = (pageWidth - margin * 2) / signatures.length;
     doc.setDrawColor(148, 163, 184);
@@ -427,8 +539,7 @@ export async function downloadVectorEnglishPdf({
     });
   }
 
-  const safeName = fileName.endsWith('.pdf') ? fileName : `${fileName}.pdf`;
-  doc.save(safeName);
+  savePdfDoc(doc, fileName);
 }
 
 /**
@@ -440,22 +551,57 @@ export async function downloadHindiCanvasPdf(
   fileName: string,
   orientation: 'portrait' | 'landscape'
 ): Promise<void> {
-  if (document.fonts && document.fonts.ready) {
-    await document.fonts.ready;
+  if (!sheetElement || sheetElement.scrollWidth === 0 || sheetElement.scrollHeight === 0) {
+    throw new Error('Preview sheet is empty or not rendered yet.');
   }
+
+  await waitForFontsAndImages(document, 1800);
+  const logoDataUrl = await loadLogoDataUrl();
 
   const [{ default: html2canvas }, { default: jsPDF }] = await Promise.all([
     import('html2canvas'),
     import('jspdf'),
   ]);
 
+  const targetWidth = Math.max(sheetElement.scrollWidth, sheetElement.offsetWidth, orientation === 'landscape' ? 1060 : 794);
+  const targetHeight = Math.max(sheetElement.scrollHeight, sheetElement.offsetHeight);
+
+  // Lower scale safely on very tall multi-page sheets to stay under mobile canvas limits
+  const estimatedPixels = targetWidth * targetHeight * 4;
+  const captureScale = estimatedPixels > 18_000_000 ? 1.5 : 2;
+
   const canvas = await html2canvas(sheetElement, {
-    scale: 2,
+    scale: captureScale,
+    width: targetWidth,
+    height: targetHeight,
+    windowWidth: targetWidth + 60,
     useCORS: true,
     allowTaint: false,
     backgroundColor: '#ffffff',
     logging: false,
+    onclone: (clonedDoc, clonedEl) => {
+      sanitizeClonedStylesForCanvas(clonedDoc);
+      // Ensure zero clipping & clean white sheet background in clone
+      clonedEl.style.overflow = 'visible';
+      clonedEl.style.backgroundColor = '#ffffff';
+      clonedEl.style.color = '#0f172a';
+      clonedEl.style.boxShadow = 'none';
+      // Inline cached logo data URL so html2canvas never encounters a CORS-tainted image
+      if (logoDataUrl) {
+        const imgs = Array.from(clonedEl.querySelectorAll('img'));
+        for (const img of imgs) {
+          const src = img.getAttribute('src') || '';
+          if (src.includes(BRAND_LOGO_PATH) || src.includes('images_ed79f2c5')) {
+            img.setAttribute('src', logoDataUrl);
+          }
+        }
+      }
+    },
   });
+
+  if (canvas.width === 0 || canvas.height === 0) {
+    throw new Error('Could not rasterize PDF canvas.');
+  }
 
   const doc = new jsPDF({
     orientation,
@@ -470,7 +616,7 @@ export async function downloadHindiCanvasPdf(
   const usableHeight = pageHeight - margin * 2;
 
   const pxPerMm = canvas.width / usableWidth;
-  const sliceHeightPx = Math.floor(usableHeight * pxPerMm);
+  const sliceHeightPx = Math.max(100, Math.floor(usableHeight * pxPerMm));
 
   let renderedHeightPx = 0;
   let pageIndex = 0;
@@ -503,9 +649,10 @@ export async function downloadHindiCanvasPdf(
       doc.addPage();
     }
     const sliceHeightMm = currentSlicePx / pxPerMm;
+    // JPEG 0.92 keeps multi-page Devanagari PDFs crisp while cutting mobile RAM usage 5-8x
     doc.addImage(
-      sliceCanvas.toDataURL('image/png'),
-      'PNG',
+      sliceCanvas.toDataURL('image/jpeg', 0.92),
+      'JPEG',
       margin,
       margin,
       usableWidth,
@@ -518,13 +665,71 @@ export async function downloadHindiCanvasPdf(
     pageIndex += 1;
   }
 
-  const safeName = fileName.endsWith('.pdf') ? fileName : `${fileName}.pdf`;
-  doc.save(safeName);
+  savePdfDoc(doc, fileName);
+}
+
+/**
+ * Shared safe hidden-iframe printer that works across Desktop & Mobile Chrome, Safari & Firefox
+ * without blank print previews or window.open() popups.
+ */
+export function printHtmlInHiddenIframe(html: string): void {
+  const iframe = document.createElement('iframe');
+  iframe.setAttribute('aria-hidden', 'true');
+  iframe.setAttribute('title', 'Print Document');
+  iframe.style.position = 'fixed';
+  iframe.style.right = '0';
+  iframe.style.bottom = '0';
+  iframe.style.width = '0';
+  iframe.style.height = '0';
+  iframe.style.border = '0';
+  iframe.style.visibility = 'hidden';
+  document.body.appendChild(iframe);
+
+  const win = iframe.contentWindow;
+  const iframeDoc = win?.document;
+  if (!win || !iframeDoc) {
+    if (iframe.parentNode) iframe.parentNode.removeChild(iframe);
+    return;
+  }
+
+  let printed = false;
+  let cleaned = false;
+  const cleanup = () => {
+    if (cleaned) return;
+    cleaned = true;
+    if (iframe.parentNode) iframe.parentNode.removeChild(iframe);
+  };
+
+  const triggerPrint = () => {
+    if (printed || cleaned) return;
+    printed = true;
+    try {
+      win.addEventListener('afterprint', () => window.setTimeout(cleanup, 400), { once: true });
+      win.focus();
+      win.print();
+    } catch {
+      cleanup();
+    }
+    window.setTimeout(cleanup, 90_000);
+  };
+
+  iframe.onload = () => {
+    void waitForFontsAndImages(iframeDoc, 1400).then(() => {
+      window.setTimeout(triggerPrint, 120);
+    });
+  };
+
+  iframeDoc.open();
+  iframeDoc.write(html);
+  iframeDoc.close();
+
+  // Safety trigger in case onload fired synchronously before listener attached
+  window.setTimeout(triggerPrint, 1600);
 }
 
 /**
  * Native Bilingual (Hindi Devanagari + English) A4 Print / Save-as-PDF via hidden iframe.
- * Embeds official ShalaSahayak logo and never calls window.open().
+ * Embeds cached base64 ShalaSahayak logo and never calls window.open().
  */
 export function printNativeBilingualPdf(
   options: Omit<PdfTableOptions, 'fileName'>,
@@ -580,8 +785,6 @@ export function printNativeBilingualPdf(
         .join('')}</div>`
     : '';
 
-  const logoSrc =
-    typeof window !== 'undefined' ? `${window.location.origin}${BRAND_LOGO_PATH}` : BRAND_LOGO_PATH;
   const generatedLabel =
     lang === 'hi'
       ? `शाला सहायक (ShalaSahayak.in) · दिनांक ${new Date().toLocaleDateString('hi-IN')}`
@@ -589,7 +792,8 @@ export function printNativeBilingualPdf(
 
   const isMultiLineGrid = rows.some((r) => r.some((cell) => String(cell ?? '').includes('\n')));
 
-  const html = `<!doctype html>
+  const emitPrint = (logoSrc: string) => {
+    const html = `<!doctype html>
 <html lang="${lang}">
 <head>
   <meta charset="utf-8" />
@@ -599,18 +803,18 @@ export function printNativeBilingualPdf(
     @page { size: A4 ${orientation}; margin: 8mm; }
     * { box-sizing: border-box; }
     body { font-family: "Noto Sans Devanagari", "Plus Jakarta Sans", sans-serif; color: #0f172a; margin: 0; font-size: 10.5px; background: #ffffff; }
-    .banner { display: flex; align-items: center; gap: 12px; background: #3730a3; color: #ffffff; padding: 10px 14px; border-radius: 6px; margin-bottom: 10px; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .banner { display: flex; align-items: center; gap: 12px; background: #111827; color: #ffffff; padding: 10px 14px; border-radius: 6px; margin-bottom: 10px; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
     .banner img { width: 40px; height: 40px; border-radius: 6px; background: #ffffff; padding: 2px; object-fit: contain; flex-shrink: 0; }
-    .banner h1 { margin: 0; font-size: 15px; color: #f6c445; line-height: 1.25; }
-    .banner p { margin: 2px 0 0; font-size: 10.5px; color: #d1fae5; }
+    .banner h1 { margin: 0; font-size: 15px; color: #fde785; line-height: 1.25; }
+    .banner p { margin: 2px 0 0; font-size: 10.5px; color: #dbeafe; }
     .meta-grid { display: grid; grid-template-columns: repeat(${orientation === 'landscape' ? 3 : 2}, 1fr); gap: 4px 12px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 5px; padding: 6px 10px; margin-bottom: 10px; font-size: 10px; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
     table { width: 100%; border-collapse: collapse; font-size: ${isMultiLineGrid ? '9.5px' : '10.5px'}; table-layout: ${isMultiLineGrid ? 'fixed' : 'auto'}; }
     th, td { border: 1px solid #64748b; padding: ${isMultiLineGrid ? '4.5px 4px' : '5.5px 7px'}; text-align: ${isMultiLineGrid ? 'center' : 'left'}; vertical-align: middle; line-height: 1.3; word-wrap: break-word; }
     td.first-col { font-weight: 700; background: #f1f5f9; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-    thead th { background: #4f46e5; color: #ffffff; font-weight: 700; text-align: ${isMultiLineGrid ? 'center' : 'left'}; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    thead th { background: #3730a3; color: #ffffff; font-weight: 700; text-align: ${isMultiLineGrid ? 'center' : 'left'}; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
     tbody tr { page-break-inside: avoid; break-inside: avoid; }
     tbody tr:nth-child(even) { background: #f8fafc; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-    tfoot td { background: #e9f5f2; color: #3730a3; font-weight: 700; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    tfoot td { background: #eef2ff; color: #312e81; font-weight: 700; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
     .notes { margin: 9px 0 0; padding-left: 16px; color: #334155; font-size: 9.5px; line-height: 1.45; }
     .sigs { display: flex; justify-content: space-between; margin-top: 26px; gap: 20px; page-break-inside: avoid; break-inside: avoid; }
     .sig-box { flex: 1; text-align: center; font-weight: 700; font-size: 10px; }
@@ -640,61 +844,16 @@ export function printNativeBilingualPdf(
   </div>
 </body>
 </html>`;
+    printHtmlInHiddenIframe(html);
+  };
 
-  const iframe = document.createElement('iframe');
-  iframe.setAttribute('aria-hidden', 'true');
-  iframe.style.position = 'fixed';
-  iframe.style.left = '-9999px';
-  iframe.style.top = '0';
-  iframe.style.width = orientation === 'landscape' ? '1120px' : '794px';
-  iframe.style.height = '800px';
-  iframe.style.border = '0';
-  iframe.style.opacity = '0';
-  iframe.style.pointerEvents = 'none';
-  document.body.appendChild(iframe);
-
-  const win = iframe.contentWindow;
-  const iframeDoc = win?.document;
-  if (!win || !iframeDoc) {
-    if (iframe.parentNode) iframe.parentNode.removeChild(iframe);
-    return;
+  if (cachedLogoDataUrl) {
+    emitPrint(cachedLogoDataUrl);
+  } else {
+    const fallbackUrl =
+      typeof window !== 'undefined' ? `${window.location.origin}${BRAND_LOGO_PATH}` : BRAND_LOGO_PATH;
+    void loadLogoDataUrl().then((dataUrl) => emitPrint(dataUrl || fallbackUrl));
   }
-
-  let printed = false;
-  let cleaned = false;
-  const cleanup = () => {
-    if (cleaned) return;
-    cleaned = true;
-    if (iframe.parentNode) iframe.parentNode.removeChild(iframe);
-  };
-
-  const triggerPrint = () => {
-    if (printed) return;
-    printed = true;
-    try {
-      win.addEventListener('afterprint', () => setTimeout(cleanup, 300), { once: true });
-      win.focus();
-      win.print();
-    } catch {
-      cleanup();
-    }
-    // Safety fallback cleanup after 60s if browser does not fire afterprint
-    setTimeout(cleanup, 60_000);
-  };
-
-  iframe.onload = () => {
-    const fontsReady = iframeDoc.fonts?.ready ?? Promise.resolve();
-    Promise.race([fontsReady, new Promise((res) => setTimeout(res, 700))]).then(() => {
-      setTimeout(triggerPrint, 120);
-    });
-  };
-
-  iframeDoc.open();
-  iframeDoc.write(html);
-  iframeDoc.close();
-
-  // Safety trigger in case onload fired synchronously
-  setTimeout(triggerPrint, 900);
 }
 
 /**

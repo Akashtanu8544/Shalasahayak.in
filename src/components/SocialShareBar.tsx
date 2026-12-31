@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Check, Share2 } from 'lucide-react';
 import type { Language } from '../types/portal';
+import { ShareAsImageModal } from './ShareAsImageModal';
 
 /** Glossy 3D Original Telegram Brand Icon */
 export function Telegram3DIcon({ className = 'h-5 w-5' }: { className?: string }) {
@@ -132,6 +133,31 @@ export function CopyLink3DIcon({ className = 'h-5 w-5' }: { className?: string }
   );
 }
 
+/** Glossy 3D Share Snapshot Image Icon */
+export function ShareImage3DIcon({ className = 'h-5 w-5' }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 48 48" className={className} aria-hidden="true">
+      <defs>
+        <linearGradient id="si3d-bg" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stopColor="#F59E0B" />
+          <stop offset="50%" stopColor="#D97706" />
+          <stop offset="100%" stopColor="#B45309" />
+        </linearGradient>
+        <linearGradient id="si3d-sheen" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#ffffff" stopOpacity="0.44" />
+          <stop offset="100%" stopColor="#ffffff" stopOpacity="0" />
+        </linearGradient>
+      </defs>
+      <rect x="2" y="2" width="44" height="44" rx="13" fill="url(#si3d-bg)" />
+      <rect x="4" y="4" width="40" height="20" rx="10" fill="url(#si3d-sheen)" />
+      <rect x="2.75" y="2.75" width="42.5" height="42.5" rx="12.25" fill="none" stroke="#ffffff" strokeOpacity="0.34" strokeWidth="1.2" />
+      <rect x="11" y="13" width="26" height="22" rx="4" fill="none" stroke="#FFFFFF" strokeWidth="2.8" />
+      <circle cx="19" cy="21" r="2.6" fill="#FFFFFF" />
+      <path d="M13 31l7.5-7 5 5 4.2-3.8L35 31" fill="none" stroke="#FFFFFF" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
 export interface SocialShareBarProps {
   title: string;
   url: string;
@@ -141,6 +167,7 @@ export interface SocialShareBarProps {
 
 export function SocialShareBar({ title, url, lang, compact = false }: SocialShareBarProps) {
   const [copied, setCopied] = useState(false);
+  const [imageModalOpen, setImageModalOpen] = useState(false);
   const isHi = lang === 'hi';
 
   const shareMessage = isHi
@@ -241,7 +268,23 @@ export function SocialShareBar({ title, url, lang, compact = false }: SocialShar
             </>
           )}
         </button>
+        <button
+          type="button"
+          onClick={() => setImageModalOpen(true)}
+          className="group col-span-2 inline-flex h-9 items-center justify-center gap-2 rounded-xl border border-amber-300/80 bg-white px-3 text-xs font-bold text-slate-800 shadow-[0_4px_12px_-4px_rgba(217,119,6,0.3)] transition-all hover:-translate-y-0.5 hover:border-amber-500 hover:shadow-[0_6px_16px_-4px_rgba(217,119,6,0.42)] sm:col-span-1 dark:border-amber-700/60 dark:bg-slate-900 dark:text-white"
+        >
+          <ShareImage3DIcon className="h-5 w-5 shrink-0 transition-transform group-hover:scale-105" />
+          <span>{isHi ? 'इमेज शेयर' : 'Share Image'}</span>
+        </button>
       </div>
+
+      <ShareAsImageModal
+        open={imageModalOpen}
+        onClose={() => setImageModalOpen(false)}
+        title={title}
+        url={url}
+        lang={lang}
+      />
     </div>
   );
 }

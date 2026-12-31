@@ -1,4 +1,6 @@
 import type { BilingualText, Language, SubdomainId, TileIconKey, TileTone, WorkspaceToolId } from '../types/portal';
+import { loadLogoDataUrl, printHtmlInHiddenIframe } from './pdfExport';
+import { BRAND_LOGO_PATH } from './siteConstants';
 
 /**
  * Shared Official Rajasthan Government Form & Order Print / Calculation Utilities.
@@ -336,7 +338,8 @@ export function printOfficialDocumentHtmlDirect(
   const lang = options.lang ?? 'hi';
   const safeBody = sanitizeOfficialHtml(bodyHtml);
 
-  const html = `<!doctype html>
+  const buildAndPrint = (finalBody: string) => {
+    const html = `<!doctype html>
 <html lang="${lang}">
 <head>
   <meta charset="utf-8" />
@@ -358,65 +361,35 @@ export function printOfficialDocumentHtmlDirect(
   </style>
 </head>
 <body>
-  ${safeBody}
+  ${finalBody}
   <div class="foot-ref">
     <span>ShalaSahayak.in — Official Format Automation</span>
     <span>Date: ${escapeHtml(formatDateDMY(getTodayISO()))}</span>
   </div>
 </body>
 </html>`;
+    printHtmlInHiddenIframe(html);
+  };
 
-  const iframe = document.createElement('iframe');
-  iframe.setAttribute('aria-hidden', 'true');
-  iframe.style.position = 'fixed';
-  iframe.style.left = '-9999px';
-  iframe.style.top = '0';
-  iframe.style.width = orientation === 'landscape' ? '1120px' : '794px';
-  iframe.style.height = '800px';
-  iframe.style.border = '0';
-  iframe.style.opacity = '0';
-  iframe.style.pointerEvents = 'none';
-  document.body.appendChild(iframe);
-
-  const win = iframe.contentWindow;
-  const iframeDoc = win?.document;
-  if (!win || !iframeDoc) {
-    if (iframe.parentNode) iframe.parentNode.removeChild(iframe);
+  if (safeBody.includes(BRAND_LOGO_PATH) || safeBody.includes('images_ed79f2c5')) {
+    void loadLogoDataUrl().then((dataUrl) => {
+      if (!dataUrl) {
+        buildAndPrint(safeBody);
+        return;
+      }
+      const originLogo =
+        typeof window !== 'undefined' ? `${window.location.origin}${BRAND_LOGO_PATH}` : BRAND_LOGO_PATH;
+      const inlinedBody = safeBody
+        .split(originLogo)
+        .join(dataUrl)
+        .split(BRAND_LOGO_PATH)
+        .join(dataUrl);
+      buildAndPrint(inlinedBody);
+    });
     return;
   }
 
-  let printed = false;
-  let cleaned = false;
-  const cleanup = () => {
-    if (cleaned) return;
-    cleaned = true;
-    if (iframe.parentNode) iframe.parentNode.removeChild(iframe);
-  };
-
-  const triggerPrint = () => {
-    if (printed) return;
-    printed = true;
-    try {
-      win.addEventListener('afterprint', () => setTimeout(cleanup, 300), { once: true });
-      win.focus();
-      win.print();
-    } catch {
-      cleanup();
-    }
-    setTimeout(cleanup, 60_000);
-  };
-
-  iframe.onload = () => {
-    const fontsReady = iframeDoc.fonts?.ready ?? Promise.resolve();
-    Promise.race([fontsReady, new Promise((res) => setTimeout(res, 700))]).then(() => {
-      setTimeout(triggerPrint, 120);
-    });
-  };
-
-  iframeDoc.open();
-  iframeDoc.write(html);
-  iframeDoc.close();
-  setTimeout(triggerPrint, 900);
+  buildAndPrint(safeBody);
 }
 
 /**

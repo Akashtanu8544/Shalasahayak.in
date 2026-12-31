@@ -224,6 +224,9 @@ export function InstantSearchBar({
           target.tagName === 'SELECT' ||
           target.isContentEditable);
 
+      const isHidden = !containerRef.current || containerRef.current.offsetParent === null;
+      if (isHidden) return;
+
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
         setOpen(true);

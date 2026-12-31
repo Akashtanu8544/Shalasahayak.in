@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import {
   ArrowLeft,
   ArrowRight,
@@ -5,6 +6,7 @@ import {
   Calculator,
   CheckCircle2,
   FileDown,
+  Printer,
   ShieldCheck,
 } from 'lucide-react';
 import {
@@ -14,7 +16,7 @@ import {
   type BlogPostSlug,
 } from '../data/blogPosts';
 import type { Language } from '../types/portal';
-import { exportTablePdf } from '../utils/pdfExport';
+import { exportTablePdf, printBilingualPdfSheet } from '../utils/pdfExport';
 import { isPlainLeftClick } from '../utils/routes';
 import { DEFAULT_SITE_ORIGIN } from '../utils/siteConstants';
 import { PortalLoginDeck } from './PortalLoginDeck';
@@ -32,6 +34,52 @@ export function BlogArticlePage({ slug, lang, onNavigatePath }: BlogArticlePageP
   const catMeta = getBlogCategoryMeta(post.category);
   const morePosts = BLOG_POSTS.filter((p) => p.slug !== post.slug).slice(0, 3);
 
+  // Sync valid FAQPage JSON-LD (Question & Answer rich snippet schema) matching the visible FAQ section
+  useEffect(() => {
+    const validFaqs = post.faqs
+      .map((faq) => ({
+        question: (isHi ? faq.qHi : faq.qEn).trim(),
+        answer: (isHi ? faq.aHi : faq.aEn).trim(),
+      }))
+      .filter((item) => item.question.length > 0 && item.answer.length > 0);
+
+    const existing = document.getElementById('ld-faq');
+    if (validFaqs.length === 0) {
+      if (existing) existing.remove();
+      return;
+    }
+
+    const canonicalUrl = `${DEFAULT_SITE_ORIGIN}${isHi ? '/hi' : ''}/blog/${post.slug}`;
+    const faqSchema = {
+      '@context': 'https://schema.org',
+      '@type': 'FAQPage',
+      '@id': `${canonicalUrl}#faq`,
+      inLanguage: isHi ? 'hi-IN' : 'en-IN',
+      mainEntity: validFaqs.map((item) => ({
+        '@type': 'Question',
+        name: item.question,
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: item.answer,
+        },
+      })),
+    };
+
+    let scriptEl = existing as HTMLScriptElement | null;
+    if (!scriptEl) {
+      scriptEl = document.createElement('script');
+      scriptEl.type = 'application/ld+json';
+      scriptEl.id = 'ld-faq';
+      document.head.appendChild(scriptEl);
+    }
+    scriptEl.textContent = JSON.stringify(faqSchema);
+
+    return () => {
+      const node = document.getElementById('ld-faq');
+      if (node) node.remove();
+    };
+  }, [post.faqs, post.slug, isHi]);
+
   const handleLink = (e: React.MouseEvent<HTMLAnchorElement>, href: string) => {
     if (isPlainLeftClick(e)) {
       e.preventDefault();
@@ -39,23 +87,30 @@ export function BlogArticlePage({ slug, lang, onNavigatePath }: BlogArticlePageP
     }
   };
 
-  const handleExportGuidePdf = () => {
-    exportTablePdf({
-      title: isHi ? post.titleHi : post.titleEn,
+  const handleExportGuidePdf = (pdfLang: Language) => {
+    const useHi = pdfLang === 'hi';
+    const payload = {
+      title: useHi ? post.titleHi : post.titleEn,
       subtitle: `${post.officialRef} · ShalaSahayak.in`,
       metaRows: [
-        { label: isHi ? 'श्रेणी' : 'Category', value: isHi ? catMeta.labelHi : catMeta.labelEn },
-        { label: isHi ? 'अद्यतन तिथि' : 'Last Verified', value: post.updatedISO },
-        { label: isHi ? 'संपादकीय स्रोत' : 'Author', value: 'ShalaSahayak Editorial Desk' },
+        { label: useHi ? 'श्रेणी' : 'Category', value: useHi ? catMeta.labelHi : catMeta.labelEn },
+        { label: useHi ? 'अद्यतन तिथि' : 'Last Verified', value: post.updatedISO },
+        { label: useHi ? 'संपादकीय स्रोत' : 'Author', value: 'ShalaSahayak Editorial Desk' },
       ],
-      columns: isHi ? post.referenceTable.headersHi : post.referenceTable.headersEn,
+      columns: useHi ? post.referenceTable.headersHi : post.referenceTable.headersEn,
       rows: post.referenceTable.rows,
-      notes: post.sections.map((s) => `${isHi ? s.headingHi : s.headingEn}: ${isHi ? s.bodyHi : s.bodyEn}`),
+      notes: post.sections.map((s) => `${useHi ? s.headingHi : s.headingEn}: ${useHi ? s.bodyHi : s.bodyEn}`),
       signatures: [],
-      orientation: 'landscape',
-      fileName: `${post.slug}.pdf`,
-      lang,
-    });
+      orientation: 'landscape' as const,
+      fileName: `${post.slug}-${pdfLang}.pdf`,
+      lang: pdfLang,
+    };
+
+    if (useHi) {
+      printBilingualPdfSheet(payload);
+    } else {
+      exportTablePdf(payload);
+    }
   };
 
   return (
@@ -75,14 +130,26 @@ export function BlogArticlePage({ slug, lang, onNavigatePath }: BlogArticlePageP
             {isHi ? catMeta.labelHi : catMeta.labelEn}
           </span>
         </nav>
-        <button
-          type="button"
-          onClick={handleExportGuidePdf}
-          className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-1.5 text-xs font-semibold text-[var(--text-primary)] shadow-2xs transition-colors hover:border-[var(--accent-primary)]"
-        >
-          <FileDown className="h-3.5 w-3.5" />
-          {isHi ? 'गाइड PDF सहेजें' : 'Save Guide PDF'}
-        </button>
+        <div className="flex flex-wrap items-center gap-1.5">
+          <button
+            type="button"
+            onClick={() => handleExportGuidePdf('hi')}
+            title={isHi ? 'प्रिंट-अनुकूल हिंदी PDF' : 'Print-friendly Hindi PDF'}
+            className="inline-flex items-center gap-1.5 rounded-xl border border-amber-300/80 bg-amber-50 px-3 py-1.5 text-xs font-bold text-amber-950 shadow-2xs transition-colors hover:bg-amber-100 dark:border-amber-500/40 dark:bg-amber-950/50 dark:text-amber-200 dark:hover:bg-amber-900/60"
+          >
+            <Printer className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>हिंदी PDF</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => handleExportGuidePdf('en')}
+            title={isHi ? 'अंग्रेजी PDF डाउनलोड' : 'Download English PDF'}
+            className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-1.5 text-xs font-semibold text-[var(--text-primary)] shadow-2xs transition-colors hover:border-[var(--accent-primary)] hover:text-[var(--accent-primary)]"
+          >
+            <FileDown className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>EN PDF</span>
+          </button>
+        </div>
       </div>
 
       {/* Unified Luminous Pastel Article Header */}
@@ -302,14 +369,32 @@ export function BlogArticlePage({ slug, lang, onNavigatePath }: BlogArticlePageP
           <ArrowLeft className="h-3.5 w-3.5" />
           {isHi ? 'सभी ब्लॉग्स देखें' : 'Back to All Articles'}
         </a>
-        <a
-          href={post.primaryTool.href}
-          onClick={(e) => handleLink(e, post.primaryTool.href)}
-          className="nav-pill-active inline-flex h-9 items-center gap-1.5 rounded-xl px-4 text-xs font-bold text-white"
-        >
-          {isHi ? post.primaryTool.titleHi : post.primaryTool.titleEn}
-          <ArrowRight className="h-3.5 w-3.5" />
-        </a>
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() => handleExportGuidePdf('hi')}
+            className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-amber-300/80 bg-amber-50 px-3 text-xs font-bold text-amber-950 transition-colors hover:bg-amber-100 dark:border-amber-500/40 dark:bg-amber-950/50 dark:text-amber-200"
+          >
+            <Printer className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>हिंदी PDF</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => handleExportGuidePdf('en')}
+            className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 text-xs font-semibold text-[var(--text-primary)] transition-colors hover:border-[var(--accent-primary)]"
+          >
+            <FileDown className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>EN PDF</span>
+          </button>
+          <a
+            href={post.primaryTool.href}
+            onClick={(e) => handleLink(e, post.primaryTool.href)}
+            className="nav-pill-active inline-flex h-9 items-center gap-1.5 rounded-xl px-4 text-xs font-bold text-white"
+          >
+            {isHi ? post.primaryTool.titleHi : post.primaryTool.titleEn}
+            <ArrowRight className="h-3.5 w-3.5" />
+          </a>
+        </div>
       </div>
 
       {/* Bottom 3D Share Bar */}

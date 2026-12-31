@@ -236,17 +236,19 @@ export function Header({
             ))}
           </nav>
 
-          {/* Zone 3: Instant Search + Quick Functional Actions */}
+          {/* Zone 3: Quick Functional Actions (Search removed on Desktop Header; kept compact for Mobile/Tablet) */}
           <div className="relative flex shrink-0 items-center gap-1.5 sm:gap-2">
-            <InstantSearchBar
-              lang={lang}
-              initialQuery={initialSearchQuery}
-              onSelectSubdomain={onSelectSubdomain}
-              onOpenCalculator={onOpenCalculator}
-              onOpenWorkspace={onOpenWorkspace}
-              onOpenSuiteTool={onOpenSuiteTool}
-              onNavigatePath={onNavigatePath}
-            />
+            <div className="lg:hidden">
+              <InstantSearchBar
+                lang={lang}
+                initialQuery={initialSearchQuery}
+                onSelectSubdomain={onSelectSubdomain}
+                onOpenCalculator={onOpenCalculator}
+                onOpenWorkspace={onOpenWorkspace}
+                onOpenSuiteTool={onOpenSuiteTool}
+                onNavigatePath={onNavigatePath}
+              />
+            </div>
 
             {onOpenBackupModal && (
               <button

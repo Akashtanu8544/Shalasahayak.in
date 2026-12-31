@@ -1,6 +1,7 @@
 import { lazy, Suspense, useMemo, type ReactNode } from 'react';
 import {
   ArrowRight,
+  ArrowUpRight,
   BookOpen,
   Calculator,
   Calendar,
@@ -35,7 +36,9 @@ import {
   isPlainLeftClick,
   type AppRoute,
 } from '../../utils/routes';
+import { TELEGRAM_GROUP_URL } from '../../utils/siteConstants';
 import { OfficialPortalLogo } from '../OfficialPortalLogo';
+import { Telegram3DIcon } from '../SocialShareBar';
 
 const PageSeoContentSection = lazy(() =>
   import('../PageSeoContentSection').then((m) => ({ default: m.PageSeoContentSection }))
@@ -268,6 +271,30 @@ export function StandaloneToolLayout({
                 </ul>
               </section>
             )}
+
+            {/* 1b. Official Telegram Channel Card */}
+            <a
+              href={TELEGRAM_GROUP_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="group flex items-center justify-between gap-2.5 rounded-2xl border border-sky-200/80 bg-gradient-to-r from-sky-50 via-white to-indigo-50/70 p-3.5 shadow-[var(--tile-shadow)] transition-all hover:-translate-y-0.5 hover:border-sky-300 dark:border-sky-500/30 dark:from-sky-950/50 dark:via-[#141c33] dark:to-indigo-950/40"
+            >
+              <span className="flex min-w-0 items-center gap-2.5">
+                <Telegram3DIcon className="h-9 w-9 shrink-0 transition-transform group-hover:scale-105" />
+                <span className="min-w-0">
+                  <span className="block truncate text-xs font-extrabold text-[var(--text-primary)]">
+                    {isHi ? 'Telegram चैनल से जुड़ें' : 'Join Telegram Channel'}
+                  </span>
+                  <span className="block truncate text-[10.5px] font-medium text-sky-700 dark:text-sky-300">
+                    t.me/shalasahayakin · {isHi ? 'नए आदेश व अपडेट' : 'Instant updates'}
+                  </span>
+                </span>
+              </span>
+              <ArrowUpRight
+                className="h-4 w-4 shrink-0 text-sky-600 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 dark:text-sky-300"
+                aria-hidden="true"
+              />
+            </a>
 
             {/* 2. Related Calculators & Tools */}
             {relatedTools.length > 0 && (

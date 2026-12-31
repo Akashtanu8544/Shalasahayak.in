@@ -72,6 +72,66 @@ const COMPACT_PORTALS: QuickPortalLink[] = [
     url: 'https://sso.rajasthan.gov.in',
     accentClass: 'hover:border-emerald-400/70 hover:bg-emerald-50/70 dark:hover:bg-emerald-950/40',
   },
+  {
+    id: 'ifms-3',
+    portalLogoId: 'ifms3',
+    labelHi: 'IFMS 3.0',
+    labelEn: 'IFMS 3.0',
+    shortHi: 'IFMS',
+    shortEn: 'IFMS',
+    url: 'https://ifms.rajasthan.gov.in',
+    accentClass: 'hover:border-indigo-400/70 hover:bg-indigo-50/70 dark:hover:bg-indigo-950/40',
+  },
+  {
+    id: 'paymanager',
+    portalLogoId: 'paymanager',
+    labelHi: 'पे-मैनेजर',
+    labelEn: 'PayManager',
+    shortHi: 'PayMgr',
+    shortEn: 'PayMgr',
+    url: 'https://paymanager.rajasthan.gov.in',
+    accentClass: 'hover:border-amber-400/70 hover:bg-amber-50/70 dark:hover:bg-amber-950/40',
+  },
+  {
+    id: 'rghs',
+    portalLogoId: 'rghs',
+    labelHi: 'RGHS',
+    labelEn: 'RGHS',
+    shortHi: 'RGHS',
+    shortEn: 'RGHS',
+    url: 'https://rghs.rajasthan.gov.in',
+    accentClass: 'hover:border-rose-400/70 hover:bg-rose-50/70 dark:hover:bg-rose-950/40',
+  },
+  {
+    id: 'rbse',
+    portalLogoId: 'rbse',
+    labelHi: 'RBSE बोर्ड',
+    labelEn: 'RBSE Board',
+    shortHi: 'RBSE',
+    shortEn: 'RBSE',
+    url: 'https://rajeduboard.rajasthan.gov.in',
+    accentClass: 'hover:border-amber-400/70 hover:bg-amber-50/70 dark:hover:bg-amber-950/40',
+  },
+  {
+    id: 'pm-poshan',
+    portalLogoId: 'pm-poshan',
+    labelHi: 'PM पोषण / MDM',
+    labelEn: 'PM POSHAN',
+    shortHi: 'MDM',
+    shortEn: 'MDM',
+    url: 'https://pmposhan.education.gov.in',
+    accentClass: 'hover:border-orange-400/70 hover:bg-orange-50/70 dark:hover:bg-orange-950/40',
+  },
+  {
+    id: 'rajkaj',
+    portalLogoId: 'rajkaj',
+    labelHi: 'राजकाज',
+    labelEn: 'RajKaj',
+    shortHi: 'RajKaj',
+    shortEn: 'RajKaj',
+    url: 'https://rajkaj.rajasthan.gov.in',
+    accentClass: 'hover:border-indigo-400/70 hover:bg-indigo-50/70 dark:hover:bg-indigo-950/40',
+  },
 ];
 
 const CALCULATOR_WORKSPACE_IDS = new Set([
@@ -91,7 +151,7 @@ export function isCalculatorRoute(route: AppRoute): boolean {
   }
   if (route.kind === 'suite-tool') {
     const tool = getToolByKey(`suite:${route.slug}`);
-    if (tool?.primaryCategory === 'calculators-hub') return true;
+    if (tool?.isCalculator || tool?.primaryCategory === 'calculators-hub') return true;
   }
   return false;
 }
@@ -99,15 +159,15 @@ export function isCalculatorRoute(route: AppRoute): boolean {
 /**
  * Global strips displayed immediately below <Header />:
  * 1. Contributor & Tool-Suggestion Promotional Strip (shown above EVERY page, compact single-row on mobile).
- * 2. Small Official Portal Quick-Access Bar (shown on EVERY page EXCEPT calculator tools; hidden on mobile Hub where full Official Portals grid sits directly below).
+ * 2. Quick Official Portal Access Bar (shown on inner non-calculator pages; hidden on Home where the dedicated full Most-Used Portal Strip lives).
  */
 export function GlobalTopStrips({
   route,
   lang,
 }: GlobalTopStripsProps) {
   const isHi = lang === 'hi';
-  const showPortalBar = !isCalculatorRoute(route);
   const isHub = route.kind === 'hub';
+  const showPortalBar = !isCalculatorRoute(route) && !isHub;
 
   return (
     <div className="w-full">
