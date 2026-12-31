@@ -135,6 +135,7 @@ function buildWebSiteSchema(): Record<string, unknown> {
 export function syncPageSeo(meta: PageSeoMetadata, lang: Language): void {
   document.title = meta.title;
   document.documentElement.lang = lang === 'hi' ? 'hi-IN' : 'en-IN';
+  document.documentElement.classList.toggle('lang-hi', lang === 'hi');
 
   const setMeta = (selector: string, content: string) => {
     let el = document.querySelector<HTMLMetaElement>(selector);

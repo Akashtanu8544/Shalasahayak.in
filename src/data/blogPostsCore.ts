@@ -67,6 +67,21 @@ export interface BlogPost {
   updatedISO: string;
   readMinutes: number;
   keywords: string[];
+  tldr?: {
+    effectiveDateEn: string;
+    effectiveDateHi: string;
+    keyRuleEn: string;
+    keyRuleHi: string;
+    applicabilityEn: string;
+    applicabilityHi: string;
+  };
+  officialPdf?: {
+    url: string;
+    titleEn: string;
+    titleHi: string;
+    metaEn: string;
+    metaHi: string;
+  };
   portalLauncher?: {
     groupTitle: BilingualText;
     showServerChecker?: boolean;

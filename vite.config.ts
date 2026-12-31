@@ -408,6 +408,15 @@ function buildPrerenderedRootHtml(
       `<p style="margin:0 0 0.4rem;"><strong>${isHi ? 'सारांश:' : 'Summary:'}</strong> ${escapeHtml(isHi ? post.metaDescriptionHi : post.metaDescriptionEn)}</p>`,
       `<p style="margin:0;"><a href="${escapeHtml(post.primaryTool.href)}" style="font-weight:700;color:#4338ca;">${escapeHtml(isHi ? post.primaryTool.titleHi : post.primaryTool.titleEn)} →</a> (${escapeHtml(isHi ? post.primaryTool.noteHi : post.primaryTool.noteEn)})</p>`,
       '</section>',
+      ...(post.officialPdf
+        ? [
+            '<section aria-label="Official Circular PDF" style="background:#fffbeb;border:1px solid #fcd34d;border-radius:10px;padding:0.9rem 1rem;margin-bottom:1rem;">',
+            `<p style="margin:0 0 0.35rem;"><strong>${escapeHtml(isHi ? post.officialPdf.titleHi : post.officialPdf.titleEn)}</strong></p>`,
+            `<p style="margin:0 0 0.35rem;font-size:0.85rem;color:#78350f;">${escapeHtml(isHi ? post.officialPdf.metaHi : post.officialPdf.metaEn)}</p>`,
+            `<p style="margin:0;"><a href="${escapeHtml(post.officialPdf.url)}" download style="font-weight:700;color:#111827;">${isHi ? 'आधिकारिक PDF डाउनलोड करें →' : 'Download Official Circular PDF →'}</a></p>`,
+            '</section>',
+          ]
+        : []),
       ...(post.portalLauncher
         ? [
             '<section aria-label="Direct Official Portal Login Links">',

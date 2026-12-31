@@ -167,11 +167,11 @@ const DEFAULT_TOP_CALC_KEYS: string[] = [
 ];
 
 const DEFAULT_TOP_BLOG_SLUGS: string[] = [
+  'rajasthan-govt-employee-ipr-online-2027-rajkaj-sso-guide',
   'rajasthan-da-arrear-60-to-63-ifms-3-bill-process',
   'macp-9-18-27-option-form-pay-fixation-rules-rajasthan',
   'ifms-3-ga-55-download-income-tax-form-10e-guide',
   'shivira-panchang-2026-27-working-days-holidays-no-bag-day',
-  'rajasthan-8th-pay-commission-teacher-salary-fitment-table',
 ];
 
 const DEFAULT_TOP_PORTAL_SLUGS: string[] = [

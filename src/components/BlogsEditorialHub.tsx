@@ -31,7 +31,7 @@ export function BlogsEditorialHub({ lang, onNavigatePath }: BlogsEditorialHubPro
         post.metaDescriptionEn.toLowerCase().includes(q) ||
         post.keywords.some((k) => k.toLowerCase().includes(q))
       );
-    });
+    }).sort((a, b) => b.updatedISO.localeCompare(a.updatedISO));
   }, [activeCategory, search]);
 
   const handleLink = (e: React.MouseEvent<HTMLAnchorElement>, href: string) => {
