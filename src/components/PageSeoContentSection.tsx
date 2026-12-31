@@ -111,7 +111,7 @@ export function PageSeoContentSection({
   return (
     <aside
       aria-label={isHi ? 'नियम संदर्भ एवं अक्सर पूछे जाने वाले प्रश्न' : 'Rules Reference & FAQs'}
-      className="mx-auto mt-10 w-full max-w-[1440px] px-4 pb-8 sm:mt-14 sm:px-7 lg:px-10"
+      className="mx-auto mt-10 w-full max-w-full px-4 pb-8 sm:mt-14 sm:px-7 lg:px-10"
     >
       <div className="border-t border-[var(--border-subtle)] pt-6">
         {/* Quiet 1-line Companion Guides Strip (only on tool/calculator/comparison pages) */}

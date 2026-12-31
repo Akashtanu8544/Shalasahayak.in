@@ -260,7 +260,7 @@ export function SubdomainView({
   };
 
   return (
-    <div className="mx-auto w-full max-w-[1440px] px-3 pt-3.5 sm:px-7 sm:pt-6 lg:px-10">
+    <div className="mx-auto w-full max-w-full px-3 pt-3.5 sm:px-7 sm:pt-6 lg:px-10">
       {/* 1. Compact Desk Header + Integrated Desk Search */}
       <section aria-labelledby="subdomain-heading" className="mb-3.5 sm:mb-4">
         <div className="desk-banner flex flex-col gap-2.5 rounded-2xl px-3.5 py-3 shadow-sm sm:flex-row sm:items-center sm:justify-between sm:gap-3 sm:px-6 sm:py-4">

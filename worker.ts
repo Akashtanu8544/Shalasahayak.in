@@ -251,6 +251,18 @@ export default {
       });
     }
 
+    if (url.pathname.startsWith('/infographics/') && url.pathname.endsWith('.svg') && assetResponse.status === 200) {
+      const headers = new Headers(assetResponse.headers);
+      headers.set('Content-Type', 'image/svg+xml; charset=utf-8');
+      headers.set('Cache-Control', DISCOVERY_CACHE_CONTROL);
+      headers.set('X-Content-Type-Options', 'nosniff');
+      return new Response(assetResponse.body, {
+        status: assetResponse.status,
+        statusText: assetResponse.statusText,
+        headers,
+      });
+    }
+
     if (url.pathname === '/portals-manifest.webmanifest') {
       const headers = new Headers(assetResponse.headers);
       headers.set('Content-Type', 'application/manifest+json; charset=utf-8');

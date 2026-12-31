@@ -446,7 +446,7 @@ export function CalculatorPage({
           : `${examCalc.pct.toFixed(2)}% · ${examCalc.grade} (${examCalc.division[lang]})`;
 
   return (
-    <div className="mx-auto w-full max-w-[1440px] px-3 pt-3.5 sm:px-7 sm:pt-8 lg:px-10">
+    <div className="mx-auto w-full max-w-full px-3 pt-3.5 sm:px-7 sm:pt-8 lg:px-10">
       {/* Crawl-friendly Breadcrumb (desktop) + compact back link (mobile) */}
       <nav aria-label="Breadcrumb" className="mb-3 flex flex-wrap items-center gap-1.5 text-xs text-[var(--text-muted)] sm:mb-4 sm:gap-2">
         <a

@@ -251,7 +251,7 @@ export function EighthCpcCalculator({
   };
 
   return (
-    <div className="mx-auto w-full max-w-[1440px] space-y-3.5 overflow-x-clip px-3 py-4 sm:space-y-5 sm:px-7 sm:py-6 lg:px-10">
+    <div className="mx-auto w-full max-w-full space-y-3.5 overflow-x-clip px-3 py-4 sm:space-y-5 sm:px-7 sm:py-6 lg:px-10">
       {/* Compact Dark Emerald-Navy Header */}
       <div className="desk-banner rounded-2xl p-3.5 sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-3 sm:gap-4">

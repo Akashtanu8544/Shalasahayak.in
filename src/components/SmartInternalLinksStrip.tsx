@@ -81,7 +81,7 @@ export function SmartInternalLinksStrip({
   const altLangHref = getExplicitLocalePath(basePath, altLang);
 
   return (
-    <div className="mx-auto mt-8 w-full max-w-[1440px] space-y-4 px-3 pb-2 sm:mt-10 sm:px-7 lg:px-10">
+    <div className="mx-auto mt-8 w-full max-w-full space-y-4 px-3 pb-2 sm:mt-10 sm:px-7 lg:px-10">
       {/* 1. 3D Original Share Bar on every page (blogs render their own inside article) */}
       {!hideShare && (
         <SocialShareBar

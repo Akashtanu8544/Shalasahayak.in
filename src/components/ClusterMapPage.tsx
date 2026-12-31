@@ -137,7 +137,7 @@ export function ClusterMapPage({ lang, onNavigatePath }: ClusterMapPageProps) {
   };
 
   return (
-    <div className="mx-auto w-full max-w-[1440px] px-4 pt-5 pb-4 sm:px-7 lg:px-10">
+    <div className="mx-auto w-full max-w-full px-4 pt-5 pb-4 sm:px-7 lg:px-10">
       {/* Breadcrumb */}
       <nav
         aria-label={lang === 'hi' ? 'ब्रेडक्रंब' : 'Breadcrumb'}

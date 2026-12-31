@@ -1,6 +1,7 @@
 import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
 import { GlobalAutoSaveBridge } from './components/GlobalAutoSaveBridge';
 import { Footer, Header, StandaloneToolLayout, type PrimaryNavId } from './components/layout';
+import { isStandaloneToolRoute } from './utils/toolInfographics';
 import { MainHubView } from './components/MainHubView';
 import { MasterBackupModal } from './components/MasterBackupModal';
 import { ScrollProgressBar } from './components/ScrollProgressBar';
@@ -225,7 +226,7 @@ function readQueryParamQ(): string {
 
 function WorkspaceLoadingFallback({ lang }: { lang: Language }) {
   return (
-    <div className="mx-auto w-full max-w-[1440px] px-4 py-12 sm:px-7 lg:px-10">
+    <div className="mx-auto w-full max-w-full px-4 py-12 sm:px-7 lg:px-10">
       <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-8 text-center shadow-[var(--tile-shadow)]">
         <div className="mx-auto h-7 w-7 animate-spin rounded-full border-2 border-[var(--accent-primary)] border-t-transparent" />
         <p className="mt-3 text-sm font-medium text-[var(--text-secondary)]">
@@ -1236,88 +1237,84 @@ function AppShell() {
     return 'other';
   })();
 
+  const isIndependentTool = isStandaloneToolRoute(route);
+
   return (
-    <div className="honeycomb-canvas flex min-h-screen flex-col text-[var(--text-primary)]">
+    <div className="honeycomb-canvas flex min-h-screen w-full flex-col text-[var(--text-primary)]">
       <a
         href="#main-content"
         className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-lg focus:bg-[var(--accent-primary)] focus:px-4 focus:py-2 focus:text-xs focus:font-bold focus:text-white focus:shadow-lg"
       >
         {lang === 'hi' ? 'मुख्य सामग्री पर जाएँ' : 'Skip to main content'}
       </a>
-      {(route.kind === 'blog' || route.kind === 'guide' || route.kind === 'circular') && (
-        <ScrollProgressBar routeKey={getRouteKey(route)} lang={lang} />
-      )}
-      <Header
-        lang={lang}
-        theme={theme}
-        isHub={route.kind === 'hub'}
-        activeNavId={activeNavId}
-        initialSearchQuery={urlSearchQuery}
-        onToggleLang={() => handleSwitchLanguage(lang === 'en' ? 'hi' : 'en')}
-        onToggleTheme={() => setTheme((prev) => (prev === 'light' ? 'dark' : 'light'))}
-        onSelectSubdomain={handleSelectSubdomain}
-        onOpenCalculator={handleOpenCalculator}
-        onOpenWorkspace={handleOpenWorkspace}
-        onOpenSuiteTool={handleOpenSuiteTool}
-        onNavigatePath={navigateToPath}
-        onOpenBackupModal={() => setBackupModalOpen(true)}
-      />
-
       <GlobalAutoSaveBridge routeKey={getRouteKey(route)} />
 
-      <main key={restoreRevision} id="main-content" className="flex-1">
-        <Suspense fallback={<WorkspaceLoadingFallback lang={lang} />}>
-          {(() => {
-            const isStandaloneToolRoute =
-              route.kind === 'calculator' ||
-              route.kind === 'suite-tool' ||
-              (route.kind === 'workspace' &&
-                route.id !== 'formats-hub' &&
-                route.id !== 'calculators-hub' &&
-                route.id !== 'blogs-hub' &&
-                route.id !== 'videos-hub' &&
-                route.id !== 'suggestions-hub' &&
-                route.id !== 'employee-suite');
+      {isIndependentTool ? (
+        <div key={restoreRevision} className="flex-1 w-full">
+          <Suspense fallback={<WorkspaceLoadingFallback lang={lang} />}>
+            <StandaloneToolLayout
+              route={route}
+              lang={lang}
+              theme={theme}
+              onToggleLang={() => handleSwitchLanguage(lang === 'en' ? 'hi' : 'en')}
+              onToggleTheme={() => setTheme((prev) => (prev === 'light' ? 'dark' : 'light'))}
+              onNavigatePath={navigateToPath}
+            >
+              {renderPrimaryPage()}
+            </StandaloneToolLayout>
+          </Suspense>
+        </div>
+      ) : (
+        <>
+          {(route.kind === 'blog' || route.kind === 'guide' || route.kind === 'circular') && (
+            <ScrollProgressBar routeKey={getRouteKey(route)} lang={lang} />
+          )}
+          <Header
+            lang={lang}
+            theme={theme}
+            isHub={route.kind === 'hub'}
+            activeNavId={activeNavId}
+            initialSearchQuery={urlSearchQuery}
+            onToggleLang={() => handleSwitchLanguage(lang === 'en' ? 'hi' : 'en')}
+            onToggleTheme={() => setTheme((prev) => (prev === 'light' ? 'dark' : 'light'))}
+            onSelectSubdomain={handleSelectSubdomain}
+            onOpenCalculator={handleOpenCalculator}
+            onOpenWorkspace={handleOpenWorkspace}
+            onOpenSuiteTool={handleOpenSuiteTool}
+            onNavigatePath={navigateToPath}
+            onOpenBackupModal={() => setBackupModalOpen(true)}
+          />
 
-            const pageNode = renderPrimaryPage();
-            if (isStandaloneToolRoute) {
-              return (
-                <StandaloneToolLayout
+          <main key={restoreRevision} id="main-content" className="flex-1 w-full">
+            <Suspense fallback={<WorkspaceLoadingFallback lang={lang} />}>
+              {renderPrimaryPage()}
+            </Suspense>
+
+            {route.kind !== 'not-found' && (
+              <Suspense fallback={null}>
+                <SmartInternalLinksStrip
                   route={route}
                   lang={lang}
                   onNavigatePath={navigateToPath}
-                >
-                  {pageNode}
-                </StandaloneToolLayout>
-              );
-            }
-            return pageNode;
-          })()}
-        </Suspense>
+                  onSwitchLanguage={handleSwitchLanguage}
+                  hideShare={route.kind === 'blog'}
+                />
+              </Suspense>
+            )}
+          </main>
 
-        {route.kind !== 'not-found' && (
-          <Suspense fallback={null}>
-            <SmartInternalLinksStrip
-              route={route}
+          <div className="defer-paint w-full">
+            <Footer
               lang={lang}
+              onSelectSubdomain={handleSelectSubdomain}
+              onOpenWorkspace={handleOpenWorkspace}
+              onOpenLegal={handleOpenLegal}
               onNavigatePath={navigateToPath}
               onSwitchLanguage={handleSwitchLanguage}
-              hideShare={route.kind === 'blog'}
             />
-          </Suspense>
-        )}
-      </main>
-
-      <div className="defer-paint">
-        <Footer
-          lang={lang}
-          onSelectSubdomain={handleSelectSubdomain}
-          onOpenWorkspace={handleOpenWorkspace}
-          onOpenLegal={handleOpenLegal}
-          onNavigatePath={navigateToPath}
-          onSwitchLanguage={handleSwitchLanguage}
-        />
-      </div>
+          </div>
+        </>
+      )}
 
       <MasterBackupModal
         open={backupModalOpen}

@@ -317,7 +317,7 @@ export function EmployeeUtilitySuite({
     };
 
     return (
-      <div className="mx-auto w-full max-w-[1440px] px-4 pt-6 sm:px-7 lg:px-10">
+      <div className="mx-auto w-full max-w-full px-4 pt-6 sm:px-7 lg:px-10">
         {/* Top Breadcrumb + Back to 67-Tool Directory */}
         <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
           <button
@@ -444,7 +444,7 @@ export function EmployeeUtilitySuite({
   // RENDER FULL 12-SECTION, 67-TOOL SERVICE DIRECTORY VIEW
   // =========================================================================
   return (
-    <div className="mx-auto w-full max-w-[1440px] px-4 pt-5 sm:px-7 lg:px-10">
+    <div className="mx-auto w-full max-w-full px-4 pt-5 sm:px-7 lg:px-10">
       {/* 1. Active FD Order Announcement Strip (Theme-Consistent) */}
       <div className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-300/70 bg-amber-50/80 px-4 py-2.5 text-xs text-amber-950 dark:border-amber-800/70 dark:bg-amber-950/40 dark:text-amber-100">
         <div className="flex flex-wrap items-center gap-2">

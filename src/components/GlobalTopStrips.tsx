@@ -177,7 +177,7 @@ export function GlobalTopStrips({
         aria-label={isHi ? 'शिक्षक टूल सुझाव एवं योगदानकर्ता आमंत्रण' : 'Teacher tool suggestions and contributor invitation'}
         className="border-b border-indigo-400/40 bg-gradient-to-r from-[#3730a3] via-[#4f46e5] to-[#3730a3] text-white dark:border-indigo-500/30"
       >
-        <div className="mx-auto flex max-w-[1440px] items-center justify-between gap-2 px-3 py-1.5 sm:flex-wrap sm:px-7 sm:py-2 lg:px-10">
+        <div className="mx-auto flex max-w-full items-center justify-between gap-2 px-3 py-1.5 sm:flex-wrap sm:px-7 sm:py-2 lg:px-10">
           <div className="flex min-w-0 flex-1 items-center gap-2">
             <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-[#f6c445] text-slate-950 shadow-xs">
               <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
@@ -246,7 +246,7 @@ export function GlobalTopStrips({
             isHub ? 'hidden sm:block' : 'block'
           }`}
         >
-          <div className="mx-auto flex max-w-[1440px] items-center gap-2 overflow-x-auto px-3 py-1 no-scrollbar sm:px-7 lg:px-10">
+          <div className="mx-auto flex max-w-full items-center gap-2 overflow-x-auto px-3 py-1 no-scrollbar sm:px-7 lg:px-10">
             <span className="hidden shrink-0 text-[11px] font-semibold text-[var(--text-muted)] md:inline">
               {isHi ? 'त्वरित पोर्टल:' : 'Quick Portals:'}
             </span>

@@ -1030,7 +1030,7 @@ export function WorkInchargeMaker({
   };
 
   return (
-    <div className="mx-auto w-full max-w-[1440px] space-y-5 px-4 py-6 sm:px-7 lg:px-10">
+    <div className="mx-auto w-full max-w-full space-y-5 px-4 py-6 sm:px-7 lg:px-10">
       {/* TOP BANNER */}
       <div className="desk-banner rounded-2xl p-5 sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-4">

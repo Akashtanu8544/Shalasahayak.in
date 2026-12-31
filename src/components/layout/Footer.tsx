@@ -207,7 +207,7 @@ export function Footer({
 
       {/* DESKTOP MODERN FOOTER */}
       <div className="relative hidden md:block">
-        <div className="mx-auto w-full max-w-[1440px] px-7 py-11 lg:px-10">
+        <div className="mx-auto w-full max-w-full px-7 py-11 lg:px-10">
           {/* Top Feature Strip: Brand + Telegram Group + Bilingual /en & /hi Switch */}
           <div className="mb-9 flex flex-wrap items-center justify-between gap-5 rounded-2xl border border-white/10 bg-white/[0.04] px-6 py-4.5 backdrop-blur-xs">
             <a

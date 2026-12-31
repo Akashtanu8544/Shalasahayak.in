@@ -96,7 +96,7 @@ export function DesktopHomeView({
   ];
 
   return (
-    <div className="mx-auto hidden w-full max-w-[1440px] px-7 pb-10 pt-6 md:block lg:px-10">
+    <div className="mx-auto hidden w-full max-w-full px-7 pb-10 pt-6 md:block lg:px-10">
       {/* 1. CLEAN EXECUTIVE HERO (Zero search box, serene balanced hierarchy) */}
       <section
         aria-label={isHi ? 'मुख्य परिचय' : 'Overview'}

@@ -186,7 +186,7 @@ export function StandalonePortalsPage({ lang, onNavigatePath }: StandalonePortal
   };
 
   return (
-    <div className="mx-auto w-full max-w-[1200px] px-4 py-5 sm:px-7 lg:px-8">
+    <div className="mx-auto w-full max-w-full px-4 py-5 sm:px-7 lg:px-8">
       {/* Separate App-Like Launcher Banner (Royal Indigo / Soft Pastel Redesign) */}
       <header className="desk-banner rounded-3xl p-5 text-white shadow-[0_18px_40px_-18px_rgba(67,56,202,0.45)] sm:p-6">
         <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">

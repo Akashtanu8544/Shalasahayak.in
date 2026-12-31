@@ -62,6 +62,12 @@ import {
   buildSitemapXml,
   getAllIndexableRoutes,
 } from './src/utils/siteManifest';
+import {
+  buildToolInfographicSvg,
+  getInfographicPath,
+  getInfographicSlug,
+  isStandaloneToolRoute,
+} from './src/utils/toolInfographics';
 
 const SITE_ORIGIN = DEFAULT_SITE_ORIGIN;
 const ORG_ID = `${SITE_ORIGIN}/#organization`;
@@ -171,6 +177,61 @@ function resolveWorkflowDiagram(
   };
 }
 
+let cachedInfographicMap: Map<string, string> | null = null;
+
+function buildInfographicSvgForRoute(route: AppRoute): {slug: string; svg: string} {
+  const routePath = getRoutePath(route);
+  const slug = getInfographicSlug(routePath);
+  const rich = getPageRichContent(route);
+  const linkCtx = getInternalLinkContextForRoute(route, 4);
+  const uniqueFormKeywords =
+    route.kind === 'workspace' && UNIQUE_OFFICIAL_FORM_SEO[route.id]
+      ? UNIQUE_OFFICIAL_FORM_SEO[route.id].keywords
+      : [];
+  const keywords = mergeRouteKeywords(
+    routePath,
+    [...uniqueFormKeywords, ...getClusterKeywordsForPath(routePath)],
+    linkCtx?.pillar.primaryKeywords ?? ['Rajasthan Teacher Utility', 'ShalaSahayak'],
+    8,
+  );
+  const categoryLabelEn =
+    route.kind === 'calculator'
+      ? 'Interactive Calculator'
+      : route.kind === 'workspace' && route.id.startsWith('form-')
+        ? 'Official Format Maker'
+        : linkCtx?.pillar.shortTitle.en || 'School Utility Tool';
+  const categoryLabelHi =
+    route.kind === 'calculator'
+      ? 'कैलकुलेटर टूल'
+      : route.kind === 'workspace' && route.id.startsWith('form-')
+        ? 'सरकारी प्रपत्र'
+        : linkCtx?.pillar.shortTitle.hi || 'स्कूल यूटिलिटी टूल';
+  const svg = buildToolInfographicSvg({
+    routePath,
+    titleEn: rich.blogHeadline.en,
+    titleHi: rich.blogHeadline.hi,
+    subtitleEn: buildDirectAnswerText(rich, 'en'),
+    categoryLabelEn,
+    categoryLabelHi,
+    keywords,
+  });
+  return {slug, svg};
+}
+
+function getInfographicMap(): Map<string, string> {
+  if (cachedInfographicMap) return cachedInfographicMap;
+  const map = new Map<string, string>();
+  for (const route of getAllIndexableRoutes()) {
+    if (!isStandaloneToolRoute(route)) continue;
+    const {slug, svg} = buildInfographicSvgForRoute(route);
+    if (!map.has(slug)) {
+      map.set(slug, svg);
+    }
+  }
+  cachedInfographicMap = map;
+  return map;
+}
+
 /**
  * Builds distinct, route-appropriate semantic HTML injected inside <div id="root">...</div>
  * at build time so search engines and AI crawlers see clean H1s, unique legal templates,
@@ -212,9 +273,16 @@ function buildPrerenderedRootHtml(
   const diagram = resolveWorkflowDiagram(route, linkCtx?.pillar.slug);
   const basePath = getRoutePath(route);
   const altLangPath = isHi ? getLocalizedPath(basePath, 'en') : getLocalizedPath(basePath, 'hi');
+  const isToolPage = isStandaloneToolRoute(route);
+  const diagramSrc = isToolPage ? getInfographicPath(basePath) : diagram.src;
+  const diagramAlt = isToolPage
+    ? `${rich.blogHeadline[lang]} — ShalaSahayak.in Visual Infographic (${isHi ? 'हिंदी व अंग्रेजी' : 'Bilingual EN/HI'})`
+    : diagram.alt;
+  const diagramW = isToolPage ? 1200 : 960;
+  const diagramH = isToolPage ? 630 : 280;
   const diagramHtml = [
     '<figure style="margin:0 0 1.25rem;">',
-    `<img src="${diagram.src}" width="960" height="280" alt="${escapeHtml(diagram.alt)}" loading="lazy" decoding="async" style="width:100%;height:auto;border-radius:12px;border:1px solid #e2e8f0;" />`,
+    `<img src="${escapeHtml(diagramSrc)}" width="${diagramW}" height="${diagramH}" alt="${escapeHtml(diagramAlt)}" loading="lazy" decoding="async" style="width:100%;height:auto;border-radius:12px;border:1px solid #e2e8f0;" />`,
     '</figure>',
   ];
 
@@ -1154,6 +1222,11 @@ function buildStaticHtmlForRoute(
       : 'teacher, school principal, PEEO, DDO, Rajasthan government employee',
   };
 
+  const isToolInfographicRoute = !noindex && isStandaloneToolRoute(route);
+  const toolInfographicUrl = isToolInfographicRoute
+    ? `${SITE_ORIGIN}${getInfographicPath(routePath)}`
+    : null;
+
   const pageSchema =
     rich.schemaType === 'WebApplication'
       ? {
@@ -1168,6 +1241,7 @@ function buildStaticHtmlForRoute(
           isAccessibleForFree: true,
           inLanguage: isHi ? 'hi-IN' : 'en-IN',
           description,
+          ...(toolInfographicUrl ? {image: toolInfographicUrl} : {}),
           audience: educationalAudience,
           about: aboutEntities,
           keywords: keywordsStr,
@@ -1281,6 +1355,31 @@ function buildStaticHtmlForRoute(
     extraHeadTags.push(
       `<script type="application/ld+json" id="ld-page-schema">${safeJsonLd(pageSchema)}</script>`,
     );
+    if (toolInfographicUrl) {
+      const imageObjectSchema = {
+        '@context': 'https://schema.org',
+        '@type': 'ImageObject',
+        '@id': `${canonicalUrl}#infographic`,
+        name: `${rich.blogHeadline[lang]} — Infographic`,
+        caption: `${rich.blogHeadline[lang]} — Free Bilingual Visual Guide & Workflow Infographic on ShalaSahayak.in`,
+        description,
+        contentUrl: toolInfographicUrl,
+        url: toolInfographicUrl,
+        thumbnailUrl: toolInfographicUrl,
+        encodingFormat: 'image/svg+xml',
+        width: 1200,
+        height: 630,
+        inLanguage: isHi ? 'hi-IN' : 'en-IN',
+        representativeOfPage: true,
+        isAccessibleForFree: true,
+        creator: {'@id': ORG_ID},
+        copyrightNotice: '© ShalaSahayak.in',
+        creditText: 'ShalaSahayak.in',
+      };
+      extraHeadTags.push(
+        `<script type="application/ld+json" id="ld-tool-infographic">${safeJsonLd(imageObjectSchema)}</script>`,
+      );
+    }
   }
 
   // Emit ItemList JSON-LD for Pillar Pages, Topical Map Hub, and Semantic Cluster Map
@@ -1560,6 +1659,19 @@ function handleDiscoveryEndpoint(
     );
     return true;
   }
+  if (pathname && pathname.startsWith('/infographics/') && pathname.endsWith('.svg')) {
+    const slug = pathname.slice('/infographics/'.length, -'.svg'.length);
+    const svg = getInfographicMap().get(slug);
+    if (svg) {
+      sendDiscoveryResponse(
+        req.method,
+        res,
+        'image/svg+xml; charset=utf-8',
+        svg,
+      );
+      return true;
+    }
+  }
   for (const keyToken of INDEXNOW_HOSTED_KEYS) {
     if (pathname === `/${keyToken}.txt`) {
       sendDiscoveryResponse(req.method, res, 'text/plain; charset=utf-8', keyToken);
@@ -1704,6 +1816,13 @@ function shalasahayakStaticHtmlPlugin(): Plugin {
         if (fs.existsSync(publicDir)) {
           fs.writeFileSync(path.join(publicDir, fileName), content, 'utf-8');
         }
+      }
+
+      // Emit unique per-tool infographic SVGs into dist/infographics/ for Google Image Search
+      const infographicsDir = path.join(distDir, 'infographics');
+      fs.mkdirSync(infographicsDir, {recursive: true});
+      for (const [slug, svg] of getInfographicMap().entries()) {
+        fs.writeFileSync(path.join(infographicsDir, `${slug}.svg`), svg, 'utf-8');
       }
     },
   };

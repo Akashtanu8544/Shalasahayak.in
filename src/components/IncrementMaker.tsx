@@ -404,7 +404,7 @@ export function IncrementMaker({ lang, onBack }: IncrementMakerProps) {
   };
 
   return (
-    <div className="mx-auto w-full max-w-[1440px] px-4 py-6 sm:px-7 sm:py-8 lg:px-10">
+    <div className="mx-auto w-full max-w-full px-4 py-6 sm:px-7 sm:py-8 lg:px-10">
       <button
         type="button"
         onClick={onBack}

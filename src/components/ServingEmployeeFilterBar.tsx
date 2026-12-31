@@ -80,7 +80,7 @@ export function ServingEmployeeFilterBar({
       }
       className="no-print border-b border-[var(--border-subtle)] bg-[var(--bg-surface)]/95"
     >
-      <div className="mx-auto w-full max-w-[1440px] px-3 py-1.5 sm:px-7 sm:py-2 lg:px-10">
+      <div className="mx-auto w-full max-w-full px-3 py-1.5 sm:px-7 sm:py-2 lg:px-10">
         {/* Row 1: Audience Segmented Switcher + Contextual Topic Filter Buttons */}
         <div className="flex flex-wrap items-center justify-between gap-1.5 sm:gap-2">
           <div className="no-scrollbar flex min-w-0 flex-1 items-center gap-1.5 overflow-x-auto py-0.5 sm:gap-2">

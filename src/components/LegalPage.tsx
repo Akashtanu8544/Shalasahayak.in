@@ -257,7 +257,7 @@ export function LegalPage({
   };
 
   return (
-    <div className="mx-auto w-full max-w-[1440px] px-4 pt-6 sm:px-7 sm:pt-8 lg:px-10">
+    <div className="mx-auto w-full max-w-full px-4 pt-6 sm:px-7 sm:pt-8 lg:px-10">
       <nav aria-label="Breadcrumb" className="mb-4 flex items-center gap-2 text-xs text-[var(--text-muted)]">
         <a
           href="/"

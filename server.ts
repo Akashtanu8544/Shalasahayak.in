@@ -826,6 +826,7 @@ async function startServer() {
         p.startsWith('/src/') ||
         p.startsWith('/node_modules/') ||
         p.startsWith('/api/') ||
+        (p.startsWith('/infographics/') && p.endsWith('.svg')) ||
         p === '/favicon.ico';
       if (isViteInternal || isKnownIndexablePath(p)) {
         next();

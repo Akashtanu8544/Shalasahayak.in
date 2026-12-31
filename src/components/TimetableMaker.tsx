@@ -1714,7 +1714,7 @@ export function TimetableMaker({ lang, onBack }: TimetableMakerProps) {
   };
 
   return (
-    <div className="mx-auto w-full max-w-[1440px] px-3 py-3.5 sm:px-7 sm:py-6 lg:px-10">
+    <div className="mx-auto w-full max-w-full px-3 py-3.5 sm:px-7 sm:py-6 lg:px-10">
       {/* Compact Header Strip */}
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2.5 sm:mb-4 sm:gap-3">
         <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">

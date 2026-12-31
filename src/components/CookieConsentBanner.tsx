@@ -44,7 +44,7 @@ export function CookieConsentBanner({ lang, onOpenLegal }: CookieConsentBannerPr
     <div
       role="region"
       aria-label={lang === 'hi' ? 'गोपनीयता एवं कुकी सूचना' : 'Privacy and Cookie Notice'}
-      className="mx-auto my-3 w-full max-w-[1440px] px-4 sm:px-7 lg:px-10"
+      className="mx-auto my-3 w-full max-w-full px-4 sm:px-7 lg:px-10"
     >
       <div className="flex flex-col gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3.5 py-2.5 shadow-sm sm:flex-row sm:items-center sm:justify-between sm:gap-3 sm:px-4">
         <div className="flex items-start gap-2 text-[11.5px] leading-snug text-[var(--text-secondary)] sm:items-center sm:text-xs">

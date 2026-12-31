@@ -78,7 +78,7 @@ export function OfficialFormShell({
   };
 
   return (
-    <div className="mx-auto w-full max-w-[1440px] px-4 py-6 sm:px-7 lg:px-10">
+    <div className="mx-auto w-full max-w-full px-4 py-6 sm:px-7 lg:px-10">
       {/* Top Header Bar */}
       <div className="mb-4 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
         <div className="flex items-start gap-3">

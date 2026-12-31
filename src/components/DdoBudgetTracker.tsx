@@ -871,7 +871,7 @@ export function DdoBudgetTracker({ lang, onBack }: DdoBudgetTrackerProps) {
   };
 
   return (
-    <div className="mx-auto w-full max-w-[1440px] px-4 py-6 sm:px-7 lg:px-10">
+    <div className="mx-auto w-full max-w-full px-4 py-6 sm:px-7 lg:px-10">
       {/* Top Action Bar */}
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">

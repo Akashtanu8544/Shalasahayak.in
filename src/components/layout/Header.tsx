@@ -153,7 +153,7 @@ export function Header({
       ref={headerRef}
       className="sticky top-0 z-40 border-b border-[var(--border-subtle)] bg-white/95 text-[var(--text-primary)] backdrop-blur-md dark:bg-[#0c111d]/92"
     >
-      <div className="mx-auto w-full max-w-[1440px] px-3 sm:px-7 lg:px-10">
+      <div className="mx-auto w-full max-w-full px-3 sm:px-7 lg:px-10">
         <div className="flex h-14 items-center justify-between gap-3 sm:h-16 sm:gap-6">
           {/* Zone 1: Original ShalaSahayak.in Logo + Single-Line Brand Title */}
           <a

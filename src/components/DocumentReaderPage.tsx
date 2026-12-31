@@ -140,7 +140,7 @@ export function DocumentReaderPage({
   const guideItem = documentItem.type === 'guide' ? documentItem.item : null;
 
   return (
-    <div className="mx-auto w-full max-w-[1440px] px-4 pt-6 sm:px-7 sm:pt-8 lg:px-10">
+    <div className="mx-auto w-full max-w-full px-4 pt-6 sm:px-7 sm:pt-8 lg:px-10">
       {/* Breadcrumb */}
       <nav aria-label="Breadcrumb" className="mb-4 flex flex-wrap items-center gap-2 text-xs text-[var(--text-muted)]">
         <a

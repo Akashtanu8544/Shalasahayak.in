@@ -37,6 +37,7 @@ import {
   DEFAULT_SITE_ORIGIN,
   OG_IMAGE_PATH,
 } from './siteConstants';
+import { getInfographicPath, isStandaloneToolRoute } from './toolInfographics';
 
 export {
   ADSENSE_CLIENT_ID,
@@ -177,6 +178,14 @@ export function buildSitemapXml(origin = DEFAULT_SITE_ORIGIN): string {
       `    <xhtml:link rel="alternate" hreflang="x-default" href="${escapedEn}" />`,
     ];
 
+    const infographicXml = isStandaloneToolRoute(route)
+      ? [
+          '    <image:image>',
+          `      <image:loc>${escapeXml(encodeSitemapUrl(origin, getInfographicPath(basePath)))}</image:loc>`,
+          '    </image:image>',
+        ]
+      : [];
+
     if (!seenLocs.has(enLoc)) {
       seenLocs.add(enLoc);
       urls.push(
@@ -188,6 +197,7 @@ export function buildSitemapXml(origin = DEFAULT_SITE_ORIGIN): string {
           '    <image:image>',
           `      <image:loc>${escapeXml(ogImageUrl)}</image:loc>`,
           '    </image:image>',
+          ...infographicXml,
           '  </url>',
         ].join('\n')
       );
@@ -204,6 +214,7 @@ export function buildSitemapXml(origin = DEFAULT_SITE_ORIGIN): string {
           '    <image:image>',
           `      <image:loc>${escapeXml(ogImageUrl)}</image:loc>`,
           '    </image:image>',
+          ...infographicXml,
           '  </url>',
         ].join('\n')
       );
