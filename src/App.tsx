@@ -115,6 +115,9 @@ const ShiviraWorkspace = lazy(() =>
 const PortalGuidePage = lazy(() =>
   import('./components/PortalGuidePage').then((m) => ({ default: m.PortalGuidePage }))
 );
+const AppsPage = lazy(() =>
+  import('./components/AppsPage').then((m) => ({ default: m.AppsPage }))
+);
 const StandalonePortalsPage = lazy(() =>
   import('./components/StandalonePortalsPage').then((m) => ({ default: m.StandalonePortalsPage }))
 );
@@ -1185,6 +1188,14 @@ function AppShell() {
             onNavigatePath={navigateToPath}
           />
         );
+      case 'apps':
+        return (
+          <AppsPage
+            lang={lang}
+            onNavigatePath={navigateToPath}
+            onOpenBackupModal={() => setBackupModalOpen(true)}
+          />
+        );
       case 'portal-guide': {
         const portalPage = getPortalGuideBySlug(route.slug);
         if (!portalPage) return renderNotFoundPage(getRoutePath(route));
@@ -1213,6 +1224,7 @@ function AppShell() {
   const activeNavId: PrimaryNavId = (() => {
     if (route.kind === 'hub') return 'home';
     if (route.kind === 'portals' || route.kind === 'portal-guide') return 'portals';
+    if (route.kind === 'apps') return 'apps';
     if (route.kind === 'calculator') return 'calculators';
     if (route.kind === 'workspace') {
       if (

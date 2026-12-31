@@ -808,6 +808,27 @@ async function startServer() {
   const distDir = path.resolve(ROOT_DIR, 'dist');
   const publicDir = path.resolve(ROOT_DIR, 'public');
 
+  // Serve PWA manifests & service workers explicitly with standard MIME types
+  const serveStaticPublicAsset = (routePath: string, fileName: string, contentType: string, extraHeaders?: Record<string, string>) => {
+    app.get(routePath, (_req, res) => {
+      const target = [path.join(publicDir, fileName), path.join(distDir, fileName)].find((f) => fs.existsSync(f));
+      if (!target) {
+        res.status(404).type('text/plain; charset=utf-8').send('Not Found');
+        return;
+      }
+      res.setHeader('Content-Type', contentType);
+      res.setHeader('Cache-Control', routePath.endsWith('.js') ? 'no-cache' : 'public, max-age=3600');
+      if (extraHeaders) {
+        for (const [k, v] of Object.entries(extraHeaders)) res.setHeader(k, v);
+      }
+      res.sendFile(target);
+    });
+  };
+  serveStaticPublicAsset('/manifest.webmanifest', 'manifest.webmanifest', 'application/manifest+json; charset=utf-8');
+  serveStaticPublicAsset('/sw.js', 'sw.js', 'application/javascript; charset=utf-8', { 'Service-Worker-Allowed': '/' });
+  serveStaticPublicAsset('/portals-manifest.webmanifest', 'portals-manifest.webmanifest', 'application/manifest+json; charset=utf-8');
+  serveStaticPublicAsset('/portals-sw.js', 'portals-sw.js', 'application/javascript; charset=utf-8', { 'Service-Worker-Allowed': '/portals' });
+
   if (!IS_PROD) {
     const vite = await createViteServer({
       server: { middlewareMode: true, hmr: false },

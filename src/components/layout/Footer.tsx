@@ -5,6 +5,7 @@ import { PILLAR_TOPICS } from '../../data/topicalMap';
 import { SUBDOMAINS } from '../../data/subdomains';
 import type { Language, LegalSectionId, SubdomainId, WorkspaceToolId } from '../../types/portal';
 import {
+  getAppsHref,
   getClusterMapHref,
   getExplicitLocalePath,
   getLegalHref,
@@ -18,6 +19,7 @@ import {
 } from '../../utils/routes';
 import { APP_UPDATED_DATE, APP_VERSION } from '../../utils/appVersion';
 import { BRAND_LOGO_PATH, TELEGRAM_GROUP_URL } from '../../utils/siteConstants';
+import { SocialFollowPanel } from '../SocialFollowPanel';
 import { Telegram3DIcon } from '../SocialShareBar';
 
 export interface FooterProps {
@@ -129,6 +131,10 @@ export function Footer({
           <span>{isHi ? 'टेलीग्राम ग्रुप से जुड़ें' : 'Join Telegram Group'}</span>
           <ArrowUpRight className="h-3.5 w-3.5 opacity-80" aria-hidden="true" />
         </a>
+
+        <div className="mt-4 flex justify-center">
+          <SocialFollowPanel lang={lang} compact />
+        </div>
 
         <div className="mt-4 flex items-center justify-center gap-2">
           <a
@@ -399,6 +405,17 @@ export function Footer({
                       </span>
                     </a>
                   </li>
+                  <li>
+                    <a
+                      href={toHref(getAppsHref())}
+                      onClick={(e) => handleLink(e, toHref(getAppsHref()))}
+                      className="inline-flex items-center gap-1 font-semibold text-amber-300 transition-colors hover:text-white"
+                    >
+                      <span className="truncate">
+                        {isHi ? 'मोबाइल ऐप (PWA)' : 'Mobile App (PWA)'}
+                      </span>
+                    </a>
+                  </li>
                 </ul>
               </div>
 
@@ -413,8 +430,16 @@ export function Footer({
             </div>
           </div>
 
+          {/* Social Channels Bar */}
+          <div className="mt-8 flex flex-wrap items-center justify-between gap-4 rounded-xl border border-white/10 bg-white/[0.03] px-5 py-3.5">
+            <span className="text-xs font-semibold text-indigo-200">
+              {isHi ? 'आधिकारिक सोशल चैनल:' : 'Follow ShalaSahayak.in:'}
+            </span>
+            <SocialFollowPanel lang={lang} compact />
+          </div>
+
           {/* Disclaimer Line */}
-          <p className="mt-8 border-t border-white/10 pt-5 text-[11.5px] leading-relaxed text-slate-400">
+          <p className="mt-5 border-t border-white/10 pt-5 text-[11.5px] leading-relaxed text-slate-400">
             {copy.disclaimerBody}
           </p>
 

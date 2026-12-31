@@ -810,6 +810,8 @@ function buildPrerenderedRootHtml(
             '<section aria-label="Essential Forms, Circulars and Video Tutorials">',
             '<h2>Key School Forms, Departmental Circulars &amp; Video Tutorials</h2>',
             '<ul>',
+            '<li><a href="/apps">ShalaSahayak Mobile App (PWA Download) &amp; Play Store Coming Soon</a></li>',
+            '<li><a href="/portals">All Rajasthan Official Portals Launcher (ShalaDarpan, SSO, IFMS 3.0)</a></li>',
             '<li><a href="/youtube-tutorial-videos">Rajasthan Teacher Video Tutorials &amp; Step-by-Step Guides</a></li>',
             '<li><a href="/ccl-account-ledger-maker">CCL (730-Day Child Care Leave) Running Ledger Maker</a></li>',
             '<li><a href="/ga-90-absentee-statement-maker">GA-90 Monthly Absentee Statement Generator</a></li>',
@@ -1349,6 +1351,43 @@ function buildStaticHtmlForRoute(
     extraHeadTags.push(
       '<link rel="manifest" href="/portals-manifest.webmanifest" />',
     );
+  }
+
+  if (route.kind === 'apps') {
+    extraHeadTags.push(
+      '<link rel="manifest" href="/manifest.webmanifest" />',
+    );
+    if (!noindex) {
+      const mobileAppSchema = {
+        '@context': 'https://schema.org',
+        '@type': 'MobileApplication',
+        '@id': `${canonicalUrl}#mobile-app`,
+        name: isHi ? 'शाला सहायक मोबाइल ऐप (PWA)' : 'ShalaSahayak Mobile App (PWA)',
+        operatingSystem: 'Android, iOS, Windows, macOS',
+        applicationCategory: 'EducationalApplication',
+        applicationSubCategory: 'Government School Management & Teacher Utility',
+        offers: {
+          '@type': 'Offer',
+          price: '0',
+          priceCurrency: 'INR',
+        },
+        url: canonicalUrl,
+        installUrl: canonicalUrl,
+        description,
+        inLanguage: isHi ? 'hi-IN' : 'en-IN',
+        publisher: { '@id': ORG_ID },
+        featureList: [
+          '100% Free Offline-Ready Progressive Web App (PWA)',
+          'Daily MDM & Bal Gopal 4-Number Entry & Stock Register',
+          'DA, MACP, Pay Fixation & 8th CPC Salary Calculators',
+          '19 Official Rajasthan Service Forms & Print-Ready PDFs',
+          'Private Device-Only Local Storage with Backup & Restore',
+        ],
+      };
+      extraHeadTags.push(
+        `<script type="application/ld+json" id="ld-mobile-app">${safeJsonLd(mobileAppSchema)}</script>`,
+      );
+    }
   }
 
   if (!noindex) {

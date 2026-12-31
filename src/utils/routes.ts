@@ -28,6 +28,7 @@ export type AppRoute =
   | { kind: 'comparison'; slug: ComparisonSlug }
   | { kind: 'blog'; slug: BlogPostSlug }
   | { kind: 'portals' }
+  | { kind: 'apps' }
   | { kind: 'portal-guide'; slug: PortalPageSlug }
   | { kind: 'workspace'; id: WorkspaceToolId }
   | { kind: 'suite-tool'; slug: string }
@@ -40,6 +41,11 @@ export type AppRoute =
 export const TOPICAL_MAP_PATH = '/topical-map';
 export const CLUSTER_MAP_PATH = '/cluster-map';
 export const PORTALS_PATH = '/portals';
+export const APPS_PATH = '/apps';
+
+export function getAppsHref(): string {
+  return APPS_PATH;
+}
 
 export const PILLAR_PARENT_SUBDOMAIN: Record<PillarSlug, Exclude<SubdomainId, 'main'>> = {
   'rajasthan-7th-8th-cpc-salary-arrear': 'teacher',
@@ -313,6 +319,8 @@ export function getRoutePath(route: AppRoute): string {
       return getBlogHref(route.slug);
     case 'portals':
       return PORTALS_PATH;
+    case 'apps':
+      return APPS_PATH;
     case 'portal-guide':
       return getPortalPageHref(route.slug);
     case 'workspace':
@@ -350,6 +358,8 @@ export function getRouteKey(route: AppRoute): string {
       return `blog:${route.slug}`;
     case 'portals':
       return 'portals';
+    case 'apps':
+      return 'apps';
     case 'portal-guide':
       return `portal-guide:${route.slug}`;
     case 'workspace':
@@ -386,6 +396,7 @@ export function getParentSubdomainId(route: AppRoute): SubdomainId {
     case 'blog':
       return 'blogs';
     case 'portals':
+    case 'apps':
     case 'portal-guide':
       return 'tools';
     case 'workspace':
@@ -561,6 +572,9 @@ export function parseLocationToRoute(pathname: string, search = ''): AppRoute {
   }
   if (path === PORTALS_PATH) {
     return { kind: 'portals' };
+  }
+  if (path === APPS_PATH) {
+    return { kind: 'apps' };
   }
 
   // 6c-2. Dedicated SEO Portal Login Guide Pages (root clean slugs e.g. /shaladarpan-school-login)

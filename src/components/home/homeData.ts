@@ -294,6 +294,120 @@ export function getTop5Portals(): PortalGuidePage[] {
   return result.slice(0, 5);
 }
 
+const DEFAULT_TOP_FORMAT_KEYS: string[] = [
+  'ws:form-macp-option',
+  'ws:form-ccl-application',
+  'ws:form-leave-sanction',
+  'ws:form-ga-141',
+  'ws:form-ga-90-absentee',
+  'ws:form-children-declaration',
+];
+
+const DEFAULT_EXTENDED_TOOL_KEYS: string[] = [
+  'ws:timetable',
+  'ws:increment',
+  'ws:tc-bonafide-maker',
+  'ws:work-incharge',
+  'ws:marksheet-register',
+  'ws:application-maker',
+  'ws:exam-board-seating',
+  'ws:shivira-holidays',
+];
+
+export function getTop8Tools(recentKeys: string[]): UnifiedToolItem[] {
+  const result: UnifiedToolItem[] = [];
+  const seen = new Set<string>();
+  const isToolCandidate = (t: UnifiedToolItem | undefined): t is UnifiedToolItem =>
+    Boolean(t && !t.isCalculator && t.primaryCategory !== 'calculators-hub' && t.primaryCategory !== 'blogs' && t.primaryCategory !== 'videos' && t.primaryCategory !== 'data-hub');
+
+  for (const key of [...recentKeys, ...DEFAULT_EXTENDED_TOOL_KEYS, ...DEFAULT_TOP_TOOL_KEYS]) {
+    const t = getToolByKey(key);
+    if (isToolCandidate(t) && !seen.has(t.key)) {
+      seen.add(t.key);
+      result.push(t);
+      if (result.length === 8) return result;
+    }
+  }
+  for (const t of [...getFormatTools(), ...ALL_UNIFIED_TOOLS]) {
+    if (isToolCandidate(t) && !seen.has(t.key)) {
+      seen.add(t.key);
+      result.push(t);
+      if (result.length === 8) return result;
+    }
+  }
+  return result.slice(0, 8);
+}
+
+export function getTopCalculators(recentKeys: string[], limit = 6): UnifiedToolItem[] {
+  const result: UnifiedToolItem[] = [];
+  const seen = new Set<string>();
+  const isCalcCandidate = (t: UnifiedToolItem | undefined): t is UnifiedToolItem =>
+    Boolean(t && (t.isCalculator || t.primaryCategory === 'calculators-hub'));
+
+  for (const key of [...recentKeys, ...DEFAULT_TOP_CALC_KEYS]) {
+    const t = getToolByKey(key);
+    if (isCalcCandidate(t) && !seen.has(t.key)) {
+      seen.add(t.key);
+      result.push(t);
+      if (result.length === limit) return result;
+    }
+  }
+  for (const t of getCalculatorTools()) {
+    if (!seen.has(t.key)) {
+      seen.add(t.key);
+      result.push(t);
+      if (result.length === limit) return result;
+    }
+  }
+  return result.slice(0, limit);
+}
+
+export function getTopFormats(recentKeys: string[], limit = 6): UnifiedToolItem[] {
+  const result: UnifiedToolItem[] = [];
+  const seen = new Set<string>();
+  const formats = getFormatTools();
+  const byKey = new Map(formats.map((f) => [f.key, f]));
+
+  for (const key of [...recentKeys, ...DEFAULT_TOP_FORMAT_KEYS]) {
+    const t = byKey.get(key) ?? getToolByKey(key);
+    if (t && !t.isCalculator && t.key.startsWith('ws:form-') && !seen.has(t.key)) {
+      seen.add(t.key);
+      result.push(t);
+      if (result.length === limit) return result;
+    }
+  }
+  for (const t of formats) {
+    if (!seen.has(t.key)) {
+      seen.add(t.key);
+      result.push(t);
+      if (result.length === limit) return result;
+    }
+  }
+  return result.slice(0, limit);
+}
+
+export function getTopBlogs(limit = 6): BlogPost[] {
+  const bySlug = new Map<string, BlogPost>(BLOG_POSTS.map((p) => [p.slug, p]));
+  const result: BlogPost[] = [];
+  const seen = new Set<string>();
+  for (const slug of DEFAULT_TOP_BLOG_SLUGS) {
+    const post = bySlug.get(slug);
+    if (post && !seen.has(post.slug)) {
+      seen.add(post.slug);
+      result.push(post);
+      if (result.length === limit) return result;
+    }
+  }
+  for (const post of BLOG_POSTS) {
+    if (result.length === limit) break;
+    if (!seen.has(post.slug)) {
+      seen.add(post.slug);
+      result.push(post);
+    }
+  }
+  return result.slice(0, limit);
+}
+
 export interface HomeViewSharedProps {
   lang: Language;
   teacherName: string;
@@ -305,8 +419,12 @@ export interface HomeViewSharedProps {
   totalBlogsCount: number;
   totalPortalsCount: number;
   top5Tools: UnifiedToolItem[];
+  top8Tools: UnifiedToolItem[];
   top5Calculators: UnifiedToolItem[];
+  top6Calculators: UnifiedToolItem[];
+  top6Formats: UnifiedToolItem[];
   top5Blogs: BlogPost[];
+  top6Blogs: BlogPost[];
   top5Portals: PortalGuidePage[];
   isPinned: (key: string) => boolean;
   onTogglePin: (key: string) => void;

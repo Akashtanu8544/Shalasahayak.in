@@ -1,0 +1,50 @@
+{
+  "id": "/",
+  "name": "ShalaSahayak — Rajasthan School Tools & MDM App",
+  "short_name": "ShalaSahayak",
+  "description": "Free bilingual Rajasthan teacher & PEEO app: offline MDM register, DA 60–63% arrear, 8th CPC, GA-55 tax, Shivira 2026-27, ShalaDarpan & official PDF forms.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#F4F6FC",
+  "theme_color": "#111827",
+  "lang": "en-IN",
+  "categories": ["education", "utilities", "productivity"],
+  "icons": [
+    {
+      "src": "/assets/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Calculators",
+      "short_name": "Calcs",
+      "url": "/calculators"
+    },
+    {
+      "name": "MDM Calculator",
+      "short_name": "MDM",
+      "url": "/mdm-pm-poshan-calculator"
+    },
+    {
+      "name": "Official Forms",
+      "short_name": "Forms",
+      "url": "/formats"
+    },
+    {
+      "name": "Raj Portals",
+      "short_name": "Portals",
+      "url": "/portals"
+    }
+  ]
+}

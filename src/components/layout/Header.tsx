@@ -19,6 +19,7 @@ import type {
   WorkspaceToolId,
 } from '../../types/portal';
 import {
+  getAppsHref,
   getPortalsHref,
   getSubdomainHref,
   getWorkspaceHref,
@@ -26,7 +27,7 @@ import {
 } from '../../utils/routes';
 import { BRAND_LOGO_PATH } from '../../utils/siteConstants';
 
-export type PrimaryNavId = 'home' | 'portals' | 'tools' | 'blogs' | 'shivira' | 'office' | 'teacher' | 'formats' | 'calculators' | 'other';
+export type PrimaryNavId = 'home' | 'portals' | 'apps' | 'tools' | 'blogs' | 'shivira' | 'office' | 'teacher' | 'formats' | 'calculators' | 'other';
 
 export interface HeaderProps {
   lang: Language;
@@ -145,6 +146,13 @@ export function Header({
       href: getWorkspaceHref('calculators-hub'),
       active: activeNavId === 'calculators',
       onClick: () => onOpenWorkspace('calculators-hub'),
+    },
+    {
+      id: 'apps',
+      label: isHi ? 'ऐप' : 'Apps',
+      href: getAppsHref(),
+      active: activeNavId === 'apps',
+      onClick: () => onNavigatePath(getAppsHref()),
     },
   ];
 

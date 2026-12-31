@@ -263,7 +263,7 @@ export default {
       });
     }
 
-    if (url.pathname === '/portals-manifest.webmanifest') {
+    if (url.pathname === '/manifest.webmanifest' || url.pathname === '/portals-manifest.webmanifest') {
       const headers = new Headers(assetResponse.headers);
       headers.set('Content-Type', 'application/manifest+json; charset=utf-8');
       headers.set('Cache-Control', DISCOVERY_CACHE_CONTROL);
@@ -274,10 +274,10 @@ export default {
       });
     }
 
-    if (url.pathname === '/portals-sw.js') {
+    if (url.pathname === '/sw.js' || url.pathname === '/portals-sw.js') {
       const headers = new Headers(assetResponse.headers);
       headers.set('Content-Type', 'application/javascript; charset=utf-8');
-      headers.set('Service-Worker-Allowed', '/portals');
+      headers.set('Service-Worker-Allowed', url.pathname === '/sw.js' ? '/' : '/portals');
       headers.set('Cache-Control', 'no-cache');
       return new Response(assetResponse.body, {
         status: assetResponse.status,

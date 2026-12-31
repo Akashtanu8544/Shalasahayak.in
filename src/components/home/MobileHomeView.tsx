@@ -1,57 +1,68 @@
 import { useState } from 'react';
 import {
   ArrowRight,
+  ArrowUpRight,
   BookOpen,
   Calculator,
-  Calendar,
   ChevronRight,
-  DatabaseBackup,
-  Globe,
-  MessageCircle,
-  Search,
-  Utensils,
+  Download,
+  FileText,
+  Smartphone,
   Wrench,
 } from 'lucide-react';
-import { getPortalPageHref } from '../../data/portalPages';
+import { usePWAInstall } from '../../hooks/usePWAInstall';
 import {
+  getAppsHref,
   getBlogHref,
   getPortalsHref,
   getSubdomainHref,
   getWorkspaceHref,
   isPlainLeftClick,
 } from '../../utils/routes';
-import { TELEGRAM_GROUP_URL } from '../../utils/siteConstants';
+import {
+  TEACHER_WELCOME_IMAGE,
+  TELEGRAM_GROUP_URL,
+} from '../../utils/siteConstants';
 import { OfficialPortalLogo } from '../OfficialPortalLogo';
-import { RichTileSvg } from '../RichColorIcons';
+import { ProgrammaticSeoLinks } from '../ProgrammaticSeoLinks';
+import { SocialFollowPanel } from '../SocialFollowPanel';
+import { Telegram3DIcon } from '../SocialShareBar';
+import { HomeInlineSearchBox } from './HomeInlineSearchBox';
 import { MOST_USED_PORTAL_STRIP, type HomeViewSharedProps } from './homeData';
-
-type MobileTabId = 'tools' | 'calculators' | 'blogs' | 'portals';
+import { ToolGraphicCard } from './ToolGraphicCard';
 
 /**
- * Distinct Mobile-App-First Home Screen (`md:hidden`):
- * - Compact personalized greeting + thumb-friendly Search shortcut
- * - Horizontal snap-scroll Most-Used Official Portals Strip (all 11 portals)
- * - 4x2 Matte Pastel Circular App-Icon Quick Grid
- * - Compact Buttercup Contributor Banner (exact Hindi text -> /contributor#apply-form)
- * - Segmented Pill Tabs (`Tools | Calculators | Blogs | Portals`) displaying STRICTLY 5 touch rows + View All CTA
+ * Redesigned Mobile-First Home Screen (`md:hidden`) matching exact requested order:
+ * 1. Horizontal Official Portal Strip right below header
+ * 2. 3D Rajasthani Teacher Namaste Welcome + Total tools info + Join Telegram CTA
+ * 3. Instant Bilingual Search + Social Media Follow Box
+ * 4. Top 8 Tools (bold total count, high-quality infographics, FULL text below)
+ * 5. Calculators, Formats, Apps, Blogs
+ * 6. Compact Contributor Banner + Programmatic SEO Directory
  */
 export function MobileHomeView({
   lang,
   displayTeacherName,
-  top5Tools,
-  top5Calculators,
-  top5Blogs,
-  top5Portals,
+  totalToolsCount,
+  totalCalcsCount,
+  totalFormatsCount,
+  totalBlogsCount,
+  top8Tools,
+  top6Calculators,
+  top6Formats,
+  top6Blogs,
+  isPinned,
+  onTogglePin,
   onOpenTool,
   onSelectSubdomain,
   onOpenWorkspace,
   onNavigatePath,
-  onOpenBackupModal,
 }: HomeViewSharedProps) {
   const isHi = lang === 'hi';
-  const [activeTab, setActiveTab] = useState<MobileTabId>('tools');
+  const [teacherImgFailed, setTeacherImgFailed] = useState(false);
+  const { isInstallable, isInstalled, install } = usePWAInstall();
 
-  const handleLinkNav = (href: string, fallback?: () => void) => (e: React.MouseEvent) => {
+  const handleLinkNav = (href: string, fallback?: () => void) => (e: React.MouseEvent<HTMLAnchorElement>) => {
     if (isPlainLeftClick(e)) {
       e.preventDefault();
       if (fallback) fallback();
@@ -59,165 +70,9 @@ export function MobileHomeView({
     }
   };
 
-  const quickApps: Array<{
-    id: string;
-    labelEn: string;
-    labelHi: string;
-    bgClass: string;
-    icon: React.ReactNode;
-    href?: string;
-    external?: boolean;
-    onClick?: () => void;
-  }> = [
-    {
-      id: 'tools',
-      labelEn: 'Tools',
-      labelHi: 'टूल्स',
-      bgClass: 'bg-[#dbeafe] text-[#1e3a8a] dark:bg-blue-950/70 dark:text-blue-200',
-      icon: <Wrench className="h-5 w-5" aria-hidden="true" />,
-      href: getWorkspaceHref('formats-hub'),
-      onClick: () => onOpenWorkspace('formats-hub'),
-    },
-    {
-      id: 'calcs',
-      labelEn: 'Calcs',
-      labelHi: 'कैलकुलेटर',
-      bgClass: 'bg-[#e0e7ff] text-[#312e81] dark:bg-indigo-950/70 dark:text-indigo-200',
-      icon: <Calculator className="h-5 w-5" aria-hidden="true" />,
-      href: getWorkspaceHref('calculators-hub'),
-      onClick: () => onOpenWorkspace('calculators-hub'),
-    },
-    {
-      id: 'shivira',
-      labelEn: 'Shivira',
-      labelHi: 'शिविरा',
-      bgClass: 'bg-[#fef3c7] text-[#92400e] dark:bg-amber-950/70 dark:text-amber-200',
-      icon: <Calendar className="h-5 w-5" aria-hidden="true" />,
-      href: getSubdomainHref('shivira'),
-      onClick: () => onSelectSubdomain('shivira'),
-    },
-    {
-      id: 'mdm',
-      labelEn: 'MDM',
-      labelHi: 'MDM',
-      bgClass: 'bg-[#d1fae5] text-[#065f46] dark:bg-emerald-950/70 dark:text-emerald-200',
-      icon: <Utensils className="h-5 w-5" aria-hidden="true" />,
-      href: getSubdomainHref('mdm'),
-      onClick: () => onSelectSubdomain('mdm'),
-    },
-    {
-      id: 'blogs',
-      labelEn: 'Blogs',
-      labelHi: 'ब्लॉग्स',
-      bgClass: 'bg-[#e0f2fe] text-[#075985] dark:bg-sky-950/70 dark:text-sky-200',
-      icon: <BookOpen className="h-5 w-5" aria-hidden="true" />,
-      href: getSubdomainHref('blogs'),
-      onClick: () => onSelectSubdomain('blogs'),
-    },
-    {
-      id: 'portals',
-      labelEn: 'Portals',
-      labelHi: 'पोर्टल्स',
-      bgClass: 'bg-[#ede9fe] text-[#5b21b6] dark:bg-violet-950/70 dark:text-violet-200',
-      icon: <Globe className="h-5 w-5" aria-hidden="true" />,
-      href: getPortalsHref(),
-      onClick: () => onNavigatePath?.(getPortalsHref()),
-    },
-    {
-      id: 'backup',
-      labelEn: 'Backup',
-      labelHi: 'बैकअप',
-      bgClass: 'bg-[#f1f5f9] text-[#1e293b] dark:bg-slate-800 dark:text-slate-200',
-      icon: <DatabaseBackup className="h-5 w-5" aria-hidden="true" />,
-      onClick: () => onOpenBackupModal?.(),
-    },
-    {
-      id: 'telegram',
-      labelEn: 'Telegram',
-      labelHi: 'टेलीग्राम',
-      bgClass: 'bg-[#e0f2fe] text-[#0369a1] dark:bg-sky-950/70 dark:text-sky-200',
-      icon: <MessageCircle className="h-5 w-5" aria-hidden="true" />,
-      href: TELEGRAM_GROUP_URL,
-      external: true,
-    },
-  ];
-
-  const triggerMobileHeaderSearch = () => {
-    const headerSearchBtn = document.querySelector<HTMLButtonElement>(
-      'header button[aria-label*="search" i], header button[aria-label*="खोजें"]'
-    );
-    headerSearchBtn?.click();
-  };
-
-  const tabMeta: Record<MobileTabId, { labelHi: string; labelEn: string; allHref: string; allLabelHi: string; allLabelEn: string; onAll: () => void }> = {
-    tools: {
-      labelHi: 'टूल्स',
-      labelEn: 'Tools',
-      allHref: getWorkspaceHref('formats-hub'),
-      allLabelHi: 'सभी टूल्स देखें',
-      allLabelEn: 'View All Tools',
-      onAll: () => onOpenWorkspace('formats-hub'),
-    },
-    calculators: {
-      labelHi: 'कैलकुलेटर',
-      labelEn: 'Calcs',
-      allHref: getWorkspaceHref('calculators-hub'),
-      allLabelHi: 'सभी कैलकुलेटर देखें',
-      allLabelEn: 'View All Calculators',
-      onAll: () => onOpenWorkspace('calculators-hub'),
-    },
-    blogs: {
-      labelHi: 'ब्लॉग्स',
-      labelEn: 'Blogs',
-      allHref: getSubdomainHref('blogs'),
-      allLabelHi: 'सभी ब्लॉग देखें',
-      allLabelEn: 'View All Blogs',
-      onAll: () => onSelectSubdomain('blogs'),
-    },
-    portals: {
-      labelHi: 'पोर्टल्स',
-      labelEn: 'Portals',
-      allHref: getPortalsHref(),
-      allLabelHi: 'सभी पोर्टल देखें',
-      allLabelEn: 'View All Portals',
-      onAll: () => onNavigatePath?.(getPortalsHref()),
-    },
-  };
-
-  const currentTab = tabMeta[activeTab];
-
   return (
-    <div className="mx-auto w-full space-y-5 px-3.5 pb-8 pt-4 md:hidden">
-      {/* 1. Compact App Greeting + Thumb-Friendly Search Trigger */}
-      <section aria-label={isHi ? 'त्वरित स्वागत' : 'Quick Greeting'} className="space-y-3">
-        <div>
-          <p className="text-xs font-medium text-[var(--text-muted)]">
-            {isHi ? 'शाला सहायक · राजस्थान शिक्षक ऐप' : 'ShalaSahayak · Rajasthan School App'}
-          </p>
-          <h1 className="mt-0.5 text-[22px] font-bold tracking-tight text-[var(--text-primary)]">
-            {displayTeacherName
-              ? isHi
-                ? `नमस्कार ${displayTeacherName}`
-                : `Welcome, ${displayTeacherName}`
-              : isHi
-                ? 'नमस्कार गुरुजन!'
-                : 'Welcome Teachers!'}
-          </h1>
-        </div>
-
-        <button
-          type="button"
-          onClick={triggerMobileHeaderSearch}
-          className="flex h-11 w-full items-center gap-2.5 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 text-left text-sm text-[var(--text-muted)] shadow-[var(--tile-shadow)] active:scale-[0.99]"
-        >
-          <Search className="h-4 w-4 shrink-0 text-[var(--accent-primary)]" aria-hidden="true" />
-          <span className="truncate">
-            {isHi ? 'टूल, प्रपत्र, DA या परिपत्र खोजें...' : 'Search tools, forms, DA or circulars...'}
-          </span>
-        </button>
-      </section>
-
-      {/* 2. Horizontal Snap-Scroll Most-Used Official Portals Strip */}
+    <div className="mx-auto w-full space-y-6 px-3.5 pb-8 pt-3 md:hidden">
+      {/* 1. PORTAL STRIP RIGHT BELOW HEADER */}
       <section aria-label={isHi ? 'आधिकारिक पोर्टल्स' : 'Official Portals'}>
         <div className="mb-2 flex items-center justify-between">
           <h2 className="text-xs font-bold text-[var(--text-primary)]">
@@ -238,12 +93,12 @@ export function MobileHomeView({
               href={portal.url}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex w-[64px] shrink-0 flex-col items-center gap-1.5 text-center active:scale-95"
+              className="flex w-[66px] shrink-0 flex-col items-center gap-1.5 text-center active:scale-95"
             >
               <span className="flex h-12 w-12 items-center justify-center rounded-2xl border border-[var(--border-subtle)] bg-white p-1.5 shadow-2xs dark:bg-slate-800">
                 <OfficialPortalLogo portalId={portal.portalLogoId} className="h-8 w-8" />
               </span>
-              <span className="w-full truncate text-[10.5px] font-semibold text-[var(--text-secondary)]">
+              <span className="w-full text-center text-[10.5px] font-semibold leading-tight text-[var(--text-secondary)]">
                 {isHi ? portal.shortHi : portal.shortEn}
               </span>
             </a>
@@ -251,63 +106,250 @@ export function MobileHomeView({
         </div>
       </section>
 
-      {/* 3. 4x2 Matte Pastel Circular App-Icon Quick Grid */}
-      <section
-        aria-label={isHi ? 'त्वरित अनुभाग' : 'Quick Apps'}
-        className="rounded-3xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 shadow-[var(--tile-shadow)]"
-      >
-        <div className="grid grid-cols-4 gap-x-2 gap-y-4">
-          {quickApps.map((app) => {
-            const content = (
-              <>
-                <span className={`flex h-12 w-12 items-center justify-center rounded-full ${app.bgClass}`}>
-                  {app.icon}
-                </span>
-                <span className="text-[11px] font-semibold text-[var(--text-primary)] whitespace-nowrap">
-                  {isHi ? app.labelHi : app.labelEn}
-                </span>
-              </>
-            );
-            if (!app.href) {
-              return (
-                <button
-                  key={app.id}
-                  type="button"
-                  onClick={app.onClick}
-                  className="flex min-h-[68px] flex-col items-center justify-center gap-1.5 active:scale-95"
-                >
-                  {content}
-                </button>
-              );
-            }
-            if (app.external) {
-              return (
-                <a
-                  key={app.id}
-                  href={app.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex min-h-[68px] flex-col items-center justify-center gap-1.5 active:scale-95"
-                >
-                  {content}
-                </a>
-              );
-            }
+      {/* 2. 3D RAJASTHANI TEACHER WELCOME + TOOLS INFO + TELEGRAM */}
+      <section className="welcome-pastel-card overflow-hidden rounded-3xl p-4">
+        <div className="flex items-center gap-3.5">
+          <div className="h-24 w-24 shrink-0 overflow-hidden rounded-2xl border-2 border-white bg-[#f6f1e7] shadow-md dark:border-slate-700">
+            {!teacherImgFailed ? (
+              <img
+                src={TEACHER_WELCOME_IMAGE}
+                alt={isHi ? 'खम्मा घणी गुरुजन' : 'Khamma Ghani Rajasthan Teacher'}
+                width={512}
+                height={512}
+                loading="eager"
+                referrerPolicy="no-referrer"
+                onError={() => setTeacherImgFailed(true)}
+                className="h-full w-full object-cover object-top"
+              />
+            ) : (
+              <div className="flex h-full items-center justify-center text-xs font-bold">🙏</div>
+            )}
+          </div>
+          <div className="min-w-0 flex-1">
+            <p className="text-[11px] font-bold text-[#92400e] dark:text-amber-300">
+              {displayTeacherName
+                ? isHi
+                  ? `खम्मा घणी ${displayTeacherName} जी`
+                  : `Khamma Ghani, ${displayTeacherName}`
+                : isHi
+                  ? 'खम्मा घणी गुरुजन!'
+                  : 'Khamma Ghani Teachers!'}
+            </p>
+            <h1 className="mt-0.5 text-[19px] font-bold leading-snug tracking-tight text-[#111827] dark:text-white">
+              {isHi
+                ? 'राजस्थान के सभी स्कूल टूल्स व प्रपत्र एक साथ'
+                : 'All Rajasthan School Tools & Forms'}
+            </h1>
+          </div>
+        </div>
+
+        <p className="mt-3 text-[13px] leading-relaxed text-[#334155] dark:text-slate-300">
+          {isHi
+            ? `${totalToolsCount}+ निःशुल्क द्विभाषी टूल्स: ${totalCalcsCount}+ कैलकुलेटर (DA, MACP, GA-55, MDM), ${totalFormatsCount}+ सरकारी प्रपत्र, शिविरा पंचांग व ${totalBlogsCount}+ नियम ब्लॉग।`
+            : `${totalToolsCount}+ free bilingual tools: ${totalCalcsCount}+ calculators (DA, MACP, GA-55, MDM), ${totalFormatsCount}+ official forms, Shivira calendar & ${totalBlogsCount}+ rule guides.`}
+        </p>
+
+        <div className="mt-3.5 grid grid-cols-2 gap-2">
+          <a
+            href={TELEGRAM_GROUP_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex h-10 items-center justify-center gap-1.5 rounded-full bg-[#0088cc] px-3 text-xs font-bold text-white"
+          >
+            <Telegram3DIcon className="h-4 w-4 shrink-0" />
+            <span>{isHi ? 'Telegram जुड़ें' : 'Join Telegram'}</span>
+            <ArrowUpRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+          </a>
+          <a
+            href={getAppsHref()}
+            onClick={handleLinkNav(getAppsHref())}
+            className="inline-flex h-10 items-center justify-center gap-1.5 rounded-full bg-[#111827] px-3 text-xs font-bold text-white dark:bg-[#fde785] dark:text-[#111827]"
+          >
+            <Smartphone className="h-4 w-4 shrink-0" aria-hidden="true" />
+            <span>{isHi ? 'मोबाइल ऐप' : 'Mobile App'}</span>
+          </a>
+        </div>
+      </section>
+
+      {/* 3. INSTANT SEARCH + SOCIAL MEDIA FOLLOW BOX */}
+      <HomeInlineSearchBox lang={lang} onOpenTool={onOpenTool} onNavigatePath={onNavigatePath} />
+      <SocialFollowPanel lang={lang} />
+
+      {/* 4. TOP 8 TOOLS (Bold Total Info + High-Quality Infographics + FULL Text) */}
+      <section className="space-y-3">
+        <div className="rounded-2xl border border-[#c7d2fe] bg-[#eef2ff] p-4 dark:border-indigo-800/70 dark:bg-indigo-950/35">
+          <div className="flex items-center gap-2.5">
+            <Wrench className="h-5 w-5 text-[var(--accent-primary)]" aria-hidden="true" />
+            <h2 className="text-lg font-bold text-[#111827] dark:text-white">
+              {isHi ? 'प्रमुख 8 सबसे लोकप्रिय टूल्स' : 'Top 8 School Tools'}
+            </h2>
+          </div>
+          <p className="mt-1 text-xs font-bold text-[#3730a3] dark:text-indigo-200">
+            {isHi
+              ? `कुल ${totalToolsCount}+ निःशुल्क द्विभाषी टूल्स सक्रिय!`
+              : `${totalToolsCount}+ Total Free Bilingual Tools Active!`}
+          </p>
+        </div>
+
+        <div className="grid grid-cols-1 gap-4">
+          {top8Tools.map((tool) => (
+            <ToolGraphicCard
+              key={tool.key}
+              tool={tool}
+              lang={lang}
+              pinned={isPinned(tool.key)}
+              onTogglePin={onTogglePin}
+              onOpen={onOpenTool}
+              actionLabel={isHi ? 'टूल खोलें' : 'Open Tool'}
+            />
+          ))}
+        </div>
+
+        <a
+          href={getWorkspaceHref('formats-hub')}
+          onClick={handleLinkNav(getWorkspaceHref('formats-hub'), () => onOpenWorkspace('formats-hub'))}
+          className="flex h-11 w-full items-center justify-center gap-2 rounded-2xl bg-[#111827] text-sm font-bold text-white dark:bg-[#fde785] dark:text-[#111827]"
+        >
+          <span>{isHi ? `सभी ${totalToolsCount}+ टूल्स देखें` : `View All ${totalToolsCount}+ Tools`}</span>
+          <ArrowRight className="h-4 w-4" aria-hidden="true" />
+        </a>
+      </section>
+
+      {/* 5. CALCULATORS */}
+      <section className="space-y-3">
+        <div className="flex items-baseline justify-between border-b border-[var(--border-subtle)] pb-2">
+          <h2 className="flex items-center gap-2 text-lg font-bold text-[var(--text-primary)]">
+            <Calculator className="h-4.5 w-4.5 text-[var(--accent-primary)]" aria-hidden="true" />
+            <span>{isHi ? 'कैलकुलेटर' : 'Calculators'}</span>
+          </h2>
+          <a
+            href={getWorkspaceHref('calculators-hub')}
+            onClick={handleLinkNav(getWorkspaceHref('calculators-hub'), () => onOpenWorkspace('calculators-hub'))}
+            className="text-xs font-bold text-[var(--accent-primary)]"
+          >
+            {isHi ? 'सभी →' : 'All →'}
+          </a>
+        </div>
+        <div className="grid grid-cols-1 gap-4">
+          {top6Calculators.map((calc) => (
+            <ToolGraphicCard
+              key={calc.key}
+              tool={calc}
+              lang={lang}
+              onOpen={onOpenTool}
+              actionLabel={isHi ? 'गणना करें' : 'Calculate Now'}
+            />
+          ))}
+        </div>
+      </section>
+
+      {/* 6. FORMATS */}
+      <section className="space-y-3">
+        <div className="flex items-baseline justify-between border-b border-[var(--border-subtle)] pb-2">
+          <h2 className="flex items-center gap-2 text-lg font-bold text-[var(--text-primary)]">
+            <FileText className="h-4.5 w-4.5 text-[var(--accent-primary)]" aria-hidden="true" />
+            <span>{isHi ? 'आधिकारिक प्रपत्र' : 'Official Formats'}</span>
+          </h2>
+          <a
+            href={getWorkspaceHref('formats-hub')}
+            onClick={handleLinkNav(getWorkspaceHref('formats-hub'), () => onOpenWorkspace('formats-hub'))}
+            className="text-xs font-bold text-[var(--accent-primary)]"
+          >
+            {isHi ? 'सभी →' : 'All →'}
+          </a>
+        </div>
+        <div className="grid grid-cols-1 gap-4">
+          {top6Formats.map((fmt) => (
+            <ToolGraphicCard
+              key={fmt.key}
+              tool={fmt}
+              lang={lang}
+              onOpen={onOpenTool}
+              actionLabel={isHi ? 'प्रपत्र बनाएँ' : 'Generate Format'}
+            />
+          ))}
+        </div>
+      </section>
+
+      {/* 7. APPS */}
+      <section className="rounded-3xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 shadow-[var(--tile-shadow)]">
+        <p className="text-[11px] font-bold text-[var(--accent-primary)]">
+          {isHi ? 'मोबाइल ऐप · Play Store जल्द आ रहा है' : 'Mobile App · Play Store Coming Soon'}
+        </p>
+        <h2 className="mt-1 text-lg font-bold text-[var(--text-primary)]">
+          {isHi ? 'ऑफ़लाइन MDM व स्कूल टूल्स ऐप (PWA)' : 'Install ShalaSahayak Offline App'}
+        </h2>
+        <p className="mt-1.5 text-[13px] leading-relaxed text-[var(--text-secondary)]">
+          {isHi
+            ? 'कम नेटवर्क में भी MDM व बाल गोपाल गणना, स्टॉक रजिस्टर, बिल/UC व सभी कैलकुलेटर सीधे आपके मोबाइल होम स्क्रीन पर।'
+            : 'Offline MDM & Bal Gopal calculations, stock register, UC bills, and all Rajasthan tools in <2 MB.'}
+        </p>
+        <div className="mt-4 flex flex-wrap gap-2">
+          <a
+            href={getAppsHref()}
+            onClick={handleLinkNav(getAppsHref())}
+            className="inline-flex h-10 flex-1 items-center justify-center gap-1.5 rounded-full bg-[#111827] px-4 text-xs font-bold text-white whitespace-nowrap dark:bg-[#fde785] dark:text-[#111827]"
+          >
+            <Smartphone className="h-4 w-4" aria-hidden="true" />
+            <span>{isHi ? 'ऐप पेज खोलें' : 'Open App Page'}</span>
+          </a>
+          {!isInstalled && (
+            <button
+              type="button"
+              onClick={() => {
+                if (isInstallable) void install();
+                else onNavigatePath?.(getAppsHref());
+              }}
+              className="inline-flex h-10 items-center justify-center gap-1.5 rounded-full border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-4 text-xs font-semibold text-[var(--text-primary)] whitespace-nowrap"
+            >
+              <Download className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>{isHi ? 'PWA इंस्टॉल' : 'Install PWA'}</span>
+            </button>
+          )}
+        </div>
+      </section>
+
+      {/* 8. BLOGS */}
+      <section className="space-y-3">
+        <div className="flex items-baseline justify-between border-b border-[var(--border-subtle)] pb-2">
+          <h2 className="flex items-center gap-2 text-lg font-bold text-[var(--text-primary)]">
+            <BookOpen className="h-4.5 w-4.5 text-[var(--accent-primary)]" aria-hidden="true" />
+            <span>{isHi ? 'ब्लॉग व नियम गाइड' : 'Blogs & Rule Guides'}</span>
+          </h2>
+          <a
+            href={getSubdomainHref('blogs')}
+            onClick={handleLinkNav(getSubdomainHref('blogs'), () => onSelectSubdomain('blogs'))}
+            className="text-xs font-bold text-[var(--accent-primary)]"
+          >
+            {isHi ? 'सभी →' : 'All →'}
+          </a>
+        </div>
+        <div className="space-y-3">
+          {top6Blogs.map((post) => {
+            const href = getBlogHref(post.slug);
             return (
               <a
-                key={app.id}
-                href={app.href}
-                onClick={handleLinkNav(app.href, app.onClick)}
-                className="flex min-h-[68px] flex-col items-center justify-center gap-1.5 active:scale-95"
+                key={post.slug}
+                href={href}
+                onClick={handleLinkNav(href)}
+                className="block rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 shadow-[var(--tile-shadow)]"
               >
-                {content}
+                <p className="text-[11px] font-medium text-[var(--text-muted)] tabular-nums">
+                  {post.readMinutes} {isHi ? 'मिनट' : 'min'} · {post.updatedISO}
+                </p>
+                <h3 className="mt-1 text-[14.5px] font-bold leading-snug text-[var(--text-primary)]">
+                  {isHi ? post.titleHi : post.titleEn}
+                </h3>
+                <p className="mt-1.5 text-[12.5px] leading-relaxed text-[var(--text-secondary)]">
+                  {isHi ? post.metaDescriptionHi : post.metaDescriptionEn}
+                </p>
               </a>
             );
           })}
         </div>
       </section>
 
-      {/* 4. Compact Buttercup Contributor Banner (exact Hindi invite -> /contributor#apply-form) */}
+      {/* 9. COMPACT BUTTERCUP CONTRIBUTOR BANNER */}
       <a
         href="/contributor#apply-form"
         className="buttercup-highlight-card flex items-center gap-3.5 rounded-2xl p-3.5 active:scale-[0.99]"
@@ -327,152 +369,15 @@ export function MobileHomeView({
               ? 'आदरणीय गुरुजन, मौका है आपके पास… Contributor बनें!'
               : 'Respected Educators, Become a Contributor!'}
           </p>
-          <p className="mt-0.5 line-clamp-2 text-[11px] font-medium text-[#27200a] dark:text-amber-100/80">
-            {isHi ? '100% Lifetime Earning · Google Form + Telegram' : '100% Lifetime Earning · Apply Now'}
+          <p className="mt-0.5 text-[11px] font-medium text-[#27200a] dark:text-amber-100/80">
+            {isHi ? '100% Lifetime Earning · अप्लाई करें' : '100% Lifetime Earning · Apply Now'}
           </p>
         </div>
         <ChevronRight className="h-5 w-5 shrink-0 text-[#111827] dark:text-amber-200" aria-hidden="true" />
       </a>
 
-      {/* 5. Segmented Pill Tabs — STRICTLY 5 Touch Rows per Category */}
-      <section aria-label={isHi ? 'शीर्ष 5 सूची' : 'Top 5 Lists'} className="space-y-3">
-        <div
-          role="tablist"
-          aria-label={isHi ? 'श्रेणी चुनें' : 'Select category'}
-          className="grid grid-cols-4 gap-1 rounded-2xl bg-[var(--bg-subtle)] p-1"
-        >
-          {(['tools', 'calculators', 'blogs', 'portals'] as MobileTabId[]).map((id) => {
-            const active = activeTab === id;
-            return (
-              <button
-                key={id}
-                type="button"
-                role="tab"
-                aria-selected={active}
-                onClick={() => setActiveTab(id)}
-                className={`min-h-[40px] rounded-xl text-xs font-semibold whitespace-nowrap transition-colors ${
-                  active
-                    ? 'bg-[var(--bg-surface)] text-[var(--text-primary)] shadow-xs'
-                    : 'text-[var(--text-muted)]'
-                }`}
-              >
-                {isHi ? tabMeta[id].labelHi : tabMeta[id].labelEn}
-              </button>
-            );
-          })}
-        </div>
-
-        <div className="divide-y divide-[var(--border-subtle)] overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-[var(--tile-shadow)]">
-          {activeTab === 'tools' &&
-            top5Tools.map((tool) => (
-              <a
-                key={tool.key}
-                href={tool.href}
-                onClick={handleLinkNav(tool.href, () => onOpenTool(tool))}
-                className="flex min-h-[60px] items-center gap-3 px-3.5 py-2.5 active:bg-[var(--bg-subtle)]"
-              >
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[var(--bg-subtle)]">
-                  <RichTileSvg icon={tool.icon} className="h-6 w-6" />
-                </span>
-                <div className="min-w-0 flex-1">
-                  <p className="truncate text-[13.5px] font-semibold text-[var(--text-primary)]">
-                    {tool.shortTitle[lang]}
-                  </p>
-                  <p className="truncate text-[11.5px] text-[var(--text-muted)]">
-                    {tool.title[lang]}
-                  </p>
-                </div>
-                <ChevronRight className="h-4 w-4 shrink-0 text-[var(--text-muted)]" aria-hidden="true" />
-              </a>
-            ))}
-
-          {activeTab === 'calculators' &&
-            top5Calculators.map((calc) => (
-              <a
-                key={calc.key}
-                href={calc.href}
-                onClick={handleLinkNav(calc.href, () => onOpenTool(calc))}
-                className="flex min-h-[60px] items-center gap-3 px-3.5 py-2.5 active:bg-[var(--bg-subtle)]"
-              >
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#eef2ff] dark:bg-indigo-950/60">
-                  <RichTileSvg icon={calc.icon} className="h-6 w-6" />
-                </span>
-                <div className="min-w-0 flex-1">
-                  <p className="truncate text-[13.5px] font-semibold text-[var(--text-primary)]">
-                    {calc.shortTitle[lang]}
-                  </p>
-                  <p className="truncate text-[11.5px] text-[var(--text-muted)]">
-                    {calc.title[lang]}
-                  </p>
-                </div>
-                <ChevronRight className="h-4 w-4 shrink-0 text-[var(--text-muted)]" aria-hidden="true" />
-              </a>
-            ))}
-
-          {activeTab === 'blogs' &&
-            top5Blogs.map((post) => {
-              const href = getBlogHref(post.slug);
-              return (
-                <a
-                  key={post.slug}
-                  href={href}
-                  onClick={handleLinkNav(href)}
-                  className="flex min-h-[60px] items-center gap-3 px-3.5 py-2.5 active:bg-[var(--bg-subtle)]"
-                >
-                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#e0f2fe] text-[#0369a1] dark:bg-sky-950/60 dark:text-sky-300">
-                    <BookOpen className="h-5 w-5" aria-hidden="true" />
-                  </span>
-                  <div className="min-w-0 flex-1">
-                    <p className="line-clamp-1 text-[13.5px] font-semibold text-[var(--text-primary)]">
-                      {isHi ? post.titleHi : post.titleEn}
-                    </p>
-                    <p className="text-[11px] text-[var(--text-muted)]">
-                      <span className="font-mono-tabular">{post.readMinutes} {isHi ? 'मिनट' : 'min'}</span>
-                      <span aria-hidden="true"> · </span>
-                      <span>{post.updatedISO}</span>
-                    </p>
-                  </div>
-                  <ChevronRight className="h-4 w-4 shrink-0 text-[var(--text-muted)]" aria-hidden="true" />
-                </a>
-              );
-            })}
-
-          {activeTab === 'portals' &&
-            top5Portals.map((portal) => {
-              const href = getPortalPageHref(portal.slug);
-              return (
-                <a
-                  key={portal.slug}
-                  href={href}
-                  onClick={handleLinkNav(href)}
-                  className="flex min-h-[60px] items-center gap-3 px-3.5 py-2.5 active:bg-[var(--bg-subtle)]"
-                >
-                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white p-1 ring-1 ring-[#e7eaf1] dark:bg-slate-800 dark:ring-slate-700">
-                    <OfficialPortalLogo portalId={portal.iconPortalId} className="h-7 w-7" />
-                  </span>
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate text-[13.5px] font-semibold text-[var(--text-primary)]">
-                      {portal.shortLabel[lang]}
-                    </p>
-                    <p className="truncate font-mono-tabular text-[11px] text-[var(--text-muted)]">
-                      {portal.officialHost}
-                    </p>
-                  </div>
-                  <ChevronRight className="h-4 w-4 shrink-0 text-[var(--text-muted)]" aria-hidden="true" />
-                </a>
-              );
-            })}
-        </div>
-
-        <a
-          href={currentTab.allHref}
-          onClick={handleLinkNav(currentTab.allHref, currentTab.onAll)}
-          className="flex h-11 w-full items-center justify-center gap-2 rounded-2xl bg-[#111827] text-sm font-bold text-white active:scale-[0.99] dark:bg-[#f8fafc] dark:text-[#0f172a]"
-        >
-          <span>{isHi ? currentTab.allLabelHi : currentTab.allLabelEn}</span>
-          <ArrowRight className="h-4 w-4" aria-hidden="true" />
-        </a>
-      </section>
+      {/* 10. PROGRAMMATIC SEO DIRECTORY */}
+      <ProgrammaticSeoLinks lang={lang} onNavigatePath={onNavigatePath} />
     </div>
   );
 }

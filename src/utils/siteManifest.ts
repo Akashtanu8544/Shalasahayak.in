@@ -107,6 +107,7 @@ export function getAllIndexableRoutes(): AppRoute[] {
   const routes: AppRoute[] = [
     { kind: 'hub' },
     { kind: 'portals' },
+    { kind: 'apps' },
     { kind: 'topical-map' },
     { kind: 'cluster-map' },
   ];

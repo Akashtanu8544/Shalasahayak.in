@@ -80,6 +80,7 @@ export function classifyRouteTaxonomy(route: AppRoute): PageTaxonomyType {
       return 'article';
     case 'subdomain':
     case 'portals':
+    case 'apps':
     case 'topical-map':
     case 'cluster-map':
       return 'listing';
@@ -105,6 +106,7 @@ export function classifyRouteIntent(route: AppRoute): SearchIntentType {
     case 'hub':
     case 'subdomain':
     case 'portals':
+    case 'apps':
     case 'pillar':
     case 'topical-map':
     case 'cluster-map':

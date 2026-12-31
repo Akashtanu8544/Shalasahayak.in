@@ -5573,6 +5573,94 @@ function buildNotFoundContent(missingPath: string): PageRichContent {
   };
 }
 
+function buildAppsContent(): PageRichContent {
+  return {
+    seoTitle: {
+      en: 'ShalaSahayak Mobile App (PWA) & Play Store | Offline MDM',
+      hi: 'शाला सहायक मोबाइल ऐप (PWA) डाउनलोड | ऑफ़लाइन MDM व स्कूल टूल्स',
+    },
+    seoDescription: {
+      en: 'Install ShalaSahayak mobile PWA app free for Android & iOS: offline 4-input MDM & Bal Gopal register, stock, UC PDF, DA 63%, GA-55 & Shivira 2026-27.',
+      hi: 'शाला सहायक निःशुल्क मोबाइल ऐप (PWA) डाउनलोड करें: ऑफ़लाइन MDM व बाल गोपाल गणना, स्टॉक रजिस्टर, मासिक UC PDF, DA 63% व शिविरा पंचांग।',
+    },
+    schemaType: 'WebApplication',
+    readMinutes: 4,
+    updatedISO: '2026-12-31',
+    blogHeadline: {
+      en: 'ShalaSahayak Mobile App (PWA) & Upcoming Play Store Android App',
+      hi: 'शाला सहायक मोबाइल ऐप (PWA) एवं आगामी Google Play Store ऐप',
+    },
+    overviewParagraphs: {
+      en: [
+        'ShalaSahayak Mobile App is a lightweight (<2 MB), offline-first Progressive Web App (PWA) built specifically for Rajasthan government school teachers, Poshahar Prabhari, Principals, and PEEOs.',
+        'Inspired by everyday rural school register needs, it simplifies daily PM POSHAN (MDM) & Bal Gopal Milk Powder entries into 4 numbers, maintains stock balances locally on your phone with zero server uploads, and keeps DA arrears, GA-55 tax, official formats, and Shivira 2026-27 one tap away.',
+      ],
+      hi: [
+        'शाला सहायक मोबाइल ऐप राजस्थान के राजकीय शिक्षकों, पोषाहार प्रभारियों, प्रधानाचार्यों व PEEO के लिए निर्मित हल्का (<2 MB) व ऑफ़लाइन-सक्षम PWA ऐप है।',
+        'यह रोज़ बस 4 संख्याओं से MDM व बाल गोपाल दूध गणना, स्टॉक रजिस्टर, मासिक बिल/UC, DA 60-63% एरियर, GA-55 आयकर और शिविरा पंचांग को बिना इंटरनेट आपके मोबाइल में 100% सुरक्षित रखता है।',
+      ],
+    },
+    prerequisites: {
+      en: ['Android Chrome, Edge, or iPhone Safari browser', 'Less than 2 MB free storage'],
+      hi: ['Android Chrome, Edge या iPhone Safari ब्राउज़र', '2 MB से भी कम खाली स्थान'],
+    },
+    steps: [
+      {
+        heading: { en: 'Open shalasahayak.in/apps', hi: 'shalasahayak.in/apps खोलें' },
+        body: {
+          en: 'Visit the dedicated ShalaSahayak Mobile App page on Chrome (Android) or Safari (iPhone).',
+          hi: 'अपने मोबाइल में Chrome (Android) या Safari (iPhone) पर शाला सहायक ऐप पेज खोलें।',
+        },
+      },
+      {
+        heading: { en: 'Tap Install PWA App', hi: 'Install PWA App बटन दबाएँ' },
+        body: {
+          en: 'Approve the Add to Home Screen prompt so ShalaSahayak launches full-screen like a native app.',
+          hi: 'Add to Home Screen या Install App चुनें ताकि यह फ़ोन की स्क्रीन पर स्वतंत्र ऐप की तरह जुड़े।',
+        },
+      },
+      {
+        heading: { en: 'Back Up Weekly Locally', hi: 'सप्ताह में एक बार बैकअप लें' },
+        body: {
+          en: 'Export your JSON Master Backup to WhatsApp or Google Drive anytime before changing phones.',
+          hi: 'फ़ोन बदलने से पूर्व मास्टर बैकअप फ़ाइल को अपने WhatsApp या Google Drive में सहेज लें।',
+        },
+      },
+    ],
+    rulesAndNotes: {
+      en: [
+        'All MDM stock, salary, and school profile entries stay 100% inside your device browser storage.',
+        'Full native Android APK on Google Play Store is currently under final development and testing.',
+        'Always cross-verify final bills and UCs against current Rajasthan Education & Finance Department circulars.',
+      ],
+      hi: [
+        'सभी MDM स्टॉक, वेतन व विद्यालय रिकॉर्ड 100% आपके फ़ोन में ही सुरक्षित रहते हैं।',
+        'पूर्ण Google Play Store Android ऐप जल्द लॉन्च किया जा रहा है।',
+        'अंतिम बिल व UC जमा करने से पूर्व विभागीय परिपत्र से अवश्य मिलान करें।',
+      ],
+    },
+    faqs: [
+      {
+        question: {
+          en: 'Is ShalaSahayak Mobile App free to install?',
+          hi: 'क्या शाला सहायक मोबाइल ऐप निःशुल्क है?',
+        },
+        answer: {
+          en: 'Yes, the PWA installs free on Android, iOS, and Desktop without requiring any login or fee.',
+          hi: 'हाँ, यह Android, iPhone व कंप्यूटर पर बिना किसी लॉगिन या शुल्क के निःशुल्क इंस्टॉल होता है।',
+        },
+      },
+    ],
+    seedComments: [],
+    relatedLinks: [
+      { href: '/mdm-pm-poshan-calculator', label: { en: 'MDM & PM POSHAN Calculator', hi: 'MDM पोषाहार कैलकुलेटर' }, tag: { en: 'Calculator', hi: 'कैलकुलेटर' } },
+      { href: '/portals', label: { en: 'Rajasthan Portals Launcher', hi: 'राज पोर्टल लॉन्चर' }, tag: { en: 'Portals', hi: 'पोर्टल' } },
+      { href: '/calculators', label: { en: 'All Calculators', hi: 'सभी कैलकुलेटर' }, tag: { en: 'Hub', hi: 'हब' } },
+      { href: '/formats', label: { en: 'All Official Formats', hi: 'सभी प्रपत्र व फॉर्मेट' }, tag: { en: 'Formats', hi: 'प्रपत्र' } },
+    ],
+  };
+}
+
 function buildPortalsContent(): PageRichContent {
   return {
     seoTitle: {
@@ -6334,6 +6422,9 @@ export function getPageRichContent(route: AppRoute): PageRichContent {
     case 'portals':
       raw = buildPortalsContent();
       break;
+    case 'apps':
+      raw = buildAppsContent();
+      break;
     case 'portal-guide':
       raw = buildPortalGuideContent(route.slug);
       break;
@@ -6401,6 +6492,15 @@ export function getRouteBreadcrumb(route: AppRoute, lang: Language): Array<{ nam
       {
         name: lang === 'hi' ? 'राजस्थान पोर्टल ऐप' : 'Rajasthan Portals',
         path: getPortalsHref(),
+      },
+    ];
+  }
+  if (route.kind === 'apps') {
+    return [
+      home,
+      {
+        name: lang === 'hi' ? 'मोबाइल ऐप (PWA)' : 'Mobile App (PWA)',
+        path: '/apps',
       },
     ];
   }

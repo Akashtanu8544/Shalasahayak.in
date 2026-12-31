@@ -21,6 +21,10 @@ import {
   getTop5Calculators,
   getTop5Portals,
   getTop5Tools,
+  getTop8Tools,
+  getTopBlogs,
+  getTopCalculators,
+  getTopFormats,
   type HomeViewSharedProps,
 } from './home/homeData';
 import { MobileHomeView } from './home/MobileHomeView';
@@ -74,8 +78,12 @@ export function MainHubView({
   );
 
   const top5Tools = useMemo(() => getTop5Tools(recentKeys), [recentKeys]);
+  const top8Tools = useMemo(() => getTop8Tools(recentKeys), [recentKeys]);
   const top5Calculators = useMemo(() => getTop5Calculators(recentKeys), [recentKeys]);
+  const top6Calculators = useMemo(() => getTopCalculators(recentKeys, 6), [recentKeys]);
+  const top6Formats = useMemo(() => getTopFormats(recentKeys, 6), [recentKeys]);
   const top5Blogs = useMemo(() => getTop5Blogs(), []);
+  const top6Blogs = useMemo(() => getTopBlogs(6), []);
   const top5Portals = useMemo(() => getTop5Portals(), []);
 
   const totalCalcsCount = useMemo(() => getCalculatorTools().length, []);
@@ -102,8 +110,12 @@ export function MainHubView({
     totalBlogsCount: BLOG_POSTS.length,
     totalPortalsCount: PORTAL_GUIDE_PAGES.length,
     top5Tools,
+    top8Tools,
     top5Calculators,
+    top6Calculators,
+    top6Formats,
     top5Blogs,
+    top6Blogs,
     top5Portals,
     isPinned,
     onTogglePin: togglePin,
