@@ -69,7 +69,7 @@ export function IconToolCard({
         </span>
 
         {/* FULL Headline Text — NEVER cut or clamped */}
-        <h3 className="mt-2.5 text-[13px] font-semibold leading-snug text-[var(--text-primary)] group-hover:text-[var(--accent-primary)] sm:text-[13.5px]">
+        <h3 className="mt-2.5 text-sm font-bold leading-snug text-[var(--text-primary)] group-hover:text-[var(--accent-primary)]">
           {tool.title[lang]}
         </h3>
 

@@ -80,10 +80,10 @@ export function MainHubView({
   const top5Tools = useMemo(() => getTop5Tools(recentKeys), [recentKeys]);
   const top8Tools = useMemo(() => getTop8Tools(recentKeys), [recentKeys]);
   const top5Calculators = useMemo(() => getTop5Calculators(recentKeys), [recentKeys]);
-  const top6Calculators = useMemo(() => getTopCalculators(recentKeys, 6), [recentKeys]);
-  const top6Formats = useMemo(() => getTopFormats(recentKeys, 6), [recentKeys]);
+  const top6Calculators = useMemo(() => getTopCalculators(recentKeys, 8), [recentKeys]);
+  const top6Formats = useMemo(() => getTopFormats(recentKeys, 8), [recentKeys]);
   const top5Blogs = useMemo(() => getTop5Blogs(), []);
-  const top6Blogs = useMemo(() => getTopBlogs(6), []);
+  const top6Blogs = useMemo(() => getTopBlogs(8), []);
   const top5Portals = useMemo(() => getTop5Portals(), []);
 
   const totalCalcsCount = useMemo(() => getCalculatorTools().length, []);

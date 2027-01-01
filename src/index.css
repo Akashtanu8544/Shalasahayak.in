@@ -99,7 +99,7 @@
 @layer base {
   html {
     font-family: var(--font-sans);
-    font-size: 14px;
+    font-size: 15.5px;
     background-color: var(--bg-canvas);
     color: var(--text-primary);
     scroll-behavior: smooth;
@@ -110,7 +110,7 @@
 
   @media (min-width: 640px) {
     html {
-      font-size: 14.5px;
+      font-size: 16px;
     }
   }
 
@@ -157,7 +157,12 @@
     letter-spacing: 0.008em;
   }
 
-  h1,
+  h1 {
+    font-weight: 800;
+    letter-spacing: -0.015em;
+    text-wrap: balance;
+  }
+
   h2,
   h3 {
     text-wrap: balance;
@@ -169,16 +174,16 @@
   }
 }
 
-/* Optical weight calibration for Anek Devanagari (prevents overly heavy/shouty text) */
+/* Crisp readable font weights for Anek Devanagari across the whole app */
 @layer utilities {
   .font-extrabold {
-    font-weight: 600;
+    font-weight: 800;
   }
   .font-bold {
-    font-weight: 600;
+    font-weight: 700;
   }
   .font-semibold {
-    font-weight: 500;
+    font-weight: 600;
   }
 }
 
@@ -542,8 +547,8 @@
    ========================================================================== */
 .ss-blog-article {
   font-family: var(--font-sans);
-  font-size: 15px;
-  line-height: 1.62;
+  font-size: 16px;
+  line-height: 1.65;
   color: var(--text-primary);
 }
 
@@ -566,8 +571,8 @@
 .ss-blog-article.lang-hi,
 .lang-hi .ss-blog-article {
   font-family: var(--font-hindi);
-  font-size: 15.5px;
-  line-height: 1.72;
+  font-size: 16.5px;
+  line-height: 1.75;
 }
 
 .ss-blog-article:lang(hi) :where(h1, h2, h3, summary),
