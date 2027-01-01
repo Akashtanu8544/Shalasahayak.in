@@ -257,36 +257,15 @@ export function LegalPage({
   };
 
   return (
-    <div className="mx-auto w-full max-w-full px-4 pt-6 sm:px-7 sm:pt-8 lg:px-10">
-      <nav aria-label="Breadcrumb" className="mb-4 flex items-center gap-2 text-xs text-[var(--text-muted)]">
-        <a
-          href="/"
-          onClick={(e) => {
-            if (isPlainLeftClick(e)) {
-              e.preventDefault();
-              onNavigatePath('/');
-            }
-          }}
-          className="inline-flex items-center gap-1 font-medium text-[var(--text-secondary)] hover:text-[var(--accent-primary)] hover:underline"
-        >
-          <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
-          {copy.backToMainHub}
-        </a>
-        <span aria-hidden="true">/</span>
-        <span className="font-semibold text-[var(--text-primary)]">{activeDoc.title[lang]}</span>
-      </nav>
-
-      <header className="desk-banner rounded-2xl px-5 py-5 shadow-sm sm:px-7 sm:py-6">
-        <h1 className="text-lg font-bold tracking-tight text-[var(--banner-title)] sm:text-2xl">
-          {activeDoc.title[lang]}
-        </h1>
-        <p className="mt-1 text-xs text-[var(--banner-subtitle)] sm:text-sm">
+    <div className="mx-auto w-full max-w-full px-4 pt-5 sm:px-7 lg:px-10">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <p className="text-xs font-medium text-[var(--text-muted)]">
           shalasahayak.in · {lang === 'hi' ? 'अद्यतन:' : 'Last Updated:'}{' '}
-          <time dateTime={activeDoc.updatedISO} className="font-mono-tabular">
+          <time dateTime={activeDoc.updatedISO} className="font-mono-tabular font-semibold text-[var(--text-secondary)]">
             {activeDoc.updatedISO}
           </time>
         </p>
-      </header>
+      </div>
 
       {/* Crawlable Policy & Trust Tabs */}
       <div className="mt-5 flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar">

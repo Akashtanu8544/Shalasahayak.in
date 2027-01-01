@@ -1,11 +1,8 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import {
-  ArrowLeft,
   ArrowRight,
   ArrowUpRight,
   BookOpen,
-  Calculator,
-  Calendar,
   CheckCircle2,
   ChevronDown,
   Compass,
@@ -18,11 +15,11 @@ import {
   Lightbulb,
   Play,
   Scale,
-  Share2,
   ShieldCheck,
   Sparkles,
   Star,
   X,
+  ZoomIn,
 } from 'lucide-react';
 import { BLOG_POSTS, getBlogPostsForToolPath } from '../../data/blogPosts';
 import { CIRCULAR_INDEX, GUIDE_INDEX } from '../../data/contentIndex';
@@ -87,17 +84,16 @@ const SOCIAL_ICON_TINT: Record<SocialProfileItem['id'], string> = {
   substack: 'bg-orange-50 text-[#ff6719] dark:bg-orange-950/60 dark:text-orange-400',
   reddit: 'bg-orange-50 text-[#ff4500] dark:bg-orange-950/60 dark:text-orange-400',
   instagram: 'bg-pink-50 text-[#e1306c] dark:bg-pink-950/60 dark:text-pink-400',
-  medium: 'bg-slate-100 text-slate-900 dark:bg-slate-800 dark:text-slate-100',
   telegram: 'bg-sky-50 text-[#0088cc] dark:bg-sky-950/60 dark:text-sky-400',
 };
 
 function readHashTab(): ToolTabId {
-  if (typeof window === 'undefined') return 'home';
+  if (typeof window === 'undefined') return 'generate';
   const h = window.location.hash.replace(/^#/, '').toLowerCase();
   if (h === 'rules' || h === 'generate' || h === 'more-tools' || h === 'help' || h === 'home') {
     return h;
   }
-  return 'home';
+  return 'generate';
 }
 
 function readSavedRating(key: string): number {
@@ -222,7 +218,7 @@ export function StandaloneToolLayout({
   const toHref = (target: string) => getLocalizedPath(target, lang);
 
   const [activeTab, setActiveTab] = useState<ToolTabId>(readHashTab);
-  const [shareOpen, setShareOpen] = useState(false);
+  const [previewOpen, setPreviewOpen] = useState(false);
   const [rateOpen, setRateOpen] = useState(false);
   const [suggestOpen, setSuggestOpen] = useState(false);
   const [rating, setRating] = useState<number>(() => readSavedRating(basePath));
@@ -233,7 +229,7 @@ export function StandaloneToolLayout({
   useEffect(() => {
     setActiveTab(readHashTab());
     setRating(readSavedRating(basePath));
-    setShareOpen(false);
+    setPreviewOpen(false);
     setRateOpen(false);
     setSuggestOpen(false);
     setSuggestionSent(false);
@@ -245,6 +241,15 @@ export function StandaloneToolLayout({
     window.addEventListener('hashchange', onHash);
     return () => window.removeEventListener('hashchange', onHash);
   }, []);
+
+  useEffect(() => {
+    if (!previewOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setPreviewOpen(false);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [previewOpen]);
 
   const content = useMemo(() => getPageRichContent(route), [route]);
   const directAnswer = useMemo(() => buildDirectAnswerText(content, lang), [content, lang]);
@@ -263,13 +268,6 @@ export function StandaloneToolLayout({
   const isCalcRoute =
     route.kind === 'calculator' ||
     /(calc|arrear|fixation|tax|pension|macp|eighth-cpc|working-days|rte-admission)/.test(basePath.toLowerCase());
-  const categoryLabel = isCalcRoute
-    ? isHi
-      ? 'ऑनलाइन कैलकुलेटर'
-      : 'Online Calculator'
-    : isHi
-      ? 'स्वतंत्र टूल व फॉर्मेट मेकर'
-      : 'Tool & Format Maker';
 
   // Sync ImageObject + WebApplication JSON-LD
   useEffect(() => {
@@ -457,26 +455,168 @@ export function StandaloneToolLayout({
     }).slice(0, 6);
   }, [basePath, isHi, lang, sidebarBlogs]);
 
-  const tabs: Array<{ id: ToolTabId; label: string; icon: typeof Home; accent?: boolean }> = [
-    { id: 'home', label: isHi ? 'होम' : 'Home', icon: Home },
+  const primaryTabs: Array<{ id: ToolTabId; label: string; icon: typeof Home; accent?: boolean }> = [
     { id: 'rules', label: isHi ? 'नियम' : 'Rules', icon: Scale },
-    { id: 'generate', label: isHi ? 'जनरेट करें' : 'Generate', icon: Play, accent: true },
-    { id: 'more-tools', label: isHi ? 'अन्य टूल्स' : 'More Tools', icon: Compass },
+    { id: 'generate', label: isHi ? 'उपयोग करें' : 'USE', icon: Play, accent: true },
     { id: 'help', label: isHi ? 'सहायता' : 'Help', icon: HelpCircle },
+    { id: 'more-tools', label: isHi ? 'अन्य टूल्स' : 'More Tools', icon: Compass },
   ];
+
+  const isToolSpaceView = activeTab === 'generate';
 
   return (
     <div className="flex w-full flex-col text-[var(--text-primary)]">
       {/* =================================================================
-          1. BALANCED FULL-SITE CONTAINER (Unified Global Header sits above)
+          1. CLEAN MINIMALISTIC TOOL CONTAINER (No Header — per wireframe)
          ================================================================= */}
-      <div className="mx-auto w-full max-w-[1440px] flex-1 px-4 pt-5 pb-10 sm:px-6 lg:px-8">
-        {/* Inline Action Drawers (Share / Rate / Suggest) */}
-        {shareOpen && (
-          <div className="mb-4 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3 shadow-[var(--tile-shadow)]">
-            <SocialShareBar title={toolTitle} url={fullUrl} lang={lang} compact />
+      <div className="mx-auto w-full max-w-[1320px] flex-1 px-3.5 pt-4 pb-8 sm:px-6 lg:px-8">
+        {/* =================================================================
+            2. WIREFRAME TOP HERO:
+               [Home]  |  [Logo] ShalaSahayak / Tool Name  |  [Preview Photo]
+               [Rules]  [USE]  [Help]  [More Tools]  [Rate]  [Suggestion]
+           ================================================================= */}
+        <header
+          className={`rj-hero-base ${cityTheme.heroClass} relative mb-5 overflow-hidden rounded-3xl border border-[var(--border-subtle)] px-4 pt-4 pb-3 shadow-[var(--tile-shadow)] sm:px-6 sm:pt-5 sm:pb-3.5`}
+        >
+          <div className="relative z-10 grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 sm:gap-5">
+            {/* LEFT: [Home] pill */}
+            <div className="flex items-center justify-start">
+              <a
+                href={toHref('/')}
+                onClick={(e) => handleNav(e, toHref('/'))}
+                aria-label={isHi ? 'होम पेज पर जाएँ' : 'Go to Home'}
+                className="haptic-tap inline-flex h-10 items-center gap-1.5 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)]/95 px-3.5 text-xs font-bold text-[var(--text-primary)] shadow-sm backdrop-blur-sm transition-all hover:border-[var(--accent-primary)] hover:text-[var(--accent-primary)] sm:px-4 sm:text-sm"
+              >
+                <Home className="h-4 w-4 shrink-0" aria-hidden="true" />
+                <span className="hidden sm:inline">{isHi ? 'होम' : 'Home'}</span>
+              </a>
+            </div>
+
+            {/* CENTER: [Logo] ShalaSahayak + Bold Centered H1 Tool Name */}
+            <div className="flex min-w-0 flex-col items-center text-center">
+              <a
+                href={toHref('/')}
+                onClick={(e) => handleNav(e, toHref('/'))}
+                className="inline-flex items-center gap-2 rounded-full bg-[var(--bg-surface)]/80 px-2.5 py-1 text-xs font-bold text-[var(--text-primary)] ring-1 ring-black/5 backdrop-blur-sm transition-opacity hover:opacity-90 dark:ring-white/10 sm:text-[13px]"
+              >
+                <img
+                  src={BRAND_LOGO_PATH}
+                  alt="ShalaSahayak"
+                  width={22}
+                  height={22}
+                  className="h-5 w-5 rounded-md object-contain ring-1 ring-slate-200 dark:ring-slate-700"
+                />
+                <span>{isHi ? 'शाला सहायक' : 'ShalaSahayak'}</span>
+              </a>
+
+              <h1 className="mt-2 max-w-3xl text-lg font-extrabold leading-tight tracking-tight text-[var(--text-primary)] sm:text-2xl lg:text-[26px]">
+                {toolTitle}
+              </h1>
+            </div>
+
+            {/* RIGHT: [Tools Snaps / Preview Photo] clickable thumbnail */}
+            <div className="flex items-center justify-end">
+              <button
+                type="button"
+                onClick={() => {
+                  triggerHaptic('selection');
+                  setPreviewOpen(true);
+                }}
+                aria-label={isHi ? 'टूल प्रीव्यू फोटो देखें' : 'View tool preview snapshot'}
+                className="haptic-tap group relative overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]/95 p-1 shadow-sm transition-all hover:border-[var(--accent-primary)] hover:shadow-md"
+              >
+                <div className="relative h-12 w-20 overflow-hidden rounded-xl bg-[#f4f7fd] dark:bg-slate-900 sm:h-16 sm:w-28">
+                  <img
+                    src={infographicPath}
+                    alt={`${toolTitleEn} preview snapshot`}
+                    width={1200}
+                    height={630}
+                    loading="eager"
+                    decoding="async"
+                    className="h-full w-full object-cover transition-transform duration-200 group-hover:scale-105"
+                  />
+                  <span className="pointer-events-none absolute inset-0 flex items-center justify-center bg-slate-950/0 text-white opacity-0 transition-all group-hover:bg-slate-950/35 group-hover:opacity-100">
+                    <ZoomIn className="h-4 w-4" aria-hidden="true" />
+                  </span>
+                </div>
+                <span className="mt-0.5 block text-center text-[10px] font-bold leading-none text-[var(--text-secondary)] sm:text-[11px]">
+                  {isHi ? 'प्रीव्यू' : 'Preview'}
+                </span>
+              </button>
+            </div>
           </div>
-        )}
+
+          {/* BOTTOM ACTION / TAB ROW INSIDE HERO:
+              [Rules]  [USE]  [Help]  [More Tools]  [Rate]  [Suggestion] */}
+          <nav
+            aria-label={isHi ? 'टूल अनुभाग व विकल्प' : 'Tool sections and actions'}
+            className="relative z-10 -mx-4 mt-3.5 border-t border-[var(--border-subtle)]/80 bg-[var(--bg-surface)]/75 backdrop-blur-sm sm:-mx-6 sm:mt-4"
+          >
+            <div className="no-scrollbar flex items-center justify-start gap-1.5 overflow-x-auto px-3 py-2 sm:justify-center sm:gap-2 sm:px-6">
+              {primaryTabs.map((tab) => {
+                const Icon = tab.icon;
+                const isActive = activeTab === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    onClick={() => {
+                      triggerHaptic(tab.accent ? 'medium' : 'selection');
+                      handleSelectTab(tab.id);
+                    }}
+                    aria-current={isActive ? 'page' : undefined}
+                    className={`haptic-tap inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full px-3.5 text-xs font-bold whitespace-nowrap transition-all sm:px-4 sm:text-[13px] ${
+                      isActive
+                        ? 'bg-[#111827] text-white shadow-sm dark:bg-[#fde785] dark:text-[#111827]'
+                        : 'border border-[var(--border-subtle)] bg-[var(--bg-surface)]/95 text-[var(--text-primary)] hover:border-[var(--accent-primary)] hover:text-[var(--accent-primary)]'
+                    }`}
+                  >
+                    <Icon className={`h-3.5 w-3.5 shrink-0 ${tab.accent && isActive ? 'fill-current' : ''}`} aria-hidden="true" />
+                    <span>{tab.label}</span>
+                  </button>
+                );
+              })}
+
+              <button
+                type="button"
+                onClick={() => {
+                  triggerHaptic('selection');
+                  setRateOpen((v) => !v);
+                  setSuggestOpen(false);
+                }}
+                aria-expanded={rateOpen}
+                className={`haptic-tap inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border px-3.5 text-xs font-bold whitespace-nowrap transition-all sm:px-4 sm:text-[13px] ${
+                  rateOpen || rating > 0
+                    ? 'border-amber-400 bg-[#fde785] text-[#111827]'
+                    : 'border-[var(--border-subtle)] bg-[var(--bg-surface)]/95 text-[var(--text-primary)] hover:border-amber-400'
+                }`}
+              >
+                <Star className={`h-3.5 w-3.5 shrink-0 ${rating > 0 ? 'fill-[#111827]' : ''}`} aria-hidden="true" />
+                <span>{rating > 0 ? `${rating}/5` : isHi ? 'रेट' : 'Rate'}</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  triggerHaptic('selection');
+                  setSuggestOpen((v) => !v);
+                  setRateOpen(false);
+                }}
+                aria-expanded={suggestOpen}
+                className={`haptic-tap inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border px-3.5 text-xs font-bold whitespace-nowrap transition-all sm:px-4 sm:text-[13px] ${
+                  suggestOpen
+                    ? 'border-[var(--accent-primary)] bg-[var(--accent-primary)] text-white'
+                    : 'border-[var(--border-subtle)] bg-[var(--bg-surface)]/95 text-[var(--text-primary)] hover:border-[var(--accent-primary)] hover:text-[var(--accent-primary)]'
+                }`}
+              >
+                <Lightbulb className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                <span>{isHi ? 'सुझाव' : 'Suggestion'}</span>
+              </button>
+            </div>
+          </nav>
+        </header>
+
+        {/* Inline Action Drawers (Rate / Suggestion) */}
 
         {rateOpen && (
           <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-amber-300/60 bg-[#fff8dc] px-4 py-3 dark:border-amber-500/30 dark:bg-amber-950/35">
@@ -588,164 +728,17 @@ export function StandaloneToolLayout({
           </form>
         )}
 
-        {/* Breadcrumb Micro Strip */}
-        <nav
-          aria-label="Breadcrumb"
-          className="mb-3 flex flex-wrap items-center gap-1.5 text-xs text-[var(--text-muted)]"
+        {/* =================================================================
+            3. TOOLS SPACE (Clean full-width workspace on USE tab;
+               optional right sidebar on Rules / Help / More Tools / Home)
+           ================================================================= */}
+        <div
+          className={
+            isToolSpaceView
+              ? 'w-full'
+              : 'grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_320px] xl:grid-cols-[minmax(0,1fr)_344px] lg:gap-7'
+          }
         >
-          <a
-            href={toHref('/')}
-            onClick={(e) => handleNav(e, toHref('/'))}
-            className="font-medium hover:text-[var(--accent-primary)]"
-          >
-            {isHi ? 'होम' : 'Home'}
-          </a>
-          <span aria-hidden="true">/</span>
-          <a
-            href={toHref(isCalcRoute ? getWorkspaceHref('calculators-hub') : getWorkspaceHref('formats-hub'))}
-            onClick={(e) =>
-              handleNav(e, toHref(isCalcRoute ? getWorkspaceHref('calculators-hub') : getWorkspaceHref('formats-hub')))
-            }
-            className="font-medium hover:text-[var(--accent-primary)]"
-          >
-            {isCalcRoute ? (isHi ? 'कैलकुलेटर' : 'Calculators') : isHi ? 'टूल्स व प्रपत्र' : 'Tools & Formats'}
-          </a>
-          <span aria-hidden="true">/</span>
-          <span className="truncate font-semibold text-[var(--text-primary)]">{toolTitle}</span>
-        </nav>
-
-        {/* =================================================================
-            2. RAJASTHANI CITY-THEMED DOTTED HERO (Centered + Action Controls)
-           ================================================================= */}
-        <section className={`rj-hero-base ${cityTheme.heroClass} relative mb-6 overflow-hidden rounded-3xl shadow-[var(--tile-shadow-hover)]`}>
-          <div className="relative px-5 py-6 text-center sm:px-8 sm:py-7">
-            <div className="mx-auto flex max-w-3xl flex-col items-center">
-              <p className="text-[11px] font-medium tracking-wide text-[var(--text-secondary)]">
-                {categoryLabel}
-                <span aria-hidden="true"> · </span>
-                <span className={cityTheme.accentText}>{isHi ? cityTheme.nameHi : cityTheme.nameEn}</span>
-                <span aria-hidden="true"> · </span>
-                <span className="tabular-nums">{content.updatedISO}</span>
-              </p>
-
-              <h1 className="mt-1.5 text-xl font-semibold tracking-tight text-[var(--text-primary)] sm:text-2xl">
-                {toolTitle}
-              </h1>
-
-              <p className="mt-1.5 max-w-2xl text-xs leading-relaxed text-[var(--text-secondary)] sm:text-[13px]">
-                {directAnswer}
-              </p>
-
-              <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => {
-                    triggerHaptic('medium');
-                    handleSelectTab('generate');
-                  }}
-                  className="haptic-tap inline-flex h-9 items-center justify-center gap-2 rounded-full bg-[#111827] px-4 text-xs font-medium text-white shadow-sm hover:opacity-90 dark:bg-[#fde785] dark:text-[#111827]"
-                >
-                  <Play className="h-3.5 w-3.5 fill-current" aria-hidden="true" />
-                  <span>{isHi ? 'अभी उपयोग करें' : 'Open Generator'}</span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => {
-                    triggerHaptic('selection');
-                    setShareOpen((v) => !v);
-                    setRateOpen(false);
-                    setSuggestOpen(false);
-                  }}
-                  className={`haptic-tap inline-flex h-10 items-center gap-1.5 rounded-full border px-3.5 text-xs font-bold transition-colors ${
-                    shareOpen
-                      ? 'border-[var(--accent-primary)] bg-[var(--accent-primary)] text-white'
-                      : 'border-[var(--border-subtle)] bg-[var(--bg-surface)]/90 text-[var(--text-primary)] hover:border-[var(--accent-primary)]'
-                  }`}
-                >
-                  <Share2 className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>{isHi ? 'शेयर' : 'Share'}</span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => {
-                    triggerHaptic('selection');
-                    setRateOpen((v) => !v);
-                    setShareOpen(false);
-                    setSuggestOpen(false);
-                  }}
-                  className={`haptic-tap inline-flex h-10 items-center gap-1.5 rounded-full border px-3.5 text-xs font-bold transition-colors ${
-                    rateOpen || rating > 0
-                      ? 'border-amber-400 bg-[#fde785] text-[#111827]'
-                      : 'border-[var(--border-subtle)] bg-[var(--bg-surface)]/90 text-[var(--text-primary)] hover:border-[var(--accent-primary)]'
-                  }`}
-                >
-                  <Star className={`h-3.5 w-3.5 ${rating > 0 ? 'fill-[#111827]' : ''}`} aria-hidden="true" />
-                  <span>{rating > 0 ? `${rating}/5` : isHi ? 'रेट करें' : 'Rate'}</span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => {
-                    triggerHaptic('selection');
-                    setSuggestOpen((v) => !v);
-                    setShareOpen(false);
-                    setRateOpen(false);
-                  }}
-                  className={`haptic-tap inline-flex h-10 items-center gap-1.5 rounded-full border px-3.5 text-xs font-bold transition-colors ${
-                    suggestOpen
-                      ? 'border-[var(--accent-primary)] bg-[var(--accent-primary)] text-white'
-                      : 'border-[var(--border-subtle)] bg-[var(--bg-surface)]/90 text-[var(--text-primary)] hover:border-[var(--accent-primary)]'
-                  }`}
-                >
-                  <Lightbulb className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>{isHi ? 'सुझाव दें' : 'Suggest'}</span>
-                </button>
-              </div>
-            </div>
-          </div>
-
-          {/* Dedicated 5-Tab Section Rail */}
-          <nav
-            aria-label={isHi ? 'टूल अनुभाग' : 'Tool sections'}
-            className="relative border-t border-[var(--border-subtle)] bg-[var(--bg-surface)]/75 backdrop-blur-xs"
-          >
-            <div className="no-scrollbar flex items-center justify-start gap-1.5 overflow-x-auto px-4 py-2.5 sm:justify-center sm:px-7 lg:px-8">
-              {tabs.map((tab) => {
-                const Icon = tab.icon;
-                const isActive = activeTab === tab.id;
-                return (
-                  <button
-                    key={tab.id}
-                    type="button"
-                    onClick={() => {
-                      triggerHaptic('selection');
-                      handleSelectTab(tab.id);
-                    }}
-                    aria-current={isActive ? 'page' : undefined}
-                    className={`haptic-tap inline-flex shrink-0 items-center gap-1.5 rounded-full px-4 py-2 text-xs font-bold whitespace-nowrap transition-all sm:text-[13px] ${
-                      isActive
-                        ? 'bg-[#111827] text-white shadow-sm dark:bg-[#fde785] dark:text-[#111827]'
-                        : tab.accent
-                          ? 'bg-[var(--accent-primary-soft)] text-[var(--accent-primary)] hover:brightness-95'
-                          : 'text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)]'
-                    }`}
-                  >
-                    <Icon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                    <span>{tab.label}</span>
-                  </button>
-                );
-              })}
-            </div>
-          </nav>
-        </section>
-
-        {/* =================================================================
-            4. TWO-COLUMN LAYOUT: MAIN CONTENT + RIGHT SIDEBAR
-               Right Sidebar shows: Social Follow | Portals (5) | Blogs (5)
-           ================================================================= */}
-        <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_320px] xl:grid-cols-[minmax(0,1fr)_344px] lg:gap-7">
           {/* LEFT / MAIN COLUMN */}
           <main id="main-content" className="min-w-0">
             {/* TAB 1: HOME (Branded Infographic + Action Banner + Complete Info) */}
@@ -1118,11 +1111,13 @@ export function StandaloneToolLayout({
           </main>
 
           {/* =================================================================
-              RIGHT SIDEBAR: Social Media Follow · Portals (5) · Blogs (5)
+              RIGHT SIDEBAR: Shown on Rules / Help / More Tools / Home tabs only
+              so the live Tools Space stays wide and minimalistic
              ================================================================= */}
+          {!isToolSpaceView && (
           <aside
             aria-label={isHi ? 'सोशल मीडिया, 5 प्रमुख पोर्टल और ब्लॉग्स' : 'Social Media, Official Portals & Blogs'}
-            className="space-y-5 lg:sticky lg:top-20 lg:self-start"
+            className="space-y-5 lg:sticky lg:top-6 lg:self-start"
           >
             {/* Card 1: Social Media Follow */}
             <section className="rounded-3xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4.5 shadow-[var(--tile-shadow)]">
@@ -1273,8 +1268,85 @@ export function StandaloneToolLayout({
               </section>
             )}
           </aside>
+          )}
+        </div>
+
+        {/* =================================================================
+            4. SHARE THIS TOOL BAR (Directly below Tools Space per wireframe)
+           ================================================================= */}
+        <div className="mt-5">
+          <SocialShareBar title={toolTitle} url={fullUrl} lang={lang} />
         </div>
       </div>
+
+      {/* Preview Photo / Tool Snapshot Lightbox Modal */}
+      {previewOpen && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={isHi ? 'टूल प्रीव्यू इन्फोग्राफिक' : 'Tool Preview Infographic'}
+          className="fixed inset-0 z-[120] flex items-center justify-center bg-slate-950/75 p-4 backdrop-blur-sm"
+          onClick={() => setPreviewOpen(false)}
+        >
+          <div
+            className="relative w-full max-w-4xl overflow-hidden rounded-3xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3 shadow-2xl sm:p-5"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="mb-3 flex items-center justify-between gap-3">
+              <div className="flex min-w-0 items-center gap-2">
+                <img
+                  src={BRAND_LOGO_PATH}
+                  alt="ShalaSahayak"
+                  width={24}
+                  height={24}
+                  className="h-6 w-6 shrink-0 rounded-md object-contain ring-1 ring-slate-200 dark:ring-slate-700"
+                />
+                <p className="truncate text-sm font-bold text-[var(--text-primary)]">{toolTitle}</p>
+              </div>
+              <div className="flex shrink-0 items-center gap-2">
+                <a
+                  href={infographicPath}
+                  download
+                  className="inline-flex h-9 items-center gap-1.5 rounded-full bg-[var(--accent-primary-soft)] px-3 text-xs font-bold text-[var(--accent-primary)] hover:brightness-95"
+                >
+                  <Download className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span className="hidden sm:inline">{isHi ? 'डाउनलोड' : 'Download'}</span>
+                </a>
+                <button
+                  type="button"
+                  onClick={() => setPreviewOpen(false)}
+                  aria-label={isHi ? 'बंद करें' : 'Close'}
+                  className="flex h-9 w-9 items-center justify-center rounded-full border border-[var(--border-subtle)] text-[var(--text-primary)] hover:bg-[var(--bg-subtle)]"
+                >
+                  <X className="h-4 w-4" aria-hidden="true" />
+                </button>
+              </div>
+            </div>
+            <div className="overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[#f4f7fd] dark:bg-slate-900">
+              <img
+                src={infographicPath}
+                alt={`${toolTitleEn} (${toolTitleHi}) — Visual Infographic Guide | ShalaSahayak.in`}
+                width={1200}
+                height={630}
+                className="max-h-[70vh] w-full object-contain"
+              />
+            </div>
+            <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--text-secondary)]">
+              <span>{directAnswer}</span>
+              <button
+                type="button"
+                onClick={() => {
+                  setPreviewOpen(false);
+                  handleSelectTab('home');
+                }}
+                className="shrink-0 font-bold text-[var(--accent-primary)] hover:underline"
+              >
+                {isHi ? 'संपूर्ण विवरण देखें →' : 'View full overview →'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

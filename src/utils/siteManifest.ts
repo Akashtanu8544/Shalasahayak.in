@@ -27,6 +27,7 @@ import {
   getTopicalMapHref,
   getWorkspaceHref,
   isNoindexRoute,
+  LEGACY_EXACT_PATH_REDIRECTS,
   type AppRoute,
 } from './routes';
 
@@ -153,7 +154,9 @@ export function getAllIndexableRoutes(): AppRoute[] {
     routes.push({ kind: 'legal', id });
   }
 
-  return routes.filter((route) => !isNoindexRoute(route));
+  return routes.filter(
+    (route) => !isNoindexRoute(route) && !(getRoutePath(route) in LEGACY_EXACT_PATH_REDIRECTS)
+  );
 }
 
 const MAX_URLS_PER_SITEMAP = 50_000;

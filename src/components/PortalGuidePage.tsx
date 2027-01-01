@@ -158,53 +158,41 @@ export function PortalGuidePage({ page, lang, onNavigatePath }: PortalGuidePageP
         </span>
       </nav>
 
-      {/* Hero Card with Prominent Tactile 3D Direct Action Buttons */}
-      <header className="welcome-pastel-card relative overflow-hidden rounded-3xl border border-indigo-200/80 p-5 shadow-[0_14px_40px_-18px_rgba(79,70,229,0.28)] sm:p-7 dark:border-indigo-500/30">
-        <div className="flex flex-col gap-5 md:flex-row md:items-center md:justify-between">
-          <div className="min-w-0 flex-1">
-            <div className="flex items-center gap-3">
-              <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-white p-1.5 shadow-[0_6px_18px_-4px_rgba(30,41,82,0.16)] ring-1 ring-indigo-100 sm:h-16 sm:w-16 dark:bg-slate-900 dark:ring-indigo-500/30">
-                <OfficialPortalLogo portalId={page.iconPortalId} className="h-11 w-11 sm:h-12 sm:w-12" />
-              </span>
-              <div className="min-w-0">
-                <p className="inline-flex items-center gap-1.5 text-xs font-bold text-indigo-700 dark:text-indigo-300">
-                  <ShieldCheck className="h-3.5 w-3.5" />
-                  {page.officialHost}
-                </p>
-                <p className="truncate text-xs text-[var(--text-secondary)]">
-                  {isHi ? page.authority.hi : page.authority.en}
-                </p>
-              </div>
-            </div>
-
-            <h1 className="mt-3.5 text-xl font-extrabold leading-tight tracking-tight text-[var(--text-primary)] sm:text-2xl lg:text-[28px]">
-              {isHi ? page.headline.hi : page.headline.en}
-            </h1>
-            <p className="mt-2 max-w-2xl text-sm leading-relaxed text-[var(--text-secondary)]">
-              {isHi ? page.subheadline.hi : page.subheadline.en}
+      {/* Compact Direct Login Action Bar (Top hero is rendered by InnerPageHero) */}
+      <div className="flex flex-col gap-3 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 shadow-[var(--tile-shadow)] sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex min-w-0 items-center gap-3">
+          <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-white p-1.5 ring-1 ring-slate-200 dark:bg-slate-900 dark:ring-slate-700">
+            <OfficialPortalLogo portalId={page.iconPortalId} className="h-9 w-9" />
+          </span>
+          <div className="min-w-0">
+            <p className="inline-flex items-center gap-1.5 text-xs font-bold text-indigo-700 dark:text-indigo-300">
+              <ShieldCheck className="h-3.5 w-3.5" />
+              {page.officialHost}
+            </p>
+            <p className="truncate text-xs text-[var(--text-secondary)]">
+              {isHi ? page.authority.hi : page.authority.en}
             </p>
           </div>
         </div>
 
-        {/* 3D Extruded Direct Action Buttons Row (Top of Page — Zero Scrolling Needed) */}
-        <div className="mt-5 flex flex-wrap items-center gap-3">
+        <div className="flex flex-wrap items-center gap-2.5">
           <a
             href={page.officialUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex h-12 items-center gap-2 rounded-2xl border-b-4 border-indigo-900 bg-gradient-to-b from-indigo-500 via-indigo-600 to-indigo-700 px-6 text-sm font-extrabold text-white shadow-[0_10px_22px_-6px_rgba(67,56,202,0.55)] transition-all hover:brightness-105 active:translate-y-0.5 active:border-b-2"
+            className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-indigo-600 px-4 text-xs font-bold text-white shadow-sm hover:bg-indigo-700 sm:text-sm"
           >
             <span>{isHi ? page.primaryCtaLabel.hi : page.primaryCtaLabel.en}</span>
-            <ArrowUpRight className="h-4.5 w-4.5" />
+            <ArrowUpRight className="h-4 w-4" />
           </a>
 
           <a
             href={getPortalsHref()}
             onClick={(e) => handleInternalLink(e, getPortalsHref())}
-            className="inline-flex h-12 items-center gap-2 rounded-2xl border border-indigo-200 border-b-4 border-b-indigo-300 bg-white px-5 text-sm font-bold text-indigo-800 shadow-[0_6px_16px_-6px_rgba(30,41,82,0.16)] transition-all hover:bg-indigo-50 active:translate-y-0.5 active:border-b-2 dark:border-indigo-500/40 dark:border-b-indigo-800 dark:bg-slate-900 dark:text-indigo-200 dark:hover:bg-slate-800"
+            className="inline-flex h-10 items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3.5 text-xs font-bold text-[var(--text-primary)] hover:border-indigo-300"
           >
-            <Smartphone className="h-4 w-4 text-indigo-600 dark:text-indigo-300" />
-            <span>{isHi ? 'सभी पोर्टल लॉन्चर (/portals)' : 'All Portals App (/portals)'}</span>
+            <Smartphone className="h-3.5 w-3.5 text-indigo-600 dark:text-indigo-300" />
+            <span>{isHi ? 'सभी पोर्टल' : 'All Portals'}</span>
           </a>
 
           {page.secondaryPortalUrl && page.secondaryPortalLabel && (
@@ -212,14 +200,14 @@ export function PortalGuidePage({ page, lang, onNavigatePath }: PortalGuidePageP
               href={page.secondaryPortalUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex h-12 items-center gap-1.5 rounded-2xl border border-slate-200 border-b-4 border-b-slate-300 bg-white/90 px-4 text-xs font-bold text-[var(--text-primary)] shadow-xs transition-all hover:border-indigo-300 hover:text-indigo-700 active:translate-y-0.5 active:border-b-2 dark:border-slate-700 dark:border-b-slate-900 dark:bg-slate-800/90"
+              className="inline-flex h-10 items-center gap-1 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 text-xs font-semibold text-[var(--text-primary)] hover:border-indigo-300"
             >
               <span>{isHi ? page.secondaryPortalLabel.hi : page.secondaryPortalLabel.en}</span>
               <ArrowUpRight className="h-3.5 w-3.5" />
             </a>
           )}
         </div>
-      </header>
+      </div>
 
       {/* Instant Query Matcher / Skip-to-Answer Finder */}
       <section

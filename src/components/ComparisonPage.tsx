@@ -126,9 +126,9 @@ export function ComparisonPage({ slug, lang, onNavigatePath }: ComparisonPagePro
               </time>
             </div>
 
-            <h1 className="mt-2.5 text-xl font-bold leading-snug tracking-tight text-[#1e1b4b] sm:text-3xl dark:text-white">
-              {data.title[lang]}
-            </h1>
+            <h2 className="mt-2 text-base font-bold leading-snug tracking-tight text-[#1e1b4b] sm:text-xl dark:text-white">
+              {data.shortTitle[lang]}
+            </h2>
 
             <p className="mt-2 flex flex-wrap items-center gap-1.5 text-xs text-[var(--text-secondary)]">
               <span>{lang === 'hi' ? 'संपादित एवं सत्यापित:' : 'Reviewed by'}</span>

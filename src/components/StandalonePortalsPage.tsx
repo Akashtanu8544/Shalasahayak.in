@@ -187,49 +187,33 @@ export function StandalonePortalsPage({ lang, onNavigatePath }: StandalonePortal
 
   return (
     <div className="mx-auto w-full max-w-[1440px] px-4 py-5 sm:px-6 lg:px-8">
-      {/* Jodhpur Blue City Dotted Rajasthani Hero (Matches Home Page Design) */}
-      <header className="rj-hero-base rj-hero-jodhpur rounded-3xl px-5 py-7 text-center sm:px-8 sm:py-8">
-        <p className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-widest text-blue-700 dark:text-blue-300">
-          <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
-          <span>
-            {isHi ? 'जोधपुर · नीली नगरी थीम · सभी सरकारी पोर्टल' : 'Jodhpur Blue City · Official Portals Launcher'}
-          </span>
-        </p>
-        <h1 className="mx-auto mt-1.5 max-w-3xl text-xl font-semibold tracking-tight text-[#0f172a] sm:text-2xl dark:text-blue-50">
-          {isHi ? 'राज पोर्टल लॉन्चर — एक क्लिक में सभी सरकारी पोर्टल' : 'Raj Portals — One-Tap Official Login Launcher'}
-        </h1>
-        <p className="mx-auto mt-1.5 max-w-2xl text-xs leading-relaxed text-slate-700 sm:text-[13px] dark:text-blue-100/85">
-          {isHi
-            ? 'शाला दर्पण, स्टाफ विंडो, बेनिफिशियरी, SSO, IFMS 3.0, पे-मैनेजर, UDISE+ व RGHS सीधे खोलें।'
-            : 'Direct icons for ShalaDarpan, Staff Window, BSP, SSO, IFMS 3.0, PayManager, UDISE+ & RGHS.'}
-        </p>
-
-        <div className="mt-4 flex flex-wrap items-center justify-center gap-2.5">
-          {!isInstalled ? (
-            <button
-              type="button"
-              onClick={handleInstallClick}
-              className="haptic-tap inline-flex h-10 items-center gap-2 rounded-xl bg-[#111827] px-4 text-xs font-medium text-[#fde68a] shadow-sm hover:bg-[#1e293b] dark:bg-[#fde68a] dark:text-[#111827]"
-            >
-              <Download className="h-4 w-4" aria-hidden="true" />
-              {isHi ? 'फोन में इंस्टॉल करें' : 'Install on Phone'}
-            </button>
-          ) : (
-            <span className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-blue-600/15 px-4 text-xs font-medium text-blue-900 dark:text-blue-100">
-              <Smartphone className="h-4 w-4" aria-hidden="true" />
-              {isHi ? 'ऐप मोड सक्रिय' : 'Installed App Mode'}
-            </span>
-          )}
-
+      {/* Compact Install & Bookmark Bar (Top hero is rendered by InnerPageHero) */}
+      <div className="flex flex-wrap items-center justify-center gap-2.5">
+        {!isInstalled ? (
           <button
             type="button"
-            onClick={handleBookmark}
-            className="haptic-tap inline-flex h-10 items-center gap-1.5 rounded-xl border border-blue-300/80 bg-white/90 px-4 text-xs font-medium text-[#0f172a] hover:bg-white dark:border-blue-700 dark:bg-slate-900/80 dark:text-blue-100"
+            onClick={handleInstallClick}
+            className="haptic-tap inline-flex h-10 items-center gap-2 rounded-xl bg-[#111827] px-4 text-xs font-medium text-[#fde68a] shadow-sm hover:bg-[#1e293b] dark:bg-[#fde68a] dark:text-[#111827]"
           >
-            <Bookmark className={`h-4 w-4 ${bookmarked ? 'fill-current text-blue-600 dark:text-amber-300' : ''}`} aria-hidden="true" />
-            {bookmarked ? (isHi ? 'सेव्ड' : 'Saved') : isHi ? 'बुकमार्क' : 'Bookmark'}
+            <Download className="h-4 w-4" aria-hidden="true" />
+            {isHi ? 'फोन में इंस्टॉल करें' : 'Install on Phone'}
           </button>
-        </div>
+        ) : (
+          <span className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-blue-600/15 px-4 text-xs font-medium text-blue-900 dark:text-blue-100">
+            <Smartphone className="h-4 w-4" aria-hidden="true" />
+            {isHi ? 'ऐप मोड सक्रिय' : 'Installed App Mode'}
+          </span>
+        )}
+
+        <button
+          type="button"
+          onClick={handleBookmark}
+          className="haptic-tap inline-flex h-10 items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 text-xs font-medium text-[var(--text-primary)] shadow-sm hover:border-[var(--accent-primary)]"
+        >
+          <Bookmark className={`h-4 w-4 ${bookmarked ? 'fill-current text-blue-600 dark:text-amber-300' : ''}`} aria-hidden="true" />
+          {bookmarked ? (isHi ? 'सेव्ड' : 'Saved') : isHi ? 'बुकमार्क' : 'Bookmark'}
+        </button>
+      </div>
 
         {bookmarkToast && (
           <p role="status" className="mx-auto mt-3 max-w-md rounded-xl bg-blue-950/90 px-3 py-1.5 text-xs text-amber-200">
@@ -242,7 +226,6 @@ export function StandalonePortalsPage({ lang, onNavigatePath }: StandalonePortal
                 : 'Removed from saved bookmarks.'}
           </p>
         )}
-      </header>
 
       {/* Install Instructions Sheet */}
       {showIosGuide && (

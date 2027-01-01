@@ -226,26 +226,9 @@ export function ProfilePage({ lang }: ProfilePageProps) {
 
   return (
     <div className="mx-auto w-full max-w-[1160px] px-4 pt-5 pb-14 sm:px-6 lg:px-8">
-      {/* Ajmer Indigo Dotted Hero */}
-      <section className={`rj-hero-base ${city.heroClass} rounded-3xl px-5 py-7 text-center sm:px-10 sm:py-9`}>
-        <p className={`text-[11px] font-semibold uppercase tracking-widest ${city.accentText}`}>
-          {isHi ? `${city.nameHi} · ${city.taglineHi}` : `${city.nameEn} · ${city.taglineEn}`}
-        </p>
-        <h1 className="mt-1.5 text-xl font-semibold tracking-tight sm:text-2xl">
-          {schoolProfile.userName?.trim()
-            ? schoolProfile.userName
-            : isHi
-              ? 'अपना वर्कस्पेस सेट करें'
-              : 'Set Your Workspace'}
-        </h1>
-        <p className="mx-auto mt-1.5 max-w-2xl text-xs opacity-80 sm:text-[13px]">
-          {isHi
-            ? 'अपनी जानकारी एक बार सेव करें — सभी टूल्स व PDF में ऑटो-फ़िल होगी। 100% ब्राउज़र में सुरक्षित (कैश साफ़ होने तक)।'
-            : 'Save details once to autofill across every calculator & form. Stored privately on your device until cache is cleared.'}
-        </p>
-
-        {/* Clean Individual vs School Admin Switch */}
-        <div className="mx-auto mt-5 inline-flex rounded-2xl border border-indigo-200/80 bg-white/90 p-1 shadow-sm dark:border-indigo-700/60 dark:bg-slate-900/90">
+      {/* Compact Individual vs School Admin Switch (Top hero is rendered by InnerPageHero) */}
+      <div className="flex flex-col items-center gap-2 text-center">
+        <div className="inline-flex rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-1 shadow-sm">
           <button
             type="button"
             onClick={() => handleModeSwitch('individual')}
@@ -271,7 +254,12 @@ export function ProfilePage({ lang }: ProfilePageProps) {
             <span>{isHi ? 'विद्यालय एडमिन' : 'School Admin'}</span>
           </button>
         </div>
-      </section>
+        <p className="max-w-xl text-xs text-[var(--text-muted)]">
+          {isHi
+            ? '100% ब्राउज़र में सुरक्षित (कैश साफ़ होने तक) — सभी टूल्स व PDF में ऑटो-फ़िल।'
+            : 'Stored privately in your browser until cache is cleared — autofills across tools & PDFs.'}
+        </p>
+      </div>
 
       {/* Status Toast */}
       {(savedNotice || importNotice) && (

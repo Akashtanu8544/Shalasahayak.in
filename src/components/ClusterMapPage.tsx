@@ -183,11 +183,11 @@ export function ClusterMapPage({ lang, onNavigatePath }: ClusterMapPageProps) {
               <Network className="h-3.5 w-3.5" aria-hidden="true" />
               /cluster-map · Hub &amp; Spoke SEO/GEO Architecture
             </span>
-            <h1 className="mt-2.5 text-xl font-bold tracking-tight text-[#1e1b4b] sm:text-3xl dark:text-white">
+            <h2 className="mt-2 text-base font-bold tracking-tight text-[#1e1b4b] sm:text-xl dark:text-white">
               {lang === 'hi'
-                ? 'इंटरैक्टिव क्लस्टर मैप, कीवर्ड यूनिवर्स एवं लाइव SEO/GEO ऑडिट'
-                : 'Interactive Semantic Cluster Map, Keyword Universe & Live SEO/GEO Audit'}
-            </h1>
+                ? 'कीवर्ड यूनिवर्स एवं लाइव SEO/GEO ऑडिट'
+                : 'Keyword Universe & Live SEO/GEO Audit'}
+            </h2>
             <p className="mt-2 text-sm leading-relaxed text-[var(--text-secondary)]">
               {lang === 'hi'
                 ? 'सभी 7 पिलर, 4 तुलना पृष्ठ, 84+ विस्तारित कीवर्ड क्लस्टर, 7×7 आंतरिक लिंक मैट्रिक्स, Hreflang पारस्परिकता, E-E-A-T, और AI साइटेबिलिटी स्कोर का वास्तविक निरीक्षण।'

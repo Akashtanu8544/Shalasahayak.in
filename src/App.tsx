@@ -1,6 +1,6 @@
 import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
 import { GlobalAutoSaveBridge } from './components/GlobalAutoSaveBridge';
-import { Footer, Header, StandaloneToolLayout, type PrimaryNavId } from './components/layout';
+import { Footer, Header, InnerPageHero, StandaloneToolLayout, type PrimaryNavId } from './components/layout';
 import { isStandaloneToolRoute } from './utils/toolInfographics';
 import { MainHubView } from './components/MainHubView';
 import { MasterBackupModal } from './components/MasterBackupModal';
@@ -1286,21 +1286,42 @@ function AppShell() {
       </a>
       <GlobalAutoSaveBridge routeKey={getRouteKey(route)} />
 
-      <Header
-        lang={lang}
-        theme={theme}
-        isHub={route.kind === 'hub'}
-        activeNavId={activeNavId}
-        initialSearchQuery={urlSearchQuery}
-        onToggleLang={() => handleSwitchLanguage(lang === 'en' ? 'hi' : 'en')}
-        onToggleTheme={() => setTheme((prev) => (prev === 'light' ? 'dark' : 'light'))}
-        onSelectSubdomain={handleSelectSubdomain}
-        onOpenCalculator={handleOpenCalculator}
-        onOpenWorkspace={handleOpenWorkspace}
-        onOpenSuiteTool={handleOpenSuiteTool}
-        onNavigatePath={navigateToPath}
-        onOpenBackupModal={() => setBackupModalOpen(true)}
-      />
+      {route.kind === 'hub' ? (
+        <Header
+          lang={lang}
+          theme={theme}
+          isHub
+          activeNavId={activeNavId}
+          initialSearchQuery={urlSearchQuery}
+          onToggleLang={() => handleSwitchLanguage(lang === 'en' ? 'hi' : 'en')}
+          onToggleTheme={() => setTheme((prev) => (prev === 'light' ? 'dark' : 'light'))}
+          onSelectSubdomain={handleSelectSubdomain}
+          onOpenCalculator={handleOpenCalculator}
+          onOpenWorkspace={handleOpenWorkspace}
+          onOpenSuiteTool={handleOpenSuiteTool}
+          onNavigatePath={navigateToPath}
+          onOpenBackupModal={() => setBackupModalOpen(true)}
+        />
+      ) : isIndependentTool ? null : (
+        <InnerPageHero
+          route={route}
+          lang={lang}
+          theme={theme}
+          onToggleLang={() => handleSwitchLanguage(lang === 'en' ? 'hi' : 'en')}
+          onToggleTheme={() => setTheme((prev) => (prev === 'light' ? 'dark' : 'light'))}
+          onSelectSubdomain={handleSelectSubdomain}
+          onOpenTool={(tool: UnifiedToolItem) => {
+            if (tool.kind === 'workspace') {
+              handleOpenWorkspace(tool.targetId as WorkspaceToolId);
+            } else if (tool.kind === 'suite') {
+              handleOpenSuiteTool(tool.targetId);
+            } else {
+              handleOpenCalculator(tool.targetId as CalculatorId);
+            }
+          }}
+          onNavigatePath={navigateToPath}
+        />
+      )}
 
       {isIndependentTool ? (
         <div key={restoreRevision} className="flex-1 w-full">

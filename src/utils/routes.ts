@@ -79,18 +79,49 @@ export const COMPARISON_PARENT_SUBDOMAIN: Record<ComparisonSlug, Exclude<Subdoma
 export const COMPARISON_SLUGS = Object.keys(COMPARISON_PARENT_SUBDOMAIN) as ComparisonSlug[];
 
 /**
- * Off-topic legacy utilities kept accessible for direct visitors but excluded from sitemap.xml
- * and marked noindex, follow so Rajasthan school/teacher/IFMS topical authority stays focused.
+ * Low-quality, off-topic, thin, or duplicate zero-click utilities kept accessible for direct
+ * visitors (or 301-redirected where an equivalent canonical exists) but excluded from sitemap.xml
+ * and marked noindex, follow so Rajasthan school/teacher/IFMS topical authority stays concentrated.
  */
 export const NOINDEX_SUITE_SLUGS = new Set<string>([
   'pm-fasal-bima-yojana-pmfby-portal-guidelines',
   'ras-test-series-syllabus-portal',
   'rajasthan-latest-govt-jobs-vacancies-portal',
+  // Confirmed zero-click / duplicate / thin URLs from GSC performance audit
+  '2-year-probation-confirmation-pay-fitting-rules',
+  'excel-da-arrear-60-to-63-xlsx',
+  'excel-macp-9-18-27-pay-fixation-xlsx',
+  'excel-multi-month-salary-surrender-arrear-xlsx',
+  'school-timetable-2-advanced-multi-faculty',
+  '7th-cpc-pay-matrix-table-l1-to-l24',
+  'pdf-utility-suite-merge-split-compress-100kb',
+  'form-10e-income-tax-relief-section-89-1',
+]);
+
+export const NOINDEX_COMPARISON_SLUGS = new Set<ComparisonSlug>([
+  'shalasahayak-vs-manual-excel-alternatives',
+  'ifms-3-vs-paymanager-rajasthan',
+  '7th-cpc-vs-8th-cpc-rajasthan',
+]);
+
+export const NOINDEX_SUBDOMAIN_IDS = new Set<SubdomainId>([
+  'videos',
+  'useful',
+]);
+
+export const NOINDEX_WORKSPACE_IDS = new Set<WorkspaceToolId>([
+  'videos-hub',
+  'blogs-hub',
 ]);
 
 export function isNoindexRoute(route: AppRoute): boolean {
   if (route.kind === 'not-found') return true;
+  if (route.kind === 'profile') return true;
+  if (route.kind === 'topical-map' || route.kind === 'cluster-map') return true;
   if (route.kind === 'suite-tool' && NOINDEX_SUITE_SLUGS.has(route.slug)) return true;
+  if (route.kind === 'comparison' && NOINDEX_COMPARISON_SLUGS.has(route.slug)) return true;
+  if (route.kind === 'subdomain' && NOINDEX_SUBDOMAIN_IDS.has(route.id)) return true;
+  if (route.kind === 'workspace' && NOINDEX_WORKSPACE_IDS.has(route.id)) return true;
   return false;
 }
 
@@ -737,6 +768,13 @@ export const LEGACY_EXACT_PATH_REDIRECTS: Record<string, string> = {
   '/calculator': '/calculators',
   '/tools': '/formats',
   '/suggestion': '/suggestions',
+  // Consolidated zero-click duplicate utility URLs -> click-earning canonical equivalents
+  '/utility/2-year-probation-confirmation-pay-fitting-rules': '/utility/pay-fixation-confirmation-probation-trainee',
+  '/utility/excel-da-arrear-60-to-63-xlsx': '/utility/da-arrear-calculator-60-to-63',
+  '/utility/excel-macp-9-18-27-pay-fixation-xlsx': '/utility/macp-acp-9-18-27-pay-matrix-calculator',
+  '/utility/excel-multi-month-salary-surrender-arrear-xlsx': '/surrender-arrear-difference-sheet',
+  '/utility/school-timetable-2-advanced-multi-faculty': '/school-timetable-maker',
+  '/utility/form-10e-income-tax-relief-section-89-1': '/blog/ifms-3-ga-55-download-income-tax-form-10e-guide',
 };
 
 /**

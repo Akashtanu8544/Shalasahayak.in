@@ -261,92 +261,61 @@ export function SubdomainView({
 
   return (
     <div className="mx-auto w-full max-w-full px-3 pt-3.5 sm:px-7 sm:pt-6 lg:px-10">
-      {/* 1. Compact Desk Header + Integrated Desk Search */}
-      <section aria-labelledby="subdomain-heading" className="mb-3.5 sm:mb-4">
-        <div className="desk-banner flex flex-col gap-2.5 rounded-2xl px-3.5 py-3 shadow-sm sm:flex-row sm:items-center sm:justify-between sm:gap-3 sm:px-6 sm:py-4">
-          <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
-            <a
-              href="/"
-              onClick={(e) => {
-                if (isPlainLeftClick(e)) {
-                  e.preventDefault();
-                  onSelectSubdomain('main');
-                }
-              }}
-              aria-label={isHi ? 'मुख्य पृष्ठ' : 'Back to Home'}
-              className="flex h-8.5 w-8.5 shrink-0 items-center justify-center rounded-xl border border-white/20 bg-white/10 text-white transition-colors hover:bg-white/20 sm:h-9 sm:w-9"
-            >
-              <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-            </a>
-            <span className="flex h-9.5 w-9.5 shrink-0 items-center justify-center rounded-xl bg-white shadow-sm ring-1 ring-white/40 sm:h-11 sm:w-11 sm:rounded-2xl">
-              <RichTileSvg icon={subdomain.icon} className="h-6 w-6 sm:h-7 sm:w-7" />
-            </span>
-            <div className="min-w-0">
-              <div className="flex items-center gap-2">
-                <h1
-                  id="subdomain-heading"
-                  className="truncate text-[15px] font-bold tracking-tight text-[var(--banner-title)] sm:text-xl"
-                >
-                  {subdomain.navLabel[lang]}
-                </h1>
-                <span className="shrink-0 rounded-md bg-white/15 px-1.5 py-0.5 font-mono-tabular text-[10.5px] font-bold text-white sm:px-2 sm:text-[11px]">
-                  {allDeskTiles.length} {isHi ? 'टूल्स' : 'Tools'}
-                </span>
-              </div>
-              <p className="mt-0.5 hidden truncate text-xs text-[var(--banner-subtitle)]/90 sm:block">
-                {subdomain.title[lang]}
-              </p>
-            </div>
+      {/* 1. Compact Desk Toolbar (Top hero & H1 are rendered by InnerPageHero) */}
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-2.5">
+        <span className="inline-flex items-center gap-1.5 font-mono-tabular text-xs font-bold text-[var(--text-secondary)]">
+          <RichTileSvg icon={subdomain.icon} className="h-4.5 w-4.5" />
+          <span>
+            {allDeskTiles.length} {isHi ? 'टूल्स उपलब्ध' : 'Tools'}
+          </span>
+        </span>
+
+        <div className="flex flex-1 items-center justify-end gap-2 sm:flex-initial">
+          <div className="relative flex-1 sm:w-64">
+            <Search
+              aria-hidden="true"
+              className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--accent-primary)] opacity-75"
+            />
+            <input
+              type="search"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder={
+                isHi
+                  ? `${subdomain.navLabel.hi} टूल्स खोजें...`
+                  : `Search ${subdomain.navLabel.en} tools...`
+              }
+              aria-label={
+                isHi
+                  ? `${subdomain.navLabel.hi} में खोजें`
+                  : `Search ${subdomain.navLabel.en} tools`
+              }
+              className="h-9.5 w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] pl-9 pr-8 text-xs font-medium text-[var(--text-primary)] shadow-sm placeholder:text-[var(--text-muted)] focus:border-[var(--accent-primary)] focus:outline-none"
+            />
+            {searchQuery && (
+              <button
+                type="button"
+                onClick={() => setSearchQuery('')}
+                aria-label={isHi ? 'साफ़ करें' : 'Clear'}
+                className="absolute right-2 top-1/2 -translate-y-1/2 text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+              >
+                <X className="h-3.5 w-3.5" />
+              </button>
+            )}
           </div>
 
-          <div className="flex items-center gap-2">
-            {/* Desk Search Input */}
-            <div className="relative flex-1 sm:w-64">
-              <Search
-                aria-hidden="true"
-                className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-indigo-100/80"
-              />
-              <input
-                type="search"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder={
-                  isHi
-                    ? `${subdomain.navLabel.hi} टूल्स खोजें...`
-                    : `Search ${subdomain.navLabel.en} tools...`
-                }
-                aria-label={
-                  isHi
-                    ? `${subdomain.navLabel.hi} में खोजें`
-                    : `Search ${subdomain.navLabel.en} tools`
-                }
-                className="h-9 w-full rounded-xl border border-white/20 bg-white/10 pl-9 pr-8 text-xs font-medium text-white placeholder:text-indigo-100/75 focus:border-[var(--banner-title)] focus:bg-white/15 focus:outline-none"
-              />
-              {searchQuery && (
-                <button
-                  type="button"
-                  onClick={() => setSearchQuery('')}
-                  aria-label={isHi ? 'साफ़ करें' : 'Clear'}
-                  className="absolute right-2 top-1/2 -translate-y-1/2 text-indigo-100 hover:text-white"
-                >
-                  <X className="h-3.5 w-3.5" />
-                </button>
-              )}
-            </div>
-
-            <button
-              type="button"
-              onClick={handleExportDeskPdf}
-              title={isHi ? 'सूची PDF' : 'Export PDF'}
-              aria-label="Export Desk PDF"
-              className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-xl bg-[var(--banner-title)] px-3 text-xs font-bold text-slate-950 hover:opacity-90"
-            >
-              <FileDown className="h-3.5 w-3.5" aria-hidden="true" />
-              <span className="hidden sm:inline">PDF</span>
-            </button>
-          </div>
+          <button
+            type="button"
+            onClick={handleExportDeskPdf}
+            title={isHi ? 'सूची PDF' : 'Export PDF'}
+            aria-label="Export Desk PDF"
+            className="inline-flex h-9.5 shrink-0 items-center gap-1.5 rounded-xl bg-[#111827] px-3 text-xs font-bold text-[#fde785] shadow-sm hover:opacity-90 dark:bg-[#fde785] dark:text-[#111827]"
+          >
+            <FileDown className="h-3.5 w-3.5" aria-hidden="true" />
+            <span className="hidden sm:inline">PDF</span>
+          </button>
         </div>
-      </section>
+      </div>
 
       {/* 2. Favourite / Pinned Tools Strip */}
       <div className="mb-5">

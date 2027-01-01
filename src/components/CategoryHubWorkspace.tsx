@@ -154,79 +154,42 @@ export function CategoryHubWorkspace({
     return allTools.slice(0, 5);
   }, [allTools, hubKind]);
 
-  const heroClass =
-    hubKind === 'calculators-hub'
-      ? 'rj-hero-jodhpur'
-      : hubKind === 'formats-hub'
-        ? 'rj-hero-udaipur'
-        : 'rj-hero-jaipur';
-
   return (
     <div className="mx-auto w-full max-w-[1440px] px-4 pt-5 pb-10 sm:px-6 lg:px-8">
-      {/* Centered Rajasthani City Dotted Hero Banner */}
-      <section className={`rj-hero-base ${heroClass} mb-5 rounded-3xl px-5 py-7 text-center shadow-[var(--tile-shadow)] sm:px-8 sm:py-9`}>
-        <a
-          href="/"
-          onClick={(e) => {
-            if (isPlainLeftClick(e)) {
-              e.preventDefault();
-              triggerHaptic('light');
-              onBack();
+      {/* Compact Centered Search Bar (Top hero is rendered by InnerPageHero) */}
+      {hubKind !== 'suggestions-hub' && (
+        <div className="relative mx-auto mb-6 w-full max-w-lg">
+          <Search
+            aria-hidden="true"
+            className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--accent-primary)]"
+          />
+          <input
+            type="search"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            placeholder={
+              hubKind === 'calculators-hub'
+                ? isHi
+                  ? 'कैलकुलेटर खोजें (जैसे DA, MACP, GA-55, आयु)...'
+                  : 'Search calculators (DA, MACP, GA-55, Age)...'
+                : isHi
+                  ? 'प्रपत्र या आदेश खोजें...'
+                  : 'Search forms or formats...'
             }
-          }}
-          className="haptic-tap mb-3 inline-flex items-center gap-1.5 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)]/85 px-3 py-1 text-xs font-bold text-[var(--text-secondary)] hover:text-[var(--accent-primary)]"
-        >
-          <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
-          <span>{isHi ? 'मुख्य पृष्ठ' : 'Home'}</span>
-        </a>
-
-        <div className="mx-auto flex max-w-2xl flex-col items-center">
-          <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[var(--bg-surface)] shadow-sm ring-1 ring-[var(--border-subtle)]">
-            <RichTileSvg icon={meta.iconKey} className="h-7 w-7" />
-          </span>
-          <h1 className="mt-2.5 text-xl font-semibold tracking-tight text-[var(--text-primary)] sm:text-2xl">
-            {meta.title}
-          </h1>
-          <p className="mt-1 text-xs font-normal text-[var(--text-secondary)] sm:text-[13px]">
-            {meta.subtitle}
-          </p>
+            className="h-11 w-full rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] pl-10 pr-10 text-sm font-medium text-[var(--text-primary)] shadow-sm focus:border-[var(--accent-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]/20"
+          />
+          {searchQuery && (
+            <button
+              type="button"
+              onClick={() => setSearchQuery('')}
+              aria-label={isHi ? 'साफ़ करें' : 'Clear'}
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+            >
+              <X className="h-4 w-4" />
+            </button>
+          )}
         </div>
-
-        {/* Centered Minimalistic Search Directly Below Heading */}
-        {hubKind !== 'suggestions-hub' && (
-          <div className="relative mx-auto mt-5 w-full max-w-lg">
-            <Search
-              aria-hidden="true"
-              className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--accent-primary)]"
-            />
-            <input
-              type="search"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder={
-                hubKind === 'calculators-hub'
-                  ? isHi
-                    ? 'कैलकुलेटर खोजें (जैसे DA, MACP, GA-55, आयु)...'
-                    : 'Search calculators (DA, MACP, GA-55, Age)...'
-                  : isHi
-                    ? 'प्रपत्र या आदेश खोजें...'
-                    : 'Search forms or formats...'
-              }
-              className="h-11 w-full rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] pl-10 pr-10 text-sm font-medium text-[var(--text-primary)] shadow-sm focus:border-[var(--accent-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]/20"
-            />
-            {searchQuery && (
-              <button
-                type="button"
-                onClick={() => setSearchQuery('')}
-                aria-label={isHi ? 'साफ़ करें' : 'Clear'}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-[var(--text-muted)] hover:text-[var(--text-primary)]"
-              >
-                <X className="h-4 w-4" />
-              </button>
-            )}
-          </div>
-        )}
-      </section>
+      )}
 
       {/* Most Used Quick Row on Calculators Hub (when not actively filtering search) */}
       {hubKind === 'calculators-hub' && !searchQuery.trim() && mostUsedCalculators.length > 0 && (

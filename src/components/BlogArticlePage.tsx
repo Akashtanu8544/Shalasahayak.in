@@ -292,55 +292,32 @@ export function BlogArticlePage({ slug, lang, onNavigatePath }: BlogArticlePageP
         </div>
       </div>
 
-      {/* Bikaner Sandstone Dotted Hero with Sharing Strip Instilled on Top */}
-      <header className="rj-hero-base rj-hero-bikaner rounded-3xl p-5 text-center sm:p-7">
-        <p className="text-xs font-extrabold uppercase tracking-wider text-red-800 dark:text-rose-300">
-          <span>{isHi ? 'बीकानेर · ' : 'Bikaner · '}</span>
-          <span>{isHi ? catMeta.labelHi : catMeta.labelEn}</span>
-          <span aria-hidden="true"> · </span>
-          <span className="tabular-nums">
-            {post.readMinutes} {isHi ? 'मिनट पढ़ें' : 'min read'}
-          </span>
-          <span aria-hidden="true"> · </span>
-          <time dateTime={post.updatedISO} className="tabular-nums">
-            {post.updatedISO}
-          </time>
-        </p>
-
-        <h1 className="mx-auto mt-2 max-w-3xl text-[1.5rem] font-extrabold leading-tight tracking-tight text-[#1f1215] sm:text-[2rem] dark:text-rose-50">
-          {isHi ? post.titleHi : post.titleEn}
-        </h1>
-
-        <p className="mx-auto mt-2.5 max-w-2xl text-[0.95em] text-[#4c2e34] dark:text-rose-100/85">
-          {isHi ? post.metaDescriptionHi : post.metaDescriptionEn}
-        </p>
-
-        <div className="mt-3 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-xs text-[#6b424b] dark:text-rose-200/80">
-          <a
-            rel="author"
-            href="/about-us#editorial-desk"
-            onClick={(e) => handleLink(e, '/about-us#editorial-desk')}
-            className="font-bold text-[#1f1215] underline-offset-2 hover:underline dark:text-white"
-          >
-            {isHi ? 'शाला सहायक संपादकीय टीम' : 'ShalaSahayak Editorial Team'}
-          </a>
-          <span aria-hidden="true">·</span>
-          <span className="inline-flex items-center gap-1">
-            <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-emerald-700 dark:text-emerald-400" />
-            <span>{post.officialRef}</span>
-          </span>
-        </div>
-
-        {/* Sharing Strip Instilled INSIDE Hero Page */}
-        <div className="mt-5 border-t border-rose-200/70 pt-4 dark:border-rose-800/50">
-          <SocialShareBar
-            title={isHi ? post.titleHi : post.titleEn}
-            url={`${DEFAULT_SITE_ORIGIN}${isHi ? '/hi' : ''}/blog/${post.slug}`}
-            lang={lang}
-            compact
-          />
-        </div>
-      </header>
+      {/* Compact Article Meta Strip (Top hero & share strip are rendered by InnerPageHero) */}
+      <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1.5 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-2.5 text-center text-xs text-[var(--text-secondary)]">
+        <span className="font-bold text-[var(--accent-primary)]">{isHi ? catMeta.labelHi : catMeta.labelEn}</span>
+        <span aria-hidden="true">·</span>
+        <span className="tabular-nums">
+          {post.readMinutes} {isHi ? 'मिनट पढ़ें' : 'min read'}
+        </span>
+        <span aria-hidden="true">·</span>
+        <time dateTime={post.updatedISO} className="tabular-nums">
+          {post.updatedISO}
+        </time>
+        <span aria-hidden="true">·</span>
+        <a
+          rel="author"
+          href="/about-us#editorial-desk"
+          onClick={(e) => handleLink(e, '/about-us#editorial-desk')}
+          className="font-semibold text-[var(--text-primary)] hover:underline"
+        >
+          {isHi ? 'शाला सहायक संपादकीय टीम' : 'ShalaSahayak Editorial Team'}
+        </a>
+        <span aria-hidden="true">·</span>
+        <span className="inline-flex items-center gap-1">
+          <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-emerald-600 dark:text-emerald-400" />
+          <span>{post.officialRef}</span>
+        </span>
+      </div>
 
       {/* =================================================================
           SECTION 1: Top TL;DR Box (3 Concise Bullets + Full-Width Primary CTA)

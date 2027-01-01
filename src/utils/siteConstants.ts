@@ -10,7 +10,7 @@ export const TOOLS_BANNER_IMAGE = '/src/assets/images/tools_ecosystem_banner_179
 export const WRITER_TELEGRAM_BANNER_IMAGE = '/src/assets/images/writer_telegram_banner_1798814842591.jpg';
 
 export interface SocialProfileItem {
-  id: 'youtube' | 'x' | 'facebook' | 'substack' | 'reddit' | 'instagram' | 'medium' | 'telegram';
+  id: 'youtube' | 'x' | 'facebook' | 'substack' | 'reddit' | 'instagram' | 'telegram';
   name: string;
   handle: string;
   url: string;
@@ -87,17 +87,6 @@ export const SOCIAL_PROFILES: SocialProfileItem[] = [
     subtitleEn: 'Visual Infographics & Reels',
     subtitleHi: 'इन्फोग्राफिक व रील्स',
     accentHex: '#e1306c',
-  },
-  {
-    id: 'medium',
-    name: 'Medium',
-    handle: '@shalasahayakin',
-    url: 'https://medium.com/@shalasahayakin',
-    actionEn: 'Read',
-    actionHi: 'लेख पढ़ें',
-    subtitleEn: 'Deep-Dive Rule Essays',
-    subtitleHi: 'विस्तृत नियम आलेख',
-    accentHex: '#111827',
   },
   {
     id: 'telegram',

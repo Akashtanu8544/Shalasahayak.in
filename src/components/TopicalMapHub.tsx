@@ -161,11 +161,11 @@ export function TopicalMapHub({ lang, onNavigatePath }: TopicalMapHubProps) {
               <Network className="h-3.5 w-3.5" aria-hidden="true" />
               {lang === 'hi' ? 'टॉपिकल अथॉरिटी आर्किटेक्चर' : 'Topical Authority Architecture'}
             </span>
-            <h1 className="mt-2.5 text-xl font-bold tracking-tight text-[#1e1b4b] sm:text-3xl dark:text-white">
+            <h2 className="mt-2 text-base font-bold tracking-tight text-[#1e1b4b] sm:text-xl dark:text-white">
               {lang === 'hi'
-                ? 'ShalaSahayak.in टॉपिकल मैप: 7 पिलर, क्लस्टर पृष्ठ एवं कवरेज'
-                : 'ShalaSahayak.in Topical Map: 7 Authority Pillars, Clusters & Coverage'}
-            </h1>
+                ? '7 पिलर, क्लस्टर पृष्ठ एवं कवरेज'
+                : '7 Authority Pillars, Clusters & Coverage'}
+            </h2>
             <p className="mt-2.5 text-sm leading-relaxed text-[var(--text-secondary)]">
               {lang === 'hi'
                 ? 'राजस्थान के शिक्षकों, पीईईओ, प्रधानाचार्यों व राज्य कर्मचारियों के सभी टूल्स, कैलकुलेटर, परिपत्र और गाइड का पिलर-क्लस्टर मानचित्र—शून्य ऑर्फ़न पेज व पूर्ण आंतरिक लिंकिंग के साथ।'

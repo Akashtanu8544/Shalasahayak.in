@@ -76,51 +76,36 @@ export function OrdersPage({ lang, onNavigatePath }: OrdersPageProps) {
 
   return (
     <div className="mx-auto w-full max-w-[1440px] px-4 pt-5 pb-12 sm:px-6 lg:px-8">
-      {/* Jaisalmer Golden City Dotted Hero */}
-      <section className={`rj-hero-base ${city.heroClass} rounded-3xl px-5 py-8 text-center sm:px-10 sm:py-10`}>
-        <p className={`text-xs font-bold uppercase tracking-widest ${city.accentText}`}>
-          {isHi ? `${city.nameHi} · ${city.taglineHi}` : `${city.nameEn} · ${city.taglineEn}`}
-        </p>
-        <h1 className="mx-auto mt-1.5 max-w-3xl text-xl font-semibold tracking-tight sm:text-2xl lg:text-[1.85rem]">
-          {isHi ? 'राजकीय आदेश, परिपत्र एवं PDF' : 'Rajasthan Govt. Orders & Circulars'}
-        </h1>
-        <p className="mx-auto mt-1.5 max-w-2xl text-xs opacity-80 sm:text-sm">
-          {isHi
-            ? 'शिक्षा विभाग, वित्त विभाग, IFMS 3.0, DA और IPR 2027 के प्रमुख आदेश एक ही स्थान पर।'
-            : 'Verified Rajasthan Education, Finance, IFMS 3.0, DA & IPR 2027 orders in one clean archive.'}
-        </p>
-
-        {/* Minimalistic Centered Search Bar */}
-        <div className="mx-auto mt-6 max-w-xl">
-          <div className="relative">
-            <Search className="pointer-events-none absolute top-1/2 left-4 h-4.5 w-4.5 -translate-y-1/2 opacity-55" aria-hidden="true" />
-            <input
-              type="search"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder={
-                isHi
-                  ? 'आदेश क्रमांक, DA, IPR, MDM, IFMS खोजें...'
-                  : 'Search order number, DA, IPR, MDM, IFMS...'
-              }
-              className="h-12 w-full rounded-2xl border border-amber-300/80 bg-white/95 pr-10 pl-11 text-sm font-medium text-[#111827] shadow-sm placeholder:text-slate-500 focus:border-amber-600 focus:outline-none dark:border-amber-500/40 dark:bg-slate-900/90 dark:text-white"
-            />
-            {query && (
-              <button
-                type="button"
-                onClick={() => {
-                  triggerHaptic('light');
-                  setQuery('');
-                }}
-                aria-label="Clear search"
-                className="absolute top-1/2 right-3 -translate-y-1/2 rounded-full p-1 opacity-65 hover:opacity-100"
-              >
-                <X className="h-4 w-4" />
-              </button>
-            )}
-          </div>
+      {/* Compact Search Bar (Top hero is rendered by InnerPageHero) */}
+      <div className="mx-auto max-w-xl">
+        <div className="relative">
+          <Search className="pointer-events-none absolute top-1/2 left-4 h-4.5 w-4.5 -translate-y-1/2 text-[var(--accent-primary)] opacity-75" aria-hidden="true" />
+          <input
+            type="search"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder={
+              isHi
+                ? 'आदेश क्रमांक, DA, IPR, MDM, IFMS खोजें...'
+                : 'Search order number, DA, IPR, MDM, IFMS...'
+            }
+            className="h-11 w-full rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] pr-10 pl-11 text-sm font-medium text-[var(--text-primary)] shadow-sm placeholder:text-[var(--text-muted)] focus:border-[var(--accent-primary)] focus:outline-none"
+          />
+          {query && (
+            <button
+              type="button"
+              onClick={() => {
+                triggerHaptic('light');
+                setQuery('');
+              }}
+              aria-label="Clear search"
+              className="absolute top-1/2 right-3 -translate-y-1/2 rounded-full p-1 opacity-65 hover:opacity-100"
+            >
+              <X className="h-4 w-4" />
+            </button>
+          )}
         </div>
-      </section>
+      </div>
 
       {/* Featured Latest Official PDF: IPR 2027 */}
       <section className="mt-6 rounded-3xl border border-amber-300/70 bg-[var(--bg-surface)] p-5 shadow-[var(--tile-shadow)] sm:p-6 dark:border-amber-700/50">

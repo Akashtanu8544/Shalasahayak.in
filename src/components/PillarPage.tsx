@@ -164,11 +164,11 @@ export function PillarPage({ slug, lang, onNavigatePath }: PillarPageProps) {
         </a>
       </nav>
 
-      {/* 2. Authoritative Pillar Hero Banner (Answer-First GEO Summary) */}
-      <section className="welcome-pastel-card overflow-hidden rounded-3xl p-5 sm:p-7">
-        <div className="flex flex-col gap-5 lg:flex-row lg:items-start lg:justify-between">
-          <div className="max-w-3xl">
-            <div className="flex flex-wrap items-center gap-2 text-xs font-semibold text-indigo-700 dark:text-indigo-200">
+      {/* 2. Compact Pillar Summary & Action Bar (Top hero is rendered by InnerPageHero) */}
+      <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 shadow-[var(--tile-shadow)] sm:p-5">
+        <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-2 text-xs font-semibold text-indigo-700 dark:text-indigo-300">
               <span className="inline-flex items-center gap-1.5 font-mono-tabular">
                 <Layers className="h-3.5 w-3.5" aria-hidden="true" />
                 {lang === 'hi' ? `पिलर ${pillar.number}` : `Pillar ${pillar.number}`}
@@ -180,57 +180,36 @@ export function PillarPage({ slug, lang, onNavigatePath }: PillarPageProps) {
               <span aria-hidden="true">·</span>
               <span>{pillar.subClusters.length} {lang === 'hi' ? 'उप-समूह' : 'Sub-Clusters'}</span>
             </div>
-
-            <h1 className="mt-2.5 text-xl font-bold leading-snug tracking-tight text-[#1e1b4b] sm:text-3xl dark:text-white">
-              {pillar.title[lang]}
-            </h1>
-
-            <p className="mt-3 text-sm leading-relaxed text-[var(--text-secondary)] sm:text-[15px]">
+            <p className="mt-1.5 text-sm leading-relaxed text-[var(--text-secondary)]">
               {pillar.heroSummary[lang]}
             </p>
-
-            <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-[var(--text-secondary)]">
-              <span>
-                <strong className="text-[var(--text-primary)]">
-                  {lang === 'hi' ? 'लक्षित उपयोगकर्ता:' : 'For:'}
-                </strong>{' '}
-                {pillar.targetAudience[lang]}
-              </span>
-              <span className="hidden sm:inline" aria-hidden="true">·</span>
-              <span>
-                <strong className="text-[var(--text-primary)]">
-                  {lang === 'hi' ? 'संदर्भ:' : 'Authorities:'}
-                </strong>{' '}
-                {pillar.statutoryEntities.join(' · ')}
-              </span>
-            </div>
           </div>
 
-          <div className="flex shrink-0 flex-wrap gap-2.5 lg:flex-col">
+          <div className="flex shrink-0 flex-wrap gap-2">
             <a
               href={getSubdomainHref(desk.id)}
               onClick={(e) => handleLinkClick(e, getSubdomainHref(desk.id))}
-              className="nav-pill-active inline-flex h-10 items-center justify-center gap-2 rounded-xl px-4 text-xs font-bold text-white transition-opacity hover:opacity-95"
+              className="nav-pill-active inline-flex h-9 items-center justify-center gap-1.5 rounded-xl px-3.5 text-xs font-bold text-white transition-opacity hover:opacity-95"
             >
-              <Compass className="h-4 w-4" aria-hidden="true" />
+              <Compass className="h-3.5 w-3.5" aria-hidden="true" />
               <span>
-                {lang === 'hi' ? `${desk.navLabel.hi} डेस्क खोलें` : `Open ${desk.navLabel.en} Desk`}
+                {lang === 'hi' ? `${desk.navLabel.hi} डेस्क` : `${desk.navLabel.en} Desk`}
               </span>
               <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
             </a>
             <button
               type="button"
               onClick={handleExportPillarPdf}
-              className="inline-flex h-10 items-center justify-center gap-2 rounded-xl border border-indigo-200/90 bg-white/85 px-4 text-xs font-semibold text-indigo-800 transition-colors hover:bg-white dark:border-indigo-400/30 dark:bg-slate-900/70 dark:text-indigo-200"
+              className="inline-flex h-9 items-center justify-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3.5 text-xs font-semibold text-[var(--text-primary)] hover:border-[var(--accent-primary)]"
             >
-              <FileDown className="h-4 w-4" aria-hidden="true" />
-              <span>{lang === 'hi' ? 'पिलर इंडेक्स PDF' : 'Pillar Index PDF'}</span>
+              <FileDown className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>{lang === 'hi' ? 'PDF' : 'PDF'}</span>
             </button>
           </div>
         </div>
 
         {/* Sub-Cluster Quick Jump Anchor Strip */}
-        <div className="mt-5 flex flex-wrap items-center gap-2 border-t border-indigo-200/70 pt-4 dark:border-indigo-400/20">
+        <div className="mt-3.5 flex flex-wrap items-center gap-2 border-t border-[var(--border-subtle)] pt-3">
           <span className="text-[11px] font-semibold text-[var(--text-muted)]">
             {lang === 'hi' ? 'उप-समूह:' : 'Jump to:'}
           </span>
@@ -248,7 +227,7 @@ export function PillarPage({ slug, lang, onNavigatePath }: PillarPageProps) {
             );
           })}
         </div>
-      </section>
+      </div>
 
       {/* 3. Filter & Search Bar for Cluster Spokes */}
       <Card padding="sm" className="mt-5">
