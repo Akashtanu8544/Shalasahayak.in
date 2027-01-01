@@ -759,10 +759,17 @@ export function getLegacyHtmlRedirectTarget(pathname: string): string | null {
     const dest = LEGACY_EXACT_PATH_REDIRECTS[norm];
     return prefixLang === 'hi' ? getLocalizedPath(dest, 'hi') : dest;
   }
+  // Permanently consolidate duplicate /en and /en/* alias URLs to canonical root paths
+  if (prefixLang === 'en') {
+    const route = parseLocationToRoute(norm);
+    if (route.kind === 'not-found') return norm;
+    return getRoutePath(route);
+  }
   if (isHtmlRequest) {
     const route = parseLocationToRoute(cleaned);
     if (route.kind === 'not-found') return null;
-    return getRoutePath(route);
+    const target = getRoutePath(route);
+    return prefixLang === 'hi' ? getLocalizedPath(target, 'hi') : target;
   }
   if (norm.startsWith('/comparison/')) {
     const slug = norm.replace(/^\/comparison\//, '') as ComparisonSlug;

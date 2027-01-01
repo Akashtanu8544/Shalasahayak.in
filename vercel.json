@@ -74,6 +74,10 @@
   ],
   "redirects": [
     { "source": "/index.html", "destination": "/", "permanent": true },
+    { "source": "/en", "destination": "/", "permanent": true },
+    { "source": "/en/:path*", "destination": "/:path*", "permanent": true },
+    { "source": "/hi/:path*.html", "destination": "/hi/:path*", "permanent": true },
+    { "source": "/:path*.html", "destination": "/:path*", "permanent": true },
     { "source": "/comparison/:slug", "destination": "/compare/:slug", "permanent": true },
     { "source": "/helping-blogs-hub", "destination": "/blogs", "permanent": true },
     { "source": "/legal/privacy", "destination": "/privacy-policy", "permanent": true },

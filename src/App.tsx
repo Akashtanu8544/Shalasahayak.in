@@ -24,7 +24,6 @@ import type {
 import {
   extractLocaleFromPath,
   getComparisonHref,
-  getExplicitLocalePath,
   getLocalizedPath,
   getParentSubdomainId,
   getPillarHref,
@@ -284,12 +283,7 @@ function AppShell() {
       }
 
       const baseNextPath = getRoutePath(nextRoute);
-      const nextPath =
-        lang === 'hi'
-          ? getLocalizedPath(baseNextPath, 'hi')
-          : typeof window !== 'undefined' && extractLocaleFromPath(window.location.pathname).lang === 'en'
-            ? getExplicitLocalePath(baseNextPath, 'en')
-            : baseNextPath;
+      const nextPath = lang === 'hi' ? getLocalizedPath(baseNextPath, 'hi') : baseNextPath;
       setRoute(nextRoute);
       setUrlSearchQuery('');
       if (typeof window !== 'undefined' && (window.location.pathname !== nextPath || window.location.search)) {
@@ -308,10 +302,10 @@ function AppShell() {
     (nextLang: Language) => {
       setLang(nextLang);
       const basePath = getRoutePath(route);
-      const explicitPath = getExplicitLocalePath(basePath, nextLang);
-      if (typeof window !== 'undefined' && window.location.pathname !== explicitPath) {
+      const nextPath = getLocalizedPath(basePath, nextLang);
+      if (typeof window !== 'undefined' && window.location.pathname !== nextPath) {
         try {
-          window.history.pushState({ route, lang: nextLang }, '', `${explicitPath}${window.location.search}`);
+          window.history.pushState({ route, lang: nextLang }, '', `${nextPath}${window.location.search}`);
         } catch {
           // Ignore sandboxed history restrictions
         }
@@ -329,7 +323,7 @@ function AppShell() {
       const parsed = parseLocationToRoute(pathPart);
       if (targetLocale === 'hi' || targetLocale === 'en') {
         setLang(targetLocale);
-        const targetPath = getExplicitLocalePath(getRoutePath(parsed), targetLocale);
+        const targetPath = getLocalizedPath(getRoutePath(parsed), targetLocale);
         setRoute(parsed);
         setUrlSearchQuery('');
         if (typeof window !== 'undefined') {
@@ -368,7 +362,7 @@ function AppShell() {
     [lang, navigateToRoute]
   );
 
-  // Normalize legacy .html or deduplicated /utility/* address bar paths while preserving /hi & /en prefixes
+  // Normalize legacy .html, /en/* aliases, or deduplicated /utility/* address bar paths while preserving /hi
   useEffect(() => {
     if (typeof window === 'undefined') return;
     if (route.kind !== 'not-found') {
@@ -377,9 +371,7 @@ function AppShell() {
       const desiredPath =
         prefixLang === 'hi'
           ? getLocalizedPath(canonicalBase, 'hi')
-          : prefixLang === 'en'
-            ? getExplicitLocalePath(canonicalBase, 'en')
-            : canonicalBase;
+          : canonicalBase;
       if (window.location.pathname !== desiredPath) {
         try {
           window.history.replaceState({ route, lang }, '', `${desiredPath}${window.location.search}`);
@@ -1336,17 +1328,20 @@ function AppShell() {
               {renderPrimaryPage()}
             </Suspense>
 
-            {route.kind !== 'not-found' && (
-              <Suspense fallback={null}>
-                <SmartInternalLinksStrip
-                  route={route}
-                  lang={lang}
-                  onNavigatePath={navigateToPath}
-                  onSwitchLanguage={handleSwitchLanguage}
-                  hideShare={route.kind === 'blog'}
-                />
-              </Suspense>
-            )}
+            {route.kind !== 'not-found' &&
+              route.kind !== 'hub' &&
+              route.kind !== 'profile' &&
+              !(route.kind === 'workspace' && route.id === 'calculators-hub') && (
+                <Suspense fallback={null}>
+                  <SmartInternalLinksStrip
+                    route={route}
+                    lang={lang}
+                    onNavigatePath={navigateToPath}
+                    onSwitchLanguage={handleSwitchLanguage}
+                    hideShare={route.kind === 'blog'}
+                  />
+                </Suspense>
+              )}
           </main>
         </>
       )}

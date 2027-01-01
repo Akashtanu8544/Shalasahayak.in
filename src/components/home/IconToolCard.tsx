@@ -30,7 +30,7 @@ export function IconToolCard({
   const href = getLocalizedPath(tool.href, lang);
 
   return (
-    <div className="haptic-tap group relative flex h-full flex-col items-center rounded-3xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-5 text-center shadow-[var(--tile-shadow)] transition-colors hover:border-[var(--accent-primary)] hover:shadow-[var(--tile-shadow-hover)]">
+    <div className="haptic-tap group relative flex h-full flex-col items-center rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 pt-7 pb-4 text-center shadow-[var(--tile-shadow)] transition-colors hover:border-[var(--accent-primary)] hover:shadow-[var(--tile-shadow-hover)] sm:px-4 sm:pt-7 sm:pb-4.5">
       {onTogglePin && (
         <button
           type="button"
@@ -41,13 +41,13 @@ export function IconToolCard({
             onTogglePin(tool.key);
           }}
           aria-label={pinned ? 'Unpin' : 'Pin'}
-          className={`haptic-tap absolute top-3 right-3 flex h-7 w-7 items-center justify-center rounded-full transition-colors ${
+          className={`haptic-tap absolute top-2 right-2 z-10 flex h-6 w-6 items-center justify-center rounded-full transition-colors ${
             pinned
               ? 'bg-[#fde68a] text-[#111827]'
-              : 'bg-[var(--bg-subtle)] text-[var(--text-muted)] opacity-70 hover:opacity-100'
+              : 'bg-[var(--bg-subtle)] text-[var(--text-muted)] opacity-75 hover:opacity-100'
           }`}
         >
-          <Star className={`h-3.5 w-3.5 ${pinned ? 'fill-current' : ''}`} aria-hidden="true" />
+          <Star className={`h-3 w-3 ${pinned ? 'fill-current' : ''}`} aria-hidden="true" />
         </button>
       )}
 
@@ -60,21 +60,21 @@ export function IconToolCard({
             onOpenTool(tool);
           }
         }}
-        className="flex h-full w-full flex-col items-center justify-center focus:outline-none"
+        className="flex h-full w-full flex-col items-center justify-start focus:outline-none"
       >
         <span
-          className={`flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl ring-1 transition-transform duration-200 group-hover:scale-105 ${accentTint}`}
+          className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl ring-1 transition-transform duration-200 group-hover:scale-105 ${accentTint}`}
         >
-          <RichTileSvg icon={tool.icon} className="h-8 w-8" />
+          <RichTileSvg icon={tool.icon} className="h-6.5 w-6.5" />
         </span>
 
         {/* FULL Headline Text — NEVER cut or clamped */}
-        <h3 className="mt-3.5 text-[15px] font-extrabold leading-snug text-[var(--text-primary)] group-hover:text-[var(--accent-primary)] sm:text-base">
+        <h3 className="mt-2.5 text-[13px] font-semibold leading-snug text-[var(--text-primary)] group-hover:text-[var(--accent-primary)] sm:text-[13.5px]">
           {tool.title[lang]}
         </h3>
 
         {isHi && tool.shortTitle.en && (
-          <span className="mt-1 text-xs font-medium text-[var(--text-muted)]">
+          <span className="mt-1 text-[11px] font-normal text-[var(--text-muted)]">
             {tool.shortTitle.en}
           </span>
         )}

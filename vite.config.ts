@@ -1829,8 +1829,6 @@ function shalasahayakStaticHtmlPlugin(): Plugin {
           fs.writeFileSync(indexHtmlPath, enHtml, 'utf-8');
           // Dedicated Hindi canonical landing page (/hi)
           fs.writeFileSync(path.join(distDir, 'hi.html'), hiHtml, 'utf-8');
-          // HTTP 200 English alias (/en) canonicalizing to root /
-          fs.writeFileSync(path.join(distDir, 'en.html'), enHtml, 'utf-8');
         } else {
           const cleanRel = routePath.replace(/^\//, '');
           // Canonical English page (/<route>)
@@ -1842,11 +1840,6 @@ function shalasahayakStaticHtmlPlugin(): Plugin {
           const outHiPath = path.join(distDir, 'hi', `${cleanRel}.html`);
           fs.mkdirSync(path.dirname(outHiPath), {recursive: true});
           fs.writeFileSync(outHiPath, hiHtml, 'utf-8');
-
-          // HTTP 200 English alias (/en/<route>) canonicalizing to /<route>
-          const outEnAliasPath = path.join(distDir, 'en', `${cleanRel}.html`);
-          fs.mkdirSync(path.dirname(outEnAliasPath), {recursive: true});
-          fs.writeFileSync(outEnAliasPath, enHtml, 'utf-8');
         }
       }
 

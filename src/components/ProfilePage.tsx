@@ -228,46 +228,46 @@ export function ProfilePage({ lang }: ProfilePageProps) {
     <div className="mx-auto w-full max-w-[1160px] px-4 pt-5 pb-14 sm:px-6 lg:px-8">
       {/* Ajmer Indigo Dotted Hero */}
       <section className={`rj-hero-base ${city.heroClass} rounded-3xl px-5 py-7 text-center sm:px-10 sm:py-9`}>
-        <p className={`text-xs font-bold uppercase tracking-widest ${city.accentText}`}>
+        <p className={`text-[11px] font-semibold uppercase tracking-widest ${city.accentText}`}>
           {isHi ? `${city.nameHi} · ${city.taglineHi}` : `${city.nameEn} · ${city.taglineEn}`}
         </p>
-        <h1 className="mt-1.5 text-3xl font-extrabold tracking-tight sm:text-4xl">
+        <h1 className="mt-1.5 text-xl font-semibold tracking-tight sm:text-2xl">
           {schoolProfile.userName?.trim()
             ? schoolProfile.userName
             : isHi
               ? 'अपना वर्कस्पेस सेट करें'
               : 'Set Your Workspace'}
         </h1>
-        <p className="mx-auto mt-2 max-w-2xl text-sm opacity-80 sm:text-base">
+        <p className="mx-auto mt-1.5 max-w-2xl text-xs opacity-80 sm:text-[13px]">
           {isHi
             ? 'अपनी जानकारी एक बार सेव करें — सभी टूल्स व PDF में ऑटो-फ़िल होगी। 100% ब्राउज़र में सुरक्षित (कैश साफ़ होने तक)।'
             : 'Save details once to autofill across every calculator & form. Stored privately on your device until cache is cleared.'}
         </p>
 
         {/* Clean Individual vs School Admin Switch */}
-        <div className="mx-auto mt-6 inline-flex rounded-2xl border border-indigo-200/80 bg-white/90 p-1 shadow-sm dark:border-indigo-700/60 dark:bg-slate-900/90">
+        <div className="mx-auto mt-5 inline-flex rounded-2xl border border-indigo-200/80 bg-white/90 p-1 shadow-sm dark:border-indigo-700/60 dark:bg-slate-900/90">
           <button
             type="button"
             onClick={() => handleModeSwitch('individual')}
-            className={`haptic-tap inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-bold sm:px-5 sm:text-sm ${
+            className={`haptic-tap inline-flex items-center gap-2 rounded-xl px-4 py-1.5 text-xs font-medium sm:px-5 ${
               accountMode === 'individual'
                 ? 'bg-[#111827] text-white shadow-sm dark:bg-[#fde68a] dark:text-[#111827]'
                 : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
             }`}
           >
-            <User className="h-4 w-4" aria-hidden="true" />
+            <User className="h-3.5 w-3.5" aria-hidden="true" />
             <span>{isHi ? 'व्यक्तिगत शिक्षक' : 'Individual User'}</span>
           </button>
           <button
             type="button"
             onClick={() => handleModeSwitch('school')}
-            className={`haptic-tap inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-bold sm:px-5 sm:text-sm ${
+            className={`haptic-tap inline-flex items-center gap-2 rounded-xl px-4 py-1.5 text-xs font-medium sm:px-5 ${
               accountMode === 'school'
                 ? 'bg-[#111827] text-white shadow-sm dark:bg-[#fde68a] dark:text-[#111827]'
                 : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
             }`}
           >
-            <Building2 className="h-4 w-4" aria-hidden="true" />
+            <Building2 className="h-3.5 w-3.5" aria-hidden="true" />
             <span>{isHi ? 'विद्यालय एडमिन' : 'School Admin'}</span>
           </button>
         </div>

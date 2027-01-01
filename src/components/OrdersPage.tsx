@@ -81,10 +81,10 @@ export function OrdersPage({ lang, onNavigatePath }: OrdersPageProps) {
         <p className={`text-xs font-bold uppercase tracking-widest ${city.accentText}`}>
           {isHi ? `${city.nameHi} · ${city.taglineHi}` : `${city.nameEn} · ${city.taglineEn}`}
         </p>
-        <h1 className="mx-auto mt-2 max-w-3xl text-3xl font-extrabold tracking-tight sm:text-4xl lg:text-[2.6rem]">
+        <h1 className="mx-auto mt-1.5 max-w-3xl text-xl font-semibold tracking-tight sm:text-2xl lg:text-[1.85rem]">
           {isHi ? 'राजकीय आदेश, परिपत्र एवं PDF' : 'Rajasthan Govt. Orders & Circulars'}
         </h1>
-        <p className="mx-auto mt-2 max-w-2xl text-sm opacity-80 sm:text-base">
+        <p className="mx-auto mt-1.5 max-w-2xl text-xs opacity-80 sm:text-sm">
           {isHi
             ? 'शिक्षा विभाग, वित्त विभाग, IFMS 3.0, DA और IPR 2027 के प्रमुख आदेश एक ही स्थान पर।'
             : 'Verified Rajasthan Education, Finance, IFMS 3.0, DA & IPR 2027 orders in one clean archive.'}
@@ -147,9 +147,9 @@ export function OrdersPage({ lang, onNavigatePath }: OrdersPageProps) {
           </div>
           <div className="flex flex-wrap items-center justify-center gap-2.5">
             <a
-              href={toHref('/blog/ipr-2027-online-submission-rajkaj-guide')}
-              onClick={(e) => handleLink(e, toHref('/blog/ipr-2027-online-submission-rajkaj-guide'))}
-              className="haptic-tap inline-flex h-11 items-center gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-4 text-sm font-bold text-[var(--text-primary)] hover:border-amber-500"
+              href={toHref('/blog/rajasthan-govt-employee-ipr-online-2027-rajkaj-sso-guide')}
+              onClick={(e) => handleLink(e, toHref('/blog/rajasthan-govt-employee-ipr-online-2027-rajkaj-sso-guide'))}
+              className="haptic-tap inline-flex h-10 items-center gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-4 text-xs font-medium text-[var(--text-primary)] hover:border-amber-500"
             >
               <span>{isHi ? 'गाइड पढ़ें' : 'Read Guide'}</span>
               <ArrowRight className="h-4 w-4" aria-hidden="true" />

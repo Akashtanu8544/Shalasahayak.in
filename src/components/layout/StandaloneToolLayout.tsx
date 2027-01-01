@@ -620,7 +620,7 @@ export function StandaloneToolLayout({
         <section className={`rj-hero-base ${cityTheme.heroClass} relative mb-6 overflow-hidden rounded-3xl shadow-[var(--tile-shadow-hover)]`}>
           <div className="relative px-5 py-6 text-center sm:px-8 sm:py-7">
             <div className="mx-auto flex max-w-3xl flex-col items-center">
-              <p className="text-[11.5px] font-bold tracking-wide text-[var(--text-secondary)]">
+              <p className="text-[11px] font-medium tracking-wide text-[var(--text-secondary)]">
                 {categoryLabel}
                 <span aria-hidden="true"> · </span>
                 <span className={cityTheme.accentText}>{isHi ? cityTheme.nameHi : cityTheme.nameEn}</span>
@@ -628,11 +628,11 @@ export function StandaloneToolLayout({
                 <span className="tabular-nums">{content.updatedISO}</span>
               </p>
 
-              <h1 className="mt-2 text-2xl font-extrabold tracking-tight text-[var(--text-primary)] sm:text-3xl">
+              <h1 className="mt-1.5 text-xl font-semibold tracking-tight text-[var(--text-primary)] sm:text-2xl">
                 {toolTitle}
               </h1>
 
-              <p className="mt-2 max-w-2xl text-xs leading-relaxed text-[var(--text-secondary)] sm:text-sm">
+              <p className="mt-1.5 max-w-2xl text-xs leading-relaxed text-[var(--text-secondary)] sm:text-[13px]">
                 {directAnswer}
               </p>
 
@@ -643,7 +643,7 @@ export function StandaloneToolLayout({
                     triggerHaptic('medium');
                     handleSelectTab('generate');
                   }}
-                  className="haptic-tap inline-flex h-10 items-center justify-center gap-2 rounded-full bg-[#111827] px-5 text-xs font-extrabold text-white shadow-sm hover:opacity-90 dark:bg-[#fde785] dark:text-[#111827]"
+                  className="haptic-tap inline-flex h-9 items-center justify-center gap-2 rounded-full bg-[#111827] px-4 text-xs font-medium text-white shadow-sm hover:opacity-90 dark:bg-[#fde785] dark:text-[#111827]"
                 >
                   <Play className="h-3.5 w-3.5 fill-current" aria-hidden="true" />
                   <span>{isHi ? 'अभी उपयोग करें' : 'Open Generator'}</span>

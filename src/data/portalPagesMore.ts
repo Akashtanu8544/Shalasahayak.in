@@ -584,12 +584,12 @@ export const PORTAL_PAGES_MORE: PortalGuidePage[] = [
     iconPortalId: 'rghs',
     category: 'finance',
     shortLabel: { en: 'RGHS Health Portal', hi: 'RGHS स्वास्थ्य पोर्टल' },
-    seoTitleEn: 'RGHS Login, e-Card Download, OPD/IPD Limit & Hospitals | ShalaSahayak',
-    seoTitleHi: 'RGHS लॉगिन, ई-कार्ड डाउनलोड, OPD/IPD लिमिट व अस्पताल | शाला सहायक',
+    seoTitleEn: 'RGHS Login: e-Card, OPD Limit & Slabs | ShalaSahayak',
+    seoTitleHi: 'RGHS लॉगिन: ई-कार्ड, OPD लिमिट व स्लैब | शाला सहायक',
     metaDescriptionEn:
-      'Direct RGHS Rajasthan portal login (rghs.rajasthan.gov.in): download RGHS health card via SSO, check ₹20,000 OPD wallet, and search empanelled hospitals.',
+      'Direct RGHS Login (rghs.rajasthan.gov.in) via SSO — download e-Card PDF, check ₹20,000 OPD/IPD limit, monthly deduction slab & empanelled hospitals.',
     metaDescriptionHi:
-      'RGHS राजस्थान स्वास्थ्य योजना (rghs.rajasthan.gov.in) लॉगिन — ई-कार्ड डाउनलोड, OPD/IPD वॉलेट लिमिट, अनुबंधित अस्पताल सूची व कटौती स्लैब।',
+      'RGHS राजस्थान सीधा लॉगिन — ई-कार्ड डाउनलोड, ₹20,000 OPD व IPD लिमिट, मासिक कटौती स्लैब (₹265–₹875) व अनुबंधित अस्पताल सूची।',
     headline: {
       en: 'RGHS Portal Login — Health Card, OPD/IPD Limit & Empanelled Hospitals',
       hi: 'RGHS स्वास्थ्य पोर्टल लॉगिन — ई-कार्ड, OPD/IPD लिमिट व अनुबंधित अस्पताल',
@@ -723,12 +723,12 @@ export const PORTAL_PAGES_MORE: PortalGuidePage[] = [
     iconPortalId: 'rajkaj',
     category: 'finance',
     shortLabel: { en: 'RajKaj (APAR & IPR)', hi: 'राजकाज (APAR व IPR)' },
-    seoTitleEn: 'RajKaj Login via SSO — APAR, IPR 2027 & e-Office Guide | ShalaSahayak',
-    seoTitleHi: 'राजकाज लॉगिन (RajKaj) — APAR, IPR 2027 व ई-ऑफिस गाइड | शाला सहायक',
+    seoTitleEn: 'RajKaj Login (SSO): IPR 2027 & APAR | ShalaSahayak',
+    seoTitleHi: 'राजकाज लॉगिन (SSO): IPR 2027 व APAR | शाला सहायक',
     metaDescriptionEn:
-      'Direct RajKaj Rajasthan portal link (rajkaj.rajasthan.gov.in): file online IPR property return (Jan 1–31), submit APAR, apply for NOC, and track e-Files.',
+      'Direct RajKaj V2 Login (erajkaj.rajasthan.gov.in) via SSO — submit mandatory IPR 2027 online before 31 Jan, file APAR, NOC & check e-File status.',
     metaDescriptionHi:
-      'राजकाज पोर्टल (rajkaj.rajasthan.gov.in) पर SSO से लॉगिन कर वार्षिक IPR संपत्ति विवरण, APAR, NOC आवेदन व ई-फाइल ट्रैक करने की संपूर्ण गाइड।',
+      'राजकाज V2 सीधा लॉगिन — 31 जनवरी 2027 से पहले ऑनलाइन IPR संपत्ति विवरण (NIL सहित), APAR, NOC आवेदन व ई-फाइल स्टेटस देखें।',
     headline: {
       en: 'RajKaj Portal Login — Annual IPR, APAR & e-File Guide via SSO',
       hi: 'राजकाज पोर्टल लॉगिन — ऑनलाइन IPR संपत्ति विवरण, APAR व ई-फाइल गाइड',

@@ -84,12 +84,12 @@ export const PORTAL_PAGES_CORE: PortalGuidePage[] = [
     iconPortalId: 'shaladarpan',
     category: 'shaladarpan',
     shortLabel: { en: 'ShalaDarpan School Login', hi: 'शाला दर्पण स्कूल लॉगिन' },
-    seoTitleEn: 'ShalaDarpan School Login, PEEO Module & 5 Links | ShalaSahayak',
-    seoTitleHi: 'शाला दर्पण स्कूल लॉगिन, PEEO मॉड्यूल व 5 सर्वर लिंक | शाला सहायक',
+    seoTitleEn: 'ShalaDarpan School Login (SD1–SD5 Links) | ShalaSahayak',
+    seoTitleHi: 'शाला दर्पण स्कूल लॉगिन (SD1–SD5 लिंक) | शाला सहायक',
     metaDescriptionEn:
-      'Direct ShalaDarpan School Login (rajshaladarpan.rajasthan.gov.in) with 5 server mirrors, PEEO module opening steps, username finder, and official helpline.',
+      'Direct ShalaDarpan School Login (rajshaladarpan.rajasthan.gov.in) — working SD1–SD5 links, PEEO module steps, school ID search & password reset guide.',
     metaDescriptionHi:
-      'शाला दर्पण स्कूल व ऑफिस लॉगिन का सीधा लिंक, SD1–SD4 सर्वर चेक, PEEO मॉड्यूल खोलने के चरण, स्कूल यूज़रनेम खोज व आधिकारिक हेल्पलाइन।',
+      'शाला दर्पण स्कूल लॉगिन का सीधा लिंक — चालू SD1–SD5 सर्वर, PEEO मॉड्यूल खोलने के चरण, स्कूल ID खोज व पासवर्ड रीसेट की सरल हिन्दी गाइड।',
     headline: {
       en: 'ShalaDarpan School Login (Office Login) — Direct Link & Complete Guide',
       hi: 'शाला दर्पण स्कूल लॉगिन (Office Login) — सीधा लिंक, PEEO मॉड्यूल व संपूर्ण मार्गदर्शिका',
@@ -352,12 +352,12 @@ export const PORTAL_PAGES_CORE: PortalGuidePage[] = [
     iconPortalId: 'staff-window',
     category: 'shaladarpan',
     shortLabel: { en: 'ShalaDarpan Staff Login', hi: 'स्टाफ विंडो लॉगिन' },
-    seoTitleEn: 'ShalaDarpan Staff Login (Staff Window), OTR & CL/PL | ShalaSahayak',
-    seoTitleHi: 'शाला दर्पण स्टाफ लॉगिन (स्टाफ विंडो), OTR व CL/PL अवकाश | शाला सहायक',
+    seoTitleEn: 'ShalaDarpan Staff Window Login & NIC ID | ShalaSahayak',
+    seoTitleHi: 'शाला दर्पण स्टाफ विंडो लॉगिन व NIC ID | शाला सहायक',
     metaDescriptionEn:
-      'Direct ShalaDarpan Staff Window login (StaffLogin.aspx), Know Staff NIC-SD ID lookup, first-time OTR registration, online CL/PL leave, and APAR filing guide.',
+      'Direct ShalaDarpan Staff Window Login (StaffLogin.aspx) — working SD1–SD5 links, Know Staff NIC-SD ID, OTR registration, online CL/PL leave & APAR.',
     metaDescriptionHi:
-      'शाला दर्पण स्टाफ विंडो का सीधा लॉगिन लिंक, अपनी NIC-SD ID खोजें, प्रथम बार OTR पंजीकरण, ऑनलाइन CL/PL अवकाश व APAR भरने की संपूर्ण गाइड।',
+      'शाला दर्पण स्टाफ विंडो (StaffLogin.aspx) का सीधा लॉगिन लिंक — SD1–SD5 सर्वर, अपनी NIC-SD ID खोजें, OTR पंजीकरण व ऑनलाइन CL/PL अवकाश गाइड।',
     headline: {
       en: 'ShalaDarpan Staff Login (Staff Window) — Direct Link, NIC-SD ID & OTR Guide',
       hi: 'शाला दर्पण स्टाफ लॉगिन (स्टाफ विंडो) — सीधा लिंक, NIC-SD ID खोज व OTR पंजीकरण',
@@ -565,12 +565,12 @@ export const PORTAL_PAGES_CORE: PortalGuidePage[] = [
     iconPortalId: 'beneficiary-login',
     category: 'shaladarpan',
     shortLabel: { en: 'Beneficiary / Lado Portal', hi: 'बेनिफिशियरी / लाडो पोर्टल' },
-    seoTitleEn: 'ShalaDarpan Beneficiary Portal Login (BSP DBT & Lado) | ShalaSahayak',
-    seoTitleHi: 'शाला दर्पण बेनिफिशियरी पोर्टल लॉगिन (BSP DBT व लाडो योजना) | शाला सहायक',
+    seoTitleEn: 'SD BSP Portal Login: Beneficiary & Lado | ShalaSahayak',
+    seoTitleHi: 'शाला दर्पण बेनिफिशियरी (BSP) व लाडो लॉगिन | शाला सहायक',
     metaDescriptionEn:
-      'Direct ShalaDarpan Beneficiary Scheme Portal (BSP DBT) login link for Lado Protsahan Yojana, Gargi Puraskar, Balika Shiksha, and cycle/uniform scholarships.',
+      'Direct ShalaDarpan Beneficiary Scheme Portal (SD BSP) login for Lado Protsahan Yojana, DBT status check, Gargi Puraskar & uniform scholarships.',
     metaDescriptionHi:
-      'शाला दर्पण बेनिफिशियरी स्कीम पोर्टल (BSP DBT) का सीधा लॉगिन लिंक — लाडो प्रोत्साहन योजना, गार्गी पुरस्कार, छात्रवृत्ति व Jan Aadhaar सत्यापन गाइड।',
+      'शाला दर्पण बेनिफिशियरी स्कीम पोर्टल (SD BSP DBT) सीधा लॉगिन — लाडो प्रोत्साहन योजना, भुगतान स्थिति, गार्गी पुरस्कार व छात्रवृत्ति सत्यापन।',
     headline: {
       en: 'ShalaDarpan Beneficiary Portal Login (BSP DBT) — Lado Yojana & Scholarship Guide',
       hi: 'शाला दर्पण बेनिफिशियरी पोर्टल लॉगिन (BSP DBT) — लाडो योजना व छात्रवृत्ति गाइड',
@@ -1075,12 +1075,12 @@ export const PORTAL_PAGES_CORE: PortalGuidePage[] = [
     iconPortalId: 'sso-sipf',
     category: 'finance',
     shortLabel: { en: 'Rajasthan SSO Login', hi: 'राजस्थान SSO लॉगिन' },
-    seoTitleEn: 'Rajasthan SSO Login (sso.rajasthan.gov.in), SIPF & ID | ShalaSahayak',
-    seoTitleHi: 'राजस्थान SSO लॉगिन (RajSSO), SIPF व ID रिकवरी | शाला सहायक',
+    seoTitleEn: 'Rajasthan SSO Login, SIPF & ID Recovery | ShalaSahayak',
+    seoTitleHi: 'राजस्थान SSO लॉगिन, SIPF व ID रिकवरी | शाला सहायक',
     metaDescriptionEn:
-      'Direct Rajasthan SSO Login (sso.rajasthan.gov.in) guide for Govt Employees & Citizens: create RajSSO ID, open SIPF/IFMS 3.0/RajKaj/RGHS, and recover forgotten SSOID.',
+      'Direct Rajasthan SSO Login (sso.rajasthan.gov.in) — open IFMS 3.0, RajKaj IPR 2027, RGHS & SIPF in one tap, or recover forgotten SSOID & password.',
     metaDescriptionHi:
-      'राजस्थान SSO लॉगिन (sso.rajasthan.gov.in) का सीधा लिंक — सरकारी कर्मचारी व नागरिक पंजीकरण, SIPF, IFMS 3.0, राजकाज, RGHS व भूली हुई SSOID रिकवरी।',
+      'राजस्थान SSO लॉगिन का सीधा लिंक — IFMS 3.0, राजकाज IPR 2027, RGHS, SIPF एक क्लिक में खोलें और भूली हुई SSOID/पासवर्ड तुरंत रिकवर करें।',
     headline: {
       en: 'Rajasthan SSO Login (RajSSO) — Direct Portal, SIPF, IFMS 3.0 & ID Recovery',
       hi: 'राजस्थान SSO लॉगिन (RajSSO) — सीधा लिंक, नया पंजीकरण, SIPF व पासवर्ड रिकवरी',
@@ -1244,12 +1244,12 @@ export const PORTAL_PAGES_CORE: PortalGuidePage[] = [
     iconPortalId: 'ifms3',
     category: 'finance',
     shortLabel: { en: 'IFMS 3.0 Login', hi: 'IFMS 3.0 लॉगिन' },
-    seoTitleEn: 'IFMS 3.0 Rajasthan Login, Salary Slip & GA-55 Guide | ShalaSahayak',
-    seoTitleHi: 'IFMS 3.0 राजस्थान लॉगिन, सैलरी स्लिप व GA-55 डाउनलोड | शाला सहायक',
+    seoTitleEn: 'IFMS 3.0 Rajasthan Login & Salary Slip | ShalaSahayak',
+    seoTitleHi: 'IFMS 3.0 राजस्थान लॉगिन व सैलरी स्लिप PDF | शाला सहायक',
     metaDescriptionEn:
-      'Direct IFMS 3.0 Rajasthan login (ifms.rajasthan.gov.in): download monthly salary slip PDF, check bill status, file FY 2026-27 tax declaration & view GA-55.',
+      'Direct IFMS 3.0 Rajasthan Login (ifms.rajasthan.gov.in) — download monthly salary slip PDF, check bill status, GA-55 & FY 2026-27 tax declaration.',
     metaDescriptionHi:
-      'IFMS 3.0 राजस्थान (ifms.rajasthan.gov.in) पर लॉगिन कर मासिक सैलरी स्लिप PDF डाउनलोड, वेतन बिल स्थिति, आयकर डिक्लेरेशन व GA-55 देखने की संपूर्ण विधि।',
+      'IFMS 3.0 राजस्थान सीधा लॉगिन — मासिक सैलरी स्लिप PDF डाउनलोड, वेतन बिल स्थिति, GA-55 स्टेटमेंट व FY 2026-27 आयकर डिक्लेरेशन गाइड।',
     headline: {
       en: 'IFMS 3.0 Rajasthan Login — Salary Slip, GA-55, Bill Status & DDO Bills',
       hi: 'IFMS 3.0 राजस्थान लॉगिन — सैलरी स्लिप, GA-55, बिल स्थिति व DDO वेतन गाइड',
@@ -1414,12 +1414,12 @@ export const PORTAL_PAGES_CORE: PortalGuidePage[] = [
     iconPortalId: 'paymanager',
     category: 'finance',
     shortLabel: { en: 'PayManager Login', hi: 'पे-मैनेजर लॉगिन' },
-    seoTitleEn: 'PayManager Rajasthan Login — Legacy Payslip & GA-55 | ShalaSahayak',
-    seoTitleHi: 'पे-मैनेजर राजस्थान लॉगिन — पुरानी सैलरी स्लिप व GA-55 | शाला सहायक',
+    seoTitleEn: 'PayManager Login: Old Payslip & GA-55 | ShalaSahayak',
+    seoTitleHi: 'पे-मैनेजर लॉगिन: पुरानी स्लिप व GA-55 | शाला सहायक',
     metaDescriptionEn:
-      'Direct PayManager Rajasthan login (paymanager.rajasthan.gov.in) for historical salary slips, pre-2024 GA-55 statements, old bill records, and treasury codes.',
+      'Direct PayManager Rajasthan login (paymanager.rajasthan.gov.in) — download old salary slips, pre-2024 GA-55 PDF, DDO bill records & IFMS 3.0 link.',
     metaDescriptionHi:
-      'पे-मैनेजर राजस्थान (paymanager.rajasthan.gov.in) पर लॉगिन कर पुराने वर्षों की सैलरी स्लिप, GA-55 और वेतन बिल रिकॉर्ड डाउनलोड करने की सरल गाइड।',
+      'पे-मैनेजर राजस्थान सीधा लॉगिन — पुराने वर्षों की सैलरी स्लिप, GA-55 PDF डाउनलोड, DDO बिल रिकॉर्ड व IFMS 3.0 तुलना।',
     headline: {
       en: 'PayManager Rajasthan Login — Legacy Salary Slips, GA-55 & Bill Records',
       hi: 'पे-मैनेजर राजस्थान लॉगिन — पुरानी सैलरी स्लिप, GA-55 व ट्रेज़री रिकॉर्ड',

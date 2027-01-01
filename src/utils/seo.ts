@@ -1,6 +1,6 @@
 import type { Language } from '../types/portal';
 import { extractLocaleFromPath, getLocalizedPath } from './routes';
-import { BRAND_LOGO_PATH, TELEGRAM_GROUP_URL } from './siteConstants';
+import { BRAND_LOGO_PATH, SOCIAL_PROFILES } from './siteConstants';
 
 export interface PageSeoMetadata {
   title: string;
@@ -66,7 +66,7 @@ function buildOrganizationSchema(): Record<string, unknown> {
     description:
       'Independent bilingual Rajasthan Education Department utility portal providing 100% browser-side 7th/8th CPC salary, DA arrear (60%–63%), IFMS 3.0, ShalaDarpan, RBSE exam, Shivira, and MDM calculators and official formats.',
     url: `${SITE_ORIGIN}/`,
-    sameAs: [TELEGRAM_GROUP_URL],
+    sameAs: SOCIAL_PROFILES.map((profile) => profile.url),
     mainEntityOfPage: `${SITE_ORIGIN}/about-us#editorial-desk`,
     publishingPrinciples: `${SITE_ORIGIN}/disclaimer`,
     correctionsPolicy: `${SITE_ORIGIN}/contact-us`,
@@ -123,6 +123,14 @@ function buildWebSiteSchema(): Record<string, unknown> {
     inLanguage: ['en-IN', 'hi-IN'],
     publisher: {
       '@id': ORG_ID,
+    },
+    potentialAction: {
+      '@type': 'SearchAction',
+      target: {
+        '@type': 'EntryPoint',
+        urlTemplate: `${SITE_ORIGIN}/?q={search_term_string}`,
+      },
+      'query-input': 'required name=search_term_string',
     },
   };
 }

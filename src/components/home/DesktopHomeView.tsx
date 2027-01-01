@@ -105,27 +105,27 @@ export function DesktopHomeView({
             {/* Big Teacher Name OR Set Your Workspace Prompt */}
             {isProfileSet ? (
               <>
-                <h1 className="mt-2 text-4xl font-extrabold tracking-tight text-[#1f1620] xl:text-[3.1rem] dark:text-rose-50">
+                <h1 className="mt-1.5 text-2xl font-semibold tracking-tight text-[#1f1620] xl:text-3xl dark:text-rose-50">
                   {teacherName || schoolName}
                 </h1>
                 {teacherName && schoolName && (
-                  <p className="mt-1 text-base font-bold text-rose-800/85 dark:text-rose-200/90">
+                  <p className="mt-1 text-sm font-medium text-rose-800/85 dark:text-rose-200/90">
                     {schoolName}
                   </p>
                 )}
               </>
             ) : (
               <>
-                <h1 className="mt-2 text-4xl font-extrabold tracking-tight text-[#1f1620] xl:text-[3.1rem] dark:text-rose-50">
+                <h1 className="mt-1.5 text-2xl font-semibold tracking-tight text-[#1f1620] xl:text-3xl dark:text-rose-50">
                   {isHi ? 'नमस्ते गुरुजन!' : 'Namaste, Teacher!'}
                 </h1>
                 <div className="mt-3 flex justify-center">
                   <a
                     href={toHref(getProfileHref())}
                     onClick={(e) => handleLink(e, toHref(getProfileHref()))}
-                    className="haptic-tap inline-flex items-center gap-2 rounded-full bg-[#111827] px-5 py-2 text-sm font-extrabold text-[#fde68a] shadow-md hover:bg-[#1e293b]"
+                    className="haptic-tap inline-flex items-center gap-2 rounded-full bg-[#111827] px-4 py-1.5 text-xs font-medium text-[#fde68a] shadow-sm hover:bg-[#1e293b]"
                   >
-                    <Settings className="h-4 w-4" aria-hidden="true" />
+                    <Settings className="h-3.5 w-3.5" aria-hidden="true" />
                     <span>{isHi ? 'अपना वर्कस्पेस सेट करें (नाम व विद्यालय जोड़ें)' : 'Set Your Workspace — Add Name & School'}</span>
                   </a>
                 </div>
@@ -198,14 +198,14 @@ export function DesktopHomeView({
          ================================================================= */}
       <section
         aria-label={isHi ? 'त्वरित पोर्टल्स एवं खोज' : 'Quick Portals & Search'}
-        className="grid grid-cols-1 items-center gap-4 rounded-3xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3.5 shadow-[var(--tile-shadow)] lg:grid-cols-12"
+        className="relative z-30 grid grid-cols-1 items-center gap-3 rounded-3xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3 shadow-[var(--tile-shadow)] lg:grid-cols-12"
       >
         {/* Tightly Spaced Portal Strip */}
-        <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5 lg:col-span-8">
+        <div className="flex items-start gap-1 overflow-x-auto pb-0.5 lg:col-span-8">
           <a
             href={toHref(getPortalsHref())}
             onClick={(e) => handleLink(e, toHref(getPortalsHref()))}
-            className="haptic-tap flex shrink-0 flex-col items-center justify-center rounded-2xl bg-[#111827] px-3 py-2 text-center text-[11px] font-extrabold text-[#fde68a] dark:bg-[#fde68a] dark:text-[#111827]"
+            className="haptic-tap flex h-14 shrink-0 flex-col items-center justify-center rounded-2xl bg-[#111827] px-3 text-center text-[11px] font-medium text-[#fde68a] dark:bg-[#fde68a] dark:text-[#111827]"
           >
             <span>{isHi ? 'सभी' : 'All'}</span>
             <span className="tabular-nums">{STANDALONE_PORTALS_LIST.length}</span>
@@ -224,12 +224,12 @@ export function DesktopHomeView({
                 }
               }}
               title={portal.name[lang]}
-              className="haptic-tap group flex w-[84px] shrink-0 flex-col items-center gap-1 rounded-2xl border border-transparent px-1.5 py-2 text-center transition-colors hover:border-[var(--accent-primary)]/40 hover:bg-[var(--bg-canvas)]"
+              className="haptic-tap group flex w-[82px] shrink-0 flex-col items-center gap-1 rounded-2xl border border-transparent px-1 py-1.5 text-center transition-colors hover:border-[var(--accent-primary)]/40 hover:bg-[var(--bg-canvas)]"
             >
-              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-white p-1 shadow-xs ring-1 ring-slate-200/80 dark:bg-slate-800 dark:ring-slate-700">
-                <OfficialPortalLogo portalId={portal.iconPortalId} className="h-6 w-6" />
+              <span className="flex h-8.5 w-8.5 items-center justify-center rounded-xl bg-white p-1 shadow-xs ring-1 ring-slate-200/80 dark:bg-slate-800 dark:ring-slate-700">
+                <OfficialPortalLogo portalId={portal.iconPortalId} className="h-5.5 w-5.5" />
               </span>
-              <span className="w-full truncate text-[10.5px] font-bold leading-tight text-[var(--text-primary)] group-hover:text-[var(--accent-primary)]">
+              <span className="w-full text-[10px] font-medium leading-tight text-[var(--text-primary)] group-hover:text-[var(--accent-primary)]">
                 {portal.name[lang]}
               </span>
             </a>
@@ -247,7 +247,7 @@ export function DesktopHomeView({
          ================================================================= */}
       <section aria-labelledby="home-tools-heading" className="text-center">
         <div className="mb-5">
-          <h2 id="home-tools-heading" className="text-2xl font-extrabold tracking-tight text-[var(--text-primary)] sm:text-3xl">
+          <h2 id="home-tools-heading" className="text-xl font-semibold tracking-tight text-[var(--text-primary)] sm:text-2xl">
             <Wrench className="mr-2 inline h-6 w-6 text-rose-600 dark:text-rose-400" aria-hidden="true" />
             {isHi ? 'प्रमुख शिक्षक टूल्स' : 'Top Teacher Tools'}
           </h2>
@@ -293,7 +293,7 @@ export function DesktopHomeView({
          ================================================================= */}
       <section aria-labelledby="home-calc-heading" className="text-center">
         <div className="mb-5">
-          <h2 id="home-calc-heading" className="text-2xl font-extrabold tracking-tight text-[var(--text-primary)] sm:text-3xl">
+          <h2 id="home-calc-heading" className="text-xl font-semibold tracking-tight text-[var(--text-primary)] sm:text-2xl">
             <Calculator className="mr-2 inline h-6 w-6 text-blue-600 dark:text-blue-400" aria-hidden="true" />
             {isHi ? 'वेतन एवं सेवा कैलकुलेटर' : 'Salary & Service Calculators'}
           </h2>
@@ -336,7 +336,7 @@ export function DesktopHomeView({
          ================================================================= */}
       <section aria-labelledby="home-formats-heading" className="text-center">
         <div className="mb-5">
-          <h2 id="home-formats-heading" className="text-2xl font-extrabold tracking-tight text-[var(--text-primary)] sm:text-3xl">
+          <h2 id="home-formats-heading" className="text-xl font-semibold tracking-tight text-[var(--text-primary)] sm:text-2xl">
             <FileSpreadsheet className="mr-2 inline h-6 w-6 text-amber-600 dark:text-amber-400" aria-hidden="true" />
             {isHi ? 'सरकारी प्रपत्र व फॉर्मेट' : 'Official Forms & Formats'}
           </h2>
@@ -419,7 +419,7 @@ export function DesktopHomeView({
          ================================================================= */}
       <section aria-labelledby="home-blogs-heading" className="text-center">
         <div className="mb-5">
-          <h2 id="home-blogs-heading" className="text-2xl font-extrabold tracking-tight text-[var(--text-primary)] sm:text-3xl">
+          <h2 id="home-blogs-heading" className="text-xl font-semibold tracking-tight text-[var(--text-primary)] sm:text-2xl">
             <BookOpen className="mr-2 inline h-6 w-6 text-red-700 dark:text-rose-400" aria-hidden="true" />
             {isHi ? 'प्रमुख ब्लॉग एवं नियम गाइड' : 'Latest Blogs & Rule Guides'}
           </h2>
@@ -438,10 +438,10 @@ export function DesktopHomeView({
                 <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-red-50 text-red-700 ring-1 ring-red-200/80 dark:bg-red-950/50 dark:text-rose-300 dark:ring-red-800/60">
                   <BookOpen className="h-6 w-6" aria-hidden="true" />
                 </span>
-                <h3 className="mt-3 text-[15px] font-extrabold leading-snug text-[var(--text-primary)] group-hover:text-red-700 dark:group-hover:text-rose-300">
+                <h3 className="mt-2.5 text-[13.5px] font-semibold leading-snug text-[var(--text-primary)] group-hover:text-red-700 dark:group-hover:text-rose-300">
                   {isHi ? post.titleHi : post.titleEn}
                 </h3>
-                <p className="mt-auto pt-3 text-xs font-semibold tabular-nums text-[var(--text-muted)]">
+                <p className="mt-auto pt-2.5 text-[11px] font-normal tabular-nums text-[var(--text-muted)]">
                   {post.readMinutes} {isHi ? 'मिनट पढ़ें' : 'min read'} · {post.updatedISO}
                 </p>
               </a>

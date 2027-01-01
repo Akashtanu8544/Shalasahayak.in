@@ -4,6 +4,8 @@
 # Hostname redirects (www -> apex) and HTTPS enforcement must be configured in Cloudflare Dashboard -> Rules -> Redirect Rules.
 
 /index.html                                                /                                            301
+/en                                                        /                                            301
+/en/*                                                      /:splat                                      301
 
 /legal/privacy                                             /privacy-policy                              301
 /legal/terms                                               /terms-of-use                                301

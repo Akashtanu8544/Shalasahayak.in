@@ -139,12 +139,12 @@ export function MobileHomeView({
       </section>
 
       {/* 2. Tight Portal Strip + Minimalistic Search Bar */}
-      <section className="space-y-2.5 rounded-3xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3 shadow-[var(--tile-shadow)]">
-        <div className="flex items-center gap-1 overflow-x-auto pb-0.5">
+      <section className="relative z-30 space-y-2.5 rounded-3xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3 shadow-[var(--tile-shadow)]">
+        <div className="flex items-start gap-1 overflow-x-auto pb-0.5">
           <a
             href={toHref(getPortalsHref())}
             onClick={(e) => handleLink(e, toHref(getPortalsHref()))}
-            className="haptic-tap flex h-14 w-13 shrink-0 flex-col items-center justify-center rounded-2xl bg-[#111827] text-[10px] font-extrabold text-[#fde68a] dark:bg-[#fde68a] dark:text-[#111827]"
+            className="haptic-tap flex h-13 w-12 shrink-0 flex-col items-center justify-center rounded-2xl bg-[#111827] text-[10px] font-medium text-[#fde68a] dark:bg-[#fde68a] dark:text-[#111827]"
           >
             <span>{isHi ? 'सभी' : 'All'}</span>
             <span className="tabular-nums">{STANDALONE_PORTALS_LIST.length}</span>
@@ -162,12 +162,12 @@ export function MobileHomeView({
                   onNavigatePath?.(toHref(portal.guideHref));
                 }
               }}
-              className="haptic-tap flex w-18 shrink-0 flex-col items-center gap-1 rounded-xl px-1 py-1.5 text-center"
+              className="haptic-tap flex w-[72px] shrink-0 flex-col items-center gap-1 rounded-xl px-1 py-1 text-center"
             >
               <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-white p-1 ring-1 ring-slate-200 dark:bg-slate-800 dark:ring-slate-700">
-                <OfficialPortalLogo portalId={portal.iconPortalId} className="h-5.5 w-5.5" />
+                <OfficialPortalLogo portalId={portal.iconPortalId} className="h-5 w-5" />
               </span>
-              <span className="w-full truncate text-[10px] font-bold text-[var(--text-primary)]">
+              <span className="w-full text-[9.5px] font-medium leading-tight text-[var(--text-primary)]">
                 {portal.name[lang]}
               </span>
             </a>
@@ -179,7 +179,7 @@ export function MobileHomeView({
 
       {/* 3. Top 8 Tools (Icon-Focused, Centered, Full Text) */}
       <section className="text-center">
-        <h2 className="text-xl font-extrabold text-[var(--text-primary)]">
+        <h2 className="text-lg font-semibold text-[var(--text-primary)]">
           <Wrench className="mr-1.5 inline h-5 w-5 text-rose-600" aria-hidden="true" />
           {isHi ? `प्रमुख टूल्स (${ALL_UNIFIED_TOOLS.length}+)` : `Top Tools (${ALL_UNIFIED_TOOLS.length}+)`}
         </h2>
@@ -200,7 +200,7 @@ export function MobileHomeView({
 
       {/* 4. Calculators */}
       <section className="text-center">
-        <h2 className="text-xl font-extrabold text-[var(--text-primary)]">
+        <h2 className="text-lg font-semibold text-[var(--text-primary)]">
           <Calculator className="mr-1.5 inline h-5 w-5 text-blue-600" aria-hidden="true" />
           {isHi ? 'कैलकुलेटर' : 'Calculators'}
         </h2>
@@ -234,7 +234,7 @@ export function MobileHomeView({
 
       {/* 5. Formats & Orders */}
       <section className="text-center">
-        <h2 className="text-xl font-extrabold text-[var(--text-primary)]">
+        <h2 className="text-lg font-semibold text-[var(--text-primary)]">
           <FileSpreadsheet className="mr-1.5 inline h-5 w-5 text-amber-600" aria-hidden="true" />
           {isHi ? 'प्रपत्र व आदेश' : 'Formats & Orders'}
         </h2>
@@ -279,7 +279,7 @@ export function MobileHomeView({
 
       {/* 7. Blogs */}
       <section className="text-center">
-        <h2 className="text-xl font-extrabold text-[var(--text-primary)]">
+        <h2 className="text-lg font-semibold text-[var(--text-primary)]">
           <BookOpen className="mr-1.5 inline h-5 w-5 text-red-700" aria-hidden="true" />
           {isHi ? 'ब्लॉग व गाइड' : 'Blogs & Guides'}
         </h2>

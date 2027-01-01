@@ -181,13 +181,13 @@ export function CategoryHubWorkspace({
         </a>
 
         <div className="mx-auto flex max-w-2xl flex-col items-center">
-          <span className="flex h-13 w-13 items-center justify-center rounded-2xl bg-[var(--bg-surface)] shadow-sm ring-1 ring-[var(--border-subtle)]">
-            <RichTileSvg icon={meta.iconKey} className="h-7.5 w-7.5" />
+          <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[var(--bg-surface)] shadow-sm ring-1 ring-[var(--border-subtle)]">
+            <RichTileSvg icon={meta.iconKey} className="h-7 w-7" />
           </span>
-          <h1 className="mt-3 text-2xl font-extrabold tracking-tight text-[var(--text-primary)] sm:text-3xl">
+          <h1 className="mt-2.5 text-xl font-semibold tracking-tight text-[var(--text-primary)] sm:text-2xl">
             {meta.title}
           </h1>
-          <p className="mt-1.5 text-xs font-medium text-[var(--text-secondary)] sm:text-sm">
+          <p className="mt-1 text-xs font-normal text-[var(--text-secondary)] sm:text-[13px]">
             {meta.subtitle}
           </p>
         </div>

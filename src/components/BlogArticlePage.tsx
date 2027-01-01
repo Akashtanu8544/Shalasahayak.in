@@ -723,43 +723,16 @@ export function BlogArticlePage({ slug, lang, onNavigatePath }: BlogArticlePageP
         </div>
       </section>
 
-      {/* Bottom Navigation + Dual Language PDF Actions */}
-      <div className="my-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-3.5 shadow-[var(--tile-shadow)] sm:px-5">
+      {/* Bottom Back Navigation */}
+      <div className="my-5 flex items-center justify-center rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-3 shadow-[var(--tile-shadow)]">
         <a
           href="/blogs"
           onClick={(e) => handleLink(e, '/blogs')}
-          className="inline-flex min-h-[38px] items-center gap-1.5 text-xs font-semibold text-[var(--text-secondary)] hover:text-[var(--accent-primary)]"
+          className="haptic-tap inline-flex min-h-[34px] items-center gap-1.5 text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--accent-primary)]"
         >
           <ArrowLeft className="h-3.5 w-3.5" />
-          {isHi ? 'सभी ब्लॉग्स देखें' : 'All Articles'}
+          {isHi ? 'सभी ब्लॉग्स देखें' : 'Back to All Articles'}
         </a>
-        <div className="flex flex-wrap items-center gap-2">
-          <button
-            type="button"
-            onClick={() => handleExportGuidePdf('hi')}
-            className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border border-amber-300/80 bg-amber-50 px-3 text-xs font-bold text-amber-950 transition-colors hover:bg-amber-100 dark:border-amber-500/40 dark:bg-amber-950/50 dark:text-amber-200"
-          >
-            <Printer className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>हिंदी PDF</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => handleExportGuidePdf('en')}
-            className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 text-xs font-semibold text-[var(--text-primary)] transition-colors hover:border-[var(--accent-primary)]"
-          >
-            <FileDown className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>EN PDF</span>
-          </button>
-        </div>
-      </div>
-
-      {/* Bottom 3D Share Bar (with Share-as-Image snapshot) */}
-      <div className="my-5">
-        <SocialShareBar
-          title={isHi ? post.titleHi : post.titleEn}
-          url={`${DEFAULT_SITE_ORIGIN}${isHi ? '/hi' : ''}/blog/${post.slug}`}
-          lang={lang}
-        />
       </div>
 
       {/* More Editorial Guides */}

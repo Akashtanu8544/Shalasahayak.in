@@ -172,7 +172,7 @@ export function HomeInlineSearchBox({ lang, onOpenTool, onNavigatePath, minimal 
         </div>
 
         {query.trim().length > 0 && (
-          <div className="absolute left-0 right-0 top-[calc(100%+6px)] z-30 max-h-80 overflow-y-auto rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-xl">
+          <div className="absolute left-0 right-0 top-[calc(100%+6px)] z-50 max-h-80 overflow-y-auto rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-xl">
             {results.length === 0 ? (
               <div className="px-4 py-4 text-center text-xs text-[var(--text-muted)]">
                 {isHi

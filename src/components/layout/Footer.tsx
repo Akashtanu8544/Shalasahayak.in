@@ -1,4 +1,4 @@
-import { Heart, Languages, Sparkles } from 'lucide-react';
+import { Heart, Sparkles } from 'lucide-react';
 import { UI_COPY } from '../../data/i18n';
 import { PILLAR_TOPICS } from '../../data/topicalMap';
 import { SUBDOMAINS } from '../../data/subdomains';
@@ -7,7 +7,6 @@ import { triggerHaptic } from '../../utils/haptics';
 import {
   getAppsHref,
   getClusterMapHref,
-  getExplicitLocalePath,
   getLegalHref,
   getLocalizedPath,
   getOrdersHref,
@@ -45,7 +44,6 @@ export function Footer({
   onOpenWorkspace,
   onOpenLegal,
   onNavigatePath,
-  onSwitchLanguage,
 }: FooterProps) {
   const isHi = lang === 'hi';
   const copy = UI_COPY[lang];
@@ -85,20 +83,20 @@ export function Footer({
           }}
           className="haptic-tap inline-flex flex-col items-center gap-2.5"
         >
-          <span className="flex h-16 w-16 items-center justify-center overflow-hidden rounded-2xl bg-white p-1 shadow-xl ring-2 ring-[#fde68a]/40">
+          <span className="flex h-13 w-13 items-center justify-center overflow-hidden rounded-2xl bg-white p-1 shadow-lg ring-1 ring-[#fde68a]/40">
             <img
               src={BRAND_LOGO_PATH}
               alt={copy.brandName}
-              width={64}
-              height={64}
+              width={52}
+              height={52}
               decoding="async"
               className="h-full w-full object-contain"
             />
           </span>
-          <span className="text-2xl font-extrabold tracking-tight text-white">
+          <span className="text-lg font-semibold tracking-tight text-white">
             {isHi ? 'शाला सहायक (ShalaSahayak.in)' : 'ShalaSahayak.in'}
           </span>
-          <span className="max-w-xl text-sm text-indigo-200/85">
+          <span className="max-w-lg text-xs leading-relaxed text-indigo-200/80">
             {isHi
               ? 'राजस्थान के शिक्षकों, संस्थाप्रधानों व DDO कार्यालयों हेतु 100% निःशुल्क, सुरक्षित एवं द्विभाषी डिजिटल मंच।'
               : 'Free, private & bilingual digital workspace for Rajasthan teachers, Principals & DDO offices.'}
@@ -106,53 +104,18 @@ export function Footer({
         </a>
 
         {/* 2. Centered Social Media Icons */}
-        <div className="mt-5 flex justify-center">
+        <div className="mt-4 flex justify-center">
           <SocialFollowPanel lang={lang} compact />
         </div>
 
-        {/* Bilingual /en & /hi Pill Switcher */}
-        <div className="mt-5 inline-flex items-center gap-1 rounded-full border border-white/15 bg-white/5 p-1">
-          <Languages className="ml-2 mr-1 h-3.5 w-3.5 text-[#fde68a]" aria-hidden="true" />
-          <a
-            href={getExplicitLocalePath('/', 'en')}
-            onClick={(e) => {
-              if (onSwitchLanguage && isPlainLeftClick(e)) {
-                e.preventDefault();
-                triggerHaptic('selection');
-                onSwitchLanguage('en');
-              }
-            }}
-            className={`haptic-tap rounded-full px-3.5 py-1 text-xs font-bold transition-colors ${
-              !isHi ? 'bg-[#fde68a] text-[#111827]' : 'text-slate-300 hover:text-white'
-            }`}
-          >
-            English
-          </a>
-          <a
-            href={getExplicitLocalePath('/', 'hi')}
-            onClick={(e) => {
-              if (onSwitchLanguage && isPlainLeftClick(e)) {
-                e.preventDefault();
-                triggerHaptic('selection');
-                onSwitchLanguage('hi');
-              }
-            }}
-            className={`haptic-tap rounded-full px-3.5 py-1 text-xs font-bold transition-colors ${
-              isHi ? 'bg-[#fde68a] text-[#111827]' : 'text-slate-300 hover:text-white'
-            }`}
-          >
-            हिंदी
-          </a>
-        </div>
-
         {/* 3. Pillars, Subdomain Desks, Tools & Policies */}
-        <div className="mt-9 grid grid-cols-1 gap-8 border-t border-white/10 pt-8 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="mt-7 grid grid-cols-1 gap-7 border-t border-white/10 pt-7 sm:grid-cols-2 lg:grid-cols-4">
           {/* Pillars */}
           <div>
-            <h2 className="text-xs font-extrabold uppercase tracking-wider text-[#fde68a]">
+            <h2 className="text-[11px] font-semibold uppercase tracking-wider text-[#fde68a]">
               {isHi ? 'प्रमुख शिक्षा पिलर' : 'Education Pillars'}
             </h2>
-            <ul className="mt-3.5 space-y-2 text-[13px]">
+            <ul className="mt-3 space-y-1.5 text-xs">
               {PILLAR_TOPICS.map((pillar) => (
                 <li key={pillar.slug}>
                   <a
@@ -169,10 +132,10 @@ export function Footer({
 
           {/* Subdomain Desks */}
           <div>
-            <h2 className="text-xs font-extrabold uppercase tracking-wider text-[#fde68a]">
+            <h2 className="text-[11px] font-semibold uppercase tracking-wider text-[#fde68a]">
               {copy.footerSubdomainsHeading}
             </h2>
-            <ul className="mt-3.5 grid grid-cols-2 gap-x-2 gap-y-2 text-[13px]">
+            <ul className="mt-3 space-y-1.5 text-xs">
               {primaryDesks.map((desk) => (
                 <li key={desk.id}>
                   <a
@@ -195,10 +158,10 @@ export function Footer({
 
           {/* Main Hubs */}
           <div>
-            <h2 className="text-xs font-extrabold uppercase tracking-wider text-[#fde68a]">
+            <h2 className="text-[11px] font-semibold uppercase tracking-wider text-[#fde68a]">
               {isHi ? 'त्वरित अनुभाग' : 'Quick Hubs'}
             </h2>
-            <ul className="mt-3.5 space-y-2 text-[13px]">
+            <ul className="mt-3 space-y-1.5 text-xs">
               <li>
                 <a href={toHref(getPortalsHref())} onClick={(e) => handleLink(e, toHref(getPortalsHref()))} className="hover:text-white">
                   {isHi ? 'सभी सरकारी पोर्टल्स' : 'All Official Portals'}
@@ -257,10 +220,10 @@ export function Footer({
 
           {/* Policies, Rules & Sitemaps */}
           <div>
-            <h2 className="text-xs font-extrabold uppercase tracking-wider text-[#fde68a]">
+            <h2 className="text-[11px] font-semibold uppercase tracking-wider text-[#fde68a]">
               {isHi ? 'नीतियाँ, नियम व मैप' : 'Policies, Rules & Maps'}
             </h2>
-            <ul className="mt-3.5 space-y-2 text-[13px]">
+            <ul className="mt-3 space-y-1.5 text-xs">
               {(
                 [
                   { id: 'about', label: copy.aboutLink },
@@ -310,14 +273,14 @@ export function Footer({
         </p>
 
         {/* Bottom Centered Attribution */}
-        <div className="mt-5 flex flex-col items-center justify-center gap-2 border-t border-white/10 pt-5">
-          <p className="flex flex-wrap items-center justify-center gap-1.5 text-sm font-bold text-white">
+        <div className="mt-4 flex flex-col items-center justify-center gap-1.5 border-t border-white/10 pt-4">
+          <p className="flex flex-wrap items-center justify-center gap-1.5 text-xs font-medium text-white">
             <span>Design by</span>
             <span className="text-[#fde68a]">@shalasahayak</span>
             <span>for Rajasthan Teachers</span>
-            <Heart className="h-4 w-4 fill-rose-500 text-rose-500" aria-hidden="true" />
+            <Heart className="h-3.5 w-3.5 fill-rose-500 text-rose-500" aria-hidden="true" />
           </p>
-          <p className="text-xs text-slate-400 tabular-nums">
+          <p className="text-[11px] text-slate-400 tabular-nums">
             {copy.copyrightLine} · {APP_VERSION} ({APP_UPDATED_DATE})
           </p>
         </div>

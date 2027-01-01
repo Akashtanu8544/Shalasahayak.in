@@ -26,35 +26,35 @@ export function WriterTelegramBanner({ lang, onNavigatePath }: WriterTelegramBan
     >
       <div className="grid grid-cols-1 items-center gap-0 md:grid-cols-12">
         <div className="relative z-10 p-6 text-center md:col-span-7 md:p-9">
-          <p className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-rose-700 dark:text-rose-300">
+          <p className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-rose-700 dark:text-rose-300">
             <PenLine className="h-3.5 w-3.5" aria-hidden="true" />
             <span>{isHi ? 'शिक्षक योगदानकर्ता मंच' : 'Teacher Contributor Desk'}</span>
           </p>
           <h2
             id="writer-telegram-heading"
-            className="mx-auto mt-2 max-w-xl text-2xl font-extrabold leading-tight tracking-tight text-[#1f1620] sm:text-3xl dark:text-rose-50"
+            className="mx-auto mt-1.5 max-w-xl text-lg font-semibold leading-snug tracking-tight text-[#1f1620] sm:text-xl dark:text-rose-50"
           >
             {isHi
               ? 'ShalaSahayak के लिए ब्लॉग पोस्ट लिखनी है, या कोई सुझाव है?'
               : 'ShalaSahayak ke Liye blog post likhni hai, ya koi sujhav hai?'}
           </h2>
-          <p className="mx-auto mt-2 max-w-lg text-sm font-medium text-[#5f434a] dark:text-rose-200/85">
+          <p className="mx-auto mt-1.5 max-w-lg text-xs font-normal text-[#5f434a] sm:text-[13px] dark:text-rose-200/85">
             {isHi
               ? 'हमारे Telegram चैनल पर जुड़ें — अपने विचार, आदेश PDF या नया टूल सुझाव सीधे भेजें।'
               : 'Join us on Telegram to write a blog post, share Rajasthan orders, or suggest a new tool.'}
           </p>
 
-          <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
+          <div className="mt-4 flex flex-wrap items-center justify-center gap-2.5">
             <a
               href={TELEGRAM_GROUP_URL}
               target="_blank"
               rel="noopener noreferrer"
               onClick={() => triggerHaptic('success')}
-              className="haptic-tap inline-flex h-12 items-center gap-2.5 rounded-2xl bg-[#0088cc] px-6 text-sm font-extrabold text-white shadow-md hover:bg-[#0077b3]"
+              className="haptic-tap inline-flex h-10 items-center gap-2 rounded-xl bg-[#0088cc] px-4 text-xs font-medium text-white shadow-sm hover:bg-[#0077b3]"
             >
-              <Telegram3DIcon className="h-6 w-6 shrink-0" />
+              <Telegram3DIcon className="h-5 w-5 shrink-0" />
               <span>{isHi ? 'Telegram पर हमसे जुड़ें' : 'Join us on Telegram'}</span>
-              <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+              <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
             </a>
 
             <a
@@ -66,7 +66,7 @@ export function WriterTelegramBanner({ lang, onNavigatePath }: WriterTelegramBan
                   onNavigatePath('/contributor');
                 }
               }}
-              className="haptic-tap inline-flex h-12 items-center gap-1.5 rounded-2xl border border-rose-300 bg-white/90 px-5 text-sm font-bold text-[#1f1620] hover:bg-white dark:border-rose-700/60 dark:bg-slate-900/70 dark:text-rose-100"
+              className="haptic-tap inline-flex h-10 items-center gap-1.5 rounded-xl border border-rose-300 bg-white/90 px-4 text-xs font-medium text-[#1f1620] hover:bg-white dark:border-rose-700/60 dark:bg-slate-900/70 dark:text-rose-100"
             >
               <span>{isHi ? 'योगदानकर्ता बनें →' : 'Contributor Desk →'}</span>
             </a>

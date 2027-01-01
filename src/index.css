@@ -99,6 +99,7 @@
 @layer base {
   html {
     font-family: var(--font-sans);
+    font-size: 14px;
     background-color: var(--bg-canvas);
     color: var(--text-primary);
     scroll-behavior: smooth;
@@ -107,8 +108,15 @@
     overflow-x: clip;
   }
 
+  @media (min-width: 640px) {
+    html {
+      font-size: 14.5px;
+    }
+  }
+
   body {
     overflow-x: clip;
+    font-weight: 400;
     -webkit-tap-highlight-color: transparent;
   }
 
@@ -158,6 +166,19 @@
   :focus-visible {
     outline: 2px solid var(--accent-primary);
     outline-offset: 2px;
+  }
+}
+
+/* Optical weight calibration for Anek Devanagari (prevents overly heavy/shouty text) */
+@layer utilities {
+  .font-extrabold {
+    font-weight: 600;
+  }
+  .font-bold {
+    font-weight: 600;
+  }
+  .font-semibold {
+    font-weight: 500;
   }
 }
 
@@ -521,8 +542,8 @@
    ========================================================================== */
 .ss-blog-article {
   font-family: var(--font-sans);
-  font-size: 16.5px;
-  line-height: 1.6;
+  font-size: 15px;
+  line-height: 1.62;
   color: var(--text-primary);
 }
 
@@ -533,7 +554,7 @@
 
 .ss-blog-article p + p,
 .ss-blog-prose p {
-  margin-bottom: 1.15em;
+  margin-bottom: 1.05em;
 }
 
 .ss-blog-prose p:last-child {
@@ -545,8 +566,8 @@
 .ss-blog-article.lang-hi,
 .lang-hi .ss-blog-article {
   font-family: var(--font-hindi);
-  font-size: 17.5px;
-  line-height: 1.75;
+  font-size: 15.5px;
+  line-height: 1.72;
 }
 
 .ss-blog-article:lang(hi) :where(h1, h2, h3, summary),

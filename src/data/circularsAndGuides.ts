@@ -136,17 +136,17 @@ export const CIRCULARS: CircularItem[] = [
   },
   {
     id: 'circ-shivira-december-2026',
-    orderNo: 'SHIVIRA/CAL/2026-27/12',
-    dateISO: '2026-12-02',
+    orderNo: 'SHIVIRA/CAL/2026-27/12-01',
+    dateISO: '2027-01-01',
     subdomainId: 'shivira',
     department: { en: 'Directorate of Education, Bikaner', hi: 'शिक्षा निदेशालय, बीकानेर' },
     title: {
-      en: 'December 2026 Shivira Calendar: Winter Break Dates (25 Dec–5 Jan), PTM & No-Bag-Day',
-      hi: 'दिसंबर 2026 शिविरा पंचांग: शीतकालीन अवकाश (25 दिसंबर–5 जनवरी), PTM व नो-बैग-डे',
+      en: 'Shivira Panchang Dec 2026 & Jan 2027: Winter Break (25 Dec–5 Jan), Reopening & No-Bag-Day',
+      hi: 'शिविरा पंचांग दिसंबर 2026 व जनवरी 2027: शीतकालीन अवकाश (25 दिसंबर–5 जनवरी), खुलने की तिथि व नो-बैग-डे',
     },
     summary: {
-      en: 'Official Rajasthan Shivira December 2026 calendar: Sheetkalin Avkash (25 Dec–5 Jan), working days, Half-Yearly exam schedule, PTM & Saturday No-Bag-Day themes.',
-      hi: 'दिसंबर 2026 राजस्थान शिविरा पंचांग: शीतकालीन अवकाश (25 दिसंबर से 5 जनवरी), कुल कार्यदिवस, अर्द्धवार्षिक परीक्षा, PTM एवं शनिवार नो-बैग-डे थीम का संपूर्ण विवरण।',
+      en: 'Official Rajasthan Shivira Dec 2026 & Jan 2027 calendar PDF: Sheetkalin Avkash (25 Dec–5 Jan), school reopening on 6 Jan 2027, Republic Day, working days & No-Bag-Day.',
+      hi: 'दिसंबर 2026 व जनवरी 2027 राजस्थान शिविरा पंचांग PDF: शीतकालीन अवकाश (25 दिसंबर–5 जनवरी), 6 जनवरी 2027 को विद्यालय पुनः खुलना, गणतंत्र दिवस व नो-बैग-डे।',
     },
     keyPoints: {
       en: [

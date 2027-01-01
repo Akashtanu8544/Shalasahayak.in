@@ -27,6 +27,10 @@
   RewriteCond %{THE_REQUEST} \s/+(.+?)\.html[\s?] [NC]
   RewriteRule ^ /%1 [R=301,L]
 
+  # Redirect duplicate /en and /en/* aliases to canonical root paths
+  RewriteRule ^en/?$ / [R=301,L]
+  RewriteRule ^en/(.+)$ /$1 [R=301,L]
+
   # Serve existing files and directories directly
   RewriteCond %{REQUEST_FILENAME} -f [OR]
   RewriteCond %{REQUEST_FILENAME} -d

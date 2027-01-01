@@ -199,7 +199,7 @@ export function Header({
                 className="h-full w-full object-contain"
               />
             </span>
-            <span className="text-[17px] font-extrabold tracking-tight text-[var(--text-primary)] sm:text-xl">
+            <span className="text-[15.5px] font-semibold tracking-tight text-[var(--text-primary)] sm:text-[17px]">
               {isHi ? 'शाला सहायक' : 'ShalaSahayak'}
             </span>
           </a>
@@ -221,7 +221,7 @@ export function Header({
                   }
                 }}
                 aria-current={item.active ? 'page' : undefined}
-                className={`haptic-tap rounded-full px-3.5 py-1.5 text-[13.5px] font-bold whitespace-nowrap shrink-0 transition-colors ${
+                className={`haptic-tap rounded-full px-3 py-1.5 text-[12.5px] font-medium whitespace-nowrap shrink-0 transition-colors ${
                   item.active
                     ? 'nav-pill-active'
                     : 'text-[var(--text-secondary)] hover:bg-white hover:text-[var(--text-primary)] dark:hover:bg-slate-700/80 dark:hover:text-white'
@@ -338,7 +338,7 @@ export function Header({
           aria-label={isHi ? 'मोबाइल नेविगेशन' : 'Mobile Navigation'}
           className="border-t border-[var(--border-subtle)] bg-white px-3.5 py-3.5 shadow-xl lg:hidden dark:bg-[#0f162a]"
         >
-          <div className="grid grid-cols-3 gap-2">
+          <div className="grid grid-cols-4 gap-2">
             {navLinks.map((item) => (
               <a
                 key={item.id}
@@ -352,7 +352,7 @@ export function Header({
                   }
                 }}
                 aria-current={item.active ? 'page' : undefined}
-                className={`haptic-tap flex h-10 items-center justify-center rounded-xl px-2 text-center text-xs font-bold ${
+                className={`haptic-tap flex h-9.5 items-center justify-center rounded-xl px-1.5 text-center text-[11.5px] font-medium ${
                   item.active
                     ? 'nav-pill-active'
                     : 'bg-[#f3f4f8] text-[var(--text-primary)] dark:bg-slate-800'
@@ -371,23 +371,9 @@ export function Header({
                   setMobileMenuOpen(false);
                 }
               }}
-              className="haptic-tap flex h-10 items-center justify-center rounded-xl bg-[#f3f4f8] px-2 text-center text-xs font-bold text-[var(--text-primary)] dark:bg-slate-800"
+              className="haptic-tap flex h-9.5 items-center justify-center rounded-xl bg-[#f3f4f8] px-1.5 text-center text-[11.5px] font-medium text-[var(--text-primary)] dark:bg-slate-800"
             >
               {isHi ? 'शिविरा' : 'Shivira'}
-            </a>
-            <a
-              href={getProfileHref()}
-              onClick={(e) => {
-                if (isPlainLeftClick(e)) {
-                  e.preventDefault();
-                  triggerHaptic('selection');
-                  onNavigatePath(getProfileHref());
-                  setMobileMenuOpen(false);
-                }
-              }}
-              className="haptic-tap flex h-10 items-center justify-center rounded-xl bg-[#fde68a] px-2 text-center text-xs font-bold text-[#111827]"
-            >
-              {isHi ? 'प्रोफ़ाइल' : 'Profile'}
             </a>
           </div>
         </nav>
