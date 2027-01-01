@@ -747,6 +747,30 @@ const CORE_WORKSPACES: UnifiedToolItem[] = [
     isFormat: true,
     keywords: ['samagra shiksha', 'composite grant', 'csg', 'pfms', 'sna', 'uc', 'gfr 12a', 'उपयोगिता प्रमाण पत्र'],
   },
+  {
+    key: 'ws:id-card-maker',
+    kind: 'workspace',
+    targetId: 'id-card-maker',
+    href: getWorkspaceHref('id-card-maker'),
+    title: { en: 'Rajasthan Govt Employee ID Card Maker', hi: 'राजस्थान सरकार कर्मचारी पहचान पत्र (ID Card) मेकर' },
+    shortTitle: { en: 'Employee ID Card', hi: 'ID कार्ड मेकर' },
+    icon: 'award',
+    tone: 'indigo',
+    primaryCategory: 'formats-hub',
+    desks: makeDesks('formats-hub'),
+    isFormat: true,
+    keywords: [
+      'id card',
+      'employee id card',
+      'rajasthan government id card',
+      'identity card maker',
+      'staff id card',
+      'teacher id card',
+      'पहचान पत्र',
+      'आईडी कार्ड',
+      'कर्मचारी पहचान पत्र',
+    ],
+  },
 ];
 
 // All 19 Separate Official Rajasthan Government PDF Form Tools — EXCLUSIVE to Formats Hub

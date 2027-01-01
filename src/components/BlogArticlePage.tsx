@@ -22,11 +22,14 @@ import {
   type BlogPost,
   type BlogPostSlug,
 } from '../data/blogPosts';
+import { getCalculatorTools, getFormatTools } from '../data/toolDirectory';
 import type { Language } from '../types/portal';
 import { exportTablePdf, printBilingualPdfSheet } from '../utils/pdfExport';
 import { isPlainLeftClick } from '../utils/routes';
 import { DEFAULT_SITE_ORIGIN } from '../utils/siteConstants';
 import { PortalLoginDeck } from './PortalLoginDeck';
+import { RichTileSvg } from './RichColorIcons';
+import { SocialFollowPanel } from './SocialFollowPanel';
 import { SocialShareBar } from './SocialShareBar';
 
 interface BlogArticlePageProps {
@@ -231,13 +234,18 @@ export function BlogArticlePage({ slug, lang, onNavigatePath }: BlogArticlePageP
     bullets: (isHi ? sec.bulletsHi : sec.bulletsEn) ?? [],
   }));
 
+  const top5Tools = getFormatTools().slice(0, 5);
+  const top5Calcs = getCalculatorTools().slice(0, 5);
+
   return (
-    <article
-      lang={isHi ? 'hi' : 'en'}
-      className={`ss-blog-article mx-auto w-full max-w-[820px] px-4 py-5 sm:px-6 lg:px-8 ${
-        isHi ? 'lang-hi' : ''
-      }`}
-    >
+    <div className="mx-auto w-full max-w-[1440px] px-4 py-5 sm:px-6 lg:px-8">
+      <div className="grid grid-cols-1 items-start gap-7 lg:grid-cols-[minmax(0,1fr)_320px] xl:grid-cols-[minmax(0,1fr)_344px]">
+        <article
+          lang={isHi ? 'hi' : 'en'}
+          className={`ss-blog-article min-w-0 ${
+            isHi ? 'lang-hi' : ''
+          }`}
+        >
       {/* Compact Breadcrumb & Bilingual PDF Print/Download */}
       <div className="mb-3.5 flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--text-muted)]">
         <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-1.5">
@@ -284,9 +292,10 @@ export function BlogArticlePage({ slug, lang, onNavigatePath }: BlogArticlePageP
         </div>
       </div>
 
-      {/* Clean, Distraction-Free Mobile-First Article Header */}
-      <header className="welcome-pastel-card rounded-3xl p-5 sm:p-7">
-        <p className="text-xs font-bold text-indigo-700 dark:text-indigo-300">
+      {/* Bikaner Sandstone Dotted Hero with Sharing Strip Instilled on Top */}
+      <header className="rj-hero-base rj-hero-bikaner rounded-3xl p-5 text-center sm:p-7">
+        <p className="text-xs font-extrabold uppercase tracking-wider text-red-800 dark:text-rose-300">
+          <span>{isHi ? 'बीकानेर · ' : 'Bikaner · '}</span>
           <span>{isHi ? catMeta.labelHi : catMeta.labelEn}</span>
           <span aria-hidden="true"> · </span>
           <span className="tabular-nums">
@@ -298,28 +307,38 @@ export function BlogArticlePage({ slug, lang, onNavigatePath }: BlogArticlePageP
           </time>
         </p>
 
-        <h1 className="mt-2 text-[1.45rem] font-bold tracking-tight text-[var(--text-primary)] sm:text-[1.85rem]">
+        <h1 className="mx-auto mt-2 max-w-3xl text-[1.5rem] font-extrabold leading-tight tracking-tight text-[#1f1215] sm:text-[2rem] dark:text-rose-50">
           {isHi ? post.titleHi : post.titleEn}
         </h1>
 
-        <p className="mt-3 text-[0.95em] text-[var(--text-secondary)]">
+        <p className="mx-auto mt-2.5 max-w-2xl text-[0.95em] text-[#4c2e34] dark:text-rose-100/85">
           {isHi ? post.metaDescriptionHi : post.metaDescriptionEn}
         </p>
 
-        <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs text-[var(--text-muted)]">
+        <div className="mt-3 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-xs text-[#6b424b] dark:text-rose-200/80">
           <a
             rel="author"
             href="/about-us#editorial-desk"
             onClick={(e) => handleLink(e, '/about-us#editorial-desk')}
-            className="font-semibold text-[var(--text-primary)] underline-offset-2 hover:text-[var(--accent-primary)] hover:underline"
+            className="font-bold text-[#1f1215] underline-offset-2 hover:underline dark:text-white"
           >
             {isHi ? 'शाला सहायक संपादकीय टीम' : 'ShalaSahayak Editorial Team'}
           </a>
           <span aria-hidden="true">·</span>
-          <span className="inline-flex items-start gap-1">
-            <ShieldCheck className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-600 dark:text-emerald-400" />
+          <span className="inline-flex items-center gap-1">
+            <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-emerald-700 dark:text-emerald-400" />
             <span>{post.officialRef}</span>
           </span>
+        </div>
+
+        {/* Sharing Strip Instilled INSIDE Hero Page */}
+        <div className="mt-5 border-t border-rose-200/70 pt-4 dark:border-rose-800/50">
+          <SocialShareBar
+            title={isHi ? post.titleHi : post.titleEn}
+            url={`${DEFAULT_SITE_ORIGIN}${isHi ? '/hi' : ''}/blog/${post.slug}`}
+            lang={lang}
+            compact
+          />
         </div>
       </header>
 
@@ -363,15 +382,7 @@ export function BlogArticlePage({ slug, lang, onNavigatePath }: BlogArticlePageP
         </div>
       </section>
 
-      {/* Compact Share Bar (Telegram, WhatsApp, X, Copy Link, Share as Image) */}
-      <div className="my-4">
-        <SocialShareBar
-          title={isHi ? post.titleHi : post.titleEn}
-          url={`${DEFAULT_SITE_ORIGIN}${isHi ? '/hi' : ''}/blog/${post.slug}`}
-          lang={lang}
-          compact
-        />
-      </div>
+      {/* Sharing strip moved into Hero banner above */}
 
       {/* Attached Official Government Circular PDF Viewer & Download */}
       {post.officialPdf && (
@@ -778,5 +789,66 @@ export function BlogArticlePage({ slug, lang, onNavigatePath }: BlogArticlePageP
         </div>
       </section>
     </article>
+
+    {/* RIGHT SIDEBAR: Top 5 Tools · Top 5 Calculators · Social Media Follow */}
+    <aside
+      aria-label={isHi ? 'टॉप 5 टूल्स, कैलकुलेटर व सोशल मीडिया' : 'Top 5 Tools, Calculators & Social Media'}
+      className="space-y-5 lg:sticky lg:top-20 lg:self-start"
+    >
+      {/* Top 5 Tools */}
+      <section className="rounded-3xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4.5 shadow-[var(--tile-shadow)]">
+        <h2 className="mb-3 border-b border-[var(--border-subtle)] pb-2 text-center text-sm font-extrabold text-[var(--text-primary)]">
+          {isHi ? 'टॉप 5 टूल्स व प्रपत्र' : 'Top 5 Tools & Formats'}
+        </h2>
+        <ul className="space-y-2">
+          {top5Tools.map((tool) => (
+            <li key={tool.key}>
+              <a
+                href={tool.href}
+                onClick={(e) => handleLink(e, tool.href)}
+                className="haptic-tap flex items-center gap-2.5 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 py-2.5 transition-colors hover:border-[var(--accent-primary)]"
+              >
+                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-white ring-1 ring-slate-200 dark:bg-slate-800 dark:ring-slate-700">
+                  <RichTileSvg icon={tool.icon} className="h-5 w-5" />
+                </span>
+                <span className="text-xs font-bold leading-snug text-[var(--text-primary)]">
+                  {tool.title[lang]}
+                </span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      {/* Top 5 Calculators */}
+      <section className="rounded-3xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4.5 shadow-[var(--tile-shadow)]">
+        <h2 className="mb-3 border-b border-[var(--border-subtle)] pb-2 text-center text-sm font-extrabold text-[var(--text-primary)]">
+          {isHi ? 'टॉप 5 कैलकुलेटर' : 'Top 5 Calculators'}
+        </h2>
+        <ul className="space-y-2">
+          {top5Calcs.map((tool) => (
+            <li key={tool.key}>
+              <a
+                href={tool.href}
+                onClick={(e) => handleLink(e, tool.href)}
+                className="haptic-tap flex items-center gap-2.5 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 py-2.5 transition-colors hover:border-blue-500"
+              >
+                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-blue-50 ring-1 ring-blue-200 dark:bg-blue-950/60 dark:ring-blue-800/60">
+                  <RichTileSvg icon={tool.icon} className="h-5 w-5" />
+                </span>
+                <span className="text-xs font-bold leading-snug text-[var(--text-primary)]">
+                  {tool.title[lang]}
+                </span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      {/* Social Media Follow */}
+      <SocialFollowPanel lang={lang} />
+    </aside>
+  </div>
+</div>
   );
 }

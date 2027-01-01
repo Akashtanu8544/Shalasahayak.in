@@ -108,6 +108,8 @@ export function getAllIndexableRoutes(): AppRoute[] {
     { kind: 'hub' },
     { kind: 'portals' },
     { kind: 'apps' },
+    { kind: 'orders' },
+    { kind: 'profile' },
     { kind: 'topical-map' },
     { kind: 'cluster-map' },
   ];

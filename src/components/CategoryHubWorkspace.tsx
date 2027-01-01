@@ -1,10 +1,12 @@
 import { useMemo, useState } from 'react';
 import {
   ArrowLeft,
+  Flame,
   Search,
   Sparkles,
   X,
 } from 'lucide-react';
+import { triggerHaptic } from '../utils/haptics';
 import { useUserPrefs } from '../context/UserPrefsContext';
 import {
   getActiveFilterMeta,
@@ -147,63 +149,117 @@ export function CategoryHubWorkspace({
               : 'Suggest new tools, get credited by name, and explore Teacher Contributor ID profiles',
           };
 
+  const mostUsedCalculators = useMemo(() => {
+    if (hubKind !== 'calculators-hub') return [];
+    return allTools.slice(0, 5);
+  }, [allTools, hubKind]);
+
+  const heroClass =
+    hubKind === 'calculators-hub'
+      ? 'rj-hero-jodhpur'
+      : hubKind === 'formats-hub'
+        ? 'rj-hero-udaipur'
+        : 'rj-hero-jaipur';
+
   return (
-    <div className="mx-auto w-full max-w-full px-3 pt-3.5 sm:px-7 sm:pt-6 lg:px-10">
-      {/* Compact Header Strip */}
-      <div className="mb-3.5 flex flex-wrap items-center justify-between gap-2.5 sm:mb-4 sm:gap-3">
-        <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
-          <a
-            href="/"
-            onClick={(e) => {
-              if (isPlainLeftClick(e)) {
-                e.preventDefault();
-                onBack();
-              }
-            }}
-            aria-label={isHi ? 'मुख्य पृष्ठ' : 'Back to Home'}
-            className="flex h-8.5 w-8.5 shrink-0 items-center justify-center rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] transition-colors hover:border-[var(--accent-primary)] hover:text-[var(--accent-primary)] sm:h-9 sm:w-9"
-          >
-            <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-          </a>
-          <div className="flex min-w-0 items-center gap-2 sm:gap-2.5">
-            <span className="flex h-9.5 w-9.5 shrink-0 items-center justify-center rounded-xl bg-white shadow-sm ring-1 ring-slate-200/80 dark:bg-slate-800 dark:ring-slate-700 sm:h-11 sm:w-11 sm:rounded-2xl">
-              <RichTileSvg icon={meta.iconKey} className="h-6 w-6 sm:h-7 sm:w-7" />
-            </span>
-            <div className="min-w-0">
-              <h1 className="truncate text-[15px] font-bold tracking-tight text-[var(--text-primary)] sm:text-xl">
-                {meta.title}
-              </h1>
-              <p className="hidden truncate text-xs text-[var(--text-muted)] sm:block">{meta.subtitle}</p>
-            </div>
-          </div>
+    <div className="mx-auto w-full max-w-[1440px] px-4 pt-5 pb-10 sm:px-6 lg:px-8">
+      {/* Centered Rajasthani City Dotted Hero Banner */}
+      <section className={`rj-hero-base ${heroClass} mb-5 rounded-3xl px-5 py-7 text-center shadow-[var(--tile-shadow)] sm:px-8 sm:py-9`}>
+        <a
+          href="/"
+          onClick={(e) => {
+            if (isPlainLeftClick(e)) {
+              e.preventDefault();
+              triggerHaptic('light');
+              onBack();
+            }
+          }}
+          className="haptic-tap mb-3 inline-flex items-center gap-1.5 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)]/85 px-3 py-1 text-xs font-bold text-[var(--text-secondary)] hover:text-[var(--accent-primary)]"
+        >
+          <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+          <span>{isHi ? 'मुख्य पृष्ठ' : 'Home'}</span>
+        </a>
+
+        <div className="mx-auto flex max-w-2xl flex-col items-center">
+          <span className="flex h-13 w-13 items-center justify-center rounded-2xl bg-[var(--bg-surface)] shadow-sm ring-1 ring-[var(--border-subtle)]">
+            <RichTileSvg icon={meta.iconKey} className="h-7.5 w-7.5" />
+          </span>
+          <h1 className="mt-3 text-2xl font-extrabold tracking-tight text-[var(--text-primary)] sm:text-3xl">
+            {meta.title}
+          </h1>
+          <p className="mt-1.5 text-xs font-medium text-[var(--text-secondary)] sm:text-sm">
+            {meta.subtitle}
+          </p>
         </div>
 
+        {/* Centered Minimalistic Search Directly Below Heading */}
         {hubKind !== 'suggestions-hub' && (
-          <div className="relative w-full sm:w-72">
+          <div className="relative mx-auto mt-5 w-full max-w-lg">
             <Search
               aria-hidden="true"
-              className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--text-muted)]"
+              className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--accent-primary)]"
             />
             <input
               type="search"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder={isHi ? 'यहाँ खोजें...' : 'Search here...'}
-              className="h-10 w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] pl-9 pr-9 text-sm text-[var(--text-primary)] focus:border-[var(--accent-primary)] focus:outline-none"
+              placeholder={
+                hubKind === 'calculators-hub'
+                  ? isHi
+                    ? 'कैलकुलेटर खोजें (जैसे DA, MACP, GA-55, आयु)...'
+                    : 'Search calculators (DA, MACP, GA-55, Age)...'
+                  : isHi
+                    ? 'प्रपत्र या आदेश खोजें...'
+                    : 'Search forms or formats...'
+              }
+              className="h-11 w-full rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] pl-10 pr-10 text-sm font-medium text-[var(--text-primary)] shadow-sm focus:border-[var(--accent-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]/20"
             />
             {searchQuery && (
               <button
                 type="button"
                 onClick={() => setSearchQuery('')}
                 aria-label={isHi ? 'साफ़ करें' : 'Clear'}
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-[var(--text-muted)] hover:text-[var(--text-primary)]"
               >
                 <X className="h-4 w-4" />
               </button>
             )}
           </div>
         )}
-      </div>
+      </section>
+
+      {/* Most Used Quick Row on Calculators Hub (when not actively filtering search) */}
+      {hubKind === 'calculators-hub' && !searchQuery.trim() && mostUsedCalculators.length > 0 && (
+        <section className="mb-6 text-center" aria-label={isHi ? 'सर्वाधिक प्रयुक्त कैलकुलेटर' : 'Most Used Calculators'}>
+          <h2 className="mb-3 inline-flex items-center gap-1.5 text-sm font-extrabold text-[var(--text-primary)]">
+            <Flame className="h-4 w-4 text-amber-500" aria-hidden="true" />
+            <span>{isHi ? 'सर्वाधिक प्रयुक्त कैलकुलेटर' : 'Most Used'}</span>
+          </h2>
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+            {mostUsedCalculators.map((tool) => (
+              <a
+                key={`most-${tool.key}`}
+                href={tool.href}
+                onClick={(e) => {
+                  if (isPlainLeftClick(e)) {
+                    e.preventDefault();
+                    triggerHaptic('light');
+                    onOpenTool(tool);
+                  }
+                }}
+                className="haptic-tap group flex flex-col items-center rounded-2xl border border-amber-300/60 bg-amber-50/70 px-3.5 py-4 text-center transition-colors hover:border-[var(--accent-primary)] dark:border-amber-500/30 dark:bg-amber-950/25"
+              >
+                <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-white shadow-2xs ring-1 ring-amber-200 dark:bg-slate-800 dark:ring-amber-700/40">
+                  <RichTileSvg icon={tool.icon} className="h-6.5 w-6.5" />
+                </span>
+                <span className="mt-2.5 text-[13.5px] font-extrabold leading-snug text-[var(--text-primary)] group-hover:text-[var(--accent-primary)]">
+                  {tool.title[lang]}
+                </span>
+              </a>
+            ))}
+          </div>
+        </section>
+      )}
 
       {/* Favourite / Pinned Tools Strip */}
       <div className="mb-5">
@@ -248,7 +304,7 @@ export function CategoryHubWorkspace({
         <>
           {/* Sub-tabs for Formats Hub */}
           {hubKind === 'formats-hub' && (
-            <div className="mb-4 flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+            <div className="mb-5 flex flex-wrap items-center justify-center gap-2">
               {(
                 [
                   { id: 'all', hi: `सभी (${allTools.length})`, en: `All (${allTools.length})` },
@@ -259,10 +315,13 @@ export function CategoryHubWorkspace({
                 <button
                   key={tab.id}
                   type="button"
-                  onClick={() => setFormatTab(tab.id)}
-                  className={`h-8 rounded-xl px-3 text-xs font-semibold whitespace-nowrap shrink-0 transition-colors ${
+                  onClick={() => {
+                    triggerHaptic('selection');
+                    setFormatTab(tab.id);
+                  }}
+                  className={`haptic-tap h-9 rounded-full px-4 text-xs font-bold whitespace-nowrap shrink-0 transition-colors ${
                     formatTab === tab.id
-                      ? 'bg-[var(--accent-primary)] text-white dark:text-slate-950'
+                      ? 'bg-[#111827] text-white dark:bg-[#fde785] dark:text-[#111827]'
                       : 'border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
                   }`}
                 >
@@ -274,7 +333,7 @@ export function CategoryHubWorkspace({
 
           {/* Sub-tabs for Calculators Hub */}
           {hubKind === 'calculators-hub' && (
-            <div className="mb-4 flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+            <div className="mb-5 flex flex-wrap items-center justify-center gap-2">
               {(
                 [
                   { id: 'all', hi: `सभी (${allTools.length})`, en: `All (${allTools.length})` },
@@ -287,10 +346,13 @@ export function CategoryHubWorkspace({
                 <button
                   key={tab.id}
                   type="button"
-                  onClick={() => setCalcTab(tab.id)}
-                  className={`h-8 rounded-xl px-3 text-xs font-semibold whitespace-nowrap shrink-0 transition-colors ${
+                  onClick={() => {
+                    triggerHaptic('selection');
+                    setCalcTab(tab.id);
+                  }}
+                  className={`haptic-tap h-9 rounded-full px-4 text-xs font-bold whitespace-nowrap shrink-0 transition-colors ${
                     calcTab === tab.id
-                      ? 'bg-[var(--accent-primary)] text-white dark:text-slate-950'
+                      ? 'bg-[#111827] text-white dark:bg-[#fde785] dark:text-[#111827]'
                       : 'border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
                   }`}
                 >
@@ -356,53 +418,49 @@ export function CategoryHubWorkspace({
             </div>
           )}
 
-          {/* Icon-First Tools Grid */}
+          {/* Icon-First Full-Title Tools Grid */}
           {filteredTools.length === 0 ? (
             <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] py-10 text-center text-sm text-[var(--text-muted)]">
               {isHi ? 'इस खोज के लिए कोई टूल नहीं मिला।' : 'No matching tools found.'}
             </div>
           ) : (
-            <div className="grid grid-cols-3 gap-2 sm:grid-cols-3 sm:gap-3 md:grid-cols-4 lg:grid-cols-6">
+            <div className="grid grid-cols-2 gap-3.5 sm:grid-cols-3 lg:grid-cols-4">
               {filteredTools.map((tool) => {
                 const highlighted = isToolMatched(tool);
                 const highlightRing = highlighted
                   ? activeFilterMeta?.audience === 'retired'
-                    ? 'rounded-2xl ring-2 ring-amber-500/80 dark:ring-amber-400/80'
-                    : 'rounded-2xl ring-2 ring-emerald-500/80 dark:ring-emerald-400/80'
+                    ? 'rounded-3xl ring-2 ring-amber-500/80 dark:ring-amber-400/80'
+                    : 'rounded-3xl ring-2 ring-emerald-500/80 dark:ring-emerald-400/80'
                   : '';
                 return (
-                  <div key={tool.key} className={highlightRing}>
-                    <IconTile
-                      label={tool.shortTitle[lang]}
-                      icon={tool.icon}
-                      tone={tool.tone}
-                      href={tool.href}
-                      compact
-                      ariaLabel={tool.title[lang]}
-                      pinned={isPinned(tool.key)}
-                      onTogglePin={() => togglePin(tool.key)}
-                      pinAriaLabel={
-                        isPinned(tool.key)
-                          ? isHi
-                            ? 'अनपिन करें'
-                            : 'Unpin'
-                          : isHi
-                            ? 'पिन करें'
-                            : 'Pin'
+                  <a
+                    key={tool.key}
+                    href={tool.href}
+                    onClick={(e) => {
+                      if (isPlainLeftClick(e)) {
+                        e.preventDefault();
+                        onOpenTool(tool);
                       }
-                      onClick={() => onOpenTool(tool)}
-                    />
-                  </div>
+                    }}
+                    className={`haptic-tap group flex h-full flex-col items-center rounded-3xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-5 text-center shadow-[var(--tile-shadow)] transition-colors hover:border-[var(--accent-primary)] ${highlightRing}`}
+                  >
+                    <span className="flex h-13 w-13 shrink-0 items-center justify-center rounded-2xl bg-[var(--bg-subtle)] ring-1 ring-[var(--border-subtle)] transition-transform group-hover:scale-105">
+                      <RichTileSvg icon={tool.icon} className="h-7.5 w-7.5" />
+                    </span>
+                    <span className="mt-3 text-[14.5px] font-extrabold leading-snug text-[var(--text-primary)] group-hover:text-[var(--accent-primary)]">
+                      {tool.title[lang]}
+                    </span>
+                  </a>
                 );
               })}
             </div>
           )}
 
-          {/* Related Tools from Other Desks */}
-          {relatedTools.length > 0 && (
+          {/* Related Tools intentionally omitted on Calculators Hub for clean focus */}
+          {hubKind !== 'calculators-hub' && relatedTools.length > 0 && (
             <section
               aria-label={isHi ? 'अन्य संबंधित टूल्स' : 'Related Tools from Other Desks'}
-              className="mt-8"
+              className="mt-8 text-center"
             >
               <h2 className="mb-3 text-xs font-bold tracking-wide text-[var(--text-secondary)]">
                 {isHi ? 'अन्य संबंधित टूल्स' : 'Related Tools from Other Desks'}

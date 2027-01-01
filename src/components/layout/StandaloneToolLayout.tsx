@@ -15,18 +15,13 @@ import {
   Globe,
   HelpCircle,
   Home,
-  IdCard,
-  Languages,
   Lightbulb,
-  Moon,
   Play,
   Scale,
   Share2,
   ShieldCheck,
   Sparkles,
   Star,
-  Sun,
-  Wrench,
   X,
 } from 'lucide-react';
 import { BLOG_POSTS, getBlogPostsForToolPath } from '../../data/blogPosts';
@@ -45,7 +40,6 @@ import { getSsrReferenceTableForRoute } from '../../data/ssrReferenceTables';
 import { getInternalLinkContextForRoute } from '../../data/topicalMap';
 import type { Language, ThemeMode } from '../../types/portal';
 import {
-  getAppsHref,
   getBlogHref,
   getCircularHref,
   getGuideHref,
@@ -64,9 +58,11 @@ import {
   TELEGRAM_GROUP_URL,
   type SocialProfileItem,
 } from '../../utils/siteConstants';
+import { triggerHaptic } from '../../utils/haptics';
+import { pickCityThemeForPath } from '../../utils/rajasthanThemes';
 import { getInfographicPath } from '../../utils/toolInfographics';
 import { OfficialPortalLogo } from '../OfficialPortalLogo';
-import { SocialBrandIcon, SocialFollowPanel } from '../SocialFollowPanel';
+import { SocialBrandIcon } from '../SocialFollowPanel';
 import { SocialShareBar, Telegram3DIcon } from '../SocialShareBar';
 
 type ToolTabId = 'home' | 'rules' | 'generate' | 'more-tools' | 'help';
@@ -212,9 +208,6 @@ function pickContextualPortalSlugs(routePath: string): PortalPageSlug[] {
 export function StandaloneToolLayout({
   route,
   lang,
-  theme = 'light',
-  onToggleLang,
-  onToggleTheme,
   onNavigatePath,
   children,
 }: StandaloneToolLayoutProps) {
@@ -224,6 +217,7 @@ export function StandaloneToolLayout({
   const fullUrl = `${DEFAULT_SITE_ORIGIN}${localizedPath}`;
   const infographicPath = getInfographicPath(basePath);
   const fullInfographicUrl = `${DEFAULT_SITE_ORIGIN}${infographicPath}`;
+  const cityTheme = useMemo(() => pickCityThemeForPath(basePath), [basePath]);
 
   const toHref = (target: string) => getLocalizedPath(target, lang);
 
@@ -471,128 +465,10 @@ export function StandaloneToolLayout({
     { id: 'help', label: isHi ? 'सहायता' : 'Help', icon: HelpCircle },
   ];
 
-  const footerHubLinks = [
-    { href: '/', label: isHi ? 'मुख्य होम' : 'Main Home', icon: Home, external: false },
-    { href: getWorkspaceHref('formats-hub'), label: isHi ? 'सभी टूल्स' : 'Tools', icon: Wrench, external: false },
-    { href: getWorkspaceHref('calculators-hub'), label: isHi ? 'कैलकुलेटर' : 'Calculators', icon: Calculator, external: false },
-    { href: getSubdomainHref('shivira'), label: isHi ? 'शिविरा' : 'Shivira', icon: Calendar, external: false },
-    { href: getPortalsHref(), label: isHi ? 'पोर्टल' : 'Portals', icon: Globe, external: false },
-    { href: getSubdomainHref('blogs'), label: isHi ? 'ब्लॉग्स' : 'Blogs', icon: BookOpen, external: false },
-    { href: getAppsHref(), label: isHi ? 'मोबाइल ऐप' : 'Apps', icon: Sparkles, external: false },
-    { href: '/contributor', label: isHi ? 'योगदानकर्ता' : 'Contributor', icon: IdCard, external: true },
-  ];
-
   return (
-    <div className="honeycomb-canvas flex min-h-screen w-full flex-col text-[var(--text-primary)]">
+    <div className="flex w-full flex-col text-[var(--text-primary)]">
       {/* =================================================================
-          1. CLEAN FROSTED TOP BAR (Matches Original ShalaSahayak.in UI/UX)
-         ================================================================= */}
-      <header className="sticky top-0 z-40 w-full border-b border-[var(--border-subtle)] bg-white/95 backdrop-blur-md dark:bg-[#0c111d]/92">
-        <div className="mx-auto flex h-15 w-full max-w-[1440px] items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
-          <a
-            href={toHref('/')}
-            onClick={(e) => handleNav(e, toHref('/'))}
-            className="group inline-flex min-w-0 items-center gap-2.5"
-          >
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-white p-0.5 shadow-sm ring-1 ring-slate-200 dark:bg-slate-800 dark:ring-slate-700">
-              <img
-                src={BRAND_LOGO_PATH}
-                alt="ShalaSahayak.in"
-                width={36}
-                height={36}
-                className="h-full w-full object-contain"
-              />
-            </span>
-            <div className="min-w-0 leading-tight">
-              <span className="block truncate text-sm font-extrabold tracking-tight text-[var(--text-primary)] group-hover:text-[var(--accent-primary)] sm:text-[15px]">
-                ShalaSahayak.in
-              </span>
-              <span className="hidden text-[11px] font-medium text-[var(--text-muted)] sm:block">
-                ← {isHi ? 'मुख्य वेबसाइट पर वापस जाएँ' : 'Back to Main Website'}
-              </span>
-            </div>
-          </a>
-
-          <div className="flex items-center gap-1.5 sm:gap-2">
-            <button
-              type="button"
-              onClick={() => {
-                setShareOpen((v) => !v);
-                setRateOpen(false);
-                setSuggestOpen(false);
-              }}
-              className={`inline-flex h-9 items-center gap-1.5 rounded-full px-3 text-xs font-semibold transition-colors ${
-                shareOpen
-                  ? 'bg-[#111827] text-white dark:bg-[#fde785] dark:text-[#111827]'
-                  : 'bg-[#f3f4f8] text-[#111827] hover:bg-[#e5e9f2] dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700'
-              }`}
-            >
-              <Share2 className="h-3.5 w-3.5" aria-hidden="true" />
-              <span className="hidden sm:inline">{isHi ? 'शेयर' : 'Share'}</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => {
-                setRateOpen((v) => !v);
-                setShareOpen(false);
-                setSuggestOpen(false);
-              }}
-              className={`inline-flex h-9 items-center gap-1.5 rounded-full px-3 text-xs font-semibold transition-colors ${
-                rateOpen || rating > 0
-                  ? 'bg-[#fde785] text-[#111827]'
-                  : 'bg-[#f3f4f8] text-[#111827] hover:bg-[#e5e9f2] dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700'
-              }`}
-            >
-              <Star className={`h-3.5 w-3.5 ${rating > 0 ? 'fill-[#111827]' : ''}`} aria-hidden="true" />
-              <span>{rating > 0 ? `${rating}/5` : isHi ? 'रेट करें' : 'Rate'}</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => {
-                setSuggestOpen((v) => !v);
-                setShareOpen(false);
-                setRateOpen(false);
-              }}
-              className={`inline-flex h-9 items-center gap-1.5 rounded-full px-3 text-xs font-semibold transition-colors ${
-                suggestOpen
-                  ? 'bg-[#111827] text-white dark:bg-[#fde785] dark:text-[#111827]'
-                  : 'bg-[#f3f4f8] text-[#111827] hover:bg-[#e5e9f2] dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700'
-              }`}
-            >
-              <Lightbulb className="h-3.5 w-3.5" aria-hidden="true" />
-              <span className="hidden md:inline">{isHi ? 'सुझाव दें' : 'Suggest'}</span>
-            </button>
-
-            {onToggleLang && (
-              <button
-                type="button"
-                onClick={onToggleLang}
-                aria-label={isHi ? 'Switch to English' : 'हिंदी में बदलें'}
-                className="inline-flex h-9 items-center gap-1.5 rounded-full bg-[#f3f4f8] px-3 text-xs font-semibold text-[#111827] transition-colors hover:bg-[#e5e9f2] dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700"
-              >
-                <Languages className="h-3.5 w-3.5 text-[var(--accent-primary)]" aria-hidden="true" />
-                <span>{isHi ? 'EN' : 'हिं'}</span>
-              </button>
-            )}
-
-            {onToggleTheme && (
-              <button
-                type="button"
-                onClick={onToggleTheme}
-                aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
-                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#f3f4f8] text-[#111827] transition-colors hover:bg-[#e5e9f2] dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700"
-              >
-                {theme === 'dark' ? <Sun className="h-4 w-4 text-amber-300" /> : <Moon className="h-4 w-4" />}
-              </button>
-            )}
-          </div>
-        </div>
-      </header>
-
-      {/* =================================================================
-          2. BALANCED FULL-SITE CONTAINER (Leaves Breathing Room Both Sides)
+          1. BALANCED FULL-SITE CONTAINER (Unified Global Header sits above)
          ================================================================= */}
       <div className="mx-auto w-full max-w-[1440px] flex-1 px-4 pt-5 pb-10 sm:px-6 lg:px-8">
         {/* Inline Action Drawers (Share / Rate / Suggest) */}
@@ -739,63 +615,103 @@ export function StandaloneToolLayout({
         </nav>
 
         {/* =================================================================
-            3. SERENE AESTHETIC HERO CARD (Original ShalaSahayak Palette)
+            2. RAJASTHANI CITY-THEMED DOTTED HERO (Centered + Action Controls)
            ================================================================= */}
-        <section className="relative mb-6 overflow-hidden rounded-3xl border border-slate-200/70 bg-gradient-to-br from-[#111827] via-[#1e293b] to-[#273452] text-white shadow-[var(--tile-shadow-hover)] dark:border-slate-700/70">
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute -top-24 -right-24 h-72 w-72 rounded-full bg-[#3b5bdb]/25 blur-3xl"
-          />
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute -bottom-24 left-12 h-56 w-56 rounded-full bg-[#fde68a]/12 blur-3xl"
-          />
+        <section className={`rj-hero-base ${cityTheme.heroClass} relative mb-6 overflow-hidden rounded-3xl shadow-[var(--tile-shadow-hover)]`}>
+          <div className="relative px-5 py-6 text-center sm:px-8 sm:py-7">
+            <div className="mx-auto flex max-w-3xl flex-col items-center">
+              <p className="text-[11.5px] font-bold tracking-wide text-[var(--text-secondary)]">
+                {categoryLabel}
+                <span aria-hidden="true"> · </span>
+                <span className={cityTheme.accentText}>{isHi ? cityTheme.nameHi : cityTheme.nameEn}</span>
+                <span aria-hidden="true"> · </span>
+                <span className="tabular-nums">{content.updatedISO}</span>
+              </p>
 
-          <div className="relative px-5 py-6 sm:px-7 sm:py-7 lg:px-8">
-            <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
-              <div className="flex min-w-0 items-start gap-4">
-                <span className="hidden h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-white p-1 shadow-lg ring-2 ring-[#fde785]/45 sm:flex">
-                  <img
-                    src={BRAND_LOGO_PATH}
-                    alt="ShalaSahayak.in"
-                    width={56}
-                    height={56}
-                    className="h-full w-full object-contain"
-                  />
-                </span>
-                <div className="min-w-0">
-                  <p className="text-xs font-bold uppercase tracking-wider text-[#fde785]">
-                    {categoryLabel}
-                    <span aria-hidden="true"> · </span>
-                    <span className="tabular-nums">{content.updatedISO}</span>
-                  </p>
-                  <h1 className="mt-1 text-2xl font-extrabold tracking-tight text-white sm:text-3xl">
-                    {toolTitle}
-                  </h1>
-                  <p className="mt-2 max-w-3xl text-xs leading-relaxed text-indigo-100/90 sm:text-sm">
-                    {directAnswer}
-                  </p>
-                </div>
+              <h1 className="mt-2 text-2xl font-extrabold tracking-tight text-[var(--text-primary)] sm:text-3xl">
+                {toolTitle}
+              </h1>
+
+              <p className="mt-2 max-w-2xl text-xs leading-relaxed text-[var(--text-secondary)] sm:text-sm">
+                {directAnswer}
+              </p>
+
+              <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    triggerHaptic('medium');
+                    handleSelectTab('generate');
+                  }}
+                  className="haptic-tap inline-flex h-10 items-center justify-center gap-2 rounded-full bg-[#111827] px-5 text-xs font-extrabold text-white shadow-sm hover:opacity-90 dark:bg-[#fde785] dark:text-[#111827]"
+                >
+                  <Play className="h-3.5 w-3.5 fill-current" aria-hidden="true" />
+                  <span>{isHi ? 'अभी उपयोग करें' : 'Open Generator'}</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    triggerHaptic('selection');
+                    setShareOpen((v) => !v);
+                    setRateOpen(false);
+                    setSuggestOpen(false);
+                  }}
+                  className={`haptic-tap inline-flex h-10 items-center gap-1.5 rounded-full border px-3.5 text-xs font-bold transition-colors ${
+                    shareOpen
+                      ? 'border-[var(--accent-primary)] bg-[var(--accent-primary)] text-white'
+                      : 'border-[var(--border-subtle)] bg-[var(--bg-surface)]/90 text-[var(--text-primary)] hover:border-[var(--accent-primary)]'
+                  }`}
+                >
+                  <Share2 className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>{isHi ? 'शेयर' : 'Share'}</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    triggerHaptic('selection');
+                    setRateOpen((v) => !v);
+                    setShareOpen(false);
+                    setSuggestOpen(false);
+                  }}
+                  className={`haptic-tap inline-flex h-10 items-center gap-1.5 rounded-full border px-3.5 text-xs font-bold transition-colors ${
+                    rateOpen || rating > 0
+                      ? 'border-amber-400 bg-[#fde785] text-[#111827]'
+                      : 'border-[var(--border-subtle)] bg-[var(--bg-surface)]/90 text-[var(--text-primary)] hover:border-[var(--accent-primary)]'
+                  }`}
+                >
+                  <Star className={`h-3.5 w-3.5 ${rating > 0 ? 'fill-[#111827]' : ''}`} aria-hidden="true" />
+                  <span>{rating > 0 ? `${rating}/5` : isHi ? 'रेट करें' : 'Rate'}</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    triggerHaptic('selection');
+                    setSuggestOpen((v) => !v);
+                    setShareOpen(false);
+                    setRateOpen(false);
+                  }}
+                  className={`haptic-tap inline-flex h-10 items-center gap-1.5 rounded-full border px-3.5 text-xs font-bold transition-colors ${
+                    suggestOpen
+                      ? 'border-[var(--accent-primary)] bg-[var(--accent-primary)] text-white'
+                      : 'border-[var(--border-subtle)] bg-[var(--bg-surface)]/90 text-[var(--text-primary)] hover:border-[var(--accent-primary)]'
+                  }`}
+                >
+                  <Lightbulb className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>{isHi ? 'सुझाव दें' : 'Suggest'}</span>
+                </button>
               </div>
-
-              <button
-                type="button"
-                onClick={() => handleSelectTab('generate')}
-                className="inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-xl bg-[#fde785] px-6 text-sm font-extrabold text-[#111827] shadow-md transition-transform hover:-translate-y-0.5 hover:brightness-95"
-              >
-                <Play className="h-4 w-4 fill-current" aria-hidden="true" />
-                <span>{isHi ? 'अभी जनरेट / उपयोग करें' : 'Open Generator'}</span>
-                <ArrowRight className="h-4 w-4" aria-hidden="true" />
-              </button>
             </div>
           </div>
 
           {/* Dedicated 5-Tab Section Rail */}
           <nav
             aria-label={isHi ? 'टूल अनुभाग' : 'Tool sections'}
-            className="relative border-t border-white/10 bg-slate-950/30"
+            className="relative border-t border-[var(--border-subtle)] bg-[var(--bg-surface)]/75 backdrop-blur-xs"
           >
-            <div className="no-scrollbar flex items-center gap-1.5 overflow-x-auto px-4 py-2.5 sm:px-7 lg:px-8">
+            <div className="no-scrollbar flex items-center justify-start gap-1.5 overflow-x-auto px-4 py-2.5 sm:justify-center sm:px-7 lg:px-8">
               {tabs.map((tab) => {
                 const Icon = tab.icon;
                 const isActive = activeTab === tab.id;
@@ -803,17 +719,20 @@ export function StandaloneToolLayout({
                   <button
                     key={tab.id}
                     type="button"
-                    onClick={() => handleSelectTab(tab.id)}
+                    onClick={() => {
+                      triggerHaptic('selection');
+                      handleSelectTab(tab.id);
+                    }}
                     aria-current={isActive ? 'page' : undefined}
-                    className={`inline-flex shrink-0 items-center gap-2 rounded-xl px-4 py-2 text-xs font-bold whitespace-nowrap transition-all sm:text-[13px] ${
+                    className={`haptic-tap inline-flex shrink-0 items-center gap-1.5 rounded-full px-4 py-2 text-xs font-bold whitespace-nowrap transition-all sm:text-[13px] ${
                       isActive
-                        ? 'bg-white text-[#111827] shadow-sm'
+                        ? 'bg-[#111827] text-white shadow-sm dark:bg-[#fde785] dark:text-[#111827]'
                         : tab.accent
-                          ? 'bg-[#fde785]/18 text-[#fde785] ring-1 ring-[#fde785]/40 hover:bg-[#fde785]/28'
-                          : 'text-slate-200 hover:bg-white/12 hover:text-white'
+                          ? 'bg-[var(--accent-primary-soft)] text-[var(--accent-primary)] hover:brightness-95'
+                          : 'text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)]'
                     }`}
                   >
-                    <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
+                    <Icon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                     <span>{tab.label}</span>
                   </button>
                 );
@@ -1356,80 +1275,6 @@ export function StandaloneToolLayout({
           </aside>
         </div>
       </div>
-
-      {/* =================================================================
-          5. STANDALONE TOOL FOOTER (Matches Original Website Slate-Indigo Footer)
-         ================================================================= */}
-      <footer className="mt-auto w-full border-t border-slate-800/80 bg-gradient-to-b from-[#111827] via-[#0e1523] to-[#090e1a] text-slate-300">
-        <div className="mx-auto w-full max-w-[1440px] px-4 py-7 sm:px-6 lg:px-8">
-          <div className="flex flex-col justify-between gap-4 border-b border-white/10 pb-5 md:flex-row md:items-center">
-            <div className="flex items-center gap-3">
-              <span className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-white p-0.5 ring-2 ring-indigo-300/35">
-                <img
-                  src={BRAND_LOGO_PATH}
-                  alt="ShalaSahayak.in"
-                  width={40}
-                  height={40}
-                  className="h-full w-full object-contain"
-                />
-              </span>
-              <div>
-                <p className="text-sm font-extrabold text-white">{toolTitle}</p>
-                <p className="text-xs text-indigo-200/80">
-                  {isHi
-                    ? 'शाला सहायक का स्वतंत्र टूल · 100% ब्राउज़र-लोकल व निःशुल्क'
-                    : 'Independent Tool on ShalaSahayak.in · 100% Free & Browser-Local'}
-                </p>
-              </div>
-            </div>
-
-            <a
-              href={toHref('/')}
-              onClick={(e) => handleNav(e, toHref('/'))}
-              className="inline-flex h-10 shrink-0 items-center justify-center gap-2 rounded-xl bg-[#fde785] px-5 text-xs font-extrabold text-[#111827] hover:brightness-95"
-            >
-              <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-              <span>{isHi ? 'ShalaSahayak.in मुख्य वेबसाइट पर जाएँ' : 'Back to ShalaSahayak.in Main Website'}</span>
-            </a>
-          </div>
-
-          <div className="mt-4 flex flex-wrap items-center justify-between gap-4 rounded-xl border border-white/10 bg-white/[0.03] px-4 py-3">
-            <span className="text-xs font-semibold text-indigo-200">
-              {isHi ? 'आधिकारिक सोशल चैनल:' : 'Follow ShalaSahayak.in:'}
-            </span>
-            <SocialFollowPanel lang={lang} compact />
-          </div>
-
-          <div className="mt-4 flex flex-wrap items-center justify-between gap-4 text-xs text-slate-300">
-            <nav aria-label="Main website links" className="flex flex-wrap items-center gap-x-4 gap-y-2">
-              {footerHubLinks.map((hub) => {
-                const Icon = hub.icon;
-                const href = hub.external ? hub.href : toHref(hub.href);
-                return (
-                  <a
-                    key={hub.href}
-                    href={href}
-                    onClick={(e) => {
-                      if (!hub.external) handleNav(e, href);
-                    }}
-                    className="inline-flex items-center gap-1.5 font-semibold text-slate-300 transition-colors hover:text-[#fde785]"
-                  >
-                    <Icon className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span>{hub.label}</span>
-                  </a>
-                );
-              })}
-            </nav>
-
-            <p className="text-[11px] text-slate-400">
-              © {new Date().getFullYear()} ShalaSahayak.in ·{' '}
-              {isHi
-                ? 'स्वतंत्र शैक्षणिक सहायता पोर्टल (आधिकारिक सरकारी वेबसाइट नहीं)'
-                : 'Independent utility portal (not an official govt. website)'}
-            </p>
-          </div>
-        </div>
-      </footer>
     </div>
   );
 }

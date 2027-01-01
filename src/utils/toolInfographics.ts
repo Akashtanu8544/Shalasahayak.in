@@ -384,7 +384,7 @@ export function buildToolInfographicSvg(meta: ToolInfographicMeta): string {
   <rect x="36" y="32" width="1128" height="10" rx="5" fill="url(#bar)"/>
 
   <!-- Header Row with Original ShalaSahayak.in Logo -->
-  <g font-family="'Plus Jakarta Sans', 'Noto Sans Devanagari', system-ui, -apple-system, sans-serif">
+  <g font-family="'Anek Devanagari', system-ui, -apple-system, sans-serif">
     <rect x="70" y="54" width="56" height="56" rx="15" fill="#ffffff" stroke="#e2e8f0" stroke-width="2"/>
     <image href="${logoHref}" xlink:href="${logoHref}" x="72" y="56" width="52" height="52" preserveAspectRatio="xMidYMid slice" clip-path="url(#ssLogoClip)"/>
     <text x="140" y="79" font-size="21" font-weight="800" fill="#0f172a">ShalaSahayak.in</text>

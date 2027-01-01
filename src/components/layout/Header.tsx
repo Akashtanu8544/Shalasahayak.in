@@ -1,16 +1,16 @@
 import { useEffect, useRef, useState } from 'react';
 import {
   Bookmark,
-  DatabaseBackup,
   Languages,
   Menu,
   Moon,
   Sun,
+  UserCircle2,
   X,
 } from 'lucide-react';
+import { useSchoolData } from '../../context/SchoolDataContext';
 import { useUserPrefs } from '../../context/UserPrefsContext';
 import { UI_COPY } from '../../data/i18n';
-import { InstantSearchBar } from './InstantSearchBar';
 import type {
   CalculatorId,
   Language,
@@ -18,16 +18,32 @@ import type {
   ThemeMode,
   WorkspaceToolId,
 } from '../../types/portal';
+import { triggerHaptic } from '../../utils/haptics';
 import {
   getAppsHref,
+  getOrdersHref,
   getPortalsHref,
+  getProfileHref,
   getSubdomainHref,
   getWorkspaceHref,
   isPlainLeftClick,
 } from '../../utils/routes';
 import { BRAND_LOGO_PATH } from '../../utils/siteConstants';
 
-export type PrimaryNavId = 'home' | 'portals' | 'apps' | 'tools' | 'blogs' | 'shivira' | 'office' | 'teacher' | 'formats' | 'calculators' | 'other';
+export type PrimaryNavId =
+  | 'home'
+  | 'portals'
+  | 'apps'
+  | 'orders'
+  | 'profile'
+  | 'tools'
+  | 'blogs'
+  | 'shivira'
+  | 'office'
+  | 'teacher'
+  | 'formats'
+  | 'calculators'
+  | 'other';
 
 export interface HeaderProps {
   lang: Language;
@@ -46,10 +62,8 @@ export interface HeaderProps {
 }
 
 /**
- * Clean frosted white header inspired by the redesigned layout:
- * - Zone 1: Original ShalaSahayak.in logo + single-line wordmark
- * - Zone 2: Soft-bordered navigation rail with vibrant royal-indigo active pill
- * - Zone 3: Quick functional actions (Search on inner pages, Master Backup, Bookmark, HI/EN, Theme, Mobile Menu)
+ * Consistent Global Header used throughout the ENTIRE ShalaSahayak.in website
+ * (Homepage, Portals, Calculators, Tools, Orders, Blogs, Profile, Apps & Standalone Tools).
  */
 export function Header({
   lang,
@@ -58,16 +72,16 @@ export function Header({
   onToggleLang,
   onToggleTheme,
   onSelectSubdomain,
-  onOpenCalculator,
   onOpenWorkspace,
-  onOpenSuiteTool,
   onNavigatePath,
-  onOpenBackupModal,
-  initialSearchQuery = '',
 }: HeaderProps) {
   const copy = UI_COPY[lang];
   const isHi = lang === 'hi';
   const { siteBookmarked, toggleSiteBookmark } = useUserPrefs();
+  const { schoolProfile } = useSchoolData();
+
+  const savedUserName = (schoolProfile.userName || '').trim();
+  const hasWorkspace = Boolean(savedUserName || (schoolProfile.schoolName || '').trim());
 
   const [bookmarkToast, setBookmarkToast] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -75,9 +89,7 @@ export function Header({
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        setMobileMenuOpen(false);
-      }
+      if (e.key === 'Escape') setMobileMenuOpen(false);
     };
     const handleClickOutside = (e: MouseEvent) => {
       if (headerRef.current && !headerRef.current.contains(e.target as Node)) {
@@ -93,9 +105,10 @@ export function Header({
   }, []);
 
   const handleBookmarkClick = () => {
+    triggerHaptic('selection');
     toggleSiteBookmark();
     setBookmarkToast(true);
-    setTimeout(() => setBookmarkToast(false), 3200);
+    setTimeout(() => setBookmarkToast(false), 3000);
   };
 
   const navLinks: Array<{
@@ -114,31 +127,17 @@ export function Header({
     },
     {
       id: 'portals',
-      label: isHi ? 'पोर्टल ऐप्स' : 'Portals',
+      label: isHi ? 'पोर्टल' : 'Portals',
       href: getPortalsHref(),
       active: activeNavId === 'portals',
       onClick: () => onNavigatePath(getPortalsHref()),
     },
     {
       id: 'formats',
-      label: isHi ? 'सभी टूल्स' : 'Tools',
+      label: isHi ? 'टूल्स' : 'Tools',
       href: getWorkspaceHref('formats-hub'),
       active: activeNavId === 'formats' || activeNavId === 'tools',
       onClick: () => onOpenWorkspace('formats-hub'),
-    },
-    {
-      id: 'blogs',
-      label: isHi ? 'ब्लॉग्स' : 'Blogs',
-      href: getSubdomainHref('blogs'),
-      active: activeNavId === 'blogs',
-      onClick: () => onSelectSubdomain('blogs'),
-    },
-    {
-      id: 'shivira',
-      label: isHi ? 'शिविरा' : 'Shivira',
-      href: getSubdomainHref('shivira'),
-      active: activeNavId === 'shivira',
-      onClick: () => onSelectSubdomain('shivira'),
     },
     {
       id: 'calculators',
@@ -146,6 +145,20 @@ export function Header({
       href: getWorkspaceHref('calculators-hub'),
       active: activeNavId === 'calculators',
       onClick: () => onOpenWorkspace('calculators-hub'),
+    },
+    {
+      id: 'orders',
+      label: isHi ? 'आदेश' : 'Orders',
+      href: getOrdersHref(),
+      active: activeNavId === 'orders',
+      onClick: () => onNavigatePath(getOrdersHref()),
+    },
+    {
+      id: 'blogs',
+      label: isHi ? 'ब्लॉग' : 'Blogs',
+      href: getSubdomainHref('blogs'),
+      active: activeNavId === 'blogs',
+      onClick: () => onSelectSubdomain('blogs'),
     },
     {
       id: 'apps',
@@ -159,23 +172,24 @@ export function Header({
   return (
     <header
       ref={headerRef}
-      className="sticky top-0 z-40 border-b border-[var(--border-subtle)] bg-white/95 text-[var(--text-primary)] backdrop-blur-md dark:bg-[#0c111d]/92"
+      className="sticky top-0 z-40 w-full border-b border-[var(--border-subtle)] bg-white/95 text-[var(--text-primary)] backdrop-blur-md dark:bg-[#0c111d]/92"
     >
-      <div className="mx-auto w-full max-w-full px-3 sm:px-7 lg:px-10">
-        <div className="flex h-14 items-center justify-between gap-3 sm:h-16 sm:gap-6">
-          {/* Zone 1: Original ShalaSahayak.in Logo + Single-Line Brand Title */}
+      <div className="mx-auto w-full max-w-[1440px] px-3.5 sm:px-6 lg:px-8">
+        <div className="flex h-15 items-center justify-between gap-2.5 sm:h-16 sm:gap-4">
+          {/* Left: Original ShalaSahayak Logo + Brand */}
           <a
             href="/"
             onClick={(e) => {
               if (isPlainLeftClick(e)) {
                 e.preventDefault();
+                triggerHaptic('selection');
                 setMobileMenuOpen(false);
                 onSelectSubdomain('main');
               }
             }}
-            className="flex min-w-0 shrink-0 items-center gap-2.5 whitespace-nowrap transition-opacity hover:opacity-90"
+            className="haptic-tap flex min-w-0 shrink-0 items-center gap-2.5 whitespace-nowrap"
           >
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full bg-white p-0.5 ring-1 ring-[#e7eaf1] sm:h-10 sm:w-10 dark:ring-slate-700">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-white p-0.5 ring-1 ring-slate-200 sm:h-10 sm:w-10 dark:bg-slate-800 dark:ring-slate-700">
               <img
                 src={BRAND_LOGO_PATH}
                 alt={copy.brandName}
@@ -185,15 +199,15 @@ export function Header({
                 className="h-full w-full object-contain"
               />
             </span>
-            <span className="text-[16px] font-bold tracking-tight text-[var(--text-primary)] sm:text-lg">
+            <span className="text-[17px] font-extrabold tracking-tight text-[var(--text-primary)] sm:text-xl">
               {isHi ? 'शाला सहायक' : 'ShalaSahayak'}
             </span>
           </a>
 
-          {/* Zone 2: Soft Floating Navigation Rail (Desktop) */}
+          {/* Center: Clean Consistent Floating Nav Rail */}
           <nav
             aria-label={isHi ? 'मुख्य नेविगेशन' : 'Primary Navigation'}
-            className="hidden items-center gap-1 rounded-full bg-[#f3f4f8] p-1 lg:flex dark:bg-slate-800/80"
+            className="hidden items-center gap-0.5 rounded-full border border-[var(--border-subtle)] bg-[#f4f6fa] p-1 lg:flex dark:bg-slate-800/80"
           >
             {navLinks.map((item) => (
               <a
@@ -202,11 +216,12 @@ export function Header({
                 onClick={(e) => {
                   if (isPlainLeftClick(e)) {
                     e.preventDefault();
+                    triggerHaptic('selection');
                     item.onClick();
                   }
                 }}
                 aria-current={item.active ? 'page' : undefined}
-                className={`rounded-full px-3 py-1.5 text-[12.5px] font-semibold whitespace-nowrap shrink-0 transition-all duration-150 xl:px-3.5 xl:text-[13px] ${
+                className={`haptic-tap rounded-full px-3.5 py-1.5 text-[13.5px] font-bold whitespace-nowrap shrink-0 transition-colors ${
                   item.active
                     ? 'nav-pill-active'
                     : 'text-[var(--text-secondary)] hover:bg-white hover:text-[var(--text-primary)] dark:hover:bg-slate-700/80 dark:hover:text-white'
@@ -217,117 +232,71 @@ export function Header({
             ))}
           </nav>
 
-          {/* Tablet Condensed Nav */}
-          <nav
-            aria-label={isHi ? 'नेविगेशन' : 'Tablet Navigation'}
-            className="hidden items-center gap-1 rounded-full bg-[#f3f4f8] p-1 md:flex lg:hidden dark:bg-slate-800/80"
-          >
-            {navLinks.slice(0, 5).map((item) => (
-              <a
-                key={item.id}
-                href={item.href}
-                onClick={(e) => {
-                  if (isPlainLeftClick(e)) {
-                    e.preventDefault();
-                    item.onClick();
-                  }
-                }}
-                aria-current={item.active ? 'page' : undefined}
-                className={`rounded-full px-2.5 py-1 text-xs font-semibold whitespace-nowrap shrink-0 transition-all duration-150 ${
-                  item.active
-                    ? 'nav-pill-active'
-                    : 'text-[var(--text-secondary)] hover:bg-white hover:text-[var(--text-primary)] dark:hover:bg-slate-700/80 dark:hover:text-white'
-                }`}
-              >
-                {item.label}
-              </a>
-            ))}
-          </nav>
-
-          {/* Zone 3: Quick Functional Actions (Search removed on Desktop Header; kept compact for Mobile/Tablet) */}
+          {/* Right: Profile Workspace + Bookmark + Lang + Theme + Mobile Drawer */}
           <div className="relative flex shrink-0 items-center gap-1.5 sm:gap-2">
-            <div className="lg:hidden">
-              <InstantSearchBar
-                lang={lang}
-                initialQuery={initialSearchQuery}
-                onSelectSubdomain={onSelectSubdomain}
-                onOpenCalculator={onOpenCalculator}
-                onOpenWorkspace={onOpenWorkspace}
-                onOpenSuiteTool={onOpenSuiteTool}
-                onNavigatePath={onNavigatePath}
-              />
-            </div>
-
-            {onOpenBackupModal && (
-              <button
-                type="button"
-                onClick={() => {
-                  setMobileMenuOpen(false);
-                  onOpenBackupModal();
-                }}
-                aria-label={isHi ? 'मास्टर डेटा एक्सपोर्ट / इम्पोर्ट' : 'Master Data Export / Import'}
-                title={
-                  isHi
-                    ? 'ऑटो-सेव्ड · मास्टर डेटा एक्सपोर्ट / इम्पोर्ट'
-                    : 'Auto-Saved · Master Data Export / Import'
+            <a
+              href={getProfileHref()}
+              onClick={(e) => {
+                if (isPlainLeftClick(e)) {
+                  e.preventDefault();
+                  triggerHaptic('selection');
+                  onNavigatePath(getProfileHref());
                 }
-                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#f3f4f8] text-[#111827] transition-colors hover:bg-[#e5e9f2] dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700"
-              >
-                <DatabaseBackup className="h-4 w-4" aria-hidden="true" />
-              </button>
-            )}
+              }}
+              aria-current={activeNavId === 'profile' ? 'page' : undefined}
+              title={savedUserName || (isHi ? 'अपना वर्कस्पेस सेट करें' : 'Set Your Workspace')}
+              className={`haptic-tap inline-flex h-9 items-center gap-1.5 rounded-full px-3 text-xs font-bold whitespace-nowrap transition-colors ${
+                activeNavId === 'profile'
+                  ? 'nav-pill-active'
+                  : hasWorkspace
+                    ? 'bg-[#f3f4f8] text-[#111827] hover:bg-[#e5e9f2] dark:bg-slate-800 dark:text-slate-100'
+                    : 'bg-[#fde68a] text-[#111827] hover:bg-[#fcd34d]'
+              }`}
+            >
+              <UserCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
+              <span className="hidden max-w-[110px] truncate sm:inline">
+                {savedUserName
+                  ? savedUserName.split(' ')[0]
+                  : isHi
+                    ? 'प्रोफ़ाइल'
+                    : 'Profile'}
+              </span>
+            </a>
 
             <button
               type="button"
               onClick={handleBookmarkClick}
-              aria-label={
+              aria-label={isHi ? 'बुकमार्क' : 'Bookmark'}
+              className={`haptic-tap hidden h-9 w-9 shrink-0 items-center justify-center rounded-full transition-colors sm:flex ${
                 siteBookmarked
-                  ? isHi
-                    ? 'पसंदीदा वेबसाइट में सहेजा गया'
-                    : 'Saved as Favourite Website'
-                  : isHi
-                    ? 'वेबसाइट को पसंदीदा में पिन करें'
-                    : 'Pin Website to Favourites'
-              }
-              title={
-                siteBookmarked
-                  ? isHi
-                    ? 'पसंदीदा में सहेजा गया (Ctrl+D)'
-                    : 'Bookmarked (Ctrl+D)'
-                  : isHi
-                    ? 'पसंदीदा वेबसाइट पिन करें'
-                    : 'Pin Website'
-              }
-              className={`hidden h-9 w-9 shrink-0 items-center justify-center rounded-full transition-colors sm:flex ${
-                siteBookmarked
-                  ? 'bg-[#fde785] text-[#111827] hover:bg-[#f6d55c] dark:bg-amber-500/25 dark:text-amber-200'
+                  ? 'bg-[#fde68a] text-[#111827]'
                   : 'bg-[#f3f4f8] text-[#111827] hover:bg-[#e5e9f2] dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700'
               }`}
             >
-              <Bookmark
-                className={`h-4 w-4 ${siteBookmarked ? 'fill-current' : ''}`}
-                aria-hidden="true"
-              />
+              <Bookmark className={`h-4 w-4 ${siteBookmarked ? 'fill-current' : ''}`} aria-hidden="true" />
             </button>
 
             <button
               type="button"
-              onClick={onToggleLang}
+              onClick={() => {
+                triggerHaptic('selection');
+                onToggleLang();
+              }}
               aria-label={copy.langSwitchAria}
-              title={copy.langSwitchAria}
-              className="flex h-9 items-center gap-1.5 rounded-full bg-[#f3f4f8] px-3 text-xs font-semibold text-[#111827] whitespace-nowrap shrink-0 transition-colors hover:bg-[#e5e9f2] dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700"
+              className="haptic-tap flex h-9 items-center gap-1 rounded-full bg-[#f3f4f8] px-3 text-xs font-bold text-[#111827] whitespace-nowrap shrink-0 transition-colors hover:bg-[#e5e9f2] dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700"
             >
               <Languages className="h-3.5 w-3.5 text-[var(--accent-primary)]" aria-hidden="true" />
-              <span className="sm:hidden">{isHi ? 'EN' : 'हिं'}</span>
-              <span className="hidden sm:inline">{isHi ? 'हिन्दी / EN' : 'EN / हिन्दी'}</span>
+              <span>{isHi ? 'EN' : 'हिं'}</span>
             </button>
 
             <button
               type="button"
-              onClick={onToggleTheme}
+              onClick={() => {
+                triggerHaptic('light');
+                onToggleTheme();
+              }}
               aria-label={theme === 'dark' ? copy.themeToLightAria : copy.themeToDarkAria}
-              title={theme === 'dark' ? copy.themeToLightAria : copy.themeToDarkAria}
-              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#f3f4f8] text-[#111827] transition-colors hover:bg-[#e5e9f2] dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700"
+              className="haptic-tap flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#f3f4f8] text-[#111827] transition-colors hover:bg-[#e5e9f2] dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700"
             >
               {theme === 'dark' ? <Sun className="h-4 w-4 text-amber-300" /> : <Moon className="h-4 w-4" />}
             </button>
@@ -335,31 +304,27 @@ export function Header({
             <button
               type="button"
               onClick={() => {
+                triggerHaptic('light');
                 setMobileMenuOpen((prev) => !prev);
               }}
               aria-expanded={mobileMenuOpen}
               aria-label={isHi ? 'मेनू खोलें' : 'Toggle menu'}
-              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#f3f4f8] text-[#111827] transition-colors hover:bg-[#e5e9f2] md:hidden dark:bg-slate-800 dark:text-slate-100"
+              className="haptic-tap flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#f3f4f8] text-[#111827] transition-colors hover:bg-[#e5e9f2] lg:hidden dark:bg-slate-800 dark:text-slate-100"
             >
-              {mobileMenuOpen ? (
-                <X className="h-4 w-4" aria-hidden="true" />
-              ) : (
-                <Menu className="h-4 w-4" aria-hidden="true" />
-              )}
+              {mobileMenuOpen ? <X className="h-4 w-4" aria-hidden="true" /> : <Menu className="h-4 w-4" aria-hidden="true" />}
             </button>
 
-            {/* Subtle Bookmark Confirmation Popover */}
             {bookmarkToast && (
               <div
                 role="status"
-                className="absolute right-0 top-[calc(100%+0.5rem)] z-50 w-64 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-2 text-xs text-[var(--text-primary)] shadow-lg"
+                className="absolute right-0 top-[calc(100%+0.5rem)] z-50 w-60 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-2 text-center text-xs font-semibold text-[var(--text-primary)] shadow-lg"
               >
                 {siteBookmarked
                   ? isHi
-                    ? 'पसंदीदा में पिन किया गया! ब्राउज़र बुकमार्क हेतु Ctrl+D दबाएँ।'
-                    : 'Pinned to favourites! Press Ctrl+D to bookmark in browser.'
+                    ? 'पसंदीदा में सहेजा गया!'
+                    : 'Pinned to favourites!'
                   : isHi
-                    ? 'पसंदीदा पिन हटाया गया।'
+                    ? 'हटाया गया।'
                     : 'Removed from favourites.'}
               </div>
             )}
@@ -367,13 +332,13 @@ export function Header({
         </div>
       </div>
 
-      {/* Collapsible Mobile Quick Navigation Drawer */}
+      {/* Mobile / Tablet Drawer */}
       {mobileMenuOpen && (
         <nav
           aria-label={isHi ? 'मोबाइल नेविगेशन' : 'Mobile Navigation'}
-          className="border-t border-[var(--border-subtle)] bg-white px-3 py-3 shadow-lg md:hidden dark:bg-[#0f162a]"
+          className="border-t border-[var(--border-subtle)] bg-white px-3.5 py-3.5 shadow-xl lg:hidden dark:bg-[#0f162a]"
         >
-          <div className="grid grid-cols-3 gap-1.5">
+          <div className="grid grid-cols-3 gap-2">
             {navLinks.map((item) => (
               <a
                 key={item.id}
@@ -381,62 +346,49 @@ export function Header({
                 onClick={(e) => {
                   if (isPlainLeftClick(e)) {
                     e.preventDefault();
+                    triggerHaptic('selection');
                     item.onClick();
                     setMobileMenuOpen(false);
                   }
                 }}
                 aria-current={item.active ? 'page' : undefined}
-                className={`flex h-9 items-center justify-center rounded-xl px-2 text-xs font-semibold text-center transition-colors ${
+                className={`haptic-tap flex h-10 items-center justify-center rounded-xl px-2 text-center text-xs font-bold ${
                   item.active
                     ? 'nav-pill-active'
-                    : 'bg-[#f3f4f8] text-[var(--text-primary)] hover:bg-[#e8efff] hover:text-[var(--accent-primary)] dark:bg-slate-800'
+                    : 'bg-[#f3f4f8] text-[var(--text-primary)] dark:bg-slate-800'
                 }`}
               >
                 {item.label}
               </a>
             ))}
             <a
-              href={getSubdomainHref('peeo')}
+              href={getSubdomainHref('shivira')}
               onClick={(e) => {
                 if (isPlainLeftClick(e)) {
                   e.preventDefault();
-                  onSelectSubdomain('peeo');
+                  triggerHaptic('selection');
+                  onSelectSubdomain('shivira');
                   setMobileMenuOpen(false);
                 }
               }}
-              className="flex h-9 items-center justify-center rounded-xl bg-[#f3f4f8] px-2 text-xs font-semibold text-[var(--text-primary)] transition-colors hover:bg-[#e8efff] hover:text-[var(--accent-primary)] dark:bg-slate-800"
+              className="haptic-tap flex h-10 items-center justify-center rounded-xl bg-[#f3f4f8] px-2 text-center text-xs font-bold text-[var(--text-primary)] dark:bg-slate-800"
             >
-              {isHi ? 'पीईईओ' : 'PEEO'}
+              {isHi ? 'शिविरा' : 'Shivira'}
             </a>
-          </div>
-          <div className="mt-2.5 flex items-center justify-between gap-2 border-t border-[var(--border-subtle)] pt-2.5">
             <a
-              href={getWorkspaceHref('suggestions-hub')}
+              href={getProfileHref()}
               onClick={(e) => {
                 if (isPlainLeftClick(e)) {
                   e.preventDefault();
-                  onOpenWorkspace('suggestions-hub');
+                  triggerHaptic('selection');
+                  onNavigatePath(getProfileHref());
                   setMobileMenuOpen(false);
                 }
               }}
-              className="text-xs font-semibold text-[var(--accent-primary)] hover:underline"
+              className="haptic-tap flex h-10 items-center justify-center rounded-xl bg-[#fde68a] px-2 text-center text-xs font-bold text-[#111827]"
             >
-              {isHi ? 'टूल सुझाव व योगदानकर्ता →' : 'Suggest Tool & Contributors →'}
+              {isHi ? 'प्रोफ़ाइल' : 'Profile'}
             </a>
-            <button
-              type="button"
-              onClick={() => {
-                handleBookmarkClick();
-                setMobileMenuOpen(false);
-              }}
-              className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[#f6f8fd] px-2.5 text-xs font-semibold text-[var(--text-primary)] dark:bg-slate-800"
-            >
-              <Bookmark
-                className={`h-3.5 w-3.5 ${siteBookmarked ? 'fill-current text-[var(--accent-primary)]' : ''}`}
-                aria-hidden="true"
-              />
-              <span>{siteBookmarked ? (isHi ? 'पिन है' : 'Pinned') : isHi ? 'पिन करें' : 'Bookmark'}</span>
-            </button>
           </div>
         </nav>
       )}

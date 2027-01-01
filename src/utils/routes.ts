@@ -29,6 +29,8 @@ export type AppRoute =
   | { kind: 'blog'; slug: BlogPostSlug }
   | { kind: 'portals' }
   | { kind: 'apps' }
+  | { kind: 'orders' }
+  | { kind: 'profile' }
   | { kind: 'portal-guide'; slug: PortalPageSlug }
   | { kind: 'workspace'; id: WorkspaceToolId }
   | { kind: 'suite-tool'; slug: string }
@@ -42,9 +44,17 @@ export const TOPICAL_MAP_PATH = '/topical-map';
 export const CLUSTER_MAP_PATH = '/cluster-map';
 export const PORTALS_PATH = '/portals';
 export const APPS_PATH = '/apps';
+export const ORDERS_PATH = '/orders';
+export const PROFILE_PATH = '/profile';
 
 export function getAppsHref(): string {
   return APPS_PATH;
+}
+export function getOrdersHref(): string {
+  return ORDERS_PATH;
+}
+export function getProfileHref(): string {
+  return PROFILE_PATH;
 }
 
 export const PILLAR_PARENT_SUBDOMAIN: Record<PillarSlug, Exclude<SubdomainId, 'main'>> = {
@@ -161,6 +171,7 @@ export const WORKSPACE_PATHS: Record<WorkspaceToolId, string> = {
   'marksheet-register': '/local-exam-marksheet-register-maker',
   'hra-rate-checker': '/rajasthan-hra-rate-checker',
   'samagra-uc-maker': '/samagra-shiksha-uc-register-maker',
+  'id-card-maker': '/employee-id-card-maker',
 };
 
 export const WORKSPACE_PARENT_SUBDOMAIN: Record<WorkspaceToolId, SubdomainId> = {
@@ -225,6 +236,7 @@ export const WORKSPACE_PARENT_SUBDOMAIN: Record<WorkspaceToolId, SubdomainId> = 
   'marksheet-register': 'exam',
   'hra-rate-checker': 'teacher',
   'samagra-uc-maker': 'office',
+  'id-card-maker': 'useful',
 };
 
 export const CALCULATOR_PATHS: Record<CalculatorId, string> = {
@@ -321,6 +333,10 @@ export function getRoutePath(route: AppRoute): string {
       return PORTALS_PATH;
     case 'apps':
       return APPS_PATH;
+    case 'orders':
+      return ORDERS_PATH;
+    case 'profile':
+      return PROFILE_PATH;
     case 'portal-guide':
       return getPortalPageHref(route.slug);
     case 'workspace':
@@ -360,6 +376,10 @@ export function getRouteKey(route: AppRoute): string {
       return 'portals';
     case 'apps':
       return 'apps';
+    case 'orders':
+      return 'orders';
+    case 'profile':
+      return 'profile';
     case 'portal-guide':
       return `portal-guide:${route.slug}`;
     case 'workspace':
@@ -397,6 +417,8 @@ export function getParentSubdomainId(route: AppRoute): SubdomainId {
       return 'blogs';
     case 'portals':
     case 'apps':
+    case 'orders':
+    case 'profile':
     case 'portal-guide':
       return 'tools';
     case 'workspace':
@@ -575,6 +597,12 @@ export function parseLocationToRoute(pathname: string, search = ''): AppRoute {
   }
   if (path === APPS_PATH) {
     return { kind: 'apps' };
+  }
+  if (path === ORDERS_PATH) {
+    return { kind: 'orders' };
+  }
+  if (path === PROFILE_PATH) {
+    return { kind: 'profile' };
   }
 
   // 6c-2. Dedicated SEO Portal Login Guide Pages (root clean slugs e.g. /shaladarpan-school-login)

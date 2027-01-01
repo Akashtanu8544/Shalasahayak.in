@@ -7,6 +7,7 @@ export const TELEGRAM_GROUP_URL = 'https://t.me/shalasahayakin';
 
 export const TEACHER_WELCOME_IMAGE = '/src/assets/images/rajasthani_teacher_3d_1798738327328.jpg';
 export const TOOLS_BANNER_IMAGE = '/src/assets/images/tools_ecosystem_banner_1798738328196.jpg';
+export const WRITER_TELEGRAM_BANNER_IMAGE = '/src/assets/images/writer_telegram_banner_1798814842591.jpg';
 
 export interface SocialProfileItem {
   id: 'youtube' | 'x' | 'facebook' | 'substack' | 'reddit' | 'instagram' | 'medium' | 'telegram';

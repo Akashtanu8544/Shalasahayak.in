@@ -98,7 +98,8 @@ export type WorkspaceToolId =
   | 'tc-bonafide-maker'
   | 'marksheet-register'
   | 'hra-rate-checker'
-  | 'samagra-uc-maker';
+  | 'samagra-uc-maker'
+  | 'id-card-maker';
 
 export type LegalSectionId = 'about' | 'privacy' | 'terms' | 'contact' | 'disclaimer';
 
@@ -183,6 +184,14 @@ export interface SchoolProfile {
   block: string;
   district: string;
   session: string;
+  accountMode?: 'individual' | 'school';
+  userName?: string;
+  designation?: string;
+  subject?: string;
+  empId?: string;
+  mobile?: string;
+  email?: string;
+  profileCompleted?: boolean;
 }
 
 export interface SubdomainWorkflow {

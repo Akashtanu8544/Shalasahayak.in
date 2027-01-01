@@ -118,6 +118,15 @@ const PortalGuidePage = lazy(() =>
 const AppsPage = lazy(() =>
   import('./components/AppsPage').then((m) => ({ default: m.AppsPage }))
 );
+const IdCardMaker = lazy(() =>
+  import('./components/IdCardMaker').then((m) => ({ default: m.IdCardMaker }))
+);
+const OrdersPage = lazy(() =>
+  import('./components/OrdersPage').then((m) => ({ default: m.OrdersPage }))
+);
+const ProfilePage = lazy(() =>
+  import('./components/ProfilePage').then((m) => ({ default: m.ProfilePage }))
+);
 const StandalonePortalsPage = lazy(() =>
   import('./components/StandalonePortalsPage').then((m) => ({ default: m.StandalonePortalsPage }))
 );
@@ -994,6 +1003,14 @@ function AppShell() {
             onNavigatePath={navigateToPath}
           />
         );
+      case 'id-card-maker':
+        return (
+          <IdCardMaker
+            lang={lang}
+            onBack={handleBackFromWorkspace}
+            onNavigatePath={navigateToPath}
+          />
+        );
     }
   };
 
@@ -1196,6 +1213,20 @@ function AppShell() {
             onOpenBackupModal={() => setBackupModalOpen(true)}
           />
         );
+      case 'orders':
+        return (
+          <OrdersPage
+            lang={lang}
+            onNavigatePath={navigateToPath}
+          />
+        );
+      case 'profile':
+        return (
+          <ProfilePage
+            lang={lang}
+            onNavigatePath={navigateToPath}
+          />
+        );
       case 'portal-guide': {
         const portalPage = getPortalGuideBySlug(route.slug);
         if (!portalPage) return renderNotFoundPage(getRoutePath(route));
@@ -1225,6 +1256,8 @@ function AppShell() {
     if (route.kind === 'hub') return 'home';
     if (route.kind === 'portals' || route.kind === 'portal-guide') return 'portals';
     if (route.kind === 'apps') return 'apps';
+    if (route.kind === 'orders') return 'orders';
+    if (route.kind === 'profile') return 'profile';
     if (route.kind === 'calculator') return 'calculators';
     if (route.kind === 'workspace') {
       if (
@@ -1261,6 +1294,22 @@ function AppShell() {
       </a>
       <GlobalAutoSaveBridge routeKey={getRouteKey(route)} />
 
+      <Header
+        lang={lang}
+        theme={theme}
+        isHub={route.kind === 'hub'}
+        activeNavId={activeNavId}
+        initialSearchQuery={urlSearchQuery}
+        onToggleLang={() => handleSwitchLanguage(lang === 'en' ? 'hi' : 'en')}
+        onToggleTheme={() => setTheme((prev) => (prev === 'light' ? 'dark' : 'light'))}
+        onSelectSubdomain={handleSelectSubdomain}
+        onOpenCalculator={handleOpenCalculator}
+        onOpenWorkspace={handleOpenWorkspace}
+        onOpenSuiteTool={handleOpenSuiteTool}
+        onNavigatePath={navigateToPath}
+        onOpenBackupModal={() => setBackupModalOpen(true)}
+      />
+
       {isIndependentTool ? (
         <div key={restoreRevision} className="flex-1 w-full">
           <Suspense fallback={<WorkspaceLoadingFallback lang={lang} />}>
@@ -1281,21 +1330,6 @@ function AppShell() {
           {(route.kind === 'blog' || route.kind === 'guide' || route.kind === 'circular') && (
             <ScrollProgressBar routeKey={getRouteKey(route)} lang={lang} />
           )}
-          <Header
-            lang={lang}
-            theme={theme}
-            isHub={route.kind === 'hub'}
-            activeNavId={activeNavId}
-            initialSearchQuery={urlSearchQuery}
-            onToggleLang={() => handleSwitchLanguage(lang === 'en' ? 'hi' : 'en')}
-            onToggleTheme={() => setTheme((prev) => (prev === 'light' ? 'dark' : 'light'))}
-            onSelectSubdomain={handleSelectSubdomain}
-            onOpenCalculator={handleOpenCalculator}
-            onOpenWorkspace={handleOpenWorkspace}
-            onOpenSuiteTool={handleOpenSuiteTool}
-            onNavigatePath={navigateToPath}
-            onOpenBackupModal={() => setBackupModalOpen(true)}
-          />
 
           <main key={restoreRevision} id="main-content" className="flex-1 w-full">
             <Suspense fallback={<WorkspaceLoadingFallback lang={lang} />}>
@@ -1314,19 +1348,19 @@ function AppShell() {
               </Suspense>
             )}
           </main>
-
-          <div className="defer-paint w-full">
-            <Footer
-              lang={lang}
-              onSelectSubdomain={handleSelectSubdomain}
-              onOpenWorkspace={handleOpenWorkspace}
-              onOpenLegal={handleOpenLegal}
-              onNavigatePath={navigateToPath}
-              onSwitchLanguage={handleSwitchLanguage}
-            />
-          </div>
         </>
       )}
+
+      <div className="defer-paint w-full">
+        <Footer
+          lang={lang}
+          onSelectSubdomain={handleSelectSubdomain}
+          onOpenWorkspace={handleOpenWorkspace}
+          onOpenLegal={handleOpenLegal}
+          onNavigatePath={navigateToPath}
+          onSwitchLanguage={handleSwitchLanguage}
+        />
+      </div>
 
       <MasterBackupModal
         open={backupModalOpen}

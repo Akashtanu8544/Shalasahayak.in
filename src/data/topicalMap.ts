@@ -747,6 +747,7 @@ const WORKSPACE_TO_PILLAR: Record<WorkspaceToolId, { pillar: PillarSlug; subClus
   'marksheet-register': { pillar: 'rbse-board-local-exam-management', subClusterId: 'grading-prep' },
   'hra-rate-checker': { pillar: 'rajasthan-7th-8th-cpc-salary-arrear', subClusterId: 'slabs-guides' },
   'samagra-uc-maker': { pillar: 'ifms-ddo-salary-audit-accounts', subClusterId: 'sna-compliance' },
+  'id-card-maker': { pillar: 'peeo-principal-school-administration', subClusterId: 'office-orders' },
 };
 
 const CALCULATOR_TO_PILLAR: Record<CalculatorId, { pillar: PillarSlug; subClusterId: string }> = {
@@ -939,12 +940,16 @@ const WORKSPACE_LABELS: Record<WorkspaceToolId, { title: BilingualText; descript
     title: { en: 'Samagra Shiksha Composite Grant & PFMS/SNA UC Maker', hi: 'समग्र शिक्षा कम्पोजिट ग्रांट व PFMS/SNA UC रजिस्टर मेकर' },
     description: { en: 'Auto enrollment slab (₹10k–₹1L), mandatory 10% Swachhta audit, SNA Cashbook & GFR-12A UC PDF.', hi: 'नामांकन स्लैब, 10% स्वच्छता ऑडिट, SNA कैशबुक व GFR-12A उपयोगिता प्रमाण-पत्र PDF।' },
   },
+  'id-card-maker': {
+    title: { en: 'Rajasthan Government Employee ID Card Maker (Photo & Privacy)', hi: 'राजस्थान सरकार कर्मचारी पहचान पत्र (ID Card) मेकर' },
+    description: { en: 'Create printable Rajasthan Govt Employee ID Cards with photo, unique card number, hide-details privacy toggles, PNG download & instant sharing.', hi: 'फ़ोटो, यूनिक कार्ड नंबर, विवरण छुपाने के विकल्प व Shalasahayak.in फ़ूटर के साथ राजस्थान सरकार कर्मचारी ID कार्ड बनाएँ।' },
+  },
   ...(Object.fromEntries(
     OFFICIAL_FORM_CATALOG.map((entry) => [
       entry.id,
       { title: entry.title, description: entry.description },
     ])
-  ) as Record<Exclude<WorkspaceToolId, 'data-hub' | 'timetable' | 'increment' | 'fixation' | 'class-teacher-order' | 'school-verification' | 'lesson-plan' | 'fixation-form' | 'eighth-cpc' | 'exam-board-seating' | 'exam-local-seating' | 'exam-duty-roster' | 'shivira-holidays' | 'shivira-activities' | 'sd-ict' | 'sd-attendance' | 'sd-marks' | 'sd-admission' | 'invitation-maker' | 'application-maker' | 'incharge-lado' | 'incharge-ftb' | 'incharge-udise' | 'work-incharge' | 'blogs-hub' | 'videos-hub' | 'employee-suite' | 'da-orders-ifms' | 'service-forms-kit' | 'mdm-shaladarpan-hub' | 'ddo-budget-tracker' | 'formats-hub' | 'calculators-hub' | 'suggestions-hub' | 'rte-age-calc' | 'pension-gratuity' | 'shivira-working-days' | 'promotion-fixation' | 'tc-bonafide-maker' | 'marksheet-register' | 'hra-rate-checker' | 'samagra-uc-maker'>, { title: BilingualText; description: BilingualText }>),
+  ) as Record<Exclude<WorkspaceToolId, 'data-hub' | 'timetable' | 'increment' | 'fixation' | 'class-teacher-order' | 'school-verification' | 'lesson-plan' | 'fixation-form' | 'eighth-cpc' | 'exam-board-seating' | 'exam-local-seating' | 'exam-duty-roster' | 'shivira-holidays' | 'shivira-activities' | 'sd-ict' | 'sd-attendance' | 'sd-marks' | 'sd-admission' | 'invitation-maker' | 'application-maker' | 'incharge-lado' | 'incharge-ftb' | 'incharge-udise' | 'work-incharge' | 'blogs-hub' | 'videos-hub' | 'employee-suite' | 'da-orders-ifms' | 'service-forms-kit' | 'mdm-shaladarpan-hub' | 'ddo-budget-tracker' | 'formats-hub' | 'calculators-hub' | 'suggestions-hub' | 'rte-age-calc' | 'pension-gratuity' | 'shivira-working-days' | 'promotion-fixation' | 'tc-bonafide-maker' | 'marksheet-register' | 'hra-rate-checker' | 'samagra-uc-maker' | 'id-card-maker'>, { title: BilingualText; description: BilingualText }>),
 };
 
 function mapSuiteToolToPillar(toolId: string): { pillar: PillarSlug; subClusterId: string } {
@@ -1199,6 +1204,8 @@ export function getPillarForRoute(route: AppRoute): PillarDefinition {
       return getPillarBySlug(SUBDOMAIN_TO_PILLAR[route.id].pillar);
     case 'portals':
     case 'apps':
+    case 'orders':
+    case 'profile':
     case 'portal-guide':
       return getPillarBySlug('shaladarpan-udise-digital-school-tools');
     case 'workspace':

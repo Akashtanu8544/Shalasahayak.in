@@ -186,61 +186,57 @@ export function StandalonePortalsPage({ lang, onNavigatePath }: StandalonePortal
   };
 
   return (
-    <div className="mx-auto w-full max-w-full px-4 py-5 sm:px-7 lg:px-8">
-      {/* Separate App-Like Launcher Banner (Royal Indigo / Soft Pastel Redesign) */}
-      <header className="desk-banner rounded-3xl p-5 text-white shadow-[0_18px_40px_-18px_rgba(67,56,202,0.45)] sm:p-6">
-        <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-          <div>
-            <p className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-indigo-100">
-              <ShieldCheck className="h-3.5 w-3.5" />
-              {isHi
-                ? 'स्वतंत्र राजस्थान पोर्टल ऐप · मोबाइल इंस्टॉलेबल'
-                : 'Standalone Rajasthan Portals App · Direct Icons'}
-            </p>
-            <h1 className="mt-1 text-xl font-extrabold tracking-tight sm:text-2xl">
-              {isHi ? 'राज पोर्टल लॉन्चर — एक क्लिक में सभी सरकारी पोर्टल' : 'Raj Portals — One-Tap Official Login Launcher'}
-            </h1>
-            <p className="mt-1 max-w-2xl text-xs leading-relaxed text-indigo-100/90 sm:text-[13px]">
-              {isHi
-                ? 'बिना किसी अनावश्यक टेक्स्ट के शाला दर्पण, स्टाफ विंडो, बेनिफिशियरी, SSO, IFMS 3.0, पे-मैनेजर, UDISE+ व RGHS सीधे खोलें।'
-                : 'Clean, clutter-free direct icons for ShalaDarpan, Staff Window, BSP, SSO, IFMS 3.0, PayManager, UDISE+, RGHS & more.'}
-            </p>
-          </div>
+    <div className="mx-auto w-full max-w-[1440px] px-4 py-5 sm:px-6 lg:px-8">
+      {/* Jodhpur Blue City Dotted Rajasthani Hero (Matches Home Page Design) */}
+      <header className="rj-hero-base rj-hero-jodhpur rounded-3xl px-5 py-7 text-center sm:px-8 sm:py-8">
+        <p className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-widest text-blue-700 dark:text-blue-300">
+          <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
+          <span>
+            {isHi ? 'जोधपुर · नीली नगरी थीम · सभी सरकारी पोर्टल' : 'Jodhpur Blue City · Official Portals Launcher'}
+          </span>
+        </p>
+        <h1 className="mx-auto mt-1.5 max-w-3xl text-2xl font-extrabold tracking-tight text-[#0f172a] sm:text-3xl lg:text-4xl dark:text-blue-50">
+          {isHi ? 'राज पोर्टल लॉन्चर — एक क्लिक में सभी सरकारी पोर्टल' : 'Raj Portals — One-Tap Official Login Launcher'}
+        </h1>
+        <p className="mx-auto mt-1.5 max-w-2xl text-xs leading-relaxed text-slate-700 sm:text-sm dark:text-blue-100/85">
+          {isHi
+            ? 'शाला दर्पण, स्टाफ विंडो, बेनिफिशियरी, SSO, IFMS 3.0, पे-मैनेजर, UDISE+ व RGHS सीधे खोलें।'
+            : 'Direct icons for ShalaDarpan, Staff Window, BSP, SSO, IFMS 3.0, PayManager, UDISE+ & RGHS.'}
+        </p>
 
-          <div className="flex flex-wrap items-center gap-2.5">
-            {!isInstalled ? (
-              <button
-                type="button"
-                onClick={handleInstallClick}
-                className="inline-flex h-11 items-center gap-2 rounded-2xl border-b-4 border-amber-600 bg-amber-400 px-4 text-xs font-extrabold text-slate-950 shadow-sm transition-all hover:bg-amber-300 active:translate-y-0.5 active:border-b-2"
-              >
-                <Download className="h-4 w-4" />
-                {isHi ? 'फोन में इंस्टॉल करें' : 'Install on Phone'}
-              </button>
-            ) : (
-              <span className="inline-flex h-11 items-center gap-1.5 rounded-2xl bg-white/15 px-3.5 text-xs font-bold text-white">
-                <Smartphone className="h-4 w-4" />
-                {isHi ? 'ऐप मोड सक्रिय' : 'Installed App Mode'}
-              </span>
-            )}
-
+        <div className="mt-5 flex flex-wrap items-center justify-center gap-2.5">
+          {!isInstalled ? (
             <button
               type="button"
-              onClick={handleBookmark}
-              className="inline-flex h-11 items-center gap-1.5 rounded-2xl border border-white/25 bg-white/10 px-3.5 text-xs font-bold text-white transition-colors hover:bg-white/20"
+              onClick={handleInstallClick}
+              className="haptic-tap inline-flex h-11 items-center gap-2 rounded-2xl bg-[#111827] px-5 text-xs font-extrabold text-[#fde68a] shadow-sm hover:bg-[#1e293b] dark:bg-[#fde68a] dark:text-[#111827]"
             >
-              <Bookmark className={`h-4 w-4 ${bookmarked ? 'fill-current text-amber-300' : ''}`} />
-              {bookmarked ? (isHi ? 'सेव्ड' : 'Saved') : isHi ? 'बुकमार्क' : 'Bookmark'}
+              <Download className="h-4 w-4" aria-hidden="true" />
+              {isHi ? 'फोन में इंस्टॉल करें' : 'Install on Phone'}
             </button>
-          </div>
+          ) : (
+            <span className="inline-flex h-11 items-center gap-1.5 rounded-2xl bg-blue-600/15 px-4 text-xs font-bold text-blue-900 dark:text-blue-100">
+              <Smartphone className="h-4 w-4" aria-hidden="true" />
+              {isHi ? 'ऐप मोड सक्रिय' : 'Installed App Mode'}
+            </span>
+          )}
+
+          <button
+            type="button"
+            onClick={handleBookmark}
+            className="haptic-tap inline-flex h-11 items-center gap-1.5 rounded-2xl border border-blue-300/80 bg-white/90 px-4 text-xs font-bold text-[#0f172a] hover:bg-white dark:border-blue-700 dark:bg-slate-900/80 dark:text-blue-100"
+          >
+            <Bookmark className={`h-4 w-4 ${bookmarked ? 'fill-current text-blue-600 dark:text-amber-300' : ''}`} aria-hidden="true" />
+            {bookmarked ? (isHi ? 'सेव्ड' : 'Saved') : isHi ? 'बुकमार्क' : 'Bookmark'}
+          </button>
         </div>
 
         {bookmarkToast && (
-          <p role="status" className="mt-3 rounded-xl bg-black/25 px-3 py-1.5 text-xs text-amber-200">
+          <p role="status" className="mx-auto mt-3 max-w-md rounded-xl bg-blue-950/90 px-3 py-1.5 text-xs text-amber-200">
             {bookmarked
               ? isHi
-                ? 'पोर्टल पेज बुकमार्क में सेव किया गया! Ctrl+D या ⋮ मेन्यू का उपयोग करें।'
-                : 'Saved! Press Ctrl+D on desktop or Browser Menu → Add to Home Screen on phone.'
+                ? 'पोर्टल पेज बुकमार्क में सेव किया गया!'
+                : 'Saved! Press Ctrl+D or Add to Home Screen.'
               : isHi
                 ? 'बुकमार्क सूची से हटाया गया।'
                 : 'Removed from saved bookmarks.'}

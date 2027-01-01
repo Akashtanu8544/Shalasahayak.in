@@ -13,6 +13,7 @@ interface HomeInlineSearchBoxProps {
   lang: Language;
   onOpenTool: (tool: UnifiedToolItem) => void;
   onNavigatePath?: (href: string) => void;
+  minimal?: boolean;
 }
 
 interface SearchHit {
@@ -62,7 +63,7 @@ const POPULAR_CHIPS = [
   { labelEn: 'Shivira', labelHi: 'शिविरा', q: 'shivira' },
 ];
 
-export function HomeInlineSearchBox({ lang, onOpenTool, onNavigatePath }: HomeInlineSearchBoxProps) {
+export function HomeInlineSearchBox({ lang, onOpenTool, onNavigatePath, minimal = false }: HomeInlineSearchBoxProps) {
   const isHi = lang === 'hi';
   const [query, setQuery] = useState('');
 
@@ -137,6 +138,93 @@ export function HomeInlineSearchBox({ lang, onOpenTool, onNavigatePath }: HomeIn
       else onNavigatePath?.(hit.href);
     }
   };
+
+  if (minimal) {
+    return (
+      <div className="relative w-full">
+        <div className="relative">
+          <Search
+            className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--accent-primary)]"
+            aria-hidden="true"
+          />
+          <input
+            type="search"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder={
+              isHi
+                ? 'खोजें: MACP, DA, IPR, टाइम टेबल...'
+                : 'Search: MACP, DA, IPR, Timetable...'
+            }
+            aria-label={isHi ? 'वेबसाइट में खोजें' : 'Search ShalaSahayak'}
+            className="h-11 w-full rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] pl-10 pr-9 text-sm font-medium text-[var(--text-primary)] shadow-[var(--tile-shadow)] placeholder:text-[var(--text-muted)] focus:border-[var(--accent-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]/20"
+          />
+          {query && (
+            <button
+              type="button"
+              onClick={() => setQuery('')}
+              aria-label={isHi ? 'खोज साफ़ करें' : 'Clear search'}
+              className="absolute right-2.5 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-lg text-[var(--text-muted)] hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)]"
+            >
+              <X className="h-4 w-4" aria-hidden="true" />
+            </button>
+          )}
+        </div>
+
+        {query.trim().length > 0 && (
+          <div className="absolute left-0 right-0 top-[calc(100%+6px)] z-30 max-h-80 overflow-y-auto rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-xl">
+            {results.length === 0 ? (
+              <div className="px-4 py-4 text-center text-xs text-[var(--text-muted)]">
+                {isHi
+                  ? `"${query}" से मेल खाने वाला कोई परिणाम नहीं मिला।`
+                  : `No results found for "${query}".`}
+              </div>
+            ) : (
+              <ul className="divide-y divide-[var(--border-subtle)]">
+                {results.map((hit) => (
+                  <li key={hit.id}>
+                    <a
+                      href={hit.href}
+                      onClick={(e) => {
+                        handleOpen(hit)(e);
+                        setQuery('');
+                      }}
+                      className="flex items-center gap-3 px-3.5 py-2.5 transition-colors hover:bg-[var(--bg-subtle)]"
+                    >
+                      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[var(--bg-canvas)] ring-1 ring-[var(--border-subtle)]">
+                        {hit.tool ? (
+                          <RichTileSvg icon={hit.tool.icon} className="h-4.5 w-4.5" />
+                        ) : hit.portalLogoId ? (
+                          <OfficialPortalLogo portalId={hit.portalLogoId} className="h-4.5 w-4.5" />
+                        ) : hit.kind === 'blog' || hit.kind === 'guide' ? (
+                          <BookOpen className="h-4 w-4 text-indigo-600" aria-hidden="true" />
+                        ) : hit.kind === 'circular' ? (
+                          <FileText className="h-4 w-4 text-amber-600" aria-hidden="true" />
+                        ) : hit.kind === 'portal' ? (
+                          <Globe className="h-4 w-4 text-sky-600" aria-hidden="true" />
+                        ) : (
+                          <Wrench className="h-4 w-4 text-slate-600" aria-hidden="true" />
+                        )}
+                      </span>
+                      <div className="min-w-0 flex-1 text-left">
+                        <p className="text-[13px] font-bold leading-snug text-[var(--text-primary)]">
+                          <Highlight text={hit.title} query={query} />
+                        </p>
+                        <p className="truncate text-[11px] text-[var(--text-muted)]">
+                          <Highlight text={hit.subtitle} query={query} />
+                        </p>
+                      </div>
+                      <ArrowRight className="h-3.5 w-3.5 shrink-0 text-[var(--text-muted)]" aria-hidden="true" />
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        )}
+      </div>
+    );
+  }
 
   return (
     <section

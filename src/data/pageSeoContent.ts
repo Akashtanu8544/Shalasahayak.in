@@ -3369,6 +3369,46 @@ const WORKSPACE_SPECS: Record<WorkspaceToolId, TopicSpec> = {
       { label: { en: 'DDO Budget & SNA Tracker', hi: 'DDO बजट एवं SNA ट्रैकर' }, href: '/ddo-budget-allotment-tracker', tag: { en: 'DDO', hi: 'DDO' } },
     ],
   },
+  'id-card-maker': {
+    title: {
+      en: 'Rajasthan Government Employee ID Card Maker (Photo & Privacy)',
+      hi: 'राजस्थान सरकार कर्मचारी पहचान पत्र (ID Card) मेकर',
+    },
+    seoDesc: {
+      en: 'Generate printable Rajasthan Government Employee ID Cards with photo, Name, Gender, DOB, Department, Employee ID, Post, Posting Place, Mobile No., unique card number & hide-details privacy toggle.',
+      hi: 'फ़ोटो, नाम, लिंग, जन्म तिथि, विभाग, एम्प्लॉई आईडी, पद, पदस्थापन स्थान, मोबाइल नंबर, यूनिक कार्ड नंबर व विवरण छुपाने के विकल्प के साथ राजस्थान सरकार कर्मचारी ID कार्ड बनाएँ।',
+    },
+    schemaType: 'WebApplication',
+    departmentRef: {
+      en: 'ShalaSahayak.in — Self-Generated Employee ID Card Template Utility (Not an Official Govt-Issued Smart Card)',
+      hi: 'ShalaSahayak.in — स्व-निर्मित कर्मचारी पहचान पत्र प्रारूप (आधिकारिक सरकारी स्मार्ट कार्ड नहीं)',
+    },
+    overviewEn: [
+      'Create a clean, print-ready CR80 vertical or horizontal Rajasthan Government Employee ID Card directly in your browser. Add your photo, Name, Gender, DOB, Department, Employee ID, Post, Posting Place, and Mobile No. with an auto-generated Unique Card Number and Shalasahayak.in footer.',
+      'Use one-tap privacy toggles to hide Mobile No., DOB, Employee ID, or any other field before sharing on WhatsApp, Telegram, or social media.',
+    ],
+    overviewHi: [
+      'अपने ब्राउज़र में सीधे राजस्थान सरकार कर्मचारी पहचान पत्र (Vertical या Horizontal CR80 आकार) तैयार करें। फ़ोटो, नाम, लिंग, जन्म तिथि, विभाग, एम्प्लॉई आईडी, पद, पदस्थापन स्थान, मोबाइल नंबर व यूनिक कार्ड नंबर जोड़ें।',
+      'WhatsApp, Telegram या सोशल मीडिया पर शेयर करने से पहले किसी भी विवरण (जैसे मोबाइल नंबर, DOB या Employee ID) को एक क्लिक में छुपा सकते हैं।',
+    ],
+    prereqEn: ['Passport-size photo (optional, stays local on your device)', 'Basic employee details (Name, Post, Department, Posting Place)'],
+    prereqHi: ['पासपोर्ट साइज़ फ़ोटो (वैकल्पिक, केवल आपके डिवाइस में सुरक्षित)', 'सामान्य कर्मचारी विवरण (नाम, पद, विभाग, पदस्थापन स्थान)'],
+    steps: [
+      { heading: { en: 'Enter Details & Upload Photo', hi: 'विवरण भरें व फ़ोटो जोड़ें' }, body: { en: 'Fill Name, Gender, DOB, Department, Employee ID, Post, Posting Place & Mobile No., or auto-fill from your Profile.', hi: 'नाम, लिंग, DOB, विभाग, एम्प्लॉई आईडी, पद, पदस्थापन स्थान व मोबाइल नं. भरें।' } },
+      { heading: { en: 'Hide Sensitive Fields Before Sharing', hi: 'शेयर करने से पहले निजी विवरण छुपाएँ' }, body: { en: 'Toggle the Eye icon on any field (Mobile, DOB, Employee ID) or tap Safe Share Hide.', hi: 'किसी भी फ़ील्ड के सामने दिए आँख बटन से निजी जानकारी छुपाएँ।' } },
+      { heading: { en: 'Download PNG, Print CR80 PDF or Share', hi: 'PNG डाउनलोड, PDF प्रिंट या शेयर करें' }, body: { en: 'Export a crisp high-res PNG, print pocket-size CR80 PDF, or share everywhere via WhatsApp, Telegram & native share.', hi: 'उच्च गुणवत्ता PNG डाउनलोड करें, CR80 पॉकेट साइज़ PDF प्रिंट करें या कहीं भी शेयर करें।' } },
+    ],
+    rulesEn: ['All photos and personal data remain 100% inside your browser storage and are never uploaded to any server.', 'This template is for personal/school utility and convenience; official identity verification requires a department-signed card.'],
+    rulesHi: ['आपकी फ़ोटो व सभी व्यक्तिगत जानकारी 100% आपके ब्राउज़र में रहती है, सर्वर पर नहीं भेजी जाती।', 'यह एक स्व-निर्मित उपयोगिता प्रारूप है; आधिकारिक पहचान हेतु विभागीय हस्ताक्षरित कार्ड आवश्यक है।'],
+    faqs: [
+      { question: { en: 'Does every ID card get a unique number?', hi: 'क्या हर ID कार्ड को एक यूनिक नंबर मिलता है?' }, answer: { en: 'Yes, every card automatically receives a unique SS-RJ-YYYY-XXXXXX serial number with barcode, and you can regenerate a new one anytime.', hi: 'हाँ, हर कार्ड को स्वतः SS-RJ-YYYY-XXXXXX यूनिक सीरियल नंबर व बारकोड मिलता है जिसे आप कभी भी बदल सकते हैं।' } },
+      { question: { en: 'Can I hide my mobile number or DOB before sharing?', hi: 'क्या शेयर करने से पहले मोबाइल नंबर या जन्म तिथि छुपा सकते हैं?' }, answer: { en: 'Yes. Every optional field has a hide/show eye toggle plus a one-click Safe Share Hide button.', hi: 'हाँ, हर फ़ील्ड के साथ Hide/Show बटन और एक-क्लिक गोपनीय मोड दिया गया है।' } },
+    ],
+    related: [
+      { label: { en: 'My Profile & Workspace', hi: 'मेरी प्रोफ़ाइल व कार्यक्षेत्र' }, href: '/profile', tag: { en: 'Profile', hi: 'प्रोफ़ाइल' } },
+      { label: { en: 'Official Formats & Forms', hi: 'राजकीय प्रपत्र व फ़ॉर्मेट्स' }, href: '/formats', tag: { en: 'Formats', hi: 'प्रपत्र' } },
+    ],
+  },
   ...(Object.fromEntries(
     OFFICIAL_FORM_CATALOG.map((entry) => [entry.id, buildOfficialFormTopicSpec(entry)])
   ) as Record<
@@ -3416,6 +3456,7 @@ const WORKSPACE_SPECS: Record<WorkspaceToolId, TopicSpec> = {
       | 'marksheet-register'
       | 'hra-rate-checker'
       | 'samagra-uc-maker'
+      | 'id-card-maker'
     >,
     TopicSpec
   >),
@@ -5661,6 +5702,104 @@ function buildAppsContent(): PageRichContent {
   };
 }
 
+function buildOrdersContent(): PageRichContent {
+  return {
+    seoTitle: {
+      en: 'Rajasthan Govt Orders, Circulars & PDF Archive | ShalaSahayak',
+      hi: 'राजस्थान राजकीय आदेश, परिपत्र एवं PDF संग्रह | शाला सहायक',
+    },
+    seoDescription: {
+      en: 'Search and download latest Rajasthan Education, Finance, IFMS 3.0, DA, MDM, and IPR 2027 government orders and departmental circulars.',
+      hi: 'राजस्थान शिक्षा विभाग, वित्त विभाग, IFMS 3.0, DA, MDM एवं IPR 2027 के नवीनतम आदेश व परिपत्र खोजें और PDF डाउनलोड करें।',
+    },
+    blogHeadline: {
+      en: 'Rajasthan Govt. Orders & Circulars',
+      hi: 'राजस्थान राजकीय आदेश एवं परिपत्र',
+    },
+    schemaType: 'CollectionPage',
+    updatedISO: '2027-01-01',
+    readMinutes: 3,
+    prerequisites: {
+      en: ['Department name or circular subject keyword'],
+      hi: ['विभाग का नाम या आदेश का विषय'],
+    },
+    overviewParagraphs: {
+      en: ['Search verified Rajasthan Education Department, Finance, IFMS 3.0, and DoP circulars including IPR 2027 online submission PDF.'],
+      hi: ['राजस्थान शिक्षा, वित्त, IFMS 3.0 एवं कार्मिक विभाग (IPR 2027 सहित) के महत्वपूर्ण आदेश व परिपत्र खोजें।'],
+    },
+    steps: [
+      {
+        heading: { en: 'Filter by Department', hi: 'विभाग चुनें' },
+        body: { en: 'Choose Finance, Service/DA, MDM, Shivira, or Exams.', hi: 'वित्त, सेवा/DA, MDM, शिविरा या परीक्षा फ़िल्टर चुनें।' },
+      },
+    ],
+    rulesAndNotes: {
+      en: ['Always verify final submission deadlines on the official Rajasthan portal.'],
+      hi: ['अंतिम तिथि एवं आदेश की पुष्टि आधिकारिक सरकारी पोर्टल पर अवश्य करें।'],
+    },
+    faqs: [
+      {
+        question: { en: 'Where can I download IPR 2027 circular PDF?', hi: 'IPR 2027 आदेश PDF कहाँ से डाउनलोड करें?' },
+        answer: { en: 'It is pinned at the top of the ShalaSahayak Orders page with direct PDF download and step-by-step guide.', hi: 'यह शाला सहायक आदेश पेज पर सबसे ऊपर सीधे PDF डाउनलोड व गाइड के साथ उपलब्ध है।' },
+      },
+    ],
+    seedComments: [],
+    relatedLinks: [
+      { href: '/portals', label: { en: 'Rajasthan Portals', hi: 'राज पोर्टल' }, tag: { en: 'Portals', hi: 'पोर्टल' } },
+      { href: '/blogs', label: { en: 'Blogs & Guides', hi: 'ब्लॉग व गाइड' }, tag: { en: 'Blogs', hi: 'ब्लॉग' } },
+    ],
+  };
+}
+
+function buildProfileContent(): PageRichContent {
+  return {
+    seoTitle: {
+      en: 'My Workspace & School Profile | ShalaSahayak',
+      hi: 'मेरा वर्कस्पेस एवं विद्यालय प्रोफ़ाइल | शाला सहायक',
+    },
+    seoDescription: {
+      en: 'Save teacher or school admin details locally for instant autofill across ShalaSahayak tools with full JSON import/export backup.',
+      hi: 'शिक्षक या विद्यालय एडमिन विवरण स्थानीय रूप से सेव करें और सभी टूल्स में ऑटो-फ़िल व JSON बैकअप का लाभ लें।',
+    },
+    blogHeadline: {
+      en: 'My Profile & Workspace',
+      hi: 'मेरा प्रोफ़ाइल व वर्कस्पेस',
+    },
+    schemaType: 'WebPage',
+    updatedISO: '2027-01-01',
+    readMinutes: 2,
+    prerequisites: {
+      en: ['Teacher or school name (saved locally in browser)'],
+      hi: ['शिक्षक या विद्यालय का नाम (केवल आपके ब्राउज़र में सुरक्षित)'],
+    },
+    overviewParagraphs: {
+      en: ['Switch between Individual Teacher mode and School Admin mode with employee/student rosters stored purely in your browser.'],
+      hi: ['व्यक्तिगत शिक्षक व विद्यालय एडमिन मोड के बीच चुनें। सारा डेटा केवल आपके ब्राउज़र में सुरक्षित रहता है।'],
+    },
+    steps: [
+      {
+        heading: { en: 'Enter Your Name & School', hi: 'नाम व विद्यालय जोड़ें' },
+        body: { en: 'Saved details appear on the Home hero banner and autofill supported tools.', hi: 'सेव विवरण होमपेज बैनर और सभी उपयोगी टूल्स में अपने-आप भर जाता है।' },
+      },
+    ],
+    rulesAndNotes: {
+      en: ['Data stays on your device until browser cache is cleared. Export a JSON backup regularly.'],
+      hi: ['डेटा ब्राउज़र कैश साफ़ होने तक सुरक्षित रहता है। समय-समय पर JSON बैकअप डाउनलोड करें।'],
+    },
+    faqs: [
+      {
+        question: { en: 'Is my profile uploaded to any server?', hi: 'क्या मेरा डेटा किसी सर्वर पर अपलोड होता है?' },
+        answer: { en: 'No. Everything is saved strictly inside your browser localStorage.', hi: 'नहीं। सब कुछ केवल आपके ब्राउज़र localStorage में सुरक्षित रहता है।' },
+      },
+    ],
+    seedComments: [],
+    relatedLinks: [
+      { href: '/calculators', label: { en: 'Calculators', hi: 'कैलकुलेटर' }, tag: { en: 'Hub', hi: 'हब' } },
+      { href: '/orders', label: { en: 'Orders & Circulars', hi: 'आदेश व परिपत्र' }, tag: { en: 'Orders', hi: 'आदेश' } },
+    ],
+  };
+}
+
 function buildPortalsContent(): PageRichContent {
   return {
     seoTitle: {
@@ -6425,6 +6564,12 @@ export function getPageRichContent(route: AppRoute): PageRichContent {
     case 'apps':
       raw = buildAppsContent();
       break;
+    case 'orders':
+      raw = buildOrdersContent();
+      break;
+    case 'profile':
+      raw = buildProfileContent();
+      break;
     case 'portal-guide':
       raw = buildPortalGuideContent(route.slug);
       break;
@@ -6606,6 +6751,20 @@ export function getRouteBreadcrumb(route: AppRoute, lang: Language): Array<{ nam
       home,
       { name: desk.navLabel[lang], path: getSubdomainHref(desk.id) },
       { name: circ.orderNo, path: getCircularHref(circ.id) },
+    ];
+  }
+
+  if (route.kind === 'orders') {
+    return [
+      home,
+      { name: lang === 'hi' ? 'राजकीय आदेश व परिपत्र' : 'Orders & Circulars', path: '/orders' },
+    ];
+  }
+
+  if (route.kind === 'profile') {
+    return [
+      home,
+      { name: lang === 'hi' ? 'मेरा प्रोफ़ाइल व वर्कस्पेस' : 'My Profile & Workspace', path: '/profile' },
     ];
   }
 
