@@ -5,8 +5,8 @@ import {
   Calculator,
   FileSpreadsheet,
   FileText,
+  MessageSquarePlus,
   Settings,
-  Smartphone,
   Wrench,
 } from 'lucide-react';
 import { useSchoolData } from '../../context/SchoolDataContext';
@@ -20,7 +20,6 @@ import {
 import { triggerHaptic } from '../../utils/haptics';
 import { RAJASTHAN_CITY_THEMES } from '../../utils/rajasthanThemes';
 import {
-  getAppsHref,
   getBlogHref,
   getLocalizedPath,
   getOrdersHref,
@@ -75,6 +74,13 @@ export function DesktopHomeView({
   const totalCalcCount = getCalculatorTools().length;
   const totalFormatCount = getFormatTools().length;
 
+  const toolsPreview = top8Tools.slice(0, 4);
+  const calcPreview = top6Calculators.slice(0, 4);
+  const formatPreview = top6Formats.slice(0, 4);
+  const blogPreview = top6Blogs.slice(0, 4);
+  const quickPortals = STANDALONE_PORTALS_LIST.slice(0, 4);
+  const stripPortals = STANDALONE_PORTALS_LIST.slice(0, 10);
+
   const toHref = (p: string) => getLocalizedPath(p, lang);
 
   const handleLink = (e: React.MouseEvent<HTMLAnchorElement>, href: string) => {
@@ -86,394 +92,496 @@ export function DesktopHomeView({
   };
 
   return (
-    <div className="mx-auto w-full max-w-[1440px] space-y-8 px-6 pt-5 pb-10 lg:px-8">
+    <div className="mx-auto w-full max-w-[1440px] space-y-6 px-5 pt-4 pb-10 lg:px-7">
       {/* =================================================================
-          1. HERO PRODUCT BANNER ABOVE (Jaipur Pink City Dotted Theme)
-             - Big Teacher Name OR "Set Your Workspace" prompt until updated
-             - Icon-First Social Media Row instilled inside Hero
+          1. HOMEPAGE HERO — 4-Column Wireframe Layout (Jaipur Dotted Theme)
+             [Photo] | Greeting + Social Icons | 4 Stat Links | Quick Portals + CTAs
          ================================================================= */}
       <section
         aria-label={isHi ? 'शाला सहायक स्वागत बैनर' : 'ShalaSahayak Welcome Hero'}
-        className={`rj-hero-base ${city.heroClass} rounded-3xl px-8 py-8`}
+        className={`rj-hero-base ${city.heroClass} rounded-3xl border border-rose-200/80 px-5 py-5 dark:border-rose-900/50 lg:px-6 lg:py-6`}
       >
-        <div className="flex items-center justify-between gap-8">
-          <div className="flex-1 text-center">
-            <p className={`text-xs font-extrabold uppercase tracking-[0.14em] ${city.accentText}`}>
-              {isHi ? 'खम्मा घणी · जयपुर गुलाबी नगरी थीम' : 'Khamma Ghani · Rajasthan Digital School Workspace'}
-            </p>
-
-            {/* Big Teacher Name OR Set Your Workspace Prompt */}
-            {isProfileSet ? (
-              <>
-                <h1 className="mt-1.5 text-2xl font-semibold tracking-tight text-[#1f1620] xl:text-3xl dark:text-rose-50">
-                  {teacherName || schoolName}
-                </h1>
-                {teacherName && schoolName && (
-                  <p className="mt-1 text-sm font-medium text-rose-800/85 dark:text-rose-200/90">
-                    {schoolName}
-                  </p>
-                )}
-              </>
-            ) : (
-              <>
-                <h1 className="mt-1.5 text-2xl font-semibold tracking-tight text-[#1f1620] xl:text-3xl dark:text-rose-50">
-                  {isHi ? 'नमस्ते गुरुजन!' : 'Namaste, Teacher!'}
-                </h1>
-                <div className="mt-3 flex justify-center">
-                  <a
-                    href={toHref(getProfileHref())}
-                    onClick={(e) => handleLink(e, toHref(getProfileHref()))}
-                    className="haptic-tap inline-flex items-center gap-2 rounded-full bg-[#111827] px-4 py-1.5 text-xs font-medium text-[#fde68a] shadow-sm hover:bg-[#1e293b]"
-                  >
-                    <Settings className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span>{isHi ? 'अपना वर्कस्पेस सेट करें (नाम व विद्यालय जोड़ें)' : 'Set Your Workspace — Add Name & School'}</span>
-                  </a>
-                </div>
-              </>
-            )}
-
-            {/* Concise Metric Row */}
-            <div className="mt-4 flex flex-wrap items-center justify-center gap-x-5 gap-y-1.5 text-sm font-bold text-[#4a353b] tabular-nums dark:text-rose-200/85">
-              <span>{totalToolsCount}+ {isHi ? 'टूल्स' : 'Tools'}</span>
-              <span aria-hidden="true">·</span>
-              <span>{totalCalcCount} {isHi ? 'कैलकुलेटर' : 'Calculators'}</span>
-              <span aria-hidden="true">·</span>
-              <span>{totalFormatCount} {isHi ? 'प्रपत्र' : 'Formats'}</span>
-              <span aria-hidden="true">·</span>
-              <a
-                href={toHref(getOrdersHref())}
-                onClick={(e) => handleLink(e, toHref(getOrdersHref()))}
-                className="underline decoration-rose-400 underline-offset-4 hover:text-rose-700 dark:hover:text-white"
-              >
-                {isHi ? 'आदेश व परिपत्र' : 'Orders & PDFs'}
-              </a>
-            </div>
-
-            {/* Icon-First Social Media Instilled inside Hero Banner */}
-            <div className="mt-5 flex flex-wrap items-center justify-center gap-2.5">
-              {SOCIAL_PROFILES.map((s) => (
-                <a
-                  key={s.id}
-                  href={s.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  onClick={() => triggerHaptic('light')}
-                  title={`${s.name} (${s.handle})`}
-                  aria-label={`${s.name} — ${s.handle}`}
-                  className={`haptic-tap flex h-10 w-10 items-center justify-center rounded-xl shadow-xs ring-1 transition-transform hover:-translate-y-0.5 ${HERO_SOCIAL_TINT[s.id]}`}
-                >
-                  <SocialBrandIcon id={s.id} className="h-4.5 w-4.5" />
-                </a>
-              ))}
-              {isProfileSet && (
-                <a
-                  href={toHref(getProfileHref())}
-                  onClick={(e) => handleLink(e, toHref(getProfileHref()))}
-                  className="haptic-tap inline-flex h-10 items-center gap-1.5 rounded-xl bg-white/85 px-3.5 text-xs font-bold text-[#1f1620] ring-1 ring-rose-200 hover:bg-white dark:bg-slate-900/80 dark:text-rose-100 dark:ring-rose-800/60"
-                >
-                  <Settings className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>{isHi ? 'वर्कस्पेस संपादित' : 'Edit Workspace'}</span>
-                </a>
-              )}
-            </div>
-          </div>
-
-          {/* 3D Rajasthani Teacher Icon */}
-          <div className="hidden shrink-0 lg:block">
-            <div className="h-40 w-40 overflow-hidden rounded-3xl bg-white p-1.5 shadow-xl ring-2 ring-rose-200/80 xl:h-44 xl:w-44 dark:bg-slate-900 dark:ring-rose-800/50">
+        <div className="grid grid-cols-1 items-center gap-5 lg:grid-cols-12">
+          {/* Col 1: Teacher Portrait */}
+          <div className="flex justify-center lg:col-span-2 lg:justify-start">
+            <div className="h-36 w-28 overflow-hidden rounded-2xl bg-white p-1 shadow-md ring-1 ring-rose-200/90 xl:h-40 xl:w-32 dark:bg-slate-900 dark:ring-rose-800/60">
               <img
                 src={TEACHER_WELCOME_IMAGE}
                 alt={isHi ? 'राजस्थानी शिक्षक अभिवादन' : 'Rajasthani teacher welcoming you'}
-                width={176}
-                height={176}
-                className="h-full w-full rounded-2xl object-cover"
+                width={128}
+                height={160}
+                className="h-full w-full rounded-xl object-cover object-top"
               />
+            </div>
+          </div>
+
+          {/* Col 2: Greeting + Welcome + Follow Us On Social Row */}
+          <div className="text-center lg:col-span-4 lg:text-left">
+            <h1 className="text-xl font-semibold tracking-tight text-[#1f1620] xl:text-2xl dark:text-rose-50">
+              {isProfileSet
+                ? teacherName || schoolName
+                : isHi
+                  ? 'नमस्ते, शिक्षक साथियों'
+                  : 'Namaste, Teachers'}
+            </h1>
+            <p className="mt-1 text-sm text-[#4a353b] dark:text-rose-200/90">
+              {isProfileSet && teacherName && schoolName
+                ? schoolName
+                : isHi
+                  ? 'शाला सहायक आपका स्वागत करता है।'
+                  : 'ShalaSahayak welcomes you.'}
+            </p>
+
+            <div className="mt-2 flex items-center justify-center gap-2 lg:justify-start">
+              <a
+                href={toHref(getProfileHref())}
+                onClick={(e) => handleLink(e, toHref(getProfileHref()))}
+                className="haptic-tap inline-flex items-center gap-1.5 rounded-full bg-white/85 px-3 py-1 text-[11px] font-medium text-[#1f1620] ring-1 ring-rose-200/90 transition-colors hover:bg-white dark:bg-slate-900/80 dark:text-rose-100 dark:ring-rose-800/60"
+              >
+                <Settings className="h-3 w-3" aria-hidden="true" />
+                <span>
+                  {isProfileSet
+                    ? isHi
+                      ? 'वर्कस्पेस संपादित करें'
+                      : 'Edit Workspace'
+                    : isHi
+                      ? 'अपना वर्कस्पेस सेट करें'
+                      : 'Set Your Workspace'}
+                </span>
+              </a>
+            </div>
+
+            <div className="mt-3.5">
+              <p className="mb-1.5 text-[11px] font-medium uppercase tracking-wider text-rose-900/80 dark:text-rose-200/80">
+                {isHi ? 'हमसे जुड़ें' : 'Follow us on'}
+              </p>
+              <div className="flex flex-wrap items-center justify-center gap-1.5 lg:justify-start">
+                {SOCIAL_PROFILES.map((s) => (
+                  <a
+                    key={s.id}
+                    href={s.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={() => triggerHaptic('light')}
+                    title={`${s.name} (${s.handle})`}
+                    aria-label={`${s.name} — ${s.handle}`}
+                    className={`haptic-tap flex h-8 w-8 items-center justify-center rounded-lg shadow-xs ring-1 transition-transform hover:-translate-y-0.5 ${HERO_SOCIAL_TINT[s.id]}`}
+                  >
+                    <SocialBrandIcon id={s.id} className="h-3.5 w-3.5" />
+                  </a>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          {/* Col 3: 4 Stacked Stat Rows (Real Live Counts) */}
+          <div className="grid grid-cols-2 gap-2 lg:col-span-3 lg:grid-cols-1">
+            <a
+              href={toHref(getWorkspaceHref('formats-hub'))}
+              onClick={(e) => {
+                if (isPlainLeftClick(e)) {
+                  e.preventDefault();
+                  triggerHaptic('selection');
+                  onOpenWorkspace('formats-hub');
+                }
+              }}
+              className="haptic-tap flex items-center justify-between rounded-xl border border-rose-200/90 bg-white/90 px-3.5 py-2 text-xs font-medium text-[#1f1620] shadow-xs transition-colors hover:border-rose-400 hover:bg-white dark:border-rose-800/50 dark:bg-slate-900/85 dark:text-rose-50"
+            >
+              <span className="inline-flex items-center gap-2">
+                <Wrench className="h-3.5 w-3.5 text-rose-600 dark:text-rose-400" aria-hidden="true" />
+                <span className="tabular-nums">
+                  {totalToolsCount}+ {isHi ? 'टूल्स' : 'Tools'}
+                </span>
+              </span>
+              <ArrowRight className="h-3.5 w-3.5 text-[var(--text-muted)]" aria-hidden="true" />
+            </a>
+
+            <a
+              href={toHref(getWorkspaceHref('calculators-hub'))}
+              onClick={(e) => {
+                if (isPlainLeftClick(e)) {
+                  e.preventDefault();
+                  triggerHaptic('selection');
+                  onOpenWorkspace('calculators-hub');
+                }
+              }}
+              className="haptic-tap flex items-center justify-between rounded-xl border border-blue-200/90 bg-white/90 px-3.5 py-2 text-xs font-medium text-[#1f1620] shadow-xs transition-colors hover:border-blue-400 hover:bg-white dark:border-blue-900/50 dark:bg-slate-900/85 dark:text-rose-50"
+            >
+              <span className="inline-flex items-center gap-2">
+                <Calculator className="h-3.5 w-3.5 text-blue-600 dark:text-blue-400" aria-hidden="true" />
+                <span className="tabular-nums">
+                  {totalCalcCount}+ {isHi ? 'कैलकुलेटर' : 'Calculators'}
+                </span>
+              </span>
+              <ArrowRight className="h-3.5 w-3.5 text-[var(--text-muted)]" aria-hidden="true" />
+            </a>
+
+            <a
+              href={toHref(getWorkspaceHref('formats-hub'))}
+              onClick={(e) => {
+                if (isPlainLeftClick(e)) {
+                  e.preventDefault();
+                  triggerHaptic('selection');
+                  onOpenWorkspace('formats-hub');
+                }
+              }}
+              className="haptic-tap flex items-center justify-between rounded-xl border border-amber-200/90 bg-white/90 px-3.5 py-2 text-xs font-medium text-[#1f1620] shadow-xs transition-colors hover:border-amber-400 hover:bg-white dark:border-amber-900/50 dark:bg-slate-900/85 dark:text-rose-50"
+            >
+              <span className="inline-flex items-center gap-2">
+                <FileSpreadsheet className="h-3.5 w-3.5 text-amber-600 dark:text-amber-400" aria-hidden="true" />
+                <span className="tabular-nums">
+                  {totalFormatCount}+ {isHi ? 'प्रपत्र' : 'Formats'}
+                </span>
+              </span>
+              <ArrowRight className="h-3.5 w-3.5 text-[var(--text-muted)]" aria-hidden="true" />
+            </a>
+
+            <a
+              href={toHref(getOrdersHref())}
+              onClick={(e) => handleLink(e, toHref(getOrdersHref()))}
+              className="haptic-tap flex items-center justify-between rounded-xl border border-emerald-200/90 bg-white/90 px-3.5 py-2 text-xs font-medium text-[#1f1620] shadow-xs transition-colors hover:border-emerald-400 hover:bg-white dark:border-emerald-900/50 dark:bg-slate-900/85 dark:text-rose-50"
+            >
+              <span className="inline-flex items-center gap-2">
+                <FileText className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
+                <span>{isHi ? 'आदेश व PDFs' : 'Orders & PDFs'}</span>
+              </span>
+              <ArrowRight className="h-3.5 w-3.5 text-[var(--text-muted)]" aria-hidden="true" />
+            </a>
+          </div>
+
+          {/* Col 4: Quick Links to Portals (4 Icon Squares) + Telegram + Give Suggestion */}
+          <div className="flex flex-col items-center text-center lg:col-span-3 lg:items-start lg:text-left">
+            <p className="text-xs font-semibold text-[#1f1620] dark:text-rose-50">
+              {isHi ? 'त्वरित पोर्टल लिंक' : 'Quick links to Portals'}
+            </p>
+            <div className="mt-2.5 grid w-full max-w-[260px] grid-cols-4 gap-2">
+              {quickPortals.map((portal) => (
+                <a
+                  key={portal.id}
+                  href={portal.guideHref ? toHref(portal.guideHref) : portal.url}
+                  target={portal.guideHref ? undefined : '_blank'}
+                  rel={portal.guideHref ? undefined : 'noopener noreferrer'}
+                  onClick={(e) => {
+                    if (portal.guideHref && isPlainLeftClick(e)) {
+                      e.preventDefault();
+                      triggerHaptic('selection');
+                      onNavigatePath?.(toHref(portal.guideHref));
+                    }
+                  }}
+                  title={portal.name[lang]}
+                  aria-label={portal.name[lang]}
+                  className="haptic-tap flex h-12 w-full items-center justify-center rounded-xl bg-white p-1.5 shadow-xs ring-1 ring-rose-200/80 transition-transform hover:-translate-y-0.5 hover:ring-[var(--accent-primary)] dark:bg-slate-900 dark:ring-slate-700"
+                >
+                  <OfficialPortalLogo portalId={portal.iconPortalId} className="h-7 w-7" />
+                </a>
+              ))}
+            </div>
+
+            <div className="mt-3 flex w-full max-w-[260px] flex-col gap-1.5">
+              <a
+                href={TELEGRAM_GROUP_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => triggerHaptic('light')}
+                className="haptic-tap inline-flex items-center justify-center gap-2 rounded-xl bg-white/90 px-3 py-1.5 text-xs font-medium text-sky-800 ring-1 ring-sky-200 transition-colors hover:bg-white lg:justify-start dark:bg-slate-900/85 dark:text-sky-200 dark:ring-sky-800/70"
+              >
+                <Telegram3DIcon className="h-4 w-4 shrink-0" />
+                <span>{isHi ? 'Telegram पर जुड़ें' : 'Join us on Telegram'}</span>
+                <ArrowUpRight className="ml-auto h-3.5 w-3.5 shrink-0 opacity-70" aria-hidden="true" />
+              </a>
+              <a
+                href={toHref(getWorkspaceHref('suggestions-hub'))}
+                onClick={(e) => {
+                  if (isPlainLeftClick(e)) {
+                    e.preventDefault();
+                    triggerHaptic('selection');
+                    onOpenWorkspace('suggestions-hub');
+                  }
+                }}
+                className="haptic-tap inline-flex items-center justify-center gap-2 rounded-xl bg-white/85 px-3 py-1.5 text-xs font-medium text-[#1f1620] ring-1 ring-rose-200/80 transition-colors hover:bg-white lg:justify-start dark:bg-slate-900/80 dark:text-rose-100 dark:ring-rose-800/60"
+              >
+                <MessageSquarePlus className="h-3.5 w-3.5 shrink-0 text-rose-600 dark:text-rose-400" aria-hidden="true" />
+                <span>{isHi ? 'सुझाव दें' : 'Give suggestion'}</span>
+                <ArrowRight className="ml-auto h-3.5 w-3.5 shrink-0 opacity-60" aria-hidden="true" />
+              </a>
             </div>
           </div>
         </div>
       </section>
 
       {/* =================================================================
-          2. PORTAL STRIP (Tight spacing!) + MINIMALISTIC SEARCH BAR TO SIDE
+          2. PORTALS STRIP (Tightly-Spaced Icon Squares) + MINIMAL SEARCH BAR
          ================================================================= */}
       <section
-        aria-label={isHi ? 'त्वरित पोर्टल्स एवं खोज' : 'Quick Portals & Search'}
-        className="relative z-30 grid grid-cols-1 items-center gap-3 rounded-3xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3 shadow-[var(--tile-shadow)] lg:grid-cols-12"
+        aria-label={isHi ? 'पोर्टल्स एवं खोज' : 'Portals & Search'}
+        className="relative z-30 grid grid-cols-1 items-center gap-3 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3.5 py-2.5 shadow-[var(--tile-shadow)] lg:grid-cols-12"
       >
-        {/* Tightly Spaced Portal Strip */}
-        <div className="flex items-start gap-1 overflow-x-auto pb-0.5 lg:col-span-8">
+        <div className="flex items-center gap-2 overflow-x-auto pb-0.5 lg:col-span-8 xl:col-span-9">
           <a
             href={toHref(getPortalsHref())}
             onClick={(e) => handleLink(e, toHref(getPortalsHref()))}
-            className="haptic-tap flex h-14 shrink-0 flex-col items-center justify-center rounded-2xl bg-[#111827] px-3 text-center text-[11px] font-medium text-[#fde68a] dark:bg-[#fde68a] dark:text-[#111827]"
+            className="haptic-tap shrink-0 pr-1.5 text-xs font-semibold text-[var(--text-primary)] underline-offset-4 hover:text-[var(--accent-primary)] hover:underline"
           >
-            <span>{isHi ? 'सभी' : 'All'}</span>
-            <span className="tabular-nums">{STANDALONE_PORTALS_LIST.length}</span>
+            {isHi ? 'पोर्टल्स' : 'Portals'}
           </a>
-          {STANDALONE_PORTALS_LIST.slice(0, 11).map((portal) => (
+          <div className="flex items-center gap-1.5">
+            {stripPortals.map((portal) => (
+              <a
+                key={portal.id}
+                href={portal.guideHref ? toHref(portal.guideHref) : portal.url}
+                target={portal.guideHref ? undefined : '_blank'}
+                rel={portal.guideHref ? undefined : 'noopener noreferrer'}
+                onClick={(e) => {
+                  if (portal.guideHref && isPlainLeftClick(e)) {
+                    e.preventDefault();
+                    triggerHaptic('selection');
+                    onNavigatePath?.(toHref(portal.guideHref));
+                  }
+                }}
+                title={portal.name[lang]}
+                aria-label={portal.name[lang]}
+                className="haptic-tap group flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[var(--border-subtle)] bg-white p-1.5 transition-colors hover:border-[var(--accent-primary)] dark:bg-slate-800"
+              >
+                <OfficialPortalLogo portalId={portal.iconPortalId} className="h-6 w-6" />
+              </a>
+            ))}
             <a
-              key={portal.id}
-              href={portal.guideHref ? toHref(portal.guideHref) : portal.url}
-              target={portal.guideHref ? undefined : '_blank'}
-              rel={portal.guideHref ? undefined : 'noopener noreferrer'}
-              onClick={(e) => {
-                if (portal.guideHref && isPlainLeftClick(e)) {
-                  e.preventDefault();
-                  triggerHaptic('selection');
-                  onNavigatePath?.(toHref(portal.guideHref));
-                }
-              }}
-              title={portal.name[lang]}
-              className="haptic-tap group flex w-[82px] shrink-0 flex-col items-center gap-1 rounded-2xl border border-transparent px-1 py-1.5 text-center transition-colors hover:border-[var(--accent-primary)]/40 hover:bg-[var(--bg-canvas)]"
+              href={toHref(getPortalsHref())}
+              onClick={(e) => handleLink(e, toHref(getPortalsHref()))}
+              className="haptic-tap flex h-10 shrink-0 items-center justify-center rounded-xl bg-[var(--bg-subtle)] px-2.5 text-[11px] font-medium text-[var(--text-primary)] hover:text-[var(--accent-primary)] tabular-nums"
             >
-              <span className="flex h-8.5 w-8.5 items-center justify-center rounded-xl bg-white p-1 shadow-xs ring-1 ring-slate-200/80 dark:bg-slate-800 dark:ring-slate-700">
-                <OfficialPortalLogo portalId={portal.iconPortalId} className="h-5.5 w-5.5" />
-              </span>
-              <span className="w-full text-[10px] font-medium leading-tight text-[var(--text-primary)] group-hover:text-[var(--accent-primary)]">
-                {portal.name[lang]}
-              </span>
+              +{Math.max(0, STANDALONE_PORTALS_LIST.length - stripPortals.length)}
             </a>
-          ))}
+          </div>
         </div>
 
-        {/* Minimalistic Search Bar to its Side */}
-        <div className="lg:col-span-4">
+        <div className="lg:col-span-4 xl:col-span-3">
           <HomeInlineSearchBox lang={lang} minimal onOpenTool={onOpenTool} onNavigatePath={onNavigatePath} />
         </div>
       </section>
 
       {/* =================================================================
-          3. TOP 8 TOOLS (Icon-Focused, Centered, FULL Headline Text!)
+          3. TWO-COLUMN SPLIT: TOOLS (Left) | CALCULATORS (Right)
          ================================================================= */}
-      <section aria-labelledby="home-tools-heading" className="text-center">
-        <div className="mb-5">
-          <h2 id="home-tools-heading" className="text-xl font-semibold tracking-tight text-[var(--text-primary)] sm:text-2xl">
-            <Wrench className="mr-2 inline h-6 w-6 text-rose-600 dark:text-rose-400" aria-hidden="true" />
-            {isHi ? 'प्रमुख शिक्षक टूल्स' : 'Top Teacher Tools'}
-          </h2>
-          <p className="mt-1 text-sm font-bold text-[var(--text-secondary)] tabular-nums">
-            {totalToolsCount}+ {isHi ? 'निःशुल्क ऑनलाइन टूल्स उपलब्ध' : 'free online tools ready to use'}
-          </p>
-        </div>
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+        {/* Left: Tools */}
+        <section aria-labelledby="home-tools-heading" className="flex flex-col">
+          <div className="mb-3 flex items-center justify-between border-b border-[var(--border-subtle)] pb-2">
+            <h2
+              id="home-tools-heading"
+              className="inline-flex items-center gap-2 text-base font-semibold text-[var(--text-primary)]"
+            >
+              <Wrench className="h-4.5 w-4.5 text-rose-600 dark:text-rose-400" aria-hidden="true" />
+              <span>{isHi ? 'टूल्स' : 'Tools'}</span>
+            </h2>
+            <span className="text-[11px] font-normal tabular-nums text-[var(--text-muted)]">
+              {totalToolsCount}+
+            </span>
+          </div>
 
-        <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-          {top8Tools.map((tool) => (
-            <IconToolCard
-              key={tool.key}
-              tool={tool}
-              lang={lang}
-              pinned={isPinned(tool.key)}
-              accentTint="bg-rose-50 ring-rose-200/80 dark:bg-rose-950/50 dark:ring-rose-800/60"
-              onTogglePin={togglePin}
-              onOpenTool={onOpenTool}
-            />
-          ))}
-        </div>
+          <div className="grid flex-1 grid-cols-2 gap-3 xl:grid-cols-4">
+            {toolsPreview.map((tool) => (
+              <IconToolCard
+                key={tool.key}
+                tool={tool}
+                lang={lang}
+                pinned={isPinned(tool.key)}
+                accentTint="bg-rose-50 ring-rose-200/80 dark:bg-rose-950/50 dark:ring-rose-800/60"
+                onTogglePin={togglePin}
+                onOpenTool={onOpenTool}
+              />
+            ))}
+          </div>
 
-        <div className="mt-5">
-          <a
-            href={toHref(getWorkspaceHref('formats-hub'))}
-            onClick={(e) => {
-              if (isPlainLeftClick(e)) {
-                e.preventDefault();
-                triggerHaptic('selection');
-                onOpenWorkspace('formats-hub');
-              }
-            }}
-            className="haptic-tap inline-flex h-10 items-center gap-1.5 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-5 text-sm font-bold text-[var(--text-primary)] shadow-xs hover:border-[var(--accent-primary)]"
-          >
-            <span>{isHi ? `सभी ${totalToolsCount}+ टूल्स देखें` : `Explore All ${totalToolsCount}+ Tools`}</span>
-            <ArrowRight className="h-4 w-4" aria-hidden="true" />
-          </a>
-        </div>
-      </section>
+          <div className="mt-3 text-center">
+            <a
+              href={toHref(getWorkspaceHref('formats-hub'))}
+              onClick={(e) => {
+                if (isPlainLeftClick(e)) {
+                  e.preventDefault();
+                  triggerHaptic('selection');
+                  onOpenWorkspace('formats-hub');
+                }
+              }}
+              className="haptic-tap inline-flex items-center gap-1.5 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-1.5 text-xs font-medium text-[var(--text-primary)] transition-colors hover:border-rose-400 hover:text-rose-700 dark:hover:text-rose-300"
+            >
+              <span>{isHi ? 'सभी देखें' : 'Explore All'}</span>
+              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+            </a>
+          </div>
+        </section>
+
+        {/* Right: Calculators */}
+        <section aria-labelledby="home-calc-heading" className="flex flex-col">
+          <div className="mb-3 flex items-center justify-between border-b border-[var(--border-subtle)] pb-2">
+            <h2
+              id="home-calc-heading"
+              className="inline-flex items-center gap-2 text-base font-semibold text-[var(--text-primary)]"
+            >
+              <Calculator className="h-4.5 w-4.5 text-blue-600 dark:text-blue-400" aria-hidden="true" />
+              <span>{isHi ? 'कैलकुलेटर' : 'Calculators'}</span>
+            </h2>
+            <span className="text-[11px] font-normal tabular-nums text-[var(--text-muted)]">
+              {totalCalcCount}+
+            </span>
+          </div>
+
+          <div className="grid flex-1 grid-cols-2 gap-3 xl:grid-cols-4">
+            {calcPreview.map((tool) => (
+              <IconToolCard
+                key={tool.key}
+                tool={tool}
+                lang={lang}
+                pinned={isPinned(tool.key)}
+                accentTint="bg-blue-50 ring-blue-200/80 dark:bg-blue-950/50 dark:ring-blue-800/60"
+                onTogglePin={togglePin}
+                onOpenTool={onOpenTool}
+              />
+            ))}
+          </div>
+
+          <div className="mt-3 text-center">
+            <a
+              href={toHref(getWorkspaceHref('calculators-hub'))}
+              onClick={(e) => {
+                if (isPlainLeftClick(e)) {
+                  e.preventDefault();
+                  triggerHaptic('selection');
+                  onOpenWorkspace('calculators-hub');
+                }
+              }}
+              className="haptic-tap inline-flex items-center gap-1.5 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-1.5 text-xs font-medium text-[var(--text-primary)] transition-colors hover:border-blue-400 hover:text-blue-700 dark:hover:text-blue-300"
+            >
+              <span>{isHi ? 'सभी देखें' : 'Explore All'}</span>
+              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+            </a>
+          </div>
+        </section>
+      </div>
 
       {/* =================================================================
-          4. CALCULATORS (Icon-Focused, Centered, Jodhpur Blue Accent)
+          4. TWO-COLUMN SPLIT: FORMATS (Left) | BLOGS / RULE GUIDE (Right)
          ================================================================= */}
-      <section aria-labelledby="home-calc-heading" className="text-center">
-        <div className="mb-5">
-          <h2 id="home-calc-heading" className="text-xl font-semibold tracking-tight text-[var(--text-primary)] sm:text-2xl">
-            <Calculator className="mr-2 inline h-6 w-6 text-blue-600 dark:text-blue-400" aria-hidden="true" />
-            {isHi ? 'वेतन एवं सेवा कैलकुलेटर' : 'Salary & Service Calculators'}
-          </h2>
-        </div>
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+        {/* Left: Formats */}
+        <section aria-labelledby="home-formats-heading" className="flex flex-col">
+          <div className="mb-3 flex items-center justify-between border-b border-[var(--border-subtle)] pb-2">
+            <h2
+              id="home-formats-heading"
+              className="inline-flex items-center gap-2 text-base font-semibold text-[var(--text-primary)]"
+            >
+              <FileSpreadsheet className="h-4.5 w-4.5 text-amber-600 dark:text-amber-400" aria-hidden="true" />
+              <span>{isHi ? 'प्रपत्र व फॉर्मेट' : 'Formats'}</span>
+            </h2>
+            <span className="text-[11px] font-normal tabular-nums text-[var(--text-muted)]">
+              {totalFormatCount}+
+            </span>
+          </div>
 
-        <div className="grid grid-cols-2 gap-4 lg:grid-cols-3">
-          {top6Calculators.map((tool) => (
-            <IconToolCard
-              key={tool.key}
-              tool={tool}
-              lang={lang}
-              pinned={isPinned(tool.key)}
-              accentTint="bg-blue-50 ring-blue-200/80 dark:bg-blue-950/50 dark:ring-blue-800/60"
-              onTogglePin={togglePin}
-              onOpenTool={onOpenTool}
-            />
-          ))}
-        </div>
+          <div className="grid flex-1 grid-cols-2 gap-3 xl:grid-cols-4">
+            {formatPreview.map((tool) => (
+              <IconToolCard
+                key={tool.key}
+                tool={tool}
+                lang={lang}
+                pinned={isPinned(tool.key)}
+                accentTint="bg-amber-50 ring-amber-200/80 dark:bg-amber-950/50 dark:ring-amber-800/60"
+                onTogglePin={togglePin}
+                onOpenTool={onOpenTool}
+              />
+            ))}
+          </div>
 
-        <div className="mt-5">
-          <a
-            href={toHref(getWorkspaceHref('calculators-hub'))}
-            onClick={(e) => {
-              if (isPlainLeftClick(e)) {
-                e.preventDefault();
-                triggerHaptic('selection');
-                onOpenWorkspace('calculators-hub');
-              }
-            }}
-            className="haptic-tap inline-flex h-10 items-center gap-1.5 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-5 text-sm font-bold text-[var(--text-primary)] shadow-xs hover:border-blue-500"
-          >
-            <span>{isHi ? 'सभी कैलकुलेटर देखें' : 'All Calculators'}</span>
-            <ArrowRight className="h-4 w-4" aria-hidden="true" />
-          </a>
-        </div>
-      </section>
+          <div className="mt-3 flex flex-wrap items-center justify-center gap-2.5">
+            <a
+              href={toHref(getWorkspaceHref('formats-hub'))}
+              onClick={(e) => {
+                if (isPlainLeftClick(e)) {
+                  e.preventDefault();
+                  triggerHaptic('selection');
+                  onOpenWorkspace('formats-hub');
+                }
+              }}
+              className="haptic-tap inline-flex items-center gap-1.5 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-1.5 text-xs font-medium text-[var(--text-primary)] transition-colors hover:border-amber-400 hover:text-amber-700 dark:hover:text-amber-300"
+            >
+              <span>{isHi ? 'सभी देखें' : 'Explore All'}</span>
+              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+            </a>
+            <a
+              href={toHref(getOrdersHref())}
+              onClick={(e) => handleLink(e, toHref(getOrdersHref()))}
+              className="haptic-tap inline-flex items-center gap-1.5 rounded-full bg-amber-600 px-3.5 py-1.5 text-xs font-medium text-white transition-colors hover:bg-amber-700"
+            >
+              <FileText className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>{isHi ? 'आदेश' : 'Orders'}</span>
+            </a>
+          </div>
+        </section>
+
+        {/* Right: Blogs / Rule Guide */}
+        <section aria-labelledby="home-blogs-heading" className="flex flex-col">
+          <div className="mb-3 flex items-center justify-between border-b border-[var(--border-subtle)] pb-2">
+            <h2
+              id="home-blogs-heading"
+              className="inline-flex items-center gap-2 text-base font-semibold text-[var(--text-primary)]"
+            >
+              <BookOpen className="h-4.5 w-4.5 text-red-700 dark:text-rose-400" aria-hidden="true" />
+              <span>{isHi ? 'ब्लॉग / नियम गाइड' : 'Blogs / Rule Guide'}</span>
+            </h2>
+          </div>
+
+          <div className="grid flex-1 grid-cols-1 gap-3 sm:grid-cols-2">
+            {blogPreview.map((post) => {
+              const href = toHref(getBlogHref(post.slug));
+              return (
+                <a
+                  key={post.slug}
+                  href={href}
+                  onClick={(e) => handleLink(e, href)}
+                  className="haptic-tap group flex h-full items-start gap-3 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3.5 shadow-[var(--tile-shadow)] transition-colors hover:border-red-400/70"
+                >
+                  <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-red-50 text-red-700 ring-1 ring-red-200/80 dark:bg-red-950/50 dark:text-rose-300 dark:ring-red-800/60">
+                    <BookOpen className="h-4.5 w-4.5" aria-hidden="true" />
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <h3 className="text-[13px] font-semibold leading-snug text-[var(--text-primary)] group-hover:text-red-700 dark:group-hover:text-rose-300">
+                      {isHi ? post.titleHi : post.titleEn}
+                    </h3>
+                    <p className="mt-1.5 text-[11px] font-normal tabular-nums text-[var(--text-muted)]">
+                      {post.readMinutes} {isHi ? 'मिनट' : 'min read'} · {post.updatedISO}
+                    </p>
+                  </div>
+                </a>
+              );
+            })}
+          </div>
+
+          <div className="mt-3 text-center">
+            <a
+              href={toHref(getSubdomainHref('blogs'))}
+              onClick={(e) => {
+                if (isPlainLeftClick(e)) {
+                  e.preventDefault();
+                  triggerHaptic('selection');
+                  onSelectSubdomain('blogs');
+                }
+              }}
+              className="haptic-tap inline-flex items-center gap-1.5 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-1.5 text-xs font-medium text-[var(--text-primary)] transition-colors hover:border-red-400 hover:text-red-700 dark:hover:text-rose-300"
+            >
+              <span>{isHi ? 'सभी देखें' : 'Explore All'}</span>
+              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+            </a>
+          </div>
+        </section>
+      </div>
 
       {/* =================================================================
-          5. FORMATS (Icon-Focused, Centered, Jaisalmer Gold Accent)
-         ================================================================= */}
-      <section aria-labelledby="home-formats-heading" className="text-center">
-        <div className="mb-5">
-          <h2 id="home-formats-heading" className="text-xl font-semibold tracking-tight text-[var(--text-primary)] sm:text-2xl">
-            <FileSpreadsheet className="mr-2 inline h-6 w-6 text-amber-600 dark:text-amber-400" aria-hidden="true" />
-            {isHi ? 'सरकारी प्रपत्र व फॉर्मेट' : 'Official Forms & Formats'}
-          </h2>
-        </div>
-
-        <div className="grid grid-cols-2 gap-4 lg:grid-cols-3">
-          {top6Formats.map((tool) => (
-            <IconToolCard
-              key={tool.key}
-              tool={tool}
-              lang={lang}
-              pinned={isPinned(tool.key)}
-              accentTint="bg-amber-50 ring-amber-200/80 dark:bg-amber-950/50 dark:ring-amber-800/60"
-              onTogglePin={togglePin}
-              onOpenTool={onOpenTool}
-            />
-          ))}
-        </div>
-
-        <div className="mt-5 flex flex-wrap justify-center gap-3">
-          <a
-            href={toHref(getWorkspaceHref('formats-hub'))}
-            onClick={(e) => {
-              if (isPlainLeftClick(e)) {
-                e.preventDefault();
-                triggerHaptic('selection');
-                onOpenWorkspace('formats-hub');
-              }
-            }}
-            className="haptic-tap inline-flex h-10 items-center gap-1.5 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-5 text-sm font-bold text-[var(--text-primary)] shadow-xs hover:border-amber-500"
-          >
-            <span>{isHi ? 'सभी प्रपत्र' : 'All Formats'}</span>
-            <ArrowRight className="h-4 w-4" aria-hidden="true" />
-          </a>
-          <a
-            href={toHref(getOrdersHref())}
-            onClick={(e) => handleLink(e, toHref(getOrdersHref()))}
-            className="haptic-tap inline-flex h-10 items-center gap-1.5 rounded-full bg-amber-600 px-5 text-sm font-bold text-white shadow-xs hover:bg-amber-700"
-          >
-            <FileText className="h-4 w-4" aria-hidden="true" />
-            <span>{isHi ? 'आदेश व परिपत्र देखें' : 'View Govt. Orders'}</span>
-          </a>
-        </div>
-      </section>
-
-      {/* =================================================================
-          6. MOBILE APP (PWA) SPOTLIGHT + TELEGRAM
-         ================================================================= */}
-      <section className="rj-hero-base rj-hero-udaipur rounded-3xl px-8 py-7 text-center">
-        <span className="mx-auto flex h-13 w-13 items-center justify-center rounded-2xl bg-teal-600 text-white shadow-md">
-          <Smartphone className="h-6.5 w-6.5" aria-hidden="true" />
-        </span>
-        <h2 className="mt-3 text-2xl font-extrabold text-[var(--text-primary)]">
-          {isHi ? 'ShalaSahayak मोबाइल ऐप (PWA)' : 'ShalaSahayak Mobile App (PWA)'}
-        </h2>
-        <div className="mt-4 flex flex-wrap items-center justify-center gap-3">
-          <a
-            href={toHref(getAppsHref())}
-            onClick={(e) => handleLink(e, toHref(getAppsHref()))}
-            className="haptic-tap inline-flex h-11 items-center gap-2 rounded-2xl bg-[#111827] px-6 text-sm font-bold text-white hover:bg-[#1e293b] dark:bg-[#fde68a] dark:text-[#111827]"
-          >
-            <Smartphone className="h-4 w-4" aria-hidden="true" />
-            <span>{isHi ? 'ऐप डाउनलोड करें' : 'Download App'}</span>
-          </a>
-          <a
-            href={TELEGRAM_GROUP_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="haptic-tap inline-flex h-11 items-center gap-2 rounded-2xl border border-sky-300 bg-white/90 px-5 text-sm font-bold text-sky-800 hover:bg-white dark:border-sky-700 dark:bg-slate-900/80 dark:text-sky-200"
-          >
-            <Telegram3DIcon className="h-5 w-5" />
-            <span>t.me/shalasahayakin</span>
-            <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-          </a>
-        </div>
-      </section>
-
-      {/* =================================================================
-          7. BLOGS (Icon-Focused, Centered, Bikaner Accent, Full Titles)
-         ================================================================= */}
-      <section aria-labelledby="home-blogs-heading" className="text-center">
-        <div className="mb-5">
-          <h2 id="home-blogs-heading" className="text-xl font-semibold tracking-tight text-[var(--text-primary)] sm:text-2xl">
-            <BookOpen className="mr-2 inline h-6 w-6 text-red-700 dark:text-rose-400" aria-hidden="true" />
-            {isHi ? 'प्रमुख ब्लॉग एवं नियम गाइड' : 'Latest Blogs & Rule Guides'}
-          </h2>
-        </div>
-
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
-          {top6Blogs.map((post) => {
-            const href = toHref(getBlogHref(post.slug));
-            return (
-              <a
-                key={post.slug}
-                href={href}
-                onClick={(e) => handleLink(e, href)}
-                className="haptic-tap group flex h-full flex-col items-center rounded-3xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 text-center shadow-[var(--tile-shadow)] transition-colors hover:border-red-500/60"
-              >
-                <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-red-50 text-red-700 ring-1 ring-red-200/80 dark:bg-red-950/50 dark:text-rose-300 dark:ring-red-800/60">
-                  <BookOpen className="h-6 w-6" aria-hidden="true" />
-                </span>
-                <h3 className="mt-2.5 text-[13.5px] font-semibold leading-snug text-[var(--text-primary)] group-hover:text-red-700 dark:group-hover:text-rose-300">
-                  {isHi ? post.titleHi : post.titleEn}
-                </h3>
-                <p className="mt-auto pt-2.5 text-[11px] font-normal tabular-nums text-[var(--text-muted)]">
-                  {post.readMinutes} {isHi ? 'मिनट पढ़ें' : 'min read'} · {post.updatedISO}
-                </p>
-              </a>
-            );
-          })}
-        </div>
-
-        <div className="mt-5">
-          <a
-            href={toHref(getSubdomainHref('blogs'))}
-            onClick={(e) => {
-              if (isPlainLeftClick(e)) {
-                e.preventDefault();
-                triggerHaptic('selection');
-                onSelectSubdomain('blogs');
-              }
-            }}
-            className="haptic-tap inline-flex h-10 items-center gap-1.5 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-5 text-sm font-bold text-[var(--text-primary)] shadow-xs hover:border-red-500"
-          >
-            <span>{isHi ? 'सभी ब्लॉग पढ़ें' : 'View All Blogs'}</span>
-            <ArrowRight className="h-4 w-4" aria-hidden="true" />
-          </a>
-        </div>
-      </section>
-
-      {/* =================================================================
-          8. WRITER & SUGGESTION TELEGRAM BANNER (Generated Image!)
+          5. CONTRIBUTORS BANNER
          ================================================================= */}
       <WriterTelegramBanner lang={lang} onNavigatePath={onNavigatePath} />
 
       {/* =================================================================
-          9. PROGRAMMATIC INTERNAL SEO DIRECTORY
+          6. COMPLETE DIRECTORY
          ================================================================= */}
       <ProgrammaticSeoLinks lang={lang} onNavigatePath={onNavigatePath} />
     </div>

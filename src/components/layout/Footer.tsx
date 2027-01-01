@@ -32,11 +32,10 @@ export interface FooterProps {
 }
 
 /**
- * Centered Modern Architectural Footer
- * - Centered ShalaSahayak Logo + Brand Name + Sub-text
- * - Centered Social Media Icons strip right below
- * - Organized centered grid: Pillars · Subdomain Desks · Quick Hubs · All Policies & Rules
- * - Centered attribution line: "Design by @shalasahayak for Rajasthan Teachers"
+ * 5-Column Wireframe Architectural Footer
+ * Pillar | Subdomain | [Logo + ShalaSahayak.in + Social] | Quick Hubs | Policies / Rules
+ * Centered attribution line: "Design by @shalasahayak for Rajasthan Teachers"
+ * (No Hindi / English switcher in Footer.)
  */
 export function Footer({
   lang,
@@ -70,50 +69,13 @@ export function Footer({
         className="pointer-events-none absolute -top-24 left-1/2 h-52 w-[560px] -translate-x-1/2 rounded-full bg-[#3b5bdb]/14 blur-3xl"
       />
 
-      <div className="relative mx-auto w-full max-w-[1440px] px-4 py-10 sm:px-6 lg:px-8">
-        {/* 1. Centered Logo + Brand + Sub-text */}
-        <a
-          href={toHref('/')}
-          onClick={(e) => {
-            if (isPlainLeftClick(e)) {
-              e.preventDefault();
-              triggerHaptic('selection');
-              onSelectSubdomain('main');
-            }
-          }}
-          className="haptic-tap inline-flex flex-col items-center gap-2.5"
-        >
-          <span className="flex h-13 w-13 items-center justify-center overflow-hidden rounded-2xl bg-white p-1 shadow-lg ring-1 ring-[#fde68a]/40">
-            <img
-              src={BRAND_LOGO_PATH}
-              alt={copy.brandName}
-              width={52}
-              height={52}
-              decoding="async"
-              className="h-full w-full object-contain"
-            />
-          </span>
-          <span className="text-lg font-semibold tracking-tight text-white">
-            {isHi ? 'शाला सहायक (ShalaSahayak.in)' : 'ShalaSahayak.in'}
-          </span>
-          <span className="max-w-lg text-xs leading-relaxed text-indigo-200/80">
-            {isHi
-              ? 'राजस्थान के शिक्षकों, संस्थाप्रधानों व DDO कार्यालयों हेतु 100% निःशुल्क, सुरक्षित एवं द्विभाषी डिजिटल मंच।'
-              : 'Free, private & bilingual digital workspace for Rajasthan teachers, Principals & DDO offices.'}
-          </span>
-        </a>
-
-        {/* 2. Centered Social Media Icons */}
-        <div className="mt-4 flex justify-center">
-          <SocialFollowPanel lang={lang} compact />
-        </div>
-
-        {/* 3. Pillars, Subdomain Desks, Tools & Policies */}
-        <div className="mt-7 grid grid-cols-1 gap-7 border-t border-white/10 pt-7 sm:grid-cols-2 lg:grid-cols-4">
-          {/* Pillars */}
-          <div>
+      <div className="relative mx-auto w-full max-w-[1440px] px-4 py-9 sm:px-6 lg:px-8">
+        {/* 5-Column Main Footer Grid matching wireframe sketch */}
+        <div className="grid grid-cols-1 items-start gap-7 sm:grid-cols-2 lg:grid-cols-5 lg:gap-5">
+          {/* Col 1: Pillar */}
+          <div className="lg:text-left">
             <h2 className="text-[11px] font-semibold uppercase tracking-wider text-[#fde68a]">
-              {isHi ? 'प्रमुख शिक्षा पिलर' : 'Education Pillars'}
+              {isHi ? 'पिलर' : 'Pillar'}
             </h2>
             <ul className="mt-3 space-y-1.5 text-xs">
               {PILLAR_TOPICS.map((pillar) => (
@@ -130,10 +92,10 @@ export function Footer({
             </ul>
           </div>
 
-          {/* Subdomain Desks */}
-          <div>
+          {/* Col 2: Subdomain */}
+          <div className="lg:text-left">
             <h2 className="text-[11px] font-semibold uppercase tracking-wider text-[#fde68a]">
-              {copy.footerSubdomainsHeading}
+              {isHi ? 'सबडोमेन' : 'Subdomain'}
             </h2>
             <ul className="mt-3 space-y-1.5 text-xs">
               {primaryDesks.map((desk) => (
@@ -156,10 +118,48 @@ export function Footer({
             </ul>
           </div>
 
-          {/* Main Hubs */}
-          <div>
+          {/* Col 3 (CENTER): Logo + Brand Name + Social Media */}
+          <div className="order-first flex flex-col items-center justify-center sm:col-span-2 lg:order-none lg:col-span-1">
+            <a
+              href={toHref('/')}
+              onClick={(e) => {
+                if (isPlainLeftClick(e)) {
+                  e.preventDefault();
+                  triggerHaptic('selection');
+                  onSelectSubdomain('main');
+                }
+              }}
+              className="haptic-tap inline-flex flex-col items-center gap-2.5"
+            >
+              <span className="flex h-13 w-13 items-center justify-center overflow-hidden rounded-2xl bg-white p-1 shadow-lg ring-1 ring-[#fde68a]/40">
+                <img
+                  src={BRAND_LOGO_PATH}
+                  alt={copy.brandName}
+                  width={52}
+                  height={52}
+                  decoding="async"
+                  className="h-full w-full object-contain"
+                />
+              </span>
+              <span className="text-base font-semibold tracking-tight text-white">
+                {isHi ? 'शाला सहायक (ShalaSahayak.in)' : 'ShalaSahayak.in'}
+              </span>
+              <span className="max-w-[240px] text-[11px] leading-relaxed text-indigo-200/80">
+                {isHi
+                  ? 'राजस्थान के शिक्षकों व DDO कार्यालयों हेतु निःशुल्क एवं सुरक्षित डिजिटल मंच।'
+                  : 'Free & private digital workspace for Rajasthan teachers & DDO offices.'}
+              </span>
+            </a>
+
+            <div className="mt-4 flex justify-center">
+              <SocialFollowPanel lang={lang} compact />
+            </div>
+          </div>
+
+          {/* Col 4: Quick Hubs */}
+          <div className="lg:text-left">
             <h2 className="text-[11px] font-semibold uppercase tracking-wider text-[#fde68a]">
-              {isHi ? 'त्वरित अनुभाग' : 'Quick Hubs'}
+              {isHi ? 'क्विक हब' : 'Quick Hubs'}
             </h2>
             <ul className="mt-3 space-y-1.5 text-xs">
               <li>
@@ -211,17 +211,17 @@ export function Footer({
                 </a>
               </li>
               <li>
-                <a href="/contributor" className="font-semibold text-[#fde68a] hover:text-white">
+                <a href="/contributor" className="font-medium text-[#fde68a] hover:text-white">
                   {isHi ? 'योगदानकर्ता पोर्टल' : 'Contributor Portal'}
                 </a>
               </li>
             </ul>
           </div>
 
-          {/* Policies, Rules & Sitemaps */}
-          <div>
+          {/* Col 5: Policies / Rules */}
+          <div className="lg:text-left">
             <h2 className="text-[11px] font-semibold uppercase tracking-wider text-[#fde68a]">
-              {isHi ? 'नीतियाँ, नियम व मैप' : 'Policies, Rules & Maps'}
+              {isHi ? 'नीतियाँ / नियम' : 'Policies / Rules'}
             </h2>
             <ul className="mt-3 space-y-1.5 text-xs">
               {(
@@ -249,7 +249,7 @@ export function Footer({
                   </a>
                 </li>
               ))}
-              <li className="pt-1 text-xs text-slate-400">
+              <li className="pt-1 text-[11px] text-slate-400">
                 <a href={toHref(getTopicalMapHref())} onClick={(e) => handleLink(e, toHref(getTopicalMapHref()))} className="hover:text-white">
                   Topical Map
                 </a>
@@ -268,7 +268,7 @@ export function Footer({
         </div>
 
         {/* Disclaimer */}
-        <p className="mx-auto mt-8 max-w-4xl border-t border-white/10 pt-5 text-xs leading-relaxed text-slate-400">
+        <p className="mx-auto mt-7 max-w-4xl border-t border-white/10 pt-5 text-[11px] leading-relaxed text-slate-400">
           {copy.disclaimerBody}
         </p>
 
