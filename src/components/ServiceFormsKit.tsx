@@ -219,51 +219,24 @@ export function ServiceFormsKit({
 
   return (
     <div className="mx-auto w-full max-w-full space-y-5 px-4 py-6 sm:px-7 lg:px-10">
-      {/* Header Banner */}
-      <div className="desk-banner rounded-2xl p-5 sm:p-6">
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <div className="flex items-center gap-3.5">
-            <button
-              type="button"
-              onClick={onBack}
-              aria-label={isHi ? 'वापस जाएँ' : 'Back'}
-              className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/10 text-white transition hover:bg-white/20"
-            >
-              <ArrowLeft className="h-5 w-5" />
-            </button>
-            <div>
-              <h1 className="text-lg font-bold text-[var(--banner-title)] sm:text-xl">
-                {isHi
-                  ? 'राजस्थान MACP विकल्प प्रपत्र (English) एवं 9-18-27 चयनित वेतनमान फ़ॉर्म (Hindi PDF)'
-                  : 'Rajasthan MACP Option Form (English PDF) & 9-18-27 Selection Grade Form (Hindi PDF)'}
-              </h1>
-              <p className="mt-0.5 text-xs text-[var(--banner-subtitle)]">
-                {isHi
-                  ? 'ऑनलाइन भरें, Option-I बनाम Option-II वेतन अंतर जांचें और तुरंत प्रिंट-रेडी PDF डाउनलोड करें'
-                  : 'Fill details once, compare Option-I vs Option-II fixation gain, and download official English & Hindi PDFs'}
-              </p>
-            </div>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2">
-            <button
-              type="button"
-              onClick={() => exportMacpEnglishPdf('download')}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-[var(--banner-title)] px-3.5 py-2 text-xs font-bold text-slate-950 hover:opacity-90"
-            >
-              <FileDown className="h-4 w-4" aria-hidden="true" />
-              <span>MACP Option PDF (EN)</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => exportSelectionHindiPdf('download')}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-white/15 px-3.5 py-2 text-xs font-bold text-white hover:bg-white/25"
-            >
-              <FileDown className="h-4 w-4" aria-hidden="true" />
-              <span>9-18-27 फ़ॉर्म PDF (HI)</span>
-            </button>
-          </div>
-        </div>
+      {/* Compact Action Toolbar */}
+      <div className="flex flex-wrap items-center justify-end gap-2 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3.5 py-2.5">
+        <button
+          type="button"
+          onClick={() => exportMacpEnglishPdf('download')}
+          className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-[#f6c445] px-3.5 text-xs font-bold text-slate-950 hover:bg-[#eab308]"
+        >
+          <FileDown className="h-4 w-4" aria-hidden="true" />
+          <span>MACP Option PDF (EN)</span>
+        </button>
+        <button
+          type="button"
+          onClick={() => exportSelectionHindiPdf('download')}
+          className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3.5 text-xs font-bold text-[var(--text-primary)] hover:border-[var(--accent-primary)]"
+        >
+          <FileDown className="h-4 w-4" aria-hidden="true" />
+          <span>9-18-27 फ़ॉर्म PDF (HI)</span>
+        </button>
       </div>
 
       {/* Featured Snippet Direct Answer Box */}

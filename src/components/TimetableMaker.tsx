@@ -1715,29 +1715,8 @@ export function TimetableMaker({ lang, onBack }: TimetableMakerProps) {
 
   return (
     <div className="mx-auto w-full max-w-full px-3 py-3.5 sm:px-7 sm:py-6 lg:px-10">
-      {/* Compact Header Strip */}
-      <div className="mb-3 flex flex-wrap items-center justify-between gap-2.5 sm:mb-4 sm:gap-3">
-        <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
-          <button
-            type="button"
-            onClick={onBack}
-            aria-label={isHi ? 'वापस' : 'Back'}
-            className="flex h-8.5 w-8.5 shrink-0 items-center justify-center rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:border-[var(--accent-primary)] hover:text-[var(--accent-primary)] sm:h-9 sm:w-9"
-          >
-            <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-          </button>
-          <div className="min-w-0">
-            <h1 className="truncate text-[15px] font-bold tracking-tight text-[var(--text-primary)] sm:text-xl">
-              {isHi ? 'विद्यालय समय-सारणी मेकर' : 'School Timetable Maker'}
-            </h1>
-            <p className="hidden truncate text-xs text-[var(--text-muted)] sm:block">
-              {isHi
-                ? '4 सरल चरण: शिक्षक व विषय → विद्यालय व मैपिंग → अवकाश प्रतिस्थापन → प्रीव्यू व PDF/XLSX'
-                : '4 simple steps: Teachers & Subjects → School & Mapping → Leave Substitution → Preview & Export'}
-            </p>
-          </div>
-        </div>
-
+      {/* Compact Action Strip */}
+      <div className="mb-3 flex flex-wrap items-center justify-end gap-2 sm:mb-4">
         <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
           <button
             type="button"

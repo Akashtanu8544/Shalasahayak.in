@@ -105,21 +105,7 @@ export function HraRateChecker({ lang, onBack, onNavigatePath }: ToolProps) {
 
   return (
     <div className="mx-auto w-full max-w-[1140px] px-4 py-6 sm:px-7 lg:px-10">
-      <div className="mb-5 flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-subtle)] pb-4">
-        <div className="flex items-center gap-3">
-          <button type="button" onClick={onBack} className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 text-xs font-semibold">
-            <ArrowLeft className="h-3.5 w-3.5" />
-            {isHi ? 'वापस' : 'Back'}
-          </button>
-          <div>
-            <p className="text-xs font-medium text-[var(--text-muted)]">
-              {isHi ? 'राजस्थान वित्त विभाग HRA नियम · Y-श्रेणी (20%) बनाम Z-श्रेणी (10%)' : 'Rajasthan Finance Dept HRA Rules · Y-Class (20%) vs Z-Class (10%)'}
-            </p>
-            <h1 className="text-xl font-bold tracking-tight text-[var(--text-primary)] sm:text-2xl">
-              {isHi ? 'राजस्थान HRA शहर श्रेणी एवं स्लैब चेकर (9%/10% → 18%/20%)' : 'Rajasthan HRA City Category & DA-Linked Slab Checker'}
-            </h1>
-          </div>
-        </div>
+      <div className="mb-5 flex flex-wrap items-center justify-end gap-2">
         <button type="button" onClick={() => exportTablePdf(buildPdf())} className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-[var(--accent-primary)] px-3.5 text-xs font-bold text-white dark:text-slate-950">
           <FileDown className="h-3.5 w-3.5" />
           {isHi ? 'HRA पत्रक PDF' : 'Export HRA Sheet PDF'}
@@ -310,21 +296,7 @@ export function SamagraShikshaUcMaker({ lang, onBack, onNavigatePath }: ToolProp
 
   return (
     <div className="mx-auto w-full max-w-[1160px] px-4 py-6 sm:px-7 lg:px-10">
-      <div className="mb-5 flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-subtle)] pb-4">
-        <div className="flex items-center gap-3">
-          <button type="button" onClick={onBack} className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 text-xs font-semibold">
-            <ArrowLeft className="h-3.5 w-3.5" />
-            {isHi ? 'वापस' : 'Back'}
-          </button>
-          <div>
-            <p className="text-xs font-medium text-[var(--text-muted)]">
-              {isHi ? 'समग्र शिक्षा राजस्थान · PFMS / SNA कैशबुक एवं GFR-12A उपयोगिता प्रमाण-पत्र' : 'Samagra Shiksha Rajasthan · PFMS / SNA Cashbook & GFR-12A UC Maker'}
-            </p>
-            <h1 className="text-xl font-bold tracking-tight text-[var(--text-primary)] sm:text-2xl">
-              {isHi ? 'समग्र शिक्षा कम्पोजिट ग्रांट एवं SNA UC रजिस्टर मेकर' : 'Samagra Shiksha Composite Grant & PFMS/SNA UC Maker'}
-            </h1>
-          </div>
-        </div>
+      <div className="mb-5 flex flex-wrap items-center justify-end gap-2">
         <button type="button" onClick={() => exportTablePdf(buildUcPdf())} className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-[var(--accent-primary)] px-3.5 text-xs font-bold text-white dark:text-slate-950">
           <FileDown className="h-3.5 w-3.5" />
           {isHi ? 'GFR-12A UC व कैशबुक PDF' : 'Export GFR-12A UC PDF'}

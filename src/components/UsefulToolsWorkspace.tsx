@@ -173,96 +173,39 @@ export function UsefulToolsWorkspace({
 
   return (
     <div className="mx-auto w-full max-w-full space-y-5 px-4 py-6 sm:px-7 lg:px-10">
-      <div className="desk-banner rounded-2xl p-5 sm:p-6">
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <div className="flex items-center gap-3.5">
-            <button
-              type="button"
-              onClick={onBack}
-              className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/10 text-white hover:bg-white/20"
-            >
-              <ArrowLeft className="h-5 w-5" />
-            </button>
-            <div>
-              <h1 className="text-lg font-bold text-[#f6c445] sm:text-xl">
-                {activeTab === 'invitation-maker'
-                  ? lang === 'en'
-                    ? 'School Invitation Card Maker'
-                    : 'विद्यालय निमंत्रण पत्र (Invitation) मेकर'
-                  : lang === 'en'
-                    ? 'Official Application Maker'
-                    : 'विभागीय प्रार्थना-पत्र (Application) मेकर'}
-              </h1>
-              <p className="text-xs text-indigo-100/90">
-                {lang === 'en'
-                  ? 'Useful Tools • Bilingual Printable Invitation Cards & Leave/Joining Applications with PDF Export'
-                  : 'उपयोगी टूल्स • निमंत्रण पत्र एवं अवकाश/कार्यग्रहण प्रार्थना-पत्र PDF'}
-              </p>
-            </div>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2">
-            <button
-              type="button"
-              onClick={onOpenDataHub}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-white/12 px-3 py-2 text-xs font-semibold text-white hover:bg-white/20"
-            >
-              <Database className="h-4 w-4 text-[#f6c445]" />
-              <span>DB ({employees.length})</span>
-            </button>
-            <button
-              type="button"
-              onClick={() =>
-                activeTab === 'invitation-maker'
-                  ? exportInvitationPdf('download')
-                  : exportApplicationPdf('download')
-              }
-              className="inline-flex items-center gap-1.5 rounded-xl bg-[#f6c445] px-3.5 py-2 text-xs font-bold text-slate-950 hover:bg-[#eab308]"
-            >
-              <FileDown className="h-4 w-4" />
-              <span>PDF</span>
-            </button>
-            <button
-              type="button"
-              onClick={() =>
-                activeTab === 'invitation-maker'
-                  ? exportInvitationPdf('print')
-                  : exportApplicationPdf('print')
-              }
-              className="inline-flex items-center gap-1.5 rounded-xl bg-white/12 px-3 py-2 text-xs font-semibold text-white hover:bg-white/20"
-            >
-              <Printer className="h-4 w-4" />
-              <span>{lang === 'en' ? 'Hindi Print' : 'प्रिंट'}</span>
-            </button>
-          </div>
-        </div>
-
-        <div className="mt-4 flex flex-wrap gap-2 border-t border-white/10 pt-3">
-          <button
-            type="button"
-            onClick={() => setActiveTab('invitation-maker')}
-            className={`inline-flex items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-bold transition ${
-              activeTab === 'invitation-maker'
-                ? 'bg-[#f6c445] text-slate-950'
-                : 'bg-white/10 text-white hover:bg-white/20'
-            }`}
-          >
-            <Mail className="h-4 w-4" />
-            <span>{lang === 'en' ? 'Invitation Maker' : 'निमंत्रण पत्र मेकर'}</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => setActiveTab('application-maker')}
-            className={`inline-flex items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-bold transition ${
-              activeTab === 'application-maker'
-                ? 'bg-[#f6c445] text-slate-950'
-                : 'bg-white/10 text-white hover:bg-white/20'
-            }`}
-          >
-            <FileText className="h-4 w-4" />
-            <span>{lang === 'en' ? 'Application Maker' : 'प्रार्थना-पत्र मेकर'}</span>
-          </button>
-        </div>
+      <div className="flex flex-wrap items-center justify-end gap-2 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3.5 py-2.5">
+        <button
+          type="button"
+          onClick={onOpenDataHub}
+          className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 text-xs font-semibold text-[var(--text-primary)] hover:border-[var(--accent-primary)]"
+        >
+          <Database className="h-4 w-4 text-[var(--accent-primary)]" />
+          <span>DB ({employees.length})</span>
+        </button>
+        <button
+          type="button"
+          onClick={() =>
+            activeTab === 'invitation-maker'
+              ? exportInvitationPdf('download')
+              : exportApplicationPdf('download')
+          }
+          className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-[#f6c445] px-3.5 text-xs font-bold text-slate-950 hover:bg-[#eab308]"
+        >
+          <FileDown className="h-4 w-4" />
+          <span>PDF</span>
+        </button>
+        <button
+          type="button"
+          onClick={() =>
+            activeTab === 'invitation-maker'
+              ? exportInvitationPdf('print')
+              : exportApplicationPdf('print')
+          }
+          className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 text-xs font-semibold text-[var(--text-primary)] hover:border-[var(--accent-primary)]"
+        >
+          <Printer className="h-4 w-4" />
+          <span>{lang === 'en' ? 'Hindi Print' : 'प्रिंट'}</span>
+        </button>
       </div>
 
       {activeTab === 'invitation-maker' && (

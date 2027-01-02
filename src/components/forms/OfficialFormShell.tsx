@@ -79,73 +79,50 @@ export function OfficialFormShell({
 
   return (
     <div className="mx-auto w-full max-w-full px-4 py-6 sm:px-7 lg:px-10">
-      {/* Top Header Bar */}
-      <div className="mb-4 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-        <div className="flex items-start gap-3">
+      {/* Top Action Bar */}
+      <div className="mb-4 flex flex-wrap items-center justify-end gap-2">
+        <button
+          type="button"
+          onClick={() => togglePin(toolKey)}
+          className={`inline-flex h-10 items-center gap-1.5 rounded-xl border px-3 text-xs font-semibold whitespace-nowrap transition-colors ${
+            pinned
+              ? 'border-[var(--accent-primary)] bg-[var(--accent-primary)]/12 text-[var(--accent-primary)]'
+              : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:border-[var(--accent-primary)] hover:text-[var(--accent-primary)]'
+          }`}
+        >
+          <Pin className={`h-3.5 w-3.5 ${pinned ? 'fill-current' : ''}`} aria-hidden="true" />
+          <span>{pinned ? (isHi ? 'पिन किया गया' : 'Pinned') : isHi ? 'पिन करें' : 'Pin'}</span>
+        </button>
+        {entry && (
+          <a
+            href={entry.referencePdfUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex h-10 items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3.5 text-xs font-semibold text-[var(--text-primary)] transition-colors hover:border-[var(--accent-primary)] hover:text-[var(--accent-primary)] whitespace-nowrap shrink-0"
+          >
+            <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>{isHi ? 'मूल सरकारी PDF' : 'Original PDF'}</span>
+          </a>
+        )}
+        {onExportXlsx && (
           <button
             type="button"
-            onClick={onBack}
-            className="mt-0.5 inline-flex h-10 items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3.5 text-xs font-semibold text-[var(--text-primary)] transition-colors hover:border-[var(--accent-primary)] hover:text-[var(--accent-primary)] whitespace-nowrap shrink-0"
+            onClick={onExportXlsx}
+            className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-emerald-700 px-3.5 text-xs font-bold text-white transition-opacity hover:opacity-90 whitespace-nowrap shrink-0"
           >
-            <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-            <span>{isHi ? 'वापस' : 'Back'}</span>
+            <FileSpreadsheet className="h-4 w-4" aria-hidden="true" />
+            <span>{isHi ? 'Excel (.xlsx)' : 'Export XLSX'}</span>
           </button>
-          <div className="min-w-0">
-            <h1 className="text-lg font-bold tracking-tight text-[var(--text-primary)] sm:text-2xl">
-              {entry ? entry.title[lang] : formId}
-            </h1>
-            {entry && (
-              <p className="mt-0.5 text-xs text-[var(--text-secondary)]">
-                {entry.statutoryRef}
-              </p>
-            )}
-          </div>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2">
-          <button
-            type="button"
-            onClick={() => togglePin(toolKey)}
-            className={`inline-flex h-10 items-center gap-1.5 rounded-xl border px-3 text-xs font-semibold whitespace-nowrap transition-colors ${
-              pinned
-                ? 'border-[var(--accent-primary)] bg-[var(--accent-primary)]/12 text-[var(--accent-primary)]'
-                : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:border-[var(--accent-primary)] hover:text-[var(--accent-primary)]'
-            }`}
-          >
-            <Pin className={`h-3.5 w-3.5 ${pinned ? 'fill-current' : ''}`} aria-hidden="true" />
-            <span>{pinned ? (isHi ? 'पिन किया गया' : 'Pinned') : isHi ? 'पिन करें' : 'Pin'}</span>
-          </button>
-          {entry && (
-            <a
-              href={entry.referencePdfUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex h-10 items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3.5 text-xs font-semibold text-[var(--text-primary)] transition-colors hover:border-[var(--accent-primary)] hover:text-[var(--accent-primary)] whitespace-nowrap shrink-0"
-            >
-              <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>{isHi ? 'मूल सरकारी PDF' : 'Original PDF'}</span>
-            </a>
-          )}
-          {onExportXlsx && (
-            <button
-              type="button"
-              onClick={onExportXlsx}
-              className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-emerald-700 px-3.5 text-xs font-bold text-white transition-opacity hover:opacity-90 whitespace-nowrap shrink-0"
-            >
-              <FileSpreadsheet className="h-4 w-4" aria-hidden="true" />
-              <span>{isHi ? 'Excel (.xlsx)' : 'Export XLSX'}</span>
-            </button>
-          )}
-          {extraActions}
-          <button
-            type="button"
-            onClick={onPrint}
-            className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-[var(--accent-primary)] px-4 text-xs font-bold text-white transition-opacity hover:opacity-90 dark:text-slate-950 whitespace-nowrap shrink-0"
-          >
-            <Printer className="h-4 w-4" aria-hidden="true" />
-            <span>{isHi ? 'प्रिंट / PDF' : 'Print / PDF'}</span>
-          </button>
-        </div>
+        )}
+        {extraActions}
+        <button
+          type="button"
+          onClick={onPrint}
+          className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-[var(--accent-primary)] px-4 text-xs font-bold text-white transition-opacity hover:opacity-90 dark:text-slate-950 whitespace-nowrap shrink-0"
+        >
+          <Printer className="h-4 w-4" aria-hidden="true" />
+          <span>{isHi ? 'प्रिंट / PDF' : 'Print / PDF'}</span>
+        </button>
       </div>
 
       {/* Unified Step-by-Step Progress Bar */}

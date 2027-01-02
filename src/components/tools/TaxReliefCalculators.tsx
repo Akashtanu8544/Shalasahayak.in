@@ -300,27 +300,7 @@ export function Form10eReliefCalculator({ lang, onBack, onNavigatePath }: TaxToo
   return (
     <div className="mx-auto w-full max-w-[1160px] px-4 py-6 sm:px-7 lg:px-10">
       {/* Top Action Bar */}
-      <div className="mb-5 flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-subtle)] pb-4">
-        <div className="flex items-center gap-3">
-          <button
-            type="button"
-            onClick={onBack}
-            className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 text-xs font-semibold text-[var(--text-primary)] transition-colors hover:border-[var(--accent-primary)] hover:text-[var(--accent-primary)]"
-          >
-            <ArrowLeft className="h-3.5 w-3.5" />
-            {isHi ? 'वापस' : 'Back'}
-          </button>
-          <div>
-            <p className="text-xs font-medium text-[var(--text-muted)]">
-              {isHi ? 'आयकर एवं GA-55 डेस्क · धारा 89(1) राहत' : 'Income Tax & GA-55 Desk · Section 89(1) Relief'}
-            </p>
-            <h1 className="text-xl font-bold tracking-tight text-[var(--text-primary)] sm:text-2xl">
-              {isHi
-                ? 'फॉर्म 10E एवं धारा 89(1) एरियर आयकर राहत कैलकुलेटर'
-                : 'Form 10E & Section 89(1) Arrear Tax Relief Calculator'}
-            </h1>
-          </div>
-        </div>
+      <div className="mb-5 flex flex-wrap items-center justify-end gap-2">
 
         <div className="flex flex-wrap items-center gap-2">
           <button
@@ -837,28 +817,8 @@ export function Ga55OldVsNewTaxCalculator({ lang, onBack, onNavigatePath }: TaxT
 
   return (
     <div className="mx-auto w-full max-w-[1160px] px-4 py-6 sm:px-7 lg:px-10">
-      {/* Header */}
-      <div className="mb-5 flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-subtle)] pb-4">
-        <div className="flex items-center gap-3">
-          <button
-            type="button"
-            onClick={onBack}
-            className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 text-xs font-semibold text-[var(--text-primary)] hover:border-[var(--accent-primary)] hover:text-[var(--accent-primary)]"
-          >
-            <ArrowLeft className="h-3.5 w-3.5" />
-            {isHi ? 'वापस' : 'Back'}
-          </button>
-          <div>
-            <p className="text-xs font-medium text-[var(--text-muted)]">
-              {isHi ? 'IFMS 3.0 GA-55 · FY 2026-27 (AY 2027-28)' : 'IFMS 3.0 GA-55 · FY 2026-27 (AY 2027-28)'}
-            </p>
-            <h1 className="text-xl font-bold tracking-tight text-[var(--text-primary)] sm:text-2xl">
-              {isHi
-                ? 'GA-55 आयकर कैलकुलेटर — ओल्ड बनाम न्यू रिजीम (FY 2026-27)'
-                : 'GA-55 Income Tax Calculator — Old vs New Regime (FY 2026-27)'}
-            </h1>
-          </div>
-        </div>
+      {/* Top Action Bar */}
+      <div className="mb-5 flex flex-wrap items-center justify-end gap-2">
 
         <div className="flex flex-wrap items-center gap-2">
           <button

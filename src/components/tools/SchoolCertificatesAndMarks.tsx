@@ -119,21 +119,7 @@ export function TcBonafideCertificateMaker({ lang, onBack, onNavigatePath }: Too
 
   return (
     <div className="mx-auto w-full max-w-[1160px] px-4 py-6 sm:px-7 lg:px-10">
-      <div className="mb-5 flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-subtle)] pb-4">
-        <div className="flex items-center gap-3">
-          <button type="button" onClick={onBack} className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 text-xs font-semibold text-[var(--text-primary)]">
-            <ArrowLeft className="h-3.5 w-3.5" />
-            {isHi ? 'वापस' : 'Back'}
-          </button>
-          <div>
-            <p className="text-xs font-medium text-[var(--text-muted)]">
-              {isHi ? 'विद्यालय प्रशासन · 100% ब्राउज़र-लोकल (कोई डेटा अपलोड नहीं)' : 'School Administration · 100% Browser-Local (Zero Upload)'}
-            </p>
-            <h1 className="text-xl font-bold tracking-tight text-[var(--text-primary)] sm:text-2xl">
-              {isHi ? 'विद्यालय TC, बोनाफाइड एवं चरित्र प्रमाण-पत्र PDF मेकर' : 'School Transfer Certificate (TC) & Bonafide PDF Maker'}
-            </h1>
-          </div>
-        </div>
+      <div className="mb-5 flex flex-wrap items-center justify-end gap-2">
         <div className="flex items-center gap-2">
           <button type="button" onClick={() => printBilingualPdfSheet(buildPdf())} className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 text-xs font-semibold text-[var(--text-primary)]">
             <Printer className="h-3.5 w-3.5" />
@@ -430,21 +416,7 @@ export function LocalExamMarksheetMaker({ lang, onBack, onNavigatePath }: ToolPr
 
   return (
     <div className="mx-auto w-full max-w-[1160px] px-4 py-6 sm:px-7 lg:px-10">
-      <div className="mb-5 flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-subtle)] pb-4">
-        <div className="flex items-center gap-3">
-          <button type="button" onClick={onBack} className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 text-xs font-semibold">
-            <ArrowLeft className="h-3.5 w-3.5" />
-            {isHi ? 'वापस' : 'Back'}
-          </button>
-          <div>
-            <p className="text-xs font-medium text-[var(--text-muted)]">
-              {isHi ? 'CCE / RBSE स्थानीय परीक्षा · बल्क CSV एवं व्यक्तिगत मार्कशीट' : 'CCE / RBSE Local Exam · Bulk CSV & Individual Marksheets'}
-            </p>
-            <h1 className="text-xl font-bold tracking-tight text-[var(--text-primary)] sm:text-2xl">
-              {isHi ? 'स्थानीय परीक्षा मार्कशीट एवं परिणाम रजिस्टर मेकर' : 'CCE / Local Exam Class Marksheet & Result Register Maker'}
-            </h1>
-          </div>
-        </div>
+      <div className="mb-5 flex flex-wrap items-center justify-end gap-2">
         <div className="flex flex-wrap items-center gap-2">
           <button type="button" onClick={() => setShowCsvImport((v) => !v)} className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 text-xs font-semibold">
             <Upload className="h-3.5 w-3.5" />

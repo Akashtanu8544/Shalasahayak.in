@@ -468,95 +468,19 @@ export function ShiviraWorkspace({ lang, initialTab, onBack }: ShiviraWorkspaceP
 
   return (
     <div className="mx-auto w-full max-w-full space-y-5 px-4 py-6 sm:px-7 lg:px-10">
-      {/* Banner */}
-      <div className="desk-banner rounded-2xl p-5 sm:p-6">
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <div className="flex items-center gap-3.5">
-            <button
-              type="button"
-              onClick={onBack}
-              className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/10 text-white hover:bg-white/20"
-            >
-              <ArrowLeft className="h-5 w-5" />
-            </button>
-            <div>
-              <div className="flex items-center gap-2">
-                <Calendar className="h-5 w-5 text-[#f6c445]" />
-                <h1 className="text-lg font-bold text-[#f6c445] sm:text-xl">
-                  {lang === 'en'
-                    ? 'Shivira Calendar — Annual Holidays & Monthly Activities'
-                    : 'शिविरा पंचांग — वार्षिक अवकाश PDF एवं मासिक गतिविधियां'}
-                </h1>
-              </div>
-              <p className="text-xs text-indigo-100/90">
-                {lang === 'en'
-                  ? 'Auto PDF export of all holidays including EVERY Sunday of the year + Monthly No-Bag-Day plans'
-                  : 'पूरे वर्ष के सभी रविवार सहित अवकाशों का ऑटो PDF एक्सपोर्ट एवं मासिक शिविरा गतिविधियां'}
-              </p>
-            </div>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2">
-            <select
-              value={year}
-              onChange={(e) => setYear(Number(e.target.value) as 2026 | 2027)}
-              className="rounded-xl bg-white/15 px-3 py-2 font-mono-tabular text-xs font-bold text-white"
-            >
-              <option value={2026} className="text-slate-900">
-                2026
-              </option>
-              <option value={2027} className="text-slate-900">
-                2027
-              </option>
-            </select>
-
-            <button
-              type="button"
-              onClick={() =>
-                activeTab === 'holidays'
-                  ? exportFullYearHolidaysPdf('download')
-                  : exportMonthlyActivityPdf('download')
-              }
-              className="inline-flex items-center gap-1.5 rounded-xl bg-[#f6c445] px-3.5 py-2 text-xs font-bold text-slate-950 hover:bg-[#eab308]"
-            >
-              <FileDown className="h-4 w-4" />
-              <span>
-                {activeTab === 'holidays'
-                  ? lang === 'en'
-                    ? 'Export All Holidays PDF'
-                    : 'अवकाश सूची PDF'
-                  : lang === 'en'
-                    ? 'Export Month PDF'
-                    : 'मासिक PDF'}
-              </span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() =>
-                activeTab === 'holidays'
-                  ? exportFullYearHolidaysPdf('print')
-                  : exportMonthlyActivityPdf('print')
-              }
-              className="inline-flex items-center gap-1.5 rounded-xl bg-white/12 px-3 py-2 text-xs font-semibold text-white hover:bg-white/20"
-            >
-              <Printer className="h-4 w-4" />
-              <span>{lang === 'en' ? 'Hindi Print' : 'प्रिंट'}</span>
-            </button>
-          </div>
-        </div>
-
-        <div className="mt-4 flex flex-wrap gap-2 border-t border-white/10 pt-3">
+      {/* Compact Action Toolbar & View Tabs */}
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3.5 py-2.5">
+        <div className="flex flex-wrap gap-1.5">
           <button
             type="button"
             onClick={() => setActiveTab('holidays')}
-            className={`inline-flex items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-bold transition ${
+            className={`inline-flex h-9 items-center gap-1.5 rounded-xl border px-3 text-xs font-semibold transition ${
               activeTab === 'holidays'
-                ? 'bg-[#f6c445] text-slate-950'
-                : 'bg-white/10 text-white hover:bg-white/20'
+                ? 'border-[var(--accent-primary)] bg-[var(--accent-primary)] text-white dark:text-slate-950'
+                : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:border-[var(--accent-primary)] hover:text-[var(--text-primary)]'
             }`}
           >
-            <Sun className="h-4 w-4" />
+            <Sun className="h-3.5 w-3.5" />
             <span>
               {lang === 'en'
                 ? `All Holidays + Sundays (${stats.total})`
@@ -566,14 +490,59 @@ export function ShiviraWorkspace({ lang, initialTab, onBack }: ShiviraWorkspaceP
           <button
             type="button"
             onClick={() => setActiveTab('activities')}
-            className={`inline-flex items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-bold transition ${
+            className={`inline-flex h-9 items-center gap-1.5 rounded-xl border px-3 text-xs font-semibold transition ${
               activeTab === 'activities'
-                ? 'bg-[#f6c445] text-slate-950'
-                : 'bg-white/10 text-white hover:bg-white/20'
+                ? 'border-[var(--accent-primary)] bg-[var(--accent-primary)] text-white dark:text-slate-950'
+                : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:border-[var(--accent-primary)] hover:text-[var(--text-primary)]'
             }`}
           >
-            <CalendarDays className="h-4 w-4" />
+            <CalendarDays className="h-3.5 w-3.5" />
             <span>{lang === 'en' ? 'Monthly Activities' : 'मासिक गतिविधियां'}</span>
+          </button>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2">
+          <select
+            value={year}
+            onChange={(e) => setYear(Number(e.target.value) as 2026 | 2027)}
+            className="h-9 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 font-mono-tabular text-xs font-bold text-[var(--text-primary)]"
+          >
+            <option value={2026}>2026</option>
+            <option value={2027}>2027</option>
+          </select>
+
+          <button
+            type="button"
+            onClick={() =>
+              activeTab === 'holidays'
+                ? exportFullYearHolidaysPdf('download')
+                : exportMonthlyActivityPdf('download')
+            }
+            className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-[#f6c445] px-3.5 text-xs font-bold text-slate-950 hover:bg-[#eab308]"
+          >
+            <FileDown className="h-4 w-4" />
+            <span>
+              {activeTab === 'holidays'
+                ? lang === 'en'
+                  ? 'Export All Holidays PDF'
+                  : 'अवकाश सूची PDF'
+                : lang === 'en'
+                  ? 'Export Month PDF'
+                  : 'मासिक PDF'}
+            </span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() =>
+              activeTab === 'holidays'
+                ? exportFullYearHolidaysPdf('print')
+                : exportMonthlyActivityPdf('print')
+            }
+            className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 text-xs font-semibold text-[var(--text-primary)] hover:border-[var(--accent-primary)]"
+          >
+            <Printer className="h-4 w-4" />
+            <span>{lang === 'en' ? 'Hindi Print' : 'प्रिंट'}</span>
           </button>
         </div>
       </div>

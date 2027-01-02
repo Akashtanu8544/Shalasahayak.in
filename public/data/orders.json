@@ -1,0 +1,137 @@
+{
+  "schema_version": 1,
+  "site_url": "https://shalasahayak.in/orders",
+  "meta": {
+    "baseline_initialized": false,
+    "last_updated": null,
+    "last_sync_status": "pending",
+    "source_attribution": "Official Rajasthan Education & Finance Portals (ShalaSahayak.in)",
+    "total_orders": 0,
+    "portal_count": 6
+  },
+  "portals": {
+    "rajshaladarpan": {
+      "id": "rajshaladarpan",
+      "name_hi": "शाला दर्पण",
+      "name_en": "ShalaDarpan",
+      "description_hi": "राजस्थान राजकीय विद्यालयों के आदेश, परिपत्र, शिविरा व स्टाफ सूचनाएँ",
+      "description_en": "Rajasthan government school circulars, notices, Shivira & staff updates",
+      "base_url": "https://rajshaladarpan.rajasthan.gov.in/",
+      "fallback_urls": [
+        "https://rajshaladarpan.rajasthan.gov.in/SD4/Home/Public2/Default.aspx",
+        "https://rajshaladarpan.rajasthan.gov.in/SD3/Home/Public2/Default.aspx",
+        "https://rajshaladarpan.rajasthan.gov.in/SD1/Home/Public2/Default.aspx",
+        "https://rajshaladarpan.rajasthan.gov.in/SD2/Home/Public2/Default.aspx"
+      ],
+      "status": "pending",
+      "error": null,
+      "source_url_used": null,
+      "last_checked_at": null,
+      "last_success_at": null,
+      "count": 0,
+      "orders": []
+    },
+    "educationsector": {
+      "id": "educationsector",
+      "name_hi": "शिक्षा क्षेत्र पोर्टल",
+      "name_en": "Education Sector Portal",
+      "description_hi": "माध्यमिक व प्रारंभिक शिक्षा निदेशालय से जुड़े विभागीय आदेश व परिपत्र",
+      "description_en": "Departmental orders & circulars across Rajasthan Education Sector",
+      "base_url": "https://educationsector.rajasthan.gov.in/",
+      "fallback_urls": [
+        "https://educationsector.rajasthan.gov.in/home",
+        "https://educationsector.rajasthan.gov.in/content/raj/education/educationsector/en/home.html",
+        "https://educationsector.rajasthan.gov.in/content/raj/education/educationsector/hi/home.html"
+      ],
+      "status": "pending",
+      "error": null,
+      "source_url_used": null,
+      "last_checked_at": null,
+      "last_success_at": null,
+      "count": 0,
+      "orders": []
+    },
+    "schemes": {
+      "id": "schemes",
+      "name_hi": "विभागीय योजनाएं",
+      "name_en": "Departmental Schemes",
+      "description_hi": "छात्रवृत्ति, लाडो प्रोत्साहन, बाल गोपाल, ट्रांसपोर्ट वाउचर व विभागीय योजना आदेश",
+      "description_en": "Student scholarships, Lado, transport voucher & departmental scheme orders",
+      "base_url": "https://schemes.rajasthan.gov.in/",
+      "fallback_urls": [
+        "https://schemes.rajasthan.gov.in/scheme-portal/",
+        "https://schemes.rajasthan.gov.in/schemes"
+      ],
+      "status": "pending",
+      "error": null,
+      "source_url_used": null,
+      "last_checked_at": null,
+      "last_success_at": null,
+      "count": 0,
+      "orders": []
+    },
+    "paymanager": {
+      "id": "paymanager",
+      "name_hi": "पेमैनेजर / वेतन आदेश",
+      "name_en": "PayManager / Salary Orders",
+      "description_hi": "वेतन, DA, बकाया (Arrear), DDO बिल पासिंग एवं IFMS/PayManager आदेश",
+      "description_en": "Salary, DA, arrear, DDO bill processing & PayManager/IFMS orders",
+      "base_url": "https://paymanager.rajasthan.gov.in/",
+      "fallback_urls": [
+        "https://paymanager.rajasthan.gov.in/PayManager/Default.aspx",
+        "https://paymanager.rajasthan.gov.in/Paymanager/Default.aspx",
+        "https://ifms.rajasthan.gov.in/"
+      ],
+      "status": "pending",
+      "error": null,
+      "source_url_used": null,
+      "last_checked_at": null,
+      "last_success_at": null,
+      "count": 0,
+      "orders": []
+    },
+    "education": {
+      "id": "education",
+      "name_hi": "शिक्षा विभाग (माध्यमिक / प्रारंभिक आदेश)",
+      "name_en": "Education Dept. (Secondary / Elementary Orders)",
+      "description_hi": "बीकानेर निदेशालय माध्यमिक एवं प्रारंभिक शिक्षा के मुख्य आदेश व परिपत्र",
+      "description_en": "Bikaner Directorate Secondary & Elementary Education official orders",
+      "base_url": "https://education.rajasthan.gov.in/",
+      "fallback_urls": [
+        "https://education.rajasthan.gov.in/secondary",
+        "https://education.rajasthan.gov.in/elementary",
+        "https://education.rajasthan.gov.in/content/raj/education/en/home.html",
+        "https://education.rajasthan.gov.in/content/raj/education/hi/home.html",
+        "https://education.rajasthan.gov.in/content/raj/education/en/school-edu/secondary-education.html"
+      ],
+      "status": "pending",
+      "error": null,
+      "source_url_used": null,
+      "last_checked_at": null,
+      "last_success_at": null,
+      "count": 0,
+      "orders": []
+    },
+    "rajpsp": {
+      "id": "rajpsp",
+      "name_hi": "प्राइवेट स्कूल पोर्टल (PSP)",
+      "name_en": "Private School Portal (PSP)",
+      "description_hi": "निजी विद्यालय मान्यता, RTE प्रवेश, पुनर्भरण व PSP पोर्टल के आदेश",
+      "description_en": "Private school recognition, RTE admissions, reimbursement & PSP orders",
+      "base_url": "https://rajpsp.rajasthan.gov.in/",
+      "fallback_urls": [
+        "https://rajpsp.rajasthan.gov.in/PSP/Home/Home.aspx",
+        "https://rajpsp.rajasthan.gov.in/PSP/Home/Circular.aspx",
+        "https://rajpsp.rajasthan.gov.in/PSP/Home/Order.aspx"
+      ],
+      "status": "pending",
+      "error": null,
+      "source_url_used": null,
+      "last_checked_at": null,
+      "last_success_at": null,
+      "count": 0,
+      "orders": []
+    }
+  },
+  "orders": []
+}

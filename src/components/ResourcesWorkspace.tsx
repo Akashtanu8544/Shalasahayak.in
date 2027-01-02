@@ -252,95 +252,65 @@ export function ResourcesWorkspace({
 
   return (
     <div className="mx-auto w-full max-w-full space-y-5 px-4 py-6 sm:px-7 lg:px-10">
-      <div className="desk-banner rounded-2xl p-5 sm:p-6">
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <div className="flex items-center gap-3.5">
-            <button
-              type="button"
-              onClick={onBack}
-              className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/10 text-white hover:bg-white/20"
-            >
-              <ArrowLeft className="h-5 w-5" />
-            </button>
-            <div>
-              <h1 className="text-lg font-bold text-[#f6c445] sm:text-xl">
-                {activeTab === 'blogs'
-                  ? lang === 'en'
-                    ? `Rajasthan Teacher Blogs & Deep Official Guides (${GUIDES.length})`
-                    : `राजस्थान शिक्षक ब्लॉग एवं संपूर्ण विभागीय गाइड (${GUIDES.length})`
-                  : lang === 'en'
-                    ? 'YouTube Video Tutorials Section'
-                    : 'यूट्यूब वीडियो ट्यूटोरियल अनुभाग'}
-              </h1>
-              <p className="text-xs text-indigo-100/90">
-                {lang === 'en'
-                  ? 'Original long-form handbooks on DA 60–63%, IFMS 3.0, 8th CPC, RGHS, GPF/SI, GA-55, MACP, Shivira 2026-27, MDM & RSR 1951'
-                  : 'DA 60–63%, IFMS 3.0, 8th CPC, RGHS, GPF/SI, GA-55, MACP, शिविरा 2026-27, MDM व RSR 1951 पर विस्तृत मौलिक लेख'}
-              </p>
-            </div>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2">
-            <button
-              type="button"
-              onClick={() => exportResourcePdf('download')}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-[#f6c445] px-3.5 py-2 text-xs font-bold text-slate-950 hover:bg-[#eab308]"
-            >
-              <FileDown className="h-4 w-4" />
-              <span>PDF</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => exportResourcePdf('print')}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-white/12 px-3 py-2 text-xs font-semibold text-white hover:bg-white/20"
-            >
-              <Printer className="h-4 w-4" />
-              <span>{lang === 'en' ? 'Print' : 'प्रिंट'}</span>
-            </button>
-          </div>
+      {/* Compact Action Toolbar, Tabs & Search */}
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3.5 py-2.5">
+        <div className="flex flex-wrap items-center gap-1.5">
+          <button
+            type="button"
+            onClick={() => setActiveTab('blogs')}
+            className={`inline-flex h-9 items-center gap-1.5 rounded-xl border px-3 text-xs font-semibold transition ${
+              activeTab === 'blogs'
+                ? 'border-[var(--accent-primary)] bg-[var(--accent-primary)] text-white dark:text-slate-950'
+                : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:border-[var(--accent-primary)] hover:text-[var(--text-primary)]'
+            }`}
+          >
+            <BookOpen className="h-3.5 w-3.5" />
+            <span>{lang === 'en' ? `Deep Guides (${GUIDES.length})` : `विस्तृत ब्लॉग (${GUIDES.length})`}</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setActiveTab('videos')}
+            className={`inline-flex h-9 items-center gap-1.5 rounded-xl border px-3 text-xs font-semibold transition ${
+              activeTab === 'videos'
+                ? 'border-[var(--accent-primary)] bg-[var(--accent-primary)] text-white dark:text-slate-950'
+                : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:border-[var(--accent-primary)] hover:text-[var(--text-primary)]'
+            }`}
+          >
+            <Youtube className="h-3.5 w-3.5" />
+            <span>{lang === 'en' ? 'YouTube Videos' : 'यूट्यूब वीडियो'}</span>
+          </button>
         </div>
 
-        <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-white/10 pt-3">
-          <div className="flex gap-2">
-            <button
-              type="button"
-              onClick={() => setActiveTab('blogs')}
-              className={`inline-flex items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-bold transition ${
-                activeTab === 'blogs'
-                  ? 'bg-[#f6c445] text-slate-950'
-                  : 'bg-white/10 text-white hover:bg-white/20'
-              }`}
-            >
-              <BookOpen className="h-4 w-4" />
-              <span>{lang === 'en' ? `Deep Guides (${GUIDES.length})` : `विस्तृत ब्लॉग (${GUIDES.length})`}</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => setActiveTab('videos')}
-              className={`inline-flex items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-bold transition ${
-                activeTab === 'videos'
-                  ? 'bg-[#f6c445] text-slate-950'
-                  : 'bg-white/10 text-white hover:bg-white/20'
-              }`}
-            >
-              <Youtube className="h-4 w-4" />
-              <span>{lang === 'en' ? 'YouTube Videos' : 'यूट्यूब वीडियो'}</span>
-            </button>
-          </div>
-
-          <div className="relative w-full sm:w-72">
-            <Search className="pointer-events-none absolute top-2.5 left-3 h-3.5 w-3.5 text-indigo-200" />
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="relative w-full sm:w-64">
+            <Search className="pointer-events-none absolute top-2.5 left-3 h-3.5 w-3.5 text-[var(--text-muted)]" />
             <input
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder={
                 lang === 'en'
-                  ? 'Search DA, IFMS, RGHS, Shivira, MACP...'
-                  : 'DA, IFMS, RGHS, शिविरा, MACP खोजें...'
+                  ? 'Search DA, IFMS, RGHS, Shivira...'
+                  : 'DA, IFMS, RGHS, शिविरा खोजें...'
               }
-              className="w-full rounded-xl bg-white/12 py-2 pr-3 pl-8 text-xs text-white placeholder:text-emerald-200/70 focus:bg-white/20 focus:outline-none"
+              className="h-9 w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] pr-3 pl-8 text-xs text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--accent-primary)] focus:outline-none"
             />
           </div>
+          <button
+            type="button"
+            onClick={() => exportResourcePdf('download')}
+            className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-[#f6c445] px-3.5 text-xs font-bold text-slate-950 hover:bg-[#eab308]"
+          >
+            <FileDown className="h-4 w-4" />
+            <span>PDF</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => exportResourcePdf('print')}
+            className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 text-xs font-semibold text-[var(--text-primary)] hover:border-[var(--accent-primary)]"
+          >
+            <Printer className="h-4 w-4" />
+            <span>{lang === 'en' ? 'Print' : 'प्रिंट'}</span>
+          </button>
         </div>
       </div>
 

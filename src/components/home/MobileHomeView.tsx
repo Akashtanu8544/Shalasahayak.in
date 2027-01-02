@@ -5,7 +5,7 @@ import {
   Calculator,
   FileSpreadsheet,
   FileText,
-  MessageSquarePlus,
+  PlayCircle,
   Settings,
   Wrench,
 } from 'lucide-react';
@@ -48,6 +48,25 @@ const HERO_SOCIAL_TINT: Record<string, string> = {
   telegram: 'bg-[#0088cc] text-white ring-[#0088cc]',
 };
 
+const PORTAL_SHORT_LABELS: Record<string, { en: string; hi: string }> = {
+  'shaladarpan-main': { en: 'ShalaDarpan', hi: 'शाला दर्पण' },
+  'staff-window': { en: 'Staff Window', hi: 'स्टाफ विंडो' },
+  'beneficiary-login': { en: 'Beneficiary', hi: 'लाडो / BSP' },
+  'citizen-window': { en: 'Citizen', hi: 'नागरिक' },
+  'student-samvad': { en: 'Samvad', hi: 'शाला संवाद' },
+  'sso-sipf': { en: 'RajSSO', hi: 'RajSSO' },
+  ifms3: { en: 'IFMS 3.0', hi: 'IFMS 3.0' },
+  paymanager: { en: 'PayManager', hi: 'पे-मैनेजर' },
+  rghs: { en: 'RGHS', hi: 'RGHS' },
+  rajkaj: { en: 'RajKaj', hi: 'राजकाज' },
+  'udise-plus': { en: 'UDISE+', hi: 'UDISE+' },
+  rbse: { en: 'RBSE', hi: 'RBSE बोर्ड' },
+  rajpsp: { en: 'RajPSP', hi: 'RajPSP' },
+  'pm-poshan': { en: 'MDM', hi: 'PM POSHAN' },
+  'gyan-sankalp': { en: 'Gyan Sankalp', hi: 'ज्ञान संकल्प' },
+  diksha: { en: 'DIKSHA', hi: 'दीक्षा' },
+};
+
 export function MobileHomeView({
   lang,
   top8Tools,
@@ -73,7 +92,7 @@ export function MobileHomeView({
   const totalFormatCount = getFormatTools().length;
 
   const quickPortals = STANDALONE_PORTALS_LIST.slice(0, 4);
-  const stripPortals = STANDALONE_PORTALS_LIST.slice(0, 10);
+  const stripPortals = STANDALONE_PORTALS_LIST;
 
   const toHref = (p: string) => getLocalizedPath(p, lang);
 
@@ -209,13 +228,68 @@ export function MobileHomeView({
           </a>
         </div>
 
-        {/* Quick Links to Portals + Telegram & Suggestion CTAs */}
+        {/* Quick Links to Portals + Telegram */}
         <div className="mt-4">
           <p className="mb-1.5 text-center text-xs font-semibold text-[#1f1620] dark:text-rose-50">
             {isHi ? 'त्वरित पोर्टल लिंक' : 'Quick links to Portals'}
           </p>
           <div className="grid grid-cols-4 gap-2">
-            {quickPortals.map((portal) => (
+            {quickPortals.map((portal) => {
+              const shortLabel = PORTAL_SHORT_LABELS[portal.id]?.[lang] || portal.name[lang];
+              return (
+                <a
+                  key={portal.id}
+                  href={portal.guideHref ? toHref(portal.guideHref) : portal.url}
+                  target={portal.guideHref ? undefined : '_blank'}
+                  rel={portal.guideHref ? undefined : 'noopener noreferrer'}
+                  onClick={(e) => {
+                    if (portal.guideHref && isPlainLeftClick(e)) {
+                      e.preventDefault();
+                      triggerHaptic('selection');
+                      onNavigatePath?.(toHref(portal.guideHref));
+                    }
+                  }}
+                  aria-label={portal.name[lang]}
+                  className="haptic-tap flex flex-col items-center justify-center gap-1 rounded-xl bg-white px-1 py-2 text-center shadow-xs ring-1 ring-rose-200/80 dark:bg-slate-900 dark:ring-slate-700"
+                >
+                  <OfficialPortalLogo portalId={portal.iconPortalId} className="h-6 w-6 shrink-0" />
+                  <span className="w-full text-[9.5px] font-bold leading-tight text-[#1f1620] dark:text-rose-100">
+                    {shortLabel}
+                  </span>
+                </a>
+              );
+            })}
+          </div>
+
+          <div className="mt-2.5 flex justify-center">
+            <a
+              href={TELEGRAM_GROUP_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={() => triggerHaptic('light')}
+              className="haptic-tap inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-white/95 px-3 py-2 text-xs font-semibold text-sky-800 ring-1 ring-sky-200 dark:bg-slate-900/85 dark:text-sky-200 dark:ring-sky-800/70"
+            >
+              <Telegram3DIcon className="h-4 w-4 shrink-0" />
+              <span>{isHi ? 'Telegram पर जुड़ें' : 'Join us on Telegram'}</span>
+              <ArrowUpRight className="h-3.5 w-3.5 shrink-0 opacity-70" aria-hidden="true" />
+            </a>
+          </div>
+        </div>
+      </section>
+
+      {/* 2. Portal Strip (All Portals with Icon + Name) + Search */}
+      <section className="relative z-30 space-y-2.5 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3 shadow-[var(--tile-shadow)]">
+        <div className="no-scrollbar flex items-center gap-1.5 overflow-x-auto pb-0.5">
+          <a
+            href={toHref(getPortalsHref())}
+            onClick={(e) => handleLink(e, toHref(getPortalsHref()))}
+            className="haptic-tap shrink-0 pr-1 text-xs font-bold text-[var(--text-primary)]"
+          >
+            {isHi ? 'पोर्टल्स' : 'Portals'}
+          </a>
+          {stripPortals.map((portal) => {
+            const shortLabel = PORTAL_SHORT_LABELS[portal.id]?.[lang] || portal.name[lang];
+            return (
               <a
                 key={portal.id}
                 href={portal.guideHref ? toHref(portal.guideHref) : portal.url}
@@ -229,72 +303,15 @@ export function MobileHomeView({
                   }
                 }}
                 aria-label={portal.name[lang]}
-                className="haptic-tap flex h-11 items-center justify-center rounded-xl bg-white p-1.5 shadow-xs ring-1 ring-rose-200/80 dark:bg-slate-900 dark:ring-slate-700"
+                className="haptic-tap flex shrink-0 flex-col items-center justify-center gap-1 rounded-xl border border-[var(--border-subtle)] bg-white px-2.5 py-1.5 text-center dark:bg-slate-800"
               >
-                <OfficialPortalLogo portalId={portal.iconPortalId} className="h-6 w-6" />
+                <OfficialPortalLogo portalId={portal.iconPortalId} className="h-5.5 w-5.5 shrink-0" />
+                <span className="whitespace-nowrap text-[9.5px] font-bold leading-none text-[var(--text-primary)]">
+                  {shortLabel}
+                </span>
               </a>
-            ))}
-          </div>
-
-          <div className="mt-2.5 grid grid-cols-2 gap-2">
-            <a
-              href={TELEGRAM_GROUP_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              onClick={() => triggerHaptic('light')}
-              className="haptic-tap inline-flex items-center justify-center gap-1.5 rounded-xl bg-white/95 px-2.5 py-2 text-xs font-semibold text-sky-800 ring-1 ring-sky-200 dark:bg-slate-900/85 dark:text-sky-200 dark:ring-sky-800/70"
-            >
-              <Telegram3DIcon className="h-4 w-4 shrink-0" />
-              <span>Telegram</span>
-              <ArrowUpRight className="h-3 w-3 shrink-0 opacity-70" aria-hidden="true" />
-            </a>
-            <a
-              href={toHref(getWorkspaceHref('suggestions-hub'))}
-              onClick={(e) => {
-                if (isPlainLeftClick(e)) {
-                  e.preventDefault();
-                  triggerHaptic('selection');
-                  onOpenWorkspace('suggestions-hub');
-                }
-              }}
-              className="haptic-tap inline-flex items-center justify-center gap-1.5 rounded-xl bg-white/90 px-2.5 py-2 text-xs font-semibold text-[#1f1620] ring-1 ring-rose-200/80 dark:bg-slate-900/80 dark:text-rose-100 dark:ring-rose-800/60"
-            >
-              <MessageSquarePlus className="h-3.5 w-3.5 shrink-0 text-rose-600 dark:text-rose-400" aria-hidden="true" />
-              <span>{isHi ? 'सुझाव दें' : 'Suggestion'}</span>
-            </a>
-          </div>
-        </div>
-      </section>
-
-      {/* 2. Portal Strip + Search */}
-      <section className="relative z-30 space-y-2.5 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3 shadow-[var(--tile-shadow)]">
-        <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5">
-          <a
-            href={toHref(getPortalsHref())}
-            onClick={(e) => handleLink(e, toHref(getPortalsHref()))}
-            className="haptic-tap shrink-0 pr-1 text-xs font-bold text-[var(--text-primary)]"
-          >
-            {isHi ? 'पोर्टल्स' : 'Portals'}
-          </a>
-          {stripPortals.map((portal) => (
-            <a
-              key={portal.id}
-              href={portal.guideHref ? toHref(portal.guideHref) : portal.url}
-              target={portal.guideHref ? undefined : '_blank'}
-              rel={portal.guideHref ? undefined : 'noopener noreferrer'}
-              onClick={(e) => {
-                if (portal.guideHref && isPlainLeftClick(e)) {
-                  e.preventDefault();
-                  triggerHaptic('selection');
-                  onNavigatePath?.(toHref(portal.guideHref));
-                }
-              }}
-              aria-label={portal.name[lang]}
-              className="haptic-tap flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[var(--border-subtle)] bg-white p-1 dark:bg-slate-800"
-            >
-              <OfficialPortalLogo portalId={portal.iconPortalId} className="h-5.5 w-5.5" />
-            </a>
-          ))}
+            );
+          })}
         </div>
 
         <HomeInlineSearchBox lang={lang} minimal onOpenTool={onOpenTool} onNavigatePath={onNavigatePath} />
@@ -302,25 +319,11 @@ export function MobileHomeView({
 
       {/* 3. Tools (8) */}
       <section>
-        <div className="mb-3 flex items-center justify-between border-b border-[var(--border-subtle)] pb-1.5">
-          <h2 className="inline-flex items-center gap-1.5 text-lg font-bold text-[var(--text-primary)]">
-            <Wrench className="h-4.5 w-4.5 text-rose-600 dark:text-rose-400" aria-hidden="true" />
-            <span>{isHi ? 'टूल्स' : 'Tools'}</span>
+        <div className="mb-3.5 flex justify-center border-b border-[var(--border-subtle)] pb-2 text-center">
+          <h2 className="inline-flex items-center gap-1.5 text-xl font-extrabold text-[var(--text-primary)]">
+            <Wrench className="h-5 w-5 text-rose-600 dark:text-rose-400" aria-hidden="true" />
+            <span>{isHi ? 'प्रमुख टूल्स' : 'Tools'}</span>
           </h2>
-          <a
-            href={toHref(getWorkspaceHref('formats-hub'))}
-            onClick={(e) => {
-              if (isPlainLeftClick(e)) {
-                e.preventDefault();
-                triggerHaptic('selection');
-                onOpenWorkspace('formats-hub');
-              }
-            }}
-            className="haptic-tap inline-flex items-center gap-1 text-xs font-semibold text-rose-700 dark:text-rose-300"
-          >
-            <span>{isHi ? 'सभी देखें' : 'Explore All'}</span>
-            <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-          </a>
         </div>
         <div className="grid grid-cols-2 gap-3">
           {top8Tools.slice(0, 8).map((tool) => (
@@ -335,29 +338,31 @@ export function MobileHomeView({
             />
           ))}
         </div>
-      </section>
-
-      {/* 4. Calculators (8) */}
-      <section>
-        <div className="mb-3 flex items-center justify-between border-b border-[var(--border-subtle)] pb-1.5">
-          <h2 className="inline-flex items-center gap-1.5 text-lg font-bold text-[var(--text-primary)]">
-            <Calculator className="h-4.5 w-4.5 text-blue-600 dark:text-blue-400" aria-hidden="true" />
-            <span>{isHi ? 'कैलकुलेटर' : 'Calculators'}</span>
-          </h2>
+        <div className="mt-4 flex justify-center">
           <a
-            href={toHref(getWorkspaceHref('calculators-hub'))}
+            href={toHref(getWorkspaceHref('formats-hub'))}
             onClick={(e) => {
               if (isPlainLeftClick(e)) {
                 e.preventDefault();
                 triggerHaptic('selection');
-                onOpenWorkspace('calculators-hub');
+                onOpenWorkspace('formats-hub');
               }
             }}
-            className="haptic-tap inline-flex items-center gap-1 text-xs font-semibold text-blue-700 dark:text-blue-300"
+            className="haptic-tap inline-flex items-center gap-1.5 rounded-full border border-rose-200 bg-rose-50/80 px-5 py-2 text-xs font-bold text-rose-700 dark:border-rose-800/60 dark:bg-rose-950/40 dark:text-rose-300"
           >
-            <span>{isHi ? 'सभी देखें' : 'Explore All'}</span>
+            <span>{isHi ? 'सभी टूल्स देखें' : 'Explore All Tools'}</span>
             <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
           </a>
+        </div>
+      </section>
+
+      {/* 4. Calculators (8) */}
+      <section>
+        <div className="mb-3.5 flex justify-center border-b border-[var(--border-subtle)] pb-2 text-center">
+          <h2 className="inline-flex items-center gap-1.5 text-xl font-extrabold text-[var(--text-primary)]">
+            <Calculator className="h-5 w-5 text-blue-600 dark:text-blue-400" aria-hidden="true" />
+            <span>{isHi ? 'कैलकुलेटर' : 'Calculators'}</span>
+          </h2>
         </div>
         <div className="grid grid-cols-2 gap-3">
           {top6Calculators.slice(0, 8).map((tool) => (
@@ -372,29 +377,31 @@ export function MobileHomeView({
             />
           ))}
         </div>
-      </section>
-
-      {/* 5. Formats (8) */}
-      <section>
-        <div className="mb-3 flex items-center justify-between border-b border-[var(--border-subtle)] pb-1.5">
-          <h2 className="inline-flex items-center gap-1.5 text-lg font-bold text-[var(--text-primary)]">
-            <FileSpreadsheet className="h-4.5 w-4.5 text-amber-600 dark:text-amber-400" aria-hidden="true" />
-            <span>{isHi ? 'प्रपत्र व फॉर्मेट' : 'Formats'}</span>
-          </h2>
+        <div className="mt-4 flex justify-center">
           <a
-            href={toHref(getWorkspaceHref('formats-hub'))}
+            href={toHref(getWorkspaceHref('calculators-hub'))}
             onClick={(e) => {
               if (isPlainLeftClick(e)) {
                 e.preventDefault();
                 triggerHaptic('selection');
-                onOpenWorkspace('formats-hub');
+                onOpenWorkspace('calculators-hub');
               }
             }}
-            className="haptic-tap inline-flex items-center gap-1 text-xs font-semibold text-amber-700 dark:text-amber-300"
+            className="haptic-tap inline-flex items-center gap-1.5 rounded-full border border-blue-200 bg-blue-50/80 px-5 py-2 text-xs font-bold text-blue-700 dark:border-blue-800/60 dark:bg-blue-950/40 dark:text-blue-300"
           >
-            <span>{isHi ? 'सभी देखें' : 'Explore All'}</span>
+            <span>{isHi ? 'सभी कैलकुलेटर देखें' : 'Explore All Calculators'}</span>
             <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
           </a>
+        </div>
+      </section>
+
+      {/* 5. Formats (8) */}
+      <section>
+        <div className="mb-3.5 flex justify-center border-b border-[var(--border-subtle)] pb-2 text-center">
+          <h2 className="inline-flex items-center gap-1.5 text-xl font-extrabold text-[var(--text-primary)]">
+            <FileSpreadsheet className="h-5 w-5 text-amber-600 dark:text-amber-400" aria-hidden="true" />
+            <span>{isHi ? 'प्रपत्र व फॉर्मेट' : 'Formats'}</span>
+          </h2>
         </div>
         <div className="grid grid-cols-2 gap-3">
           {top6Formats.slice(0, 8).map((tool) => (
@@ -409,29 +416,39 @@ export function MobileHomeView({
             />
           ))}
         </div>
-      </section>
-
-      {/* 6. Blogs / Rule Guide (8) */}
-      <section>
-        <div className="mb-3 flex items-center justify-between border-b border-[var(--border-subtle)] pb-1.5">
-          <h2 className="inline-flex items-center gap-1.5 text-lg font-bold text-[var(--text-primary)]">
-            <BookOpen className="h-4.5 w-4.5 text-red-700 dark:text-rose-400" aria-hidden="true" />
-            <span>{isHi ? 'ब्लॉग / नियम गाइड' : 'Blogs / Rule Guide'}</span>
-          </h2>
+        <div className="mt-4 flex flex-wrap items-center justify-center gap-2.5">
           <a
-            href={toHref(getSubdomainHref('blogs'))}
+            href={toHref(getWorkspaceHref('formats-hub'))}
             onClick={(e) => {
               if (isPlainLeftClick(e)) {
                 e.preventDefault();
                 triggerHaptic('selection');
-                onSelectSubdomain('blogs');
+                onOpenWorkspace('formats-hub');
               }
             }}
-            className="haptic-tap inline-flex items-center gap-1 text-xs font-semibold text-red-700 dark:text-rose-300"
+            className="haptic-tap inline-flex items-center gap-1.5 rounded-full border border-amber-200 bg-amber-50/80 px-5 py-2 text-xs font-bold text-amber-800 dark:border-amber-800/60 dark:bg-amber-950/40 dark:text-amber-300"
           >
-            <span>{isHi ? 'सभी देखें' : 'Explore All'}</span>
+            <span>{isHi ? 'सभी प्रपत्र देखें' : 'Explore All Formats'}</span>
             <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
           </a>
+          <a
+            href={toHref(getOrdersHref())}
+            onClick={(e) => handleLink(e, toHref(getOrdersHref()))}
+            className="haptic-tap inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50/80 px-4 py-2 text-xs font-bold text-emerald-800 dark:border-emerald-800/60 dark:bg-emerald-950/40 dark:text-emerald-300"
+          >
+            <FileText className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>{isHi ? 'आदेश' : 'Orders'}</span>
+          </a>
+        </div>
+      </section>
+
+      {/* 6. Blogs / Rule Guide / YouTube Videos (8) */}
+      <section>
+        <div className="mb-3.5 flex justify-center border-b border-[var(--border-subtle)] pb-2 text-center">
+          <h2 className="inline-flex items-center gap-1.5 text-lg font-extrabold text-[var(--text-primary)]">
+            <BookOpen className="h-5 w-5 text-red-700 dark:text-rose-400" aria-hidden="true" />
+            <span>{isHi ? 'ब्लॉग / नियम गाइड / YouTube वीडियो' : 'Blog / Rule Guide / YouTube Videos'}</span>
+          </h2>
         </div>
         <div className="space-y-2.5">
           {top6Blogs.slice(0, 8).map((post) => {
@@ -443,8 +460,8 @@ export function MobileHomeView({
                 onClick={(e) => handleLink(e, href)}
                 className="haptic-tap flex items-start gap-3 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3.5 shadow-[var(--tile-shadow)]"
               >
-                <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-red-50 text-red-700 ring-1 ring-red-200/80 dark:bg-red-950/50 dark:text-rose-300 dark:ring-red-800/60">
-                  <BookOpen className="h-4.5 w-4.5" aria-hidden="true" />
+                <span className="mt-0.5 flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-red-50 text-red-700 ring-1 ring-red-200/80 dark:bg-red-950/50 dark:text-rose-300 dark:ring-red-800/60">
+                  <BookOpen className="h-6 w-6" aria-hidden="true" />
                 </span>
                 <div className="min-w-0 flex-1">
                   <span className="block text-sm font-bold leading-snug text-[var(--text-primary)]">
@@ -457,6 +474,36 @@ export function MobileHomeView({
               </a>
             );
           })}
+        </div>
+        <div className="mt-4 flex flex-wrap items-center justify-center gap-2.5">
+          <a
+            href={toHref(getSubdomainHref('blogs'))}
+            onClick={(e) => {
+              if (isPlainLeftClick(e)) {
+                e.preventDefault();
+                triggerHaptic('selection');
+                onSelectSubdomain('blogs');
+              }
+            }}
+            className="haptic-tap inline-flex items-center gap-1.5 rounded-full border border-red-200 bg-red-50/80 px-5 py-2 text-xs font-bold text-red-700 dark:border-rose-800/60 dark:bg-red-950/40 dark:text-rose-300"
+          >
+            <span>{isHi ? 'सभी देखें' : 'Explore All'}</span>
+            <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+          </a>
+          <a
+            href={toHref(getSubdomainHref('videos'))}
+            onClick={(e) => {
+              if (isPlainLeftClick(e)) {
+                e.preventDefault();
+                triggerHaptic('selection');
+                onSelectSubdomain('videos');
+              }
+            }}
+            className="haptic-tap inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-4 py-2 text-xs font-bold text-red-700 dark:border-slate-700 dark:bg-slate-900 dark:text-rose-300"
+          >
+            <PlayCircle className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>{isHi ? 'YouTube वीडियो' : 'YouTube Videos'}</span>
+          </a>
         </div>
       </section>
 

@@ -252,62 +252,32 @@ export function EighthCpcCalculator({
 
   return (
     <div className="mx-auto w-full max-w-full space-y-3.5 overflow-x-clip px-3 py-4 sm:space-y-5 sm:px-7 sm:py-6 lg:px-10">
-      {/* Compact Dark Emerald-Navy Header */}
-      <div className="desk-banner rounded-2xl p-3.5 sm:p-6">
-        <div className="flex flex-wrap items-center justify-between gap-3 sm:gap-4">
-          <div className="flex min-w-0 items-center gap-2.5 sm:gap-3.5">
-            <button
-              type="button"
-              onClick={onBack}
-              aria-label={lang === 'en' ? 'Back to Hub' : 'वापस जाएं'}
-              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white/10 text-white transition hover:bg-white/20 sm:h-10 sm:w-10"
-            >
-              <ArrowLeft className="h-4 w-4 sm:h-5 sm:w-5" />
-            </button>
-            <div className="min-w-0">
-              <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
-                <Calculator className="h-4 w-4 shrink-0 text-[#f6c445] sm:h-5 sm:w-5" />
-                <h1 className="text-base font-bold leading-snug text-[#f6c445] sm:text-xl">
-                  {lang === 'en'
-                    ? '8th CPC Salary Comparison Calculator'
-                    : '8वां वेतन आयोग (8th CPC) वेतन तुलना कैलकुलेटर'}
-                </h1>
-              </div>
-              <p className="mt-0.5 hidden text-xs text-indigo-100/90 sm:block">
-                {lang === 'en'
-                  ? 'Compare current Rajasthan 7th CPC salary with projected 8th CPC fitment factors (1.92x–3.00x)'
-                  : 'कस्टम इनपुट व चर्चित फ़िटमेंट फ़ैक्टर (1.92x से 3.00x) के साथ वर्तमान 7वें व संभावित 8वें वेतन की तुलना'}
-              </p>
-            </div>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
-            <button
-              type="button"
-              onClick={handleReset}
-              className="inline-flex items-center gap-1 rounded-xl bg-white/10 px-2.5 py-1.5 text-xs font-semibold text-white hover:bg-white/20 sm:gap-1.5 sm:px-3 sm:py-2"
-            >
-              <RotateCcw className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
-              <span>{lang === 'en' ? 'Reset' : 'रीसेट'}</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => exportComparisonPdf('download')}
-              className="inline-flex items-center gap-1 rounded-xl bg-[#f6c445] px-3 py-1.5 text-xs font-bold text-slate-950 shadow-sm hover:bg-[#eab308] sm:gap-1.5 sm:px-3.5 sm:py-2"
-            >
-              <FileDown className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
-              <span>{lang === 'en' ? 'PDF' : 'PDF'}</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => exportComparisonPdf('print')}
-              className="inline-flex items-center gap-1 rounded-xl bg-white/12 px-2.5 py-1.5 text-xs font-semibold text-white hover:bg-white/20 sm:gap-1.5 sm:px-3 sm:py-2"
-            >
-              <Printer className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
-              <span>{lang === 'en' ? 'Print' : 'प्रिंट'}</span>
-            </button>
-          </div>
-        </div>
+      {/* Compact Action Toolbar */}
+      <div className="flex flex-wrap items-center justify-end gap-1.5 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3.5 py-2.5 sm:gap-2">
+        <button
+          type="button"
+          onClick={handleReset}
+          className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 text-xs font-semibold text-[var(--text-primary)] hover:border-[var(--accent-primary)]"
+        >
+          <RotateCcw className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+          <span>{lang === 'en' ? 'Reset' : 'रीसेट'}</span>
+        </button>
+        <button
+          type="button"
+          onClick={() => exportComparisonPdf('download')}
+          className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-[#f6c445] px-3.5 text-xs font-bold text-slate-950 shadow-sm hover:bg-[#eab308]"
+        >
+          <FileDown className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+          <span>PDF</span>
+        </button>
+        <button
+          type="button"
+          onClick={() => exportComparisonPdf('print')}
+          className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 text-xs font-semibold text-[var(--text-primary)] hover:border-[var(--accent-primary)]"
+        >
+          <Printer className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+          <span>{lang === 'en' ? 'Print' : 'प्रिंट'}</span>
+        </button>
       </div>
 
       {/* Mobile Instant Live-Result Strip (keeps projected pay visible above fold on 390px screens) */}

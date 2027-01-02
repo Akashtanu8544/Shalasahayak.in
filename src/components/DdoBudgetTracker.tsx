@@ -873,30 +873,7 @@ export function DdoBudgetTracker({ lang, onBack }: DdoBudgetTrackerProps) {
   return (
     <div className="mx-auto w-full max-w-full px-4 py-6 sm:px-7 lg:px-10">
       {/* Top Action Bar */}
-      <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-3">
-          <button
-            type="button"
-            onClick={onBack}
-            className="inline-flex h-10 items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3.5 text-xs font-semibold text-[var(--text-primary)] transition-colors hover:border-[var(--accent-primary)] hover:text-[var(--accent-primary)] whitespace-nowrap shrink-0"
-          >
-            <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-            <span>{isHi ? 'वापस' : 'Back'}</span>
-          </button>
-          <div>
-            <h1 className="text-lg font-bold tracking-tight text-[var(--text-primary)] sm:text-2xl">
-              {isHi
-                ? 'डीडीओ बजट आवंटन एवं व्यय ट्रैकर (राजस्थान)'
-                : 'DDO Budget Allotment & Expenditure Tracker'}
-            </h1>
-            <p className="text-xs text-[var(--text-secondary)]">
-              {isHi
-                ? '2202 शिक्षा बजट मद · IFMS 3.0 · SNA-SPARSH · कम्पोजिट ग्रांट · शेष अनुदान नियंत्रण पंजिका'
-                : 'Rajasthan 2202 Education Budget Heads · IFMS 3.0 · SNA-SPARSH · Composite Grant & Balance Control'}
-            </p>
-          </div>
-        </div>
-
+      <div className="mb-5 flex flex-wrap items-center justify-end gap-2">
         <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"

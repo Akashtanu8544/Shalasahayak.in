@@ -307,71 +307,43 @@ export function DataHubWorkspace({ lang, onBack }: DataHubWorkspaceProps) {
 
   return (
     <div className="mx-auto w-full max-w-full space-y-5 px-4 py-6 sm:px-7 lg:px-10">
-      {/* Dark Emerald-Navy Desk Banner */}
-      <div className="desk-banner rounded-2xl p-5 sm:p-6">
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <div className="flex items-center gap-3.5">
-            <button
-              type="button"
-              onClick={onBack}
-              className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/10 text-white transition hover:bg-white/20"
-              aria-label={lang === 'en' ? 'Back to Hub' : 'हब पर वापस'}
-            >
-              <ArrowLeft className="h-5 w-5" />
-            </button>
-            <div>
-              <div className="flex items-center gap-2">
-                <Database className="h-5 w-5 text-[#f6c445]" />
-                <h1 className="text-lg font-bold tracking-tight text-[#f6c445] sm:text-xl">
-                  {lang === 'en'
-                    ? 'Local Data Hub & Smart File Parser'
-                    : 'लोकल डेटा हब एवं स्मार्ट फ़ाइल पार्सर'}
-                </h1>
-              </div>
-              <p className="mt-0.5 text-xs text-indigo-100/90">
-                {lang === 'en'
-                  ? 'Import Excel / CSV / JSON once — auto-fill across all 10 ShalaSahayak modules. Missing fields stay strictly blank.'
-                  : 'Excel / CSV / JSON एक बार इम्पोर्ट करें — सभी 10 मॉड्यूल में स्वतः भरें। अनुपलब्ध फ़ील्ड सदैव रिक्त रहेंगे।'}
-              </p>
-            </div>
-          </div>
+      {/* Compact Action Toolbar */}
+      <div className="flex flex-wrap items-center justify-end gap-2 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3.5 py-2.5">
+        <button
+          type="button"
+          onClick={() => {
+            loadSampleData();
+            setStatusNotice(
+              lang === 'en'
+                ? 'Loaded Rajasthan sample school, 6 staff & 12 students locally.'
+                : 'नमूना विद्यालय, 6 कार्मिक एवं 12 विद्यार्थी डेटा लोकल रूप से लोड किया गया।'
+            );
+          }}
+          className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-[#f6c445] px-3.5 text-xs font-bold text-slate-950 shadow-sm transition hover:bg-[#eab308]"
+        >
+          <Sparkles className="h-4 w-4" />
+          <span>{lang === 'en' ? 'Load Demo Data' : 'डेमो डेटा लोड करें'}</span>
+        </button>
 
-          <div className="flex flex-wrap items-center gap-2">
-            <button
-              type="button"
-              onClick={() => {
-                loadSampleData();
-                setStatusNotice(
-                  lang === 'en'
-                    ? 'Loaded Rajasthan sample school, 6 staff & 12 students locally.'
-                    : 'नमूना विद्यालय, 6 कार्मिक एवं 12 विद्यार्थी डेटा लोकल रूप से लोड किया गया।'
-                );
-              }}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-[#f6c445] px-3.5 py-2 text-xs font-bold text-slate-950 shadow-sm transition hover:bg-[#eab308]"
-            >
-              <Sparkles className="h-4 w-4" />
-              <span>{lang === 'en' ? 'Load Demo Data' : 'डेमो डेटा लोड करें'}</span>
-            </button>
+        <button
+          type="button"
+          onClick={() => exportDatabasePdf('download')}
+          disabled={activeTab === 'students' ? students.length === 0 : employees.length === 0}
+          className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 text-xs font-semibold text-[var(--text-primary)] transition hover:border-[var(--accent-primary)] disabled:opacity-40"
+        >
+          <FileDown className="h-4 w-4" />
+          <span>PDF</span>
+        </button>
 
-            <button
-              type="button"
-              onClick={() => exportDatabasePdf('download')}
-              disabled={activeTab === 'students' ? students.length === 0 : employees.length === 0}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-white/12 px-3 py-2 text-xs font-semibold text-white transition hover:bg-white/20 disabled:opacity-40"
-            >
-              <FileDown className="h-4 w-4" />
-              <span>PDF</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => exportDatabasePdf('print')}
-              disabled={activeTab === 'students' ? students.length === 0 : employees.length === 0}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-white/12 px-3 py-2 text-xs font-semibold text-white transition hover:bg-white/20 disabled:opacity-40"
-            >
-              <Printer className="h-4 w-4" />
-              <span>{lang === 'en' ? 'Print' : 'प्रिंट'}</span>
-            </button>
+        <button
+          type="button"
+          onClick={() => exportDatabasePdf('print')}
+          disabled={activeTab === 'students' ? students.length === 0 : employees.length === 0}
+          className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 text-xs font-semibold text-[var(--text-primary)] transition hover:border-[var(--accent-primary)] disabled:opacity-40"
+        >
+          <Printer className="h-4 w-4" />
+          <span>{lang === 'en' ? 'Print' : 'प्रिंट'}</span>
+        </button>
 
             <input
               ref={masterImportRef}
@@ -401,46 +373,44 @@ export function DataHubWorkspace({ lang, onBack }: DataHubWorkspaceProps) {
               }}
             />
 
-            <button
-              type="button"
-              onClick={() => {
-                const payload = exportAllWebsiteData();
-                setStatusNotice(
-                  lang === 'en'
-                    ? `Master backup exported (${payload.recordSummary.totalKeys} stored items).`
-                    : `मास्टर बैकअप एक्सपोर्ट हो गया (${payload.recordSummary.totalKeys} सेव्ड आइटम)।`
-                );
-              }}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-white/12 px-3 py-2 text-xs font-semibold text-white transition hover:bg-white/20"
-            >
-              <DatabaseBackup className="h-4 w-4 text-[#f6c445]" />
-              <span>{lang === 'en' ? 'Export Master' : 'मास्टर एक्सपोर्ट'}</span>
-            </button>
+        <button
+          type="button"
+          onClick={() => {
+            const payload = exportAllWebsiteData();
+            setStatusNotice(
+              lang === 'en'
+                ? `Master backup exported (${payload.recordSummary.totalKeys} stored items).`
+                : `मास्टर बैकअप एक्सपोर्ट हो गया (${payload.recordSummary.totalKeys} सेव्ड आइटम)।`
+            );
+          }}
+          className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 text-xs font-semibold text-[var(--text-primary)] transition hover:border-[var(--accent-primary)]"
+        >
+          <DatabaseBackup className="h-4 w-4 text-[var(--accent-primary)]" />
+          <span>{lang === 'en' ? 'Export Master' : 'मास्टर एक्सपोर्ट'}</span>
+        </button>
 
-            <button
-              type="button"
-              onClick={() => masterImportRef.current?.click()}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-white/12 px-3 py-2 text-xs font-semibold text-white transition hover:bg-white/20"
-            >
-              <Upload className="h-4 w-4" />
-              <span>{lang === 'en' ? 'Import Master' : 'मास्टर इम्पोर्ट'}</span>
-            </button>
+        <button
+          type="button"
+          onClick={() => masterImportRef.current?.click()}
+          className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 text-xs font-semibold text-[var(--text-primary)] transition hover:border-[var(--accent-primary)]"
+        >
+          <Upload className="h-4 w-4" />
+          <span>{lang === 'en' ? 'Import Master' : 'मास्टर इम्पोर्ट'}</span>
+        </button>
 
-            <button
-              type="button"
-              onClick={() => {
-                clearAllData();
-                setStatusNotice(
-                  lang === 'en' ? 'Cleared all local data.' : 'सभी लोकल डेटा हटा दिया गया।'
-                );
-              }}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-rose-500/20 px-3 py-2 text-xs font-semibold text-rose-100 transition hover:bg-rose-500/35"
-            >
-              <RotateCcw className="h-4 w-4" />
-              <span>{lang === 'en' ? 'Clear' : 'साफ़ करें'}</span>
-            </button>
-          </div>
-        </div>
+        <button
+          type="button"
+          onClick={() => {
+            clearAllData();
+            setStatusNotice(
+              lang === 'en' ? 'Cleared all local data.' : 'सभी लोकल डेटा हटा दिया गया।'
+            );
+          }}
+          className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-rose-200 bg-rose-50 px-3 text-xs font-semibold text-rose-700 transition hover:bg-rose-100 dark:border-rose-900/50 dark:bg-rose-950/40 dark:text-rose-200"
+        >
+          <RotateCcw className="h-4 w-4" />
+          <span>{lang === 'en' ? 'Clear' : 'साफ़ करें'}</span>
+        </button>
       </div>
 
       {/* Live Local Storage KPI Strip */}

@@ -324,149 +324,91 @@ export function PeeoOrderMaker({
 
   return (
     <div className="mx-auto w-full max-w-full space-y-5 px-4 py-6 sm:px-7 lg:px-10">
-      {/* Banner */}
-      <div className="desk-banner rounded-2xl p-5 sm:p-6">
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <div className="flex items-center gap-3.5">
-            <button
-              type="button"
-              onClick={onBack}
-              className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/10 text-white transition hover:bg-white/20"
-            >
-              <ArrowLeft className="h-5 w-5" />
-            </button>
-            <div>
-              <h1 className="text-lg font-bold text-[#f6c445] sm:text-xl">
-                {activeTab === 'class-teacher'
-                  ? lang === 'en'
-                    ? 'Class Teacher Order Maker'
-                    : 'कक्षाध्यापक नियुक्ति आदेश मेकर'
-                  : lang === 'en'
-                    ? 'School Data Verification & Order Maker'
-                    : 'विद्यालय डेटा सत्यापन एवं आदेश मेकर'}
-              </h1>
-              <p className="text-xs text-indigo-100/90">
-                {lang === 'en'
-                  ? 'PEEO / Principal Office Desk • Auto-fills from Local DB (blank fields stay blank)'
-                  : 'पीईईओ / प्रधानाचार्य डेस्क • लोकल डेटाबेस से स्वतः भरें'}
-              </p>
-            </div>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2">
-            <button
-              type="button"
-              onClick={onOpenDataHub}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-white/12 px-3 py-2 text-xs font-semibold text-white transition hover:bg-white/20"
-            >
-              <Database className="h-4 w-4 text-[#f6c445]" />
-              <span>
-                {lang === 'en' ? 'Local DB' : 'डेटाबेस'} ({employees.length}/{students.length})
-              </span>
-            </button>
-            <button
-              type="button"
-              onClick={() =>
-                activeTab === 'class-teacher'
-                  ? exportClassTeacherPdf('download')
-                  : exportVerificationPdf('download')
-              }
-              className="inline-flex items-center gap-1.5 rounded-xl bg-[#f6c445] px-3.5 py-2 text-xs font-bold text-slate-950 shadow-sm hover:bg-[#eab308]"
-            >
-              <FileDown className="h-4 w-4" />
-              <span>PDF</span>
-            </button>
-            {activeTab === 'class-teacher' && (
-              <button
-                type="button"
-                onClick={() =>
-                  void exportSimpleTableXlsx({
-                    title:
-                      lang === 'en'
-                        ? 'CLASS TEACHER ASSIGNMENT ORDER'
-                        : 'कक्षाध्यापक नियुक्ति आदेश',
-                    subtitle: [schoolName, peeoOffice].filter(Boolean).join(' • '),
-                    metaLine: [
-                      orderNo ? `Order No: ${orderNo}` : '',
-                      orderDate ? `Date: ${orderDate}` : '',
-                      session ? `Session: ${session}` : '',
-                    ]
-                      .filter(Boolean)
-                      .join('  |  '),
-                    sheetName: 'Class Teacher Order',
-                    columns: [
-                      '#',
-                      'Emp ID',
-                      lang === 'en' ? 'Teacher Name' : 'शिक्षक का नाम',
-                      lang === 'en' ? 'Post' : 'पद',
-                      lang === 'en' ? 'Subject' : 'विषय',
-                      lang === 'en' ? 'Class' : 'कक्षा',
-                      lang === 'en' ? 'Section' : 'वर्ग',
-                      lang === 'en' ? 'Room No.' : 'कक्ष',
-                      lang === 'en' ? 'Remarks' : 'टिप्पणी',
-                    ],
-                    rows: assignments.map((a, idx) => [
-                      idx + 1,
-                      a.empId,
-                      a.teacherName,
-                      a.post,
-                      a.subject,
-                      a.className,
-                      a.section,
-                      a.roomNo,
-                      a.remarks,
-                    ]),
-                    fileName: `class-teacher-order-${session || '2026-27'}.xlsx`,
-                  })
-                }
-                className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-300/45 bg-emerald-500/25 px-3 py-2 text-xs font-bold text-white hover:bg-emerald-500/35"
-              >
-                <FileSpreadsheet className="h-4 w-4" />
-                <span>XLSX</span>
-              </button>
-            )}
-            <button
-              type="button"
-              onClick={() =>
-                activeTab === 'class-teacher'
-                  ? exportClassTeacherPdf('print')
-                  : exportVerificationPdf('print')
-              }
-              className="inline-flex items-center gap-1.5 rounded-xl bg-white/12 px-3 py-2 text-xs font-semibold text-white hover:bg-white/20"
-            >
-              <Printer className="h-4 w-4" />
-              <span>{lang === 'en' ? 'Hindi Print' : 'प्रिंट'}</span>
-            </button>
-          </div>
-        </div>
-
-        {/* Sub-module switcher */}
-        <div className="mt-4 flex flex-wrap gap-2 border-t border-white/10 pt-3">
+      {/* Compact Action Toolbar */}
+      <div className="flex flex-wrap items-center justify-end gap-2 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3.5 py-2.5">
+        <button
+          type="button"
+          onClick={onOpenDataHub}
+          className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 text-xs font-semibold text-[var(--text-primary)] hover:border-[var(--accent-primary)]"
+        >
+          <Database className="h-4 w-4 text-[var(--accent-primary)]" />
+          <span>
+            {lang === 'en' ? 'Local DB' : 'डेटाबेस'} ({employees.length}/{students.length})
+          </span>
+        </button>
+        <button
+          type="button"
+          onClick={() =>
+            activeTab === 'class-teacher'
+              ? exportClassTeacherPdf('download')
+              : exportVerificationPdf('download')
+          }
+          className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-[#f6c445] px-3.5 text-xs font-bold text-slate-950 shadow-sm hover:bg-[#eab308]"
+        >
+          <FileDown className="h-4 w-4" />
+          <span>PDF</span>
+        </button>
+        {activeTab === 'class-teacher' && (
           <button
             type="button"
-            onClick={() => setActiveTab('class-teacher')}
-            className={`inline-flex items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-bold transition ${
-              activeTab === 'class-teacher'
-                ? 'bg-[#f6c445] text-slate-950'
-                : 'bg-white/10 text-white hover:bg-white/20'
-            }`}
+            onClick={() =>
+              void exportSimpleTableXlsx({
+                title:
+                  lang === 'en'
+                    ? 'CLASS TEACHER ASSIGNMENT ORDER'
+                    : 'कक्षाध्यापक नियुक्ति आदेश',
+                subtitle: [schoolName, peeoOffice].filter(Boolean).join(' • '),
+                metaLine: [
+                  orderNo ? `Order No: ${orderNo}` : '',
+                  orderDate ? `Date: ${orderDate}` : '',
+                  session ? `Session: ${session}` : '',
+                ]
+                  .filter(Boolean)
+                  .join('  |  '),
+                sheetName: 'Class Teacher Order',
+                columns: [
+                  '#',
+                  'Emp ID',
+                  lang === 'en' ? 'Teacher Name' : 'शिक्षक का नाम',
+                  lang === 'en' ? 'Post' : 'पद',
+                  lang === 'en' ? 'Subject' : 'विषय',
+                  lang === 'en' ? 'Class' : 'कक्षा',
+                  lang === 'en' ? 'Section' : 'वर्ग',
+                  lang === 'en' ? 'Room No.' : 'कक्ष',
+                  lang === 'en' ? 'Remarks' : 'टिप्पणी',
+                ],
+                rows: assignments.map((a, idx) => [
+                  idx + 1,
+                  a.empId,
+                  a.teacherName,
+                  a.post,
+                  a.subject,
+                  a.className,
+                  a.section,
+                  a.roomNo,
+                  a.remarks,
+                ]),
+                fileName: `class-teacher-order-${session || '2026-27'}.xlsx`,
+              })
+            }
+            className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-emerald-700 px-3 text-xs font-bold text-white hover:bg-emerald-800"
           >
-            <Users className="h-4 w-4" />
-            <span>{lang === 'en' ? 'Class Teacher Order' : 'कक्षाध्यापक आदेश'}</span>
+            <FileSpreadsheet className="h-4 w-4" />
+            <span>XLSX</span>
           </button>
-          <button
-            type="button"
-            onClick={() => setActiveTab('verification')}
-            className={`inline-flex items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-bold transition ${
-              activeTab === 'verification'
-                ? 'bg-[#f6c445] text-slate-950'
-                : 'bg-white/10 text-white hover:bg-white/20'
-            }`}
-          >
-            <ShieldCheck className="h-4 w-4" />
-            <span>{lang === 'en' ? 'School Data Verification' : 'विद्यालय डेटा सत्यापन'}</span>
-          </button>
-        </div>
+        )}
+        <button
+          type="button"
+          onClick={() =>
+            activeTab === 'class-teacher'
+              ? exportClassTeacherPdf('print')
+              : exportVerificationPdf('print')
+          }
+          className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 text-xs font-semibold text-[var(--text-primary)] hover:border-[var(--accent-primary)]"
+        >
+          <Printer className="h-4 w-4" />
+          <span>{lang === 'en' ? 'Hindi Print' : 'प्रिंट'}</span>
+        </button>
       </div>
 
       {/* Common Official Order Header */}

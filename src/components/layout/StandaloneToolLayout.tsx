@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import {
+  ArrowLeft,
   ArrowRight,
   ArrowUpRight,
   BookOpen,
@@ -479,17 +480,33 @@ export function StandaloneToolLayout({
           className={`rj-hero-base ${cityTheme.heroClass} relative mb-5 overflow-hidden rounded-3xl border border-[var(--border-subtle)] px-4 pt-4 pb-3 shadow-[var(--tile-shadow)] sm:px-6 sm:pt-5 sm:pb-3.5`}
         >
           <div className="relative z-10 grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 sm:gap-5">
-            {/* LEFT: [Home] pill */}
-            <div className="flex items-center justify-start">
+            {/* LEFT: [Home] + [Back] pills */}
+            <div className="flex items-center justify-start gap-2">
               <a
                 href={toHref('/')}
                 onClick={(e) => handleNav(e, toHref('/'))}
                 aria-label={isHi ? 'होम पेज पर जाएँ' : 'Go to Home'}
-                className="haptic-tap inline-flex h-10 items-center gap-1.5 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)]/95 px-3.5 text-xs font-bold text-[var(--text-primary)] shadow-sm backdrop-blur-sm transition-all hover:border-[var(--accent-primary)] hover:text-[var(--accent-primary)] sm:px-4 sm:text-sm"
+                className="haptic-tap inline-flex h-10 items-center gap-1.5 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)]/95 px-3 text-xs font-bold text-[var(--text-primary)] shadow-sm backdrop-blur-sm transition-all hover:border-[var(--accent-primary)] hover:text-[var(--accent-primary)] sm:px-3.5 sm:text-sm"
               >
                 <Home className="h-4 w-4 shrink-0" aria-hidden="true" />
                 <span className="hidden sm:inline">{isHi ? 'होम' : 'Home'}</span>
               </a>
+              <button
+                type="button"
+                onClick={() => {
+                  triggerHaptic('selection');
+                  if (window.history.length > 1) {
+                    window.history.back();
+                  } else {
+                    onNavigatePath(toHref('/'));
+                  }
+                }}
+                aria-label={isHi ? 'पिछले पेज पर वापस जाएँ' : 'Go Back'}
+                className="haptic-tap inline-flex h-10 items-center gap-1.5 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)]/95 px-3 text-xs font-bold text-[var(--text-primary)] shadow-sm backdrop-blur-sm transition-all hover:border-[var(--accent-primary)] hover:text-[var(--accent-primary)] sm:px-3.5 sm:text-sm"
+              >
+                <ArrowLeft className="h-4 w-4 shrink-0" aria-hidden="true" />
+                <span className="hidden sm:inline">{isHi ? 'वापस' : 'Back'}</span>
+              </button>
             </div>
 
             {/* CENTER: [Logo] ShalaSahayak + Bold Centered H1 Tool Name */}

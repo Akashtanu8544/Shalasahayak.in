@@ -240,6 +240,18 @@ export default {
       });
     }
 
+    if (url.pathname.startsWith('/data/') && url.pathname.endsWith('.json') && assetResponse.status === 200) {
+      const headers = new Headers(assetResponse.headers);
+      headers.set('Content-Type', 'application/json; charset=utf-8');
+      headers.set('Cache-Control', 'public, max-age=300, s-maxage=900, stale-while-revalidate=3600');
+      headers.set('X-Content-Type-Options', 'nosniff');
+      return new Response(assetResponse.body, {
+        status: assetResponse.status,
+        statusText: assetResponse.statusText,
+        headers,
+      });
+    }
+
     if (url.pathname.startsWith('/assets/') && assetResponse.status === 200) {
       const headers = new Headers(assetResponse.headers);
       headers.set('Cache-Control', IMMUTABLE_ASSET_CACHE_CONTROL);

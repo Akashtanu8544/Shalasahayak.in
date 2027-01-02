@@ -164,25 +164,7 @@ export function RteAdmissionAgeCalculator({ lang, onBack, onNavigatePath }: Tool
 
   return (
     <div className="mx-auto w-full max-w-[1100px] px-4 py-6 sm:px-7 lg:px-10">
-      <div className="mb-5 flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-subtle)] pb-4">
-        <div className="flex items-center gap-3">
-          <button
-            type="button"
-            onClick={onBack}
-            className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 text-xs font-semibold text-[var(--text-primary)] hover:border-[var(--accent-primary)]"
-          >
-            <ArrowLeft className="h-3.5 w-3.5" />
-            {isHi ? 'वापस' : 'Back'}
-          </button>
-          <div>
-            <p className="text-xs font-medium text-[var(--text-muted)]">
-              {isHi ? 'निदेशालय प्रारंभिक शिक्षा बीकानेर · RTE 25% प्रवेश' : 'DSE Bikaner · Rajasthan RTE 25% Free Admission'}
-            </p>
-            <h1 className="text-xl font-bold tracking-tight text-[var(--text-primary)] sm:text-2xl">
-              {isHi ? 'राजस्थान RTE 25% प्रवेश आयु कैलकुलेटर (2026–27)' : 'Rajasthan RTE 25% Admission Age Calculator (2026–27)'}
-            </h1>
-          </div>
-        </div>
+      <div className="mb-5 flex flex-wrap items-center justify-end gap-2">
         <div className="flex items-center gap-2">
           <button
             type="button"
@@ -491,25 +473,7 @@ export function PensionGratuityCalculator({ lang, onBack, onNavigatePath }: Tool
 
   return (
     <div className="mx-auto w-full max-w-[1160px] px-4 py-6 sm:px-7 lg:px-10">
-      <div className="mb-5 flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-subtle)] pb-4">
-        <div className="flex items-center gap-3">
-          <button
-            type="button"
-            onClick={onBack}
-            className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 text-xs font-semibold text-[var(--text-primary)]"
-          >
-            <ArrowLeft className="h-3.5 w-3.5" />
-            {isHi ? 'वापस' : 'Back'}
-          </button>
-          <div>
-            <p className="text-xs font-medium text-[var(--text-muted)]">
-              {isHi ? 'राजस्थान सिविल सेवा (पेंशन) नियम 1996 · OPS 28-वर्ष नियम' : 'Rajasthan Civil Services (Pension) Rules 1996 · OPS 28-Yr Norm'}
-            </p>
-            <h1 className="text-xl font-bold tracking-tight text-[var(--text-primary)] sm:text-2xl">
-              {isHi ? 'राजस्थान पेंशन, DCRG ग्रेच्युटी एवं कम्यूटेशन कैलकुलेटर' : 'Rajasthan Pension, DCRG Gratuity & Commutation Calculator'}
-            </h1>
-          </div>
-        </div>
+      <div className="mb-5 flex flex-wrap items-center justify-end gap-2">
         <div className="flex items-center gap-2">
           <button
             type="button"
@@ -885,25 +849,7 @@ export function ShiviraWorkingDaysCalculator({ lang, onBack, onNavigatePath }: T
 
   return (
     <div className="mx-auto w-full max-w-[1160px] px-4 py-6 sm:px-7 lg:px-10">
-      <div className="mb-5 flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-subtle)] pb-4">
-        <div className="flex items-center gap-3">
-          <button
-            type="button"
-            onClick={onBack}
-            className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 text-xs font-semibold text-[var(--text-primary)]"
-          >
-            <ArrowLeft className="h-3.5 w-3.5" />
-            {isHi ? 'वापस' : 'Back'}
-          </button>
-          <div>
-            <p className="text-xs font-medium text-[var(--text-muted)]">
-              {isHi ? 'शिविरा पंचांग 2026–27 · RTE अधिनियम अनुपालना' : 'Shivira Panchang 2026–27 · RTE Compliance Counter'}
-            </p>
-            <h1 className="text-xl font-bold tracking-tight text-[var(--text-primary)] sm:text-2xl">
-              {isHi ? 'शिविरा कार्य दिवस एवं शिक्षण घंटे कैलकुलेटर (2026–27)' : 'Shivira Working Days & Teaching Hours Counter (2026–27)'}
-            </h1>
-          </div>
-        </div>
+      <div className="mb-5 flex flex-wrap items-center justify-end gap-2">
         <div className="flex items-center gap-2">
           <button
             type="button"
@@ -1178,25 +1124,7 @@ export function PromotionPayFixationCalculator({ lang, onBack, onNavigatePath }:
 
   return (
     <div className="mx-auto w-full max-w-[1140px] px-4 py-6 sm:px-7 lg:px-10">
-      <div className="mb-5 flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-subtle)] pb-4">
-        <div className="flex items-center gap-3">
-          <button
-            type="button"
-            onClick={onBack}
-            className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 text-xs font-semibold text-[var(--text-primary)]"
-          >
-            <ArrowLeft className="h-3.5 w-3.5" />
-            {isHi ? 'वापस' : 'Back'}
-          </button>
-          <div>
-            <p className="text-xs font-medium text-[var(--text-muted)]">
-              {isHi ? 'राजस्थान सेवा नियम (RSR) नियम 24 एवं 26 · DPC पदोन्नति स्थिरीकरण' : 'Rajasthan Service Rules (RSR) Rule 24 & 26 · DPC Promotion Fixation'}
-            </p>
-            <h1 className="text-xl font-bold tracking-tight text-[var(--text-primary)] sm:text-2xl">
-              {isHi ? 'RSR पदोन्नति वेतन स्थिरीकरण कैलकुलेटर (विकल्प-I बनाम II)' : 'RSR Promotion Pay Fixation Calculator (Rule 24/26)'}
-            </h1>
-          </div>
-        </div>
+      <div className="mb-5 flex flex-wrap items-center justify-end gap-2">
         <button
           type="button"
           onClick={() => exportTablePdf(buildPdf())}

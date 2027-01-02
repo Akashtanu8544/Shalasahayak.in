@@ -1031,141 +1031,113 @@ export function WorkInchargeMaker({
 
   return (
     <div className="mx-auto w-full max-w-full space-y-5 px-4 py-6 sm:px-7 lg:px-10">
-      {/* TOP BANNER */}
-      <div className="desk-banner rounded-2xl p-5 sm:p-6">
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <div className="flex items-center gap-3.5">
-            <button
-              type="button"
-              onClick={onBack}
-              aria-label={isHi ? 'वापस जाएं' : 'Go back'}
-              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/10 text-white transition hover:bg-white/20"
-            >
-              <ArrowLeft className="h-5 w-5" />
-            </button>
-            <div>
-              <div className="flex items-center gap-2">
-                <Briefcase className="h-5 w-5 shrink-0 text-[#f6c445]" />
-                <h1 className="text-lg font-bold tracking-tight text-[#f6c445] sm:text-xl">
-                  {isHi
-                    ? 'कार्य प्रभारी मेकर (शिविरा कार्य विभाजन आदेश)'
-                    : 'Work Incharge Maker — Shivira Work Allocation Order'}
-                </h1>
-              </div>
-              <p className="mt-0.5 text-xs text-indigo-100/90">
-                {isHi
-                  ? 'डेटा हब से स्टाफ़ नाम लोड करें या मैनुअल जोड़ें · शिविरा पंचांग अनुसार प्रभार मैप करें · नए प्रभार जोड़ें · PDF/XLSX/DOCX/Print'
-                  : 'Load staff from Local Data Hub or add names manually · Map charges per Shivira Calendar · Add custom charges · Print, PDF, XLSX & DOCX'}
-              </p>
-            </div>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2">
-            <input
-              ref={jsonInputRef}
-              type="file"
-              accept=".json,application/json"
-              onChange={handleImportJsonChange}
-              className="hidden"
-              aria-hidden="true"
-            />
-            <button
-              type="button"
-              onClick={onOpenDataHub}
-              className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-xl bg-white/12 px-3 py-2 text-xs font-semibold text-white transition hover:bg-white/20"
-            >
-              <Database className="h-4 w-4 text-[#f6c445]" />
-              <span className="font-mono-tabular">
-                {isHi ? `स्टाफ़ डेटा (${dbEmployees.length})` : `Data Hub (${dbEmployees.length})`}
-              </span>
-            </button>
-            <button
-              type="button"
-              onClick={handleExportJson}
-              title={isHi ? 'वर्तमान सत्र को JSON फ़ाइल में सुरक्षित करें' : 'Export current staff work distribution to JSON'}
-              className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-xl bg-white/12 px-3 py-2 text-xs font-semibold text-white transition hover:bg-white/20"
-            >
-              <Download className="h-4 w-4 text-emerald-300" />
-              <span>{isHi ? 'JSON एक्सपोर्ट' : 'Export JSON'}</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => jsonInputRef.current?.click()}
-              title={isHi ? 'JSON बैकअप से कार्य विभाजन लोड करें' : 'Import work distribution from JSON file'}
-              className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-xl bg-white/12 px-3 py-2 text-xs font-semibold text-white transition hover:bg-white/20"
-            >
-              <Upload className="h-4 w-4 text-amber-300" />
-              <span>{isHi ? 'JSON इम्पोर्ट' : 'Import JSON'}</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => setShowSessionsPanel((v) => !v)}
-              className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-xl px-3 py-2 text-xs font-semibold transition ${
-                showSessionsPanel
-                  ? 'bg-white text-slate-950'
-                  : 'bg-white/12 text-white hover:bg-white/20'
-              }`}
-            >
-              <FolderOpen className="h-4 w-4 text-sky-300" />
-              <span className="font-mono-tabular">
-                {isHi ? `सत्र (${savedSessions.length})` : `Sessions (${savedSessions.length})`}
-              </span>
-            </button>
-            <button
-              type="button"
-              onClick={handleExportSchoolWisePdf}
-              title={isHi ? 'विद्यालय-वार संपूर्ण कार्य विभाजन PDF (शिक्षक, प्रभार व हस्ताक्षर सहित)' : 'School-Wise Order PDF (Teacher Name, Charges & Sub-tasks, Sign)'}
-              className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-xl bg-[#f6c445] px-3 py-2 text-xs font-bold text-slate-950 transition hover:bg-[#eab308]"
-            >
-              <FileDown className="h-4 w-4" />
-              <span>{isHi ? 'विद्यालय PDF' : 'School PDF'}</span>
-            </button>
-            <button
-              type="button"
-              onClick={handleExportEmployeeWisePdf}
-              title={isHi ? 'व्यक्तिगत कर्मचारी-वार PDF (2–3 कर्मचारी प्रति पृष्ठ व उप-कार्य विवरण)' : 'Individual Employee-Wise PDF (2–3 employees per page with sub-tasks)'}
-              className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-xl border border-amber-300/60 bg-amber-400/20 px-3 py-2 text-xs font-bold text-[#fde68a] transition hover:bg-amber-400/30"
-            >
-              <Users className="h-4 w-4" />
-              <span>{isHi ? 'कर्मचारी PDF (2–3/पृष्ठ)' : 'Employee PDF (2-3/Page)'}</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => void handleExportXlsx()}
-              disabled={exportingXlsx}
-              title={
-                isHi
-                  ? '3-शीट Excel स्प्रेडशीट डाउनलोड करें (आदेश + स्टाफ़ रोस्टर + शिविरा मैट्रिक्स)'
-                  : 'Download 3-sheet Excel workbook (.xlsx: Order + Staff Duty Roster + Shivira Matrix)'
-              }
-              className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-xl border border-emerald-300/45 bg-emerald-500/25 px-3 py-2 text-xs font-bold text-white transition hover:bg-emerald-500/35 disabled:opacity-60"
-            >
-              <FileSpreadsheet className="h-4 w-4" />
-              <span>{exportingXlsx ? '...' : 'XLSX'}</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => void handleExportDocx()}
-              disabled={exportingDocx}
-              className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-xl bg-white/15 px-3 py-2 text-xs font-semibold text-white transition hover:bg-white/25 disabled:opacity-60"
-            >
-              <FileText className="h-4 w-4 text-sky-200" />
-              <span>{exportingDocx ? '...' : 'DOCX'}</span>
-            </button>
-            <button
-              type="button"
-              onClick={handlePrintDirect}
-              className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-xl bg-white/12 px-3 py-2 text-xs font-semibold text-white transition hover:bg-white/20"
-            >
-              <Printer className="h-4 w-4" />
-              <span>{isHi ? 'प्रिंट' : 'Print'}</span>
-            </button>
-          </div>
+      {/* Compact Action Toolbar & View Tabs */}
+      <div className="space-y-3 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-3.5">
+        <div className="flex flex-wrap items-center justify-end gap-2">
+          <input
+            ref={jsonInputRef}
+            type="file"
+            accept=".json,application/json"
+            onChange={handleImportJsonChange}
+            className="hidden"
+            aria-hidden="true"
+          />
+          <button
+            type="button"
+            onClick={onOpenDataHub}
+            className="inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 text-xs font-semibold text-[var(--text-primary)] transition hover:border-[var(--accent-primary)]"
+          >
+            <Database className="h-4 w-4 text-[var(--accent-primary)]" />
+            <span className="font-mono-tabular">
+              {isHi ? `स्टाफ़ डेटा (${dbEmployees.length})` : `Data Hub (${dbEmployees.length})`}
+            </span>
+          </button>
+          <button
+            type="button"
+            onClick={handleExportJson}
+            title={isHi ? 'वर्तमान सत्र को JSON फ़ाइल में सुरक्षित करें' : 'Export current staff work distribution to JSON'}
+            className="inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 text-xs font-semibold text-[var(--text-primary)] transition hover:border-[var(--accent-primary)]"
+          >
+            <Download className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
+            <span>{isHi ? 'JSON एक्सपोर्ट' : 'Export JSON'}</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => jsonInputRef.current?.click()}
+            title={isHi ? 'JSON बैकअप से कार्य विभाजन लोड करें' : 'Import work distribution from JSON file'}
+            className="inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 text-xs font-semibold text-[var(--text-primary)] transition hover:border-[var(--accent-primary)]"
+          >
+            <Upload className="h-4 w-4 text-amber-600 dark:text-amber-400" />
+            <span>{isHi ? 'JSON इम्पोर्ट' : 'Import JSON'}</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setShowSessionsPanel((v) => !v)}
+            className={`inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-xl border px-3 text-xs font-semibold transition ${
+              showSessionsPanel
+                ? 'border-[var(--accent-primary)] bg-[var(--accent-primary)] text-white dark:text-slate-950'
+                : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-primary)] hover:border-[var(--accent-primary)]'
+            }`}
+          >
+            <FolderOpen className="h-4 w-4" />
+            <span className="font-mono-tabular">
+              {isHi ? `सत्र (${savedSessions.length})` : `Sessions (${savedSessions.length})`}
+            </span>
+          </button>
+          <button
+            type="button"
+            onClick={handleExportSchoolWisePdf}
+            title={isHi ? 'विद्यालय-वार संपूर्ण कार्य विभाजन PDF (शिक्षक, प्रभार व हस्ताक्षर सहित)' : 'School-Wise Order PDF (Teacher Name, Charges & Sub-tasks, Sign)'}
+            className="inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-xl bg-[#f6c445] px-3 text-xs font-bold text-slate-950 transition hover:bg-[#eab308]"
+          >
+            <FileDown className="h-4 w-4" />
+            <span>{isHi ? 'विद्यालय PDF' : 'School PDF'}</span>
+          </button>
+          <button
+            type="button"
+            onClick={handleExportEmployeeWisePdf}
+            title={isHi ? 'व्यक्तिगत कर्मचारी-वार PDF (2–3 कर्मचारी प्रति पृष्ठ व उप-कार्य विवरण)' : 'Individual Employee-Wise PDF (2–3 employees per page with sub-tasks)'}
+            className="inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-xl border border-amber-300 bg-amber-50 px-3 text-xs font-bold text-amber-900 transition hover:bg-amber-100 dark:border-amber-700 dark:bg-amber-950/40 dark:text-amber-200"
+          >
+            <Users className="h-4 w-4" />
+            <span>{isHi ? 'कर्मचारी PDF (2–3/पृष्ठ)' : 'Employee PDF (2-3/Page)'}</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => void handleExportXlsx()}
+            disabled={exportingXlsx}
+            title={
+              isHi
+                ? '3-शीट Excel स्प्रेडशीट डाउनलोड करें (आदेश + स्टाफ़ रोस्टर + शिविरा मैट्रिक्स)'
+                : 'Download 3-sheet Excel workbook (.xlsx: Order + Staff Duty Roster + Shivira Matrix)'
+            }
+            className="inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-xl border border-emerald-300 bg-emerald-50 px-3 text-xs font-bold text-emerald-800 transition hover:bg-emerald-100 disabled:opacity-60 dark:border-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-200"
+          >
+            <FileSpreadsheet className="h-4 w-4" />
+            <span>{exportingXlsx ? '...' : 'XLSX'}</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => void handleExportDocx()}
+            disabled={exportingDocx}
+            className="inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 text-xs font-semibold text-[var(--text-primary)] transition hover:border-[var(--accent-primary)] disabled:opacity-60"
+          >
+            <FileText className="h-4 w-4 text-sky-600 dark:text-sky-400" />
+            <span>{exportingDocx ? '...' : 'DOCX'}</span>
+          </button>
+          <button
+            type="button"
+            onClick={handlePrintDirect}
+            className="inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 text-xs font-semibold text-[var(--text-primary)] transition hover:border-[var(--accent-primary)]"
+          >
+            <Printer className="h-4 w-4" />
+            <span>{isHi ? 'प्रिंट' : 'Print'}</span>
+          </button>
         </div>
 
         {/* 4 FUNCTIONAL TABS */}
-        <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-white/10 pt-3">
-          <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border-subtle)] pt-3">
+          <div className="flex flex-wrap gap-1.5">
             {[
               {
                 id: 'order' as const,
@@ -1198,26 +1170,26 @@ export function WorkInchargeMaker({
                   key={tab.id}
                   type="button"
                   onClick={() => setActiveTab(tab.id)}
-                  className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-xl px-3.5 py-2 text-xs font-bold transition ${
+                  className={`inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-xl border px-3 text-xs font-semibold transition ${
                     activeTab === tab.id
-                      ? 'bg-[#f6c445] text-slate-950'
-                      : 'bg-white/10 text-white hover:bg-white/20'
+                      ? 'border-[var(--accent-primary)] bg-[var(--accent-primary)] text-white dark:text-slate-950'
+                      : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:border-[var(--accent-primary)] hover:text-[var(--text-primary)]'
                   }`}
                 >
-                  <Icon className="h-4 w-4 shrink-0" />
+                  <Icon className="h-3.5 w-3.5 shrink-0" />
                   <span>{isHi ? tab.hi : tab.en}</span>
                 </button>
               );
             })}
           </div>
 
-          <div className="flex items-center gap-2 text-xs text-indigo-100/90 font-mono-tabular">
+          <div className="flex items-center gap-2 text-xs text-[var(--text-secondary)] font-mono-tabular">
             <span>
-              {isHi ? 'आवंटित' : 'Mapped'}: <strong className="text-white">{stats.assigned}/{stats.totalOrder}</strong>
+              {isHi ? 'आवंटित' : 'Mapped'}: <strong className="text-[var(--text-primary)]">{stats.assigned}/{stats.totalOrder}</strong>
             </span>
             <span aria-hidden="true">·</span>
             <span>
-              {isHi ? 'कस्टम प्रभार' : 'Custom'}: <strong className="text-white">{stats.customChargesCount}</strong>
+              {isHi ? 'कस्टम प्रभार' : 'Custom'}: <strong className="text-[var(--text-primary)]">{stats.customChargesCount}</strong>
             </span>
           </div>
         </div>

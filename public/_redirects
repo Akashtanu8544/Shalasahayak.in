@@ -72,3 +72,7 @@
 /blog/shaladarpan-beneficiary-login-lado-scheme-portal     /shaladarpan-beneficiary-portal-login        301
 /blog/rajasthan-sso-login-id-sipf-ifms-portal-guide        /rajasthan-sso-login                         301
 /blog/ifms-3-rajasthan-login-salary-slip-tax-declaration-guide /ifms-3-login                            301
+/orders.html                                               /orders                                      301
+/hi/orders.html                                            /hi/orders                                   301
+/en/orders                                                 /orders                                      301
+

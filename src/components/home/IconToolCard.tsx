@@ -63,9 +63,9 @@ export function IconToolCard({
         className="flex h-full w-full flex-col items-center justify-start focus:outline-none"
       >
         <span
-          className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl ring-1 transition-transform duration-200 group-hover:scale-105 ${accentTint}`}
+          className={`flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl ring-1 transition-transform duration-200 group-hover:scale-105 sm:h-16 sm:w-16 ${accentTint}`}
         >
-          <RichTileSvg icon={tool.icon} className="h-6.5 w-6.5" />
+          <RichTileSvg icon={tool.icon} className="h-8 w-8 sm:h-9 sm:w-9" />
         </span>
 
         {/* FULL Headline Text — NEVER cut or clamped */}

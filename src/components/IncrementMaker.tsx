@@ -405,80 +405,58 @@ export function IncrementMaker({ lang, onBack }: IncrementMakerProps) {
 
   return (
     <div className="mx-auto w-full max-w-full px-4 py-6 sm:px-7 sm:py-8 lg:px-10">
-      <button
-        type="button"
-        onClick={onBack}
-        className="mb-4 inline-flex items-center gap-1.5 text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--accent-primary)]"
-      >
-        <ArrowLeft className="h-3.5 w-3.5" />
-        {lang === 'hi' ? 'वापस जाएँ' : 'Back to Hub'}
-      </button>
-
-      {/* Dark Emerald-to-Navy Banner */}
-      <div className="desk-banner flex flex-col justify-between gap-4 rounded-2xl px-5 py-5 shadow-sm sm:flex-row sm:items-center sm:px-7">
-        <div>
-          <h1 className="text-lg font-bold tracking-tight text-[var(--banner-title)] sm:text-xl">
-            {lang === 'hi' ? 'पीईईओ स्वचालित वार्षिक वेतन वृद्धि मेकर' : 'PEEO Auto Annual Increment Maker'}
-          </h1>
-          <p className="mt-1 text-xs text-[var(--banner-subtitle)] sm:text-sm">
-            {lang === 'hi'
-              ? 'Excel / CSV डेटा अपलोड करें और 7वें पे-मैट्रिक्स से 1 जुलाई वेतन वृद्धि आदेश PDF तैयार करें'
-              : 'Upload Excel / CSV staff data to auto-compute 1st July Rajasthan 7th Pay Matrix increments & export PDF'}
-          </p>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2">
-          <button
-            type="button"
-            onClick={() => togglePin('ws:increment')}
-            className={`inline-flex h-9 items-center gap-1.5 rounded-xl border px-3 text-xs font-semibold whitespace-nowrap ${
-              pinned
-                ? 'border-amber-300/60 bg-amber-400/20 text-amber-100'
-                : 'border-white/15 bg-white/10 text-white hover:bg-white/20'
-            }`}
-          >
-            <Pin className={`h-3.5 w-3.5 ${pinned ? 'fill-current' : ''}`} />
-            <span>{pinned ? (lang === 'hi' ? 'पिन' : 'Pinned') : lang === 'hi' ? 'पिन करें' : 'Pin'}</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              setStaff(SAMPLE_STAFF);
-              setUploadStatus('');
-            }}
-            title="Reset Sample"
-            aria-label="Reset Staff List"
-            className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-white/15 bg-white/10 text-white hover:bg-white/20"
-          >
-            <RotateCcw className="h-3.5 w-3.5" />
-          </button>
-          <button
-            type="button"
-            onClick={() => exportCsvFile(columns, tableRows, `peeo-increment-${effectiveDate}.csv`)}
-            title="Export CSV"
-            aria-label="Export CSV"
-            className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-white/15 bg-white/10 text-white hover:bg-white/20"
-          >
-            <FileSpreadsheet className="h-4 w-4" />
-          </button>
-          <button
-            type="button"
-            onClick={handlePrintHindi}
-            title="Print Sheet"
-            aria-label="Print Increment Order"
-            className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-white/15 bg-white/10 text-white hover:bg-white/20"
-          >
-            <Printer className="h-4 w-4" />
-          </button>
-          <button
-            type="button"
-            onClick={handleExportPdf}
-            className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-[var(--banner-title)] px-4 text-xs font-bold text-slate-950 hover:opacity-90"
-          >
-            <FileDown className="h-4 w-4" />
-            PDF
-          </button>
-        </div>
+      {/* Compact Action Toolbar */}
+      <div className="flex flex-wrap items-center justify-end gap-2 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3.5 py-2.5">
+        <button
+          type="button"
+          onClick={() => togglePin('ws:increment')}
+          className={`inline-flex h-9 items-center gap-1.5 rounded-xl border px-3 text-xs font-semibold whitespace-nowrap ${
+            pinned
+              ? 'border-[var(--accent-primary)] bg-[var(--accent-primary)]/12 text-[var(--accent-primary)]'
+              : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:border-[var(--accent-primary)]'
+          }`}
+        >
+          <Pin className={`h-3.5 w-3.5 ${pinned ? 'fill-current' : ''}`} />
+          <span>{pinned ? (lang === 'hi' ? 'पिन' : 'Pinned') : lang === 'hi' ? 'पिन करें' : 'Pin'}</span>
+        </button>
+        <button
+          type="button"
+          onClick={() => {
+            setStaff(SAMPLE_STAFF);
+            setUploadStatus('');
+          }}
+          title="Reset Sample"
+          aria-label="Reset Staff List"
+          className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:border-[var(--accent-primary)] hover:text-[var(--text-primary)]"
+        >
+          <RotateCcw className="h-3.5 w-3.5" />
+        </button>
+        <button
+          type="button"
+          onClick={() => exportCsvFile(columns, tableRows, `peeo-increment-${effectiveDate}.csv`)}
+          title="Export CSV"
+          aria-label="Export CSV"
+          className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:border-[var(--accent-primary)] hover:text-[var(--text-primary)]"
+        >
+          <FileSpreadsheet className="h-4 w-4" />
+        </button>
+        <button
+          type="button"
+          onClick={handlePrintHindi}
+          title="Print Sheet"
+          aria-label="Print Increment Order"
+          className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:border-[var(--accent-primary)] hover:text-[var(--text-primary)]"
+        >
+          <Printer className="h-4 w-4" />
+        </button>
+        <button
+          type="button"
+          onClick={handleExportPdf}
+          className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-[#f6c445] px-4 text-xs font-bold text-slate-950 hover:bg-[#eab308]"
+        >
+          <FileDown className="h-4 w-4" />
+          PDF
+        </button>
       </div>
 
       {/* Unified Step-by-Step Progress Bar */}

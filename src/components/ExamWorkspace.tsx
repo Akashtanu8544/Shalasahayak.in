@@ -330,75 +330,9 @@ export function ExamWorkspace({
 
   return (
     <div className="mx-auto w-full max-w-full space-y-5 px-4 py-6 sm:px-7 lg:px-10">
-      {/* Banner */}
-      <div className="desk-banner rounded-2xl p-5 sm:p-6">
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <div className="flex items-center gap-3.5">
-            <button
-              type="button"
-              onClick={onBack}
-              className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/10 text-white hover:bg-white/20"
-            >
-              <ArrowLeft className="h-5 w-5" />
-            </button>
-            <div>
-              <h1 className="text-lg font-bold text-[#f6c445] sm:text-xl">
-                {lang === 'en'
-                  ? 'Exam Seating & Duty Roster Desk'
-                  : 'परीक्षा बैठक व्यवस्था एवं ड्यूटी रोस्टर डेस्क'}
-              </h1>
-              <p className="text-xs text-indigo-100/90">
-                {lang === 'en'
-                  ? 'Board Zig-Zag Seating • Local Shared-Bench Plan • Auto-Rotating Invigilator Roster'
-                  : 'बोर्ड ज़िग-ज़ैग बैठक • स्थानीय परीक्षा बेंच प्लान • वीक्षक ड्यूटी चार्ट'}
-              </p>
-            </div>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2">
-            <button
-              type="button"
-              onClick={onOpenDataHub}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-white/12 px-3 py-2 text-xs font-semibold text-white hover:bg-white/20"
-            >
-              <Database className="h-4 w-4 text-[#f6c445]" />
-              <span>DB ({employees.length}/{students.length})</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => exportCurrentPdf('download')}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-[#f6c445] px-3.5 py-2 text-xs font-bold text-slate-950 hover:bg-[#eab308]"
-            >
-              <FileDown className="h-4 w-4" />
-              <span>PDF</span>
-            </button>
-            <button
-              type="button"
-              disabled={exportingXlsx}
-              onClick={() => void exportCurrentXlsx()}
-              title={
-                lang === 'en'
-                  ? 'Download spreadsheet workbook (.xlsx)'
-                  : 'एक्सेल स्प्रेडशीट (.xlsx) डाउनलोड करें'
-              }
-              className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-300/45 bg-emerald-500/25 px-3 py-2 text-xs font-bold text-white hover:bg-emerald-500/35 disabled:opacity-50"
-            >
-              <FileSpreadsheet className="h-4 w-4" />
-              <span>{exportingXlsx ? '...' : 'XLSX'}</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => exportCurrentPdf('print')}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-white/12 px-3 py-2 text-xs font-semibold text-white hover:bg-white/20"
-            >
-              <Printer className="h-4 w-4" />
-              <span>{lang === 'en' ? 'Print' : 'प्रिंट'}</span>
-            </button>
-          </div>
-        </div>
-
-        {/* 3 Exam Sub-module Tabs */}
-        <div className="mt-4 flex flex-wrap gap-2 border-t border-white/10 pt-3">
+      {/* Compact Action Toolbar & View Tabs */}
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3.5 py-2.5">
+        <div className="flex flex-wrap gap-1.5">
           {[
             { id: 'board-seating' as const, icon: LayoutGrid, en: 'Board Seating', hi: 'बोर्ड बैठक व्यवस्था' },
             { id: 'local-seating' as const, icon: Grid2x2, en: 'Local Exam Seating', hi: 'स्थानीय परीक्षा बैठक' },
@@ -410,17 +344,58 @@ export function ExamWorkspace({
                 key={tab.id}
                 type="button"
                 onClick={() => setActiveTab(tab.id)}
-                className={`inline-flex items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-bold transition ${
+                className={`inline-flex h-9 items-center gap-1.5 rounded-xl border px-3 text-xs font-semibold transition ${
                   activeTab === tab.id
-                    ? 'bg-[#f6c445] text-slate-950'
-                    : 'bg-white/10 text-white hover:bg-white/20'
+                    ? 'border-[var(--accent-primary)] bg-[var(--accent-primary)] text-white dark:text-slate-950'
+                    : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:border-[var(--accent-primary)] hover:text-[var(--text-primary)]'
                 }`}
               >
-                <Icon className="h-4 w-4" />
+                <Icon className="h-3.5 w-3.5" />
                 <span>{lang === 'en' ? tab.en : tab.hi}</span>
               </button>
             );
           })}
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={onOpenDataHub}
+            className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 text-xs font-semibold text-[var(--text-primary)] hover:border-[var(--accent-primary)]"
+          >
+            <Database className="h-4 w-4 text-[var(--accent-primary)]" />
+            <span>DB ({employees.length}/{students.length})</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => exportCurrentPdf('download')}
+            className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-[#f6c445] px-3.5 text-xs font-bold text-slate-950 hover:bg-[#eab308]"
+          >
+            <FileDown className="h-4 w-4" />
+            <span>PDF</span>
+          </button>
+          <button
+            type="button"
+            disabled={exportingXlsx}
+            onClick={() => void exportCurrentXlsx()}
+            title={
+              lang === 'en'
+                ? 'Download spreadsheet workbook (.xlsx)'
+                : 'एक्सेल स्प्रेडशीट (.xlsx) डाउनलोड करें'
+            }
+            className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-emerald-300 bg-emerald-50 px-3 text-xs font-bold text-emerald-800 hover:bg-emerald-100 disabled:opacity-50 dark:border-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-200"
+          >
+            <FileSpreadsheet className="h-4 w-4" />
+            <span>{exportingXlsx ? '...' : 'XLSX'}</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => exportCurrentPdf('print')}
+            className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 text-xs font-semibold text-[var(--text-primary)] hover:border-[var(--accent-primary)]"
+          >
+            <Printer className="h-4 w-4" />
+            <span>{lang === 'en' ? 'Print' : 'प्रिंट'}</span>
+          </button>
         </div>
       </div>
 

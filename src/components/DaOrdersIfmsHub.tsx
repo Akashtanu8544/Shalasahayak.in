@@ -335,59 +335,32 @@ export function DaOrdersIfmsHub({
 
   return (
     <div className="mx-auto w-full max-w-full space-y-5 px-4 py-6 sm:px-7 lg:px-10">
-      {/* Header Banner */}
-      <div className="desk-banner rounded-2xl p-5 sm:p-6">
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <div className="flex items-center gap-3.5">
-            <button
-              type="button"
-              onClick={onBack}
-              aria-label={isHi ? 'वापस जाएँ' : 'Back'}
-              className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/10 text-white transition hover:bg-white/20"
-            >
-              <ArrowLeft className="h-5 w-5" />
-            </button>
-            <div>
-              <h1 className="text-lg font-bold text-[var(--banner-title)] sm:text-xl">
-                {isHi
-                  ? 'राजस्थान DA आदेश (58%→60%, 60%→63%) एवं IFMS 3.0 सैलरी स्लिप गाइड'
-                  : 'Rajasthan DA Order Tracker (58%→60%, 60%→63%) & IFMS 3.0 Salary Slip Guide'}
-              </h1>
-              <p className="mt-0.5 text-xs text-[var(--banner-subtitle)]">
-                {isHi
-                  ? 'वित्त विभाग DA आदेश तालिका, Due/Drawn एरियर कैलकुलेटर PDF और IFMS 3.0 / PayManager वेतन पर्ची डाउनलोड चरण'
-                  : 'Finance Department DA order tracker, live Due/Drawn arrear sheet PDF, and IFMS 3.0 / PayManager pay slip steps'}
-              </p>
-            </div>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2">
-            <button
-              type="button"
-              onClick={handleExportOrderArchivePdf}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-white/12 px-3 py-2 text-xs font-semibold text-white hover:bg-white/20"
-            >
-              <FileText className="h-4 w-4" aria-hidden="true" />
-              <span>{isHi ? 'DA आदेश तालिका PDF' : 'DA Table PDF'}</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => handleExportArrearPdf('download')}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-[var(--banner-title)] px-3.5 py-2 text-xs font-bold text-slate-950 hover:opacity-90"
-            >
-              <FileDown className="h-4 w-4" aria-hidden="true" />
-              <span>{isHi ? 'एरियर शीट PDF' : 'Arrear Sheet PDF'}</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => handleExportArrearPdf('print')}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-white/12 px-3 py-2 text-xs font-semibold text-white hover:bg-white/20"
-            >
-              <Printer className="h-4 w-4" aria-hidden="true" />
-              <span>{isHi ? 'प्रिंट' : 'Print'}</span>
-            </button>
-          </div>
-        </div>
+      {/* Compact Action Toolbar */}
+      <div className="flex flex-wrap items-center justify-end gap-2 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3.5 py-2.5">
+        <button
+          type="button"
+          onClick={handleExportOrderArchivePdf}
+          className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 text-xs font-semibold text-[var(--text-primary)] hover:border-[var(--accent-primary)]"
+        >
+          <FileText className="h-4 w-4" aria-hidden="true" />
+          <span>{isHi ? 'DA आदेश तालिका PDF' : 'DA Table PDF'}</span>
+        </button>
+        <button
+          type="button"
+          onClick={() => handleExportArrearPdf('download')}
+          className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-[#f6c445] px-3.5 text-xs font-bold text-slate-950 hover:opacity-90"
+        >
+          <FileDown className="h-4 w-4" aria-hidden="true" />
+          <span>{isHi ? 'एरियर शीट PDF' : 'Arrear Sheet PDF'}</span>
+        </button>
+        <button
+          type="button"
+          onClick={() => handleExportArrearPdf('print')}
+          className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 text-xs font-semibold text-[var(--text-primary)] hover:border-[var(--accent-primary)]"
+        >
+          <Printer className="h-4 w-4" aria-hidden="true" />
+          <span>{isHi ? 'प्रिंट' : 'Print'}</span>
+        </button>
       </div>
 
       {/* Featured Snippet Direct Answer Box (40-50 words) */}
