@@ -76,39 +76,8 @@ export function OrdersPage({ lang, onNavigatePath }: OrdersPageProps) {
 
   return (
     <div className="mx-auto w-full max-w-[1440px] px-4 pt-5 pb-12 sm:px-6 lg:px-8">
-      {/* Compact Search Bar (Top hero is rendered by InnerPageHero) */}
-      <div className="mx-auto max-w-xl">
-        <div className="relative">
-          <Search className="pointer-events-none absolute top-1/2 left-4 h-4.5 w-4.5 -translate-y-1/2 text-[var(--accent-primary)] opacity-75" aria-hidden="true" />
-          <input
-            type="search"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder={
-              isHi
-                ? 'आदेश क्रमांक, DA, IPR, MDM, IFMS खोजें...'
-                : 'Search order number, DA, IPR, MDM, IFMS...'
-            }
-            className="h-11 w-full rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] pr-10 pl-11 text-sm font-medium text-[var(--text-primary)] shadow-sm placeholder:text-[var(--text-muted)] focus:border-[var(--accent-primary)] focus:outline-none"
-          />
-          {query && (
-            <button
-              type="button"
-              onClick={() => {
-                triggerHaptic('light');
-                setQuery('');
-              }}
-              aria-label="Clear search"
-              className="absolute top-1/2 right-3 -translate-y-1/2 rounded-full p-1 opacity-65 hover:opacity-100"
-            >
-              <X className="h-4 w-4" />
-            </button>
-          )}
-        </div>
-      </div>
-
       {/* Featured Latest Official PDF: IPR 2027 */}
-      <section className="mt-6 rounded-3xl border border-amber-300/70 bg-[var(--bg-surface)] p-5 shadow-[var(--tile-shadow)] sm:p-6 dark:border-amber-700/50">
+      <section className="rounded-3xl border border-amber-300/70 bg-[var(--bg-surface)] p-5 shadow-[var(--tile-shadow)] sm:p-6 dark:border-amber-700/50">
         <div className="flex flex-col items-center justify-between gap-4 text-center md:flex-row md:text-left">
           <div className="flex flex-col items-center gap-4 md:flex-row">
             <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300">
@@ -152,28 +121,61 @@ export function OrdersPage({ lang, onNavigatePath }: OrdersPageProps) {
         </div>
       </section>
 
-      {/* Filter Tabs */}
-      <div className="mt-6 flex flex-wrap items-center justify-center gap-2">
-        {FILTER_LABELS.map((tab) => {
-          const active = filter === tab.id;
-          return (
+      {/* Filter Tabs + Side Search Bar */}
+      <div className="mt-6 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+        <div className="flex flex-wrap items-center gap-2">
+          {FILTER_LABELS.map((tab) => {
+            const active = filter === tab.id;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => {
+                  triggerHaptic('selection');
+                  setFilter(tab.id);
+                }}
+                className={`haptic-tap h-9.5 shrink-0 whitespace-nowrap rounded-full px-4 text-xs font-bold sm:text-sm ${
+                  active
+                    ? 'bg-[#111827] text-white shadow-sm dark:bg-[#fde68a] dark:text-[#111827]'
+                    : 'border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-primary)] hover:border-amber-500'
+                }`}
+              >
+                {isHi ? tab.hi : tab.en}
+              </button>
+            );
+          })}
+        </div>
+
+        <div className="relative w-full shrink-0 lg:w-72">
+          <Search
+            className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[var(--accent-primary)] opacity-75"
+            aria-hidden="true"
+          />
+          <input
+            type="search"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder={
+              isHi
+                ? 'आदेश क्रमांक, DA, IPR खोजें...'
+                : 'Search order no, DA, IPR...'
+            }
+            className="h-9.5 w-full rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] pr-9 pl-9.5 text-xs font-medium text-[var(--text-primary)] shadow-xs placeholder:text-[var(--text-muted)] focus:border-[var(--accent-primary)] focus:outline-none"
+          />
+          {query && (
             <button
-              key={tab.id}
               type="button"
               onClick={() => {
-                triggerHaptic('selection');
-                setFilter(tab.id);
+                triggerHaptic('light');
+                setQuery('');
               }}
-              className={`haptic-tap rounded-full px-4 py-2 text-xs font-bold sm:text-sm ${
-                active
-                  ? 'bg-[#111827] text-white shadow-sm dark:bg-[#fde68a] dark:text-[#111827]'
-                  : 'border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-primary)] hover:border-amber-500'
-              }`}
+              aria-label="Clear search"
+              className="absolute top-1/2 right-3 -translate-y-1/2 rounded-full p-0.5 opacity-65 hover:opacity-100"
             >
-              {isHi ? tab.hi : tab.en}
+              <X className="h-3.5 w-3.5" />
             </button>
-          );
-        })}
+          )}
+        </div>
       </div>
 
       {/* Orders Grid (Full Titles, Centered Icon Accent) */}

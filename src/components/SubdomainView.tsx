@@ -43,7 +43,6 @@ import {
   isPlainLeftClick,
 } from '../utils/routes';
 import { IconTile } from './IconTile';
-import { PinnedToolsStrip } from './PinnedToolsStrip';
 import { RichTileSvg } from './RichColorIcons';
 
 interface SubdomainViewProps {
@@ -317,12 +316,7 @@ export function SubdomainView({
         </div>
       </div>
 
-      {/* 2. Favourite / Pinned Tools Strip */}
-      <div className="mb-5">
-        <PinnedToolsStrip lang={lang} onOpenTool={openUnifiedTool} maxItems={6} />
-      </div>
-
-      {/* 3. ALL RELATED TOOLS FOR THIS DESK (Icon-First Grid with 1-Click Pin) */}
+      {/* 2. ALL RELATED TOOLS FOR THIS DESK (Icon-First Grid with 1-Click Pin) */}
       <section aria-labelledby="desk-all-tools-heading">
         <div className="mb-3 flex items-center justify-between gap-2">
           <h2

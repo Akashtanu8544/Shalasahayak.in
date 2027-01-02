@@ -24,7 +24,6 @@ import { isPlainLeftClick } from '../utils/routes';
 import { ContributorsSection } from './ContributorsSection';
 import { IconTile } from './IconTile';
 import LazyCommentsWidget from './LazyCommentsWidget';
-import { PinnedToolsStrip } from './PinnedToolsStrip';
 import { RichTileSvg } from './RichColorIcons';
 
 export interface CategoryHubWorkspaceProps {
@@ -156,40 +155,6 @@ export function CategoryHubWorkspace({
 
   return (
     <div className="mx-auto w-full max-w-[1440px] px-4 pt-5 pb-10 sm:px-6 lg:px-8">
-      {/* Compact Centered Search Bar (Top hero is rendered by InnerPageHero) */}
-      {hubKind !== 'suggestions-hub' && (
-        <div className="relative mx-auto mb-6 w-full max-w-lg">
-          <Search
-            aria-hidden="true"
-            className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--accent-primary)]"
-          />
-          <input
-            type="search"
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder={
-              hubKind === 'calculators-hub'
-                ? isHi
-                  ? 'कैलकुलेटर खोजें (जैसे DA, MACP, GA-55, आयु)...'
-                  : 'Search calculators (DA, MACP, GA-55, Age)...'
-                : isHi
-                  ? 'प्रपत्र या आदेश खोजें...'
-                  : 'Search forms or formats...'
-            }
-            className="h-11 w-full rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] pl-10 pr-10 text-sm font-medium text-[var(--text-primary)] shadow-sm focus:border-[var(--accent-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]/20"
-          />
-          {searchQuery && (
-            <button
-              type="button"
-              onClick={() => setSearchQuery('')}
-              aria-label={isHi ? 'साफ़ करें' : 'Clear'}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-[var(--text-muted)] hover:text-[var(--text-primary)]"
-            >
-              <X className="h-4 w-4" />
-            </button>
-          )}
-        </div>
-      )}
 
       {/* Most Used Quick Row on Calculators Hub (when not actively filtering search) */}
       {hubKind === 'calculators-hub' && !searchQuery.trim() && mostUsedCalculators.length > 0 && (
@@ -223,11 +188,6 @@ export function CategoryHubWorkspace({
           </div>
         </section>
       )}
-
-      {/* Favourite / Pinned Tools Strip */}
-      <div className="mb-5">
-        <PinnedToolsStrip lang={lang} onOpenTool={onOpenTool} />
-      </div>
 
       {hubKind === 'suggestions-hub' ? (
         <div className="space-y-8">
@@ -265,65 +225,92 @@ export function CategoryHubWorkspace({
         </div>
       ) : (
         <>
-          {/* Sub-tabs for Formats Hub */}
-          {hubKind === 'formats-hub' && (
-            <div className="mb-5 flex flex-wrap items-center justify-center gap-2">
-              {(
-                [
-                  { id: 'all', hi: `सभी (${allTools.length})`, en: `All (${allTools.length})` },
-                  { id: 'official', hi: '19 राजकीय PDF प्रपत्र', en: '19 Official Govt PDFs' },
-                  { id: 'orders', hi: 'आदेश, प्रमाण-पत्र व Excel/Word पैक', en: 'Orders, Certs & Excel/Word Packs' },
-                ] as const
-              ).map((tab) => (
-                <button
-                  key={tab.id}
-                  type="button"
-                  onClick={() => {
-                    triggerHaptic('selection');
-                    setFormatTab(tab.id);
-                  }}
-                  className={`haptic-tap h-9 rounded-full px-4 text-xs font-bold whitespace-nowrap shrink-0 transition-colors ${
-                    formatTab === tab.id
-                      ? 'bg-[#111827] text-white dark:bg-[#fde785] dark:text-[#111827]'
-                      : 'border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
-                  }`}
-                >
-                  {isHi ? tab.hi : tab.en}
-                </button>
-              ))}
+          {/* Filter Strip + Side Search Bar (Calculators & Formats Hubs) */}
+          <div className="mb-5 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+            <div className="flex flex-wrap items-center gap-2">
+              {hubKind === 'formats-hub'
+                ? (
+                    [
+                      { id: 'all', hi: `सभी (${allTools.length})`, en: `All (${allTools.length})` },
+                      { id: 'official', hi: '19 राजकीय PDF प्रपत्र', en: '19 Official Govt PDFs' },
+                      { id: 'orders', hi: 'आदेश, प्रमाण-पत्र व Excel/Word पैक', en: 'Orders, Certs & Excel/Word Packs' },
+                    ] as const
+                  ).map((tab) => (
+                    <button
+                      key={tab.id}
+                      type="button"
+                      onClick={() => {
+                        triggerHaptic('selection');
+                        setFormatTab(tab.id);
+                      }}
+                      className={`haptic-tap h-9.5 shrink-0 whitespace-nowrap rounded-full px-4 text-xs font-bold transition-colors ${
+                        formatTab === tab.id
+                          ? 'bg-[#111827] text-white dark:bg-[#fde785] dark:text-[#111827]'
+                          : 'border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                      }`}
+                    >
+                      {isHi ? tab.hi : tab.en}
+                    </button>
+                  ))
+                : (
+                    [
+                      { id: 'all', hi: `सभी (${allTools.length})`, en: `All (${allTools.length})` },
+                      { id: 'salary', hi: 'वेतन, DA व HRA', en: 'Salary, DA & HRA' },
+                      { id: 'tax', hi: 'आयकर व ऑडिट', en: 'Income Tax & Audit' },
+                      { id: 'service', hi: 'सेवा, MACP व पेंशन', en: 'Service, MACP & Pension' },
+                      { id: 'school', hi: 'विद्यालय व छात्र', en: 'School & Student' },
+                    ] as const
+                  ).map((tab) => (
+                    <button
+                      key={tab.id}
+                      type="button"
+                      onClick={() => {
+                        triggerHaptic('selection');
+                        setCalcTab(tab.id);
+                      }}
+                      className={`haptic-tap h-9.5 shrink-0 whitespace-nowrap rounded-full px-4 text-xs font-bold transition-colors ${
+                        calcTab === tab.id
+                          ? 'bg-[#111827] text-white dark:bg-[#fde785] dark:text-[#111827]'
+                          : 'border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                      }`}
+                    >
+                      {isHi ? tab.hi : tab.en}
+                    </button>
+                  ))}
             </div>
-          )}
 
-          {/* Sub-tabs for Calculators Hub */}
-          {hubKind === 'calculators-hub' && (
-            <div className="mb-5 flex flex-wrap items-center justify-center gap-2">
-              {(
-                [
-                  { id: 'all', hi: `सभी (${allTools.length})`, en: `All (${allTools.length})` },
-                  { id: 'salary', hi: 'वेतन, DA व HRA', en: 'Salary, DA & HRA' },
-                  { id: 'tax', hi: 'आयकर व ऑडिट', en: 'Income Tax & Audit' },
-                  { id: 'service', hi: 'सेवा, MACP व पेंशन', en: 'Service, MACP & Pension' },
-                  { id: 'school', hi: 'विद्यालय व छात्र', en: 'School & Student' },
-                ] as const
-              ).map((tab) => (
+            <div className="relative w-full shrink-0 lg:w-72">
+              <Search
+                aria-hidden="true"
+                className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--accent-primary)]"
+              />
+              <input
+                type="search"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder={
+                  hubKind === 'calculators-hub'
+                    ? isHi
+                      ? 'कैलकुलेटर खोजें...'
+                      : 'Search calculators...'
+                    : isHi
+                      ? 'प्रपत्र या आदेश खोजें...'
+                      : 'Search forms or formats...'
+                }
+                className="h-9.5 w-full rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] pl-9.5 pr-9 text-xs font-medium text-[var(--text-primary)] shadow-xs focus:border-[var(--accent-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]/20"
+              />
+              {searchQuery && (
                 <button
-                  key={tab.id}
                   type="button"
-                  onClick={() => {
-                    triggerHaptic('selection');
-                    setCalcTab(tab.id);
-                  }}
-                  className={`haptic-tap h-9 rounded-full px-4 text-xs font-bold whitespace-nowrap shrink-0 transition-colors ${
-                    calcTab === tab.id
-                      ? 'bg-[#111827] text-white dark:bg-[#fde785] dark:text-[#111827]'
-                      : 'border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
-                  }`}
+                  onClick={() => setSearchQuery('')}
+                  aria-label={isHi ? 'साफ़ करें' : 'Clear'}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-[var(--text-muted)] hover:text-[var(--text-primary)]"
                 >
-                  {isHi ? tab.hi : tab.en}
+                  <X className="h-3.5 w-3.5" />
                 </button>
-              ))}
+              )}
             </div>
-          )}
+          </div>
 
           {/* Active Serving / Retired Employee Highlight Banner */}
           {activeFilterMeta && (

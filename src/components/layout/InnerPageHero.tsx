@@ -1,5 +1,21 @@
-import { useMemo, useState } from 'react';
-import { Check, Copy, Home, Moon, Share2, Sun, UserCircle2 } from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
+import {
+  ArrowLeft,
+  Bookmark,
+  Calendar,
+  Calculator,
+  Check,
+  Copy,
+  Download,
+  FileSpreadsheet,
+  Home,
+  Moon,
+  Share2,
+  Smartphone,
+  Sun,
+  UserCircle2,
+  Wrench,
+} from 'lucide-react';
 import type { UnifiedToolItem } from '../../data/toolDirectory';
 import { getPageRichContent } from '../../data/pageSeoContent';
 import type { Language, SubdomainId, ThemeMode } from '../../types/portal';
@@ -9,6 +25,8 @@ import {
   getLocalizedPath,
   getProfileHref,
   getRoutePath,
+  getSubdomainHref,
+  getWorkspaceHref,
   isPlainLeftClick,
   type AppRoute,
 } from '../../utils/routes';
@@ -17,8 +35,13 @@ import {
   DEFAULT_SITE_ORIGIN,
   SOCIAL_PROFILES,
 } from '../../utils/siteConstants';
-import { HomeInlineSearchBox } from '../home/HomeInlineSearchBox';
+import { readBookmarkedPages, toggleBookmarkedPage } from '../PortalLoginDeck';
 import { SocialBrandIcon } from '../SocialFollowPanel';
+
+interface BeforeInstallPromptEvent extends Event {
+  prompt: () => Promise<void>;
+  userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>;
+}
 
 export interface InnerPageHeroProps {
   route: AppRoute;
@@ -57,16 +80,137 @@ export function InnerPageHero({
   onToggleLang,
   onToggleTheme,
   onSelectSubdomain,
-  onOpenTool,
   onNavigatePath,
 }: InnerPageHeroProps) {
   const isHi = lang === 'hi';
   const [copied, setCopied] = useState(false);
 
+  // Portal-only top-right Install & Bookmark controls
+  const isPortalsPage = route.kind === 'portals';
+  const [portalBookmarked, setPortalBookmarked] = useState(false);
+  const [portalInstalled, setPortalInstalled] = useState(false);
+  const [installPrompt, setInstallPrompt] = useState<BeforeInstallPromptEvent | null>(null);
+
+  useEffect(() => {
+    if (!isPortalsPage) return;
+    setPortalBookmarked(readBookmarkedPages().includes('/portals'));
+
+    const standaloneMatch =
+      window.matchMedia?.('(display-mode: standalone)').matches ||
+      (window.navigator as Navigator & { standalone?: boolean }).standalone === true;
+    setPortalInstalled(Boolean(standaloneMatch));
+
+    const onBeforeInstall = (e: Event) => {
+      e.preventDefault();
+      setInstallPrompt(e as BeforeInstallPromptEvent);
+    };
+    const onAppInstalled = () => {
+      setPortalInstalled(true);
+      setInstallPrompt(null);
+    };
+
+    window.addEventListener('beforeinstallprompt', onBeforeInstall);
+    window.addEventListener('appinstalled', onAppInstalled);
+    return () => {
+      window.removeEventListener('beforeinstallprompt', onBeforeInstall);
+      window.removeEventListener('appinstalled', onAppInstalled);
+    };
+  }, [isPortalsPage]);
+
+  const handlePortalInstall = async () => {
+    triggerHaptic('selection');
+    if (installPrompt) {
+      await installPrompt.prompt();
+      const choice = await installPrompt.userChoice;
+      if (choice.outcome === 'accepted') {
+        setPortalInstalled(true);
+        setInstallPrompt(null);
+      }
+      return;
+    }
+    window.dispatchEvent(new CustomEvent('ss-portals-show-install-guide'));
+  };
+
+  const handlePortalBookmark = () => {
+    triggerHaptic('selection');
+    const next = toggleBookmarkedPage('/portals');
+    setPortalBookmarked(next);
+    window.dispatchEvent(
+      new CustomEvent('ss-portals-bookmark-toast', { detail: { bookmarked: next } })
+    );
+  };
+
+  const handleBack = () => {
+    triggerHaptic('selection');
+    if (typeof window !== 'undefined' && window.history.length > 1) {
+      window.history.back();
+      return;
+    }
+    onSelectSubdomain('main');
+  };
+
   const basePath = getRoutePath(route);
   const localizedPath = getLocalizedPath(basePath, lang);
   const shareUrl = `${DEFAULT_SITE_ORIGIN}${localizedPath}`;
   const city = useMemo(() => pickCityThemeForPath(basePath), [basePath]);
+
+  const isShiviraPage =
+    (route.kind === 'subdomain' && route.id === 'shivira') ||
+    (route.kind === 'workspace' &&
+      (route.id === 'shivira-holidays' ||
+        route.id === 'shivira-activities' ||
+        route.id === 'shivira-working-days'));
+  const isToolsPage = route.kind === 'subdomain' && route.id === 'tools';
+  const isCalculatorsPage =
+    route.kind === 'calculator' ||
+    (route.kind === 'workspace' && route.id === 'calculators-hub');
+  const isFormatsPage = route.kind === 'workspace' && route.id === 'formats-hub';
+
+  const quickNavItems = useMemo(() => {
+    const all = [
+      {
+        id: 'home',
+        label: isHi ? 'होम' : 'Home',
+        href: getLocalizedPath('/', lang),
+        icon: Home,
+        hidden: route.kind === 'hub',
+        onClick: () => onSelectSubdomain('main'),
+      },
+      {
+        id: 'tools',
+        label: isHi ? 'टूल्स' : 'Tools',
+        href: getLocalizedPath(getSubdomainHref('tools'), lang),
+        icon: Wrench,
+        hidden: isToolsPage,
+        onClick: () => onSelectSubdomain('tools'),
+      },
+      {
+        id: 'calculators',
+        label: isHi ? 'कैलकुलेटर' : 'Calculators',
+        href: getLocalizedPath(getWorkspaceHref('calculators-hub'), lang),
+        icon: Calculator,
+        hidden: isCalculatorsPage,
+        onClick: () => onNavigatePath(getLocalizedPath(getWorkspaceHref('calculators-hub'), lang)),
+      },
+      {
+        id: 'formats',
+        label: isHi ? 'फ़ॉर्मेट्स' : 'Formats',
+        href: getLocalizedPath(getWorkspaceHref('formats-hub'), lang),
+        icon: FileSpreadsheet,
+        hidden: isFormatsPage,
+        onClick: () => onNavigatePath(getLocalizedPath(getWorkspaceHref('formats-hub'), lang)),
+      },
+      {
+        id: 'shivira',
+        label: isHi ? 'शिविरा' : 'Shivira',
+        href: getLocalizedPath(getSubdomainHref('shivira'), lang),
+        icon: Calendar,
+        hidden: isShiviraPage,
+        onClick: () => onSelectSubdomain('shivira'),
+      },
+    ];
+    return all.filter((item) => !item.hidden);
+  }, [isCalculatorsPage, isFormatsPage, isHi, isShiviraPage, isToolsPage, lang, onNavigatePath, onSelectSubdomain, route.kind]);
 
   const pageTitle = useMemo(() => {
     try {
@@ -115,23 +259,18 @@ export function InnerPageHero({
     <header className="relative z-40 mx-auto w-full max-w-[1440px] px-4 pt-3.5 pb-1 sm:px-6 lg:px-8">
       {/* Main Hero Banner Card (No Global Header!) */}
       <div className={`rj-hero-base ${city.heroClass} rounded-t-3xl border border-b-0 px-4 py-4 sm:px-6 sm:py-5`}>
-        {/* Row 1: [Home] | [Logo] ShalaSahayak | [Hi/En] [Theme] [Profile] */}
+        {/* Row 1: [Back] | [Logo] ShalaSahayak | [Portal Install/Bookmark OR Hi/En Theme Profile] */}
         <div className="flex flex-wrap items-center justify-between gap-3">
-          {/* Left: Home button */}
-          <a
-            href={getLocalizedPath('/', lang)}
-            onClick={(e) => {
-              if (isPlainLeftClick(e)) {
-                e.preventDefault();
-                triggerHaptic('selection');
-                onSelectSubdomain('main');
-              }
-            }}
+          {/* Left: Back button */}
+          <button
+            type="button"
+            onClick={handleBack}
+            aria-label={isHi ? 'पीछे जाएँ' : 'Go back'}
             className="haptic-tap inline-flex h-9 items-center gap-1.5 rounded-full border border-[var(--border-subtle)] bg-white/95 px-3.5 text-sm font-bold text-[#111827] shadow-xs transition-colors hover:bg-white dark:bg-slate-900/90 dark:text-white dark:hover:bg-slate-900"
           >
-            <Home className="h-4 w-4" aria-hidden="true" />
-            <span>{isHi ? 'होम' : 'Home'}</span>
-          </a>
+            <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+            <span>{isHi ? 'वापस' : 'Back'}</span>
+          </button>
 
           {/* Center: Logo + ShalaSahayak */}
           <a
@@ -159,8 +298,43 @@ export function InnerPageHero({
             </span>
           </a>
 
-          {/* Right: [Hi/En] [Theme] [Profile] */}
-          <div className="flex items-center gap-1.5">
+          {/* Right: Portal Install/Bookmark (on /portals) + [Hi/En] [Theme] [Profile] */}
+          <div className="flex flex-wrap items-center justify-end gap-1.5">
+            {isPortalsPage && (
+              <>
+                {!portalInstalled ? (
+                  <button
+                    type="button"
+                    onClick={handlePortalInstall}
+                    className="haptic-tap inline-flex h-9 items-center gap-1.5 rounded-full bg-[#111827] px-3 text-xs font-bold text-[#fde68a] shadow-xs hover:bg-[#1e293b] dark:bg-[#fde68a] dark:text-[#111827]"
+                  >
+                    <Download className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                    <span className="hidden sm:inline">{isHi ? 'फोन में इंस्टॉल' : 'Install App'}</span>
+                  </button>
+                ) : (
+                  <span className="inline-flex h-9 items-center gap-1.5 rounded-full bg-blue-600/15 px-3 text-xs font-bold text-blue-900 dark:text-blue-100">
+                    <Smartphone className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                    <span className="hidden sm:inline">{isHi ? 'इंस्टॉल्ड' : 'Installed'}</span>
+                  </span>
+                )}
+
+                <button
+                  type="button"
+                  onClick={handlePortalBookmark}
+                  aria-label={isHi ? 'बुकमार्क करें' : 'Bookmark Portals'}
+                  className="haptic-tap inline-flex h-9 items-center gap-1.5 rounded-full border border-[var(--border-subtle)] bg-white/95 px-3 text-xs font-bold text-[#111827] shadow-xs hover:bg-white dark:bg-slate-900/90 dark:text-white dark:hover:bg-slate-900"
+                >
+                  <Bookmark
+                    className={`h-3.5 w-3.5 shrink-0 ${portalBookmarked ? 'fill-current text-blue-600 dark:text-amber-300' : ''}`}
+                    aria-hidden="true"
+                  />
+                  <span className="hidden sm:inline">
+                    {portalBookmarked ? (isHi ? 'सेव्ड' : 'Saved') : isHi ? 'बुकमार्क' : 'Bookmark'}
+                  </span>
+                </button>
+              </>
+            )}
+
             <button
               type="button"
               onClick={() => {
@@ -213,7 +387,7 @@ export function InnerPageHero({
           </h1>
         </div>
 
-        {/* Row 3: Follow us on [Social Row] | [Search ...] */}
+        {/* Row 3: Follow us on [Social Row] | Quick Nav [Home · Tools · Calculators · Formats · Shivira] (active page hidden) */}
         <div className="mt-4 flex flex-col items-center justify-between gap-3 md:flex-row">
           <div className="flex flex-wrap items-center justify-center gap-1.5 md:justify-start">
             <span className="mr-1 text-xs font-semibold text-[var(--text-secondary)]">
@@ -235,14 +409,31 @@ export function InnerPageHero({
             ))}
           </div>
 
-          <div className="relative z-50 w-full md:w-72 lg:w-80">
-            <HomeInlineSearchBox
-              lang={lang}
-              minimal
-              onOpenTool={onOpenTool}
-              onNavigatePath={onNavigatePath}
-            />
-          </div>
+          <nav
+            aria-label={isHi ? 'त्वरित पृष्ठ नेविगेशन' : 'Quick page navigation'}
+            className="flex flex-wrap items-center justify-center gap-1.5 md:justify-end"
+          >
+            {quickNavItems.map((item) => {
+              const Icon = item.icon;
+              return (
+                <a
+                  key={item.id}
+                  href={item.href}
+                  onClick={(e) => {
+                    if (isPlainLeftClick(e)) {
+                      e.preventDefault();
+                      triggerHaptic('selection');
+                      item.onClick();
+                    }
+                  }}
+                  className="haptic-tap inline-flex h-8.5 items-center gap-1.5 rounded-full border border-[var(--border-subtle)] bg-white/95 px-3 text-xs font-bold text-[#111827] shadow-xs transition-colors hover:border-[var(--accent-primary)] hover:text-[var(--accent-primary)] dark:bg-slate-900/90 dark:text-white dark:hover:text-[#fde785]"
+                >
+                  <Icon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                  <span>{item.label}</span>
+                </a>
+              );
+            })}
+          </nav>
         </div>
       </div>
 

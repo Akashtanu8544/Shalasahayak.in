@@ -1,13 +1,10 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   ArrowUpRight,
-  Bookmark,
   BookOpen,
-  Download,
   RefreshCw,
   Search,
   ShieldCheck,
-  Smartphone,
   Star,
   X,
 } from 'lucide-react';
@@ -23,16 +20,9 @@ import { isPlainLeftClick } from '../utils/routes';
 import { OfficialPortalLogo } from './OfficialPortalLogo';
 import {
   probePortalTarget,
-  readBookmarkedPages,
   StatusPill,
-  toggleBookmarkedPage,
   type PortalLinkCheckResult,
 } from './PortalLoginDeck';
-
-interface BeforeInstallPromptEvent extends Event {
-  prompt: () => Promise<void>;
-  userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>;
-}
 
 const PINNED_PORTALS_KEY = 'shalasahayak_standalone_pinned_portals_v1';
 
@@ -59,9 +49,6 @@ export function StandalonePortalsPage({ lang, onNavigatePath }: StandalonePortal
   const [pinnedIds, setPinnedIds] = useState<string[]>(readPinnedPortals);
   const [bookmarked, setBookmarked] = useState(false);
   const [bookmarkToast, setBookmarkToast] = useState(false);
-
-  const [installPrompt, setInstallPrompt] = useState<BeforeInstallPromptEvent | null>(null);
-  const [isInstalled, setIsInstalled] = useState(false);
   const [isIos, setIsIos] = useState(false);
   const [showIosGuide, setShowIosGuide] = useState(false);
 
@@ -69,31 +56,23 @@ export function StandalonePortalsPage({ lang, onNavigatePath }: StandalonePortal
   const [checkingAll, setCheckingAll] = useState(false);
 
   useEffect(() => {
-    setBookmarked(readBookmarkedPages().includes('/portals'));
-
-    const standaloneMatch =
-      window.matchMedia?.('(display-mode: standalone)').matches ||
-      (window.navigator as Navigator & { standalone?: boolean }).standalone === true;
-    setIsInstalled(Boolean(standaloneMatch));
-
     const ua = window.navigator.userAgent || '';
     const iosDevice = /iPad|iPhone|iPod/.test(ua) && !(window as unknown as { MSStream?: unknown }).MSStream;
     setIsIos(iosDevice);
 
-    const onBeforeInstall = (e: Event) => {
-      e.preventDefault();
-      setInstallPrompt(e as BeforeInstallPromptEvent);
-    };
-    const onAppInstalled = () => {
-      setIsInstalled(true);
-      setInstallPrompt(null);
+    const onShowGuide = () => setShowIosGuide(true);
+    const onBookmarkToast = (e: Event) => {
+      const detail = (e as CustomEvent<{ bookmarked?: boolean }>).detail;
+      setBookmarked(Boolean(detail?.bookmarked));
+      setBookmarkToast(true);
+      window.setTimeout(() => setBookmarkToast(false), 3800);
     };
 
-    window.addEventListener('beforeinstallprompt', onBeforeInstall);
-    window.addEventListener('appinstalled', onAppInstalled);
+    window.addEventListener('ss-portals-show-install-guide', onShowGuide);
+    window.addEventListener('ss-portals-bookmark-toast', onBookmarkToast);
     return () => {
-      window.removeEventListener('beforeinstallprompt', onBeforeInstall);
-      window.removeEventListener('appinstalled', onAppInstalled);
+      window.removeEventListener('ss-portals-show-install-guide', onShowGuide);
+      window.removeEventListener('ss-portals-bookmark-toast', onBookmarkToast);
     };
   }, []);
 
@@ -107,26 +86,6 @@ export function StandalonePortalsPage({ lang, onNavigatePath }: StandalonePortal
       }
       return next;
     });
-  };
-
-  const handleBookmark = () => {
-    const next = toggleBookmarkedPage('/portals');
-    setBookmarked(next);
-    setBookmarkToast(true);
-    window.setTimeout(() => setBookmarkToast(false), 3800);
-  };
-
-  const handleInstallClick = async () => {
-    if (installPrompt) {
-      await installPrompt.prompt();
-      const choice = await installPrompt.userChoice;
-      if (choice.outcome === 'accepted') {
-        setIsInstalled(true);
-        setInstallPrompt(null);
-      }
-      return;
-    }
-    setShowIosGuide(true);
   };
 
   const handleCheckFiveLinks = useCallback(async () => {
@@ -187,45 +146,17 @@ export function StandalonePortalsPage({ lang, onNavigatePath }: StandalonePortal
 
   return (
     <div className="mx-auto w-full max-w-[1440px] px-4 py-5 sm:px-6 lg:px-8">
-      {/* Compact Install & Bookmark Bar (Top hero is rendered by InnerPageHero) */}
-      <div className="flex flex-wrap items-center justify-center gap-2.5">
-        {!isInstalled ? (
-          <button
-            type="button"
-            onClick={handleInstallClick}
-            className="haptic-tap inline-flex h-10 items-center gap-2 rounded-xl bg-[#111827] px-4 text-xs font-medium text-[#fde68a] shadow-sm hover:bg-[#1e293b] dark:bg-[#fde68a] dark:text-[#111827]"
-          >
-            <Download className="h-4 w-4" aria-hidden="true" />
-            {isHi ? 'फोन में इंस्टॉल करें' : 'Install on Phone'}
-          </button>
-        ) : (
-          <span className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-blue-600/15 px-4 text-xs font-medium text-blue-900 dark:text-blue-100">
-            <Smartphone className="h-4 w-4" aria-hidden="true" />
-            {isHi ? 'ऐप मोड सक्रिय' : 'Installed App Mode'}
-          </span>
-        )}
-
-        <button
-          type="button"
-          onClick={handleBookmark}
-          className="haptic-tap inline-flex h-10 items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 text-xs font-medium text-[var(--text-primary)] shadow-sm hover:border-[var(--accent-primary)]"
-        >
-          <Bookmark className={`h-4 w-4 ${bookmarked ? 'fill-current text-blue-600 dark:text-amber-300' : ''}`} aria-hidden="true" />
-          {bookmarked ? (isHi ? 'सेव्ड' : 'Saved') : isHi ? 'बुकमार्क' : 'Bookmark'}
-        </button>
-      </div>
-
-        {bookmarkToast && (
-          <p role="status" className="mx-auto mt-3 max-w-md rounded-xl bg-blue-950/90 px-3 py-1.5 text-xs text-amber-200">
-            {bookmarked
-              ? isHi
-                ? 'पोर्टल पेज बुकमार्क में सेव किया गया!'
-                : 'Saved! Press Ctrl+D or Add to Home Screen.'
-              : isHi
-                ? 'बुकमार्क सूची से हटाया गया।'
-                : 'Removed from saved bookmarks.'}
-          </p>
-        )}
+      {bookmarkToast && (
+        <p role="status" className="mx-auto mb-3 max-w-md rounded-xl bg-blue-950/90 px-3 py-1.5 text-center text-xs text-amber-200">
+          {bookmarked
+            ? isHi
+              ? 'पोर्टल पेज बुकमार्क में सेव किया गया!'
+              : 'Saved! Press Ctrl+D or Add to Home Screen.'
+            : isHi
+              ? 'बुकमार्क सूची से हटाया गया।'
+              : 'Removed from saved bookmarks.'}
+        </p>
+      )}
 
       {/* Install Instructions Sheet */}
       {showIosGuide && (
