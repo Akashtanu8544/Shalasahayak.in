@@ -59,8 +59,8 @@ jobs:
 
       - name: Sync all 6 Rajasthan portals & broadcast new orders
         env:
-          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
-          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.AAF_zgJKKyUjEz2Ba81lFevLg5ENOSrQ }}
+          TELEGRAM_CHAT_ID: ${{ secrets.@shalasahayakin }}
           # Optional: set to 1 only if a government portal temporarily serves an incomplete TLS chain
           ALLOW_INSECURE_GOV_SSL: '0'
           INPUT_SKIP_TELEGRAM: ${{ inputs.skip_telegram }}
