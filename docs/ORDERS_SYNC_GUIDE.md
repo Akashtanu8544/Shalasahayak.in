@@ -8,8 +8,8 @@ Shared bilingual hub serving **`/orders`** and **`/hi/orders`** from a single Re
 
 1. Open **GitHub Repository → Settings → Secrets and variables → Actions**.
 2. Add two repository secrets:
-   - `TELEGRAM_BOT_TOKEN` — Bot token from `@BotFather`.
-   - `TELEGRAM_CHAT_ID` — Channel username (e.g. `@shalasahayak`) or numeric ID (`-100...`). Make sure the bot is an **Admin** with **Post messages** permission.
+   - `TELEGRAM_BOT_TOKEN` — Bot token from `@BotFather` (keep only in GitHub Secrets; never commit or share publicly).
+   - `TELEGRAM_CHAT_ID` — `@shalasahayakin` (or the numeric `-100...` ID of `https://t.me/shalasahayakin`). Make sure the bot is an **Admin** with **Post messages** permission.
 3. Run the workflow once manually (**Actions → Sync Rajasthan Education Orders → Run workflow**) with **`baseline: true`** (or leave `public/data/orders.json` at `"baseline_initialized": false`). The script automatically skips Telegram broadcasts on the baseline run so older orders never flood the channel.
 4. Every scheduled run thereafter broadcasts **only newly detected orders**:
    - Uses HTML `parse_mode` with `<b>PORTAL_NAME — नया आदेश</b>`, HTML-escaped headline, direct official link, and footer `https://shalasahayak.in/orders`.

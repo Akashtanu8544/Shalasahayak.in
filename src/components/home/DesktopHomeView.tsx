@@ -5,7 +5,6 @@ import {
   Calculator,
   FileSpreadsheet,
   FileText,
-  PlayCircle,
   Settings,
   Wrench,
 } from 'lucide-react';
@@ -36,6 +35,7 @@ import { Telegram3DIcon } from '../SocialShareBar';
 import { HomeInlineSearchBox } from './HomeInlineSearchBox';
 import { IconToolCard } from './IconToolCard';
 import { WriterTelegramBanner } from './WriterTelegramBanner';
+import { YouTubeChannelSection } from './YouTubeChannelSection';
 import type { HomeViewSharedProps } from './homeData';
 
 const HERO_SOCIAL_TINT: Record<string, string> = {
@@ -110,6 +110,8 @@ export function DesktopHomeView({
 
   return (
     <div className="hidden md:block mx-auto w-full max-w-[1440px] space-y-8 px-6 pt-5 pb-8 lg:px-8">
+      {/* Tight wrapper to keep minimal gap between Hero Banner and Portal Strip */}
+      <div className="space-y-2.5">
       {/* =================================================================
           1. HOMEPAGE HERO — 4-Column Wireframe Layout (Jaipur Dotted Theme)
          ================================================================= */}
@@ -291,7 +293,7 @@ export function DesktopHomeView({
                     className="haptic-tap flex flex-col items-center justify-center gap-1 rounded-xl bg-white px-1 py-2 text-center shadow-xs ring-1 ring-rose-200/80 transition-transform hover:-translate-y-0.5 hover:ring-[var(--accent-primary)] dark:bg-slate-900 dark:ring-slate-700"
                   >
                     <OfficialPortalLogo portalId={portal.iconPortalId} className="h-7 w-7 shrink-0" />
-                    <span className="w-full text-[10px] font-bold leading-tight text-[#1f1620] dark:text-rose-100">
+                    <span className="w-full text-[10px] font-normal leading-tight text-[#1f1620] dark:text-rose-100">
                       {shortLabel}
                     </span>
                   </a>
@@ -317,13 +319,13 @@ export function DesktopHomeView({
       </section>
 
       {/* =================================================================
-          2. PORTALS STRIP (All Portals with Icon + Name, no +6) + SEARCH BAR
+          2. PORTALS STRIP (All Portals with Icon + Name, no +6)
          ================================================================= */}
       <section
-        aria-label={isHi ? 'पोर्टल्स एवं खोज' : 'Portals & Search'}
-        className="relative z-30 grid grid-cols-1 items-center gap-3 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-3 shadow-[var(--tile-shadow)] lg:grid-cols-12"
+        aria-label={isHi ? 'पोर्टल्स' : 'Portals'}
+        className="relative z-20 flex items-center rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-2.5 shadow-[var(--tile-shadow)]"
       >
-        <div className="no-scrollbar flex items-center gap-2 overflow-x-auto pb-0.5 lg:col-span-8 xl:col-span-9">
+        <div className="no-scrollbar flex w-full items-center gap-2 overflow-x-auto pb-0.5">
           <a
             href={toHref(getPortalsHref())}
             onClick={(e) => handleLink(e, toHref(getPortalsHref()))}
@@ -352,7 +354,7 @@ export function DesktopHomeView({
                   className="haptic-tap flex shrink-0 flex-col items-center justify-center gap-1 rounded-xl border border-[var(--border-subtle)] bg-white px-2.5 py-1.5 text-center transition-colors hover:border-[var(--accent-primary)] dark:bg-slate-800"
                 >
                   <OfficialPortalLogo portalId={portal.iconPortalId} className="h-6 w-6 shrink-0" />
-                  <span className="whitespace-nowrap text-[10px] font-bold leading-none text-[var(--text-primary)]">
+                  <span className="whitespace-nowrap text-[10px] font-normal leading-none text-[var(--text-primary)]">
                     {shortLabel}
                   </span>
                 </a>
@@ -360,24 +362,25 @@ export function DesktopHomeView({
             })}
           </div>
         </div>
-
-        <div className="lg:col-span-4 xl:col-span-3">
-          <HomeInlineSearchBox lang={lang} minimal onOpenTool={onOpenTool} onNavigatePath={onNavigatePath} />
-        </div>
       </section>
+      </div>
 
       {/* =================================================================
-          3. TOOLS — 8 Cards (Symmetric 4×2 Grid)
+          3. TOOLS — 8 Cards (Symmetric 4×2 Grid) + Inline Search Beside Name
          ================================================================= */}
       <section aria-labelledby="home-tools-heading">
-        <div className="mb-5 flex justify-center border-b border-[var(--border-subtle)] pb-2.5 text-center">
+        <div className="relative z-30 mb-5 grid grid-cols-1 items-center gap-3 border-b border-[var(--border-subtle)] pb-2.5 md:grid-cols-[1fr_auto_1fr]">
+          <div className="hidden md:block" aria-hidden="true" />
           <h2
             id="home-tools-heading"
-            className="inline-flex items-center gap-2 text-2xl font-extrabold text-[var(--text-primary)]"
+            className="inline-flex items-center justify-center gap-2 text-2xl font-extrabold text-[var(--text-primary)]"
           >
             <Wrench className="h-6 w-6 text-rose-600 dark:text-rose-400" aria-hidden="true" />
             <span>{isHi ? 'प्रमुख टूल्स' : 'Tools'}</span>
           </h2>
+          <div className="w-full md:w-72 md:justify-self-end lg:w-80">
+            <HomeInlineSearchBox lang={lang} minimal onOpenTool={onOpenTool} onNavigatePath={onNavigatePath} />
+          </div>
         </div>
 
         <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
@@ -513,7 +516,7 @@ export function DesktopHomeView({
       </section>
 
       {/* =================================================================
-          6. BLOGS / RULE GUIDE / YOUTUBE VIDEOS — 8 Cards (Symmetric 4×2 Grid)
+          6. BLOGS / RULE GUIDE — 8 Cards (Symmetric 4×2 Grid)
          ================================================================= */}
       <section aria-labelledby="home-blogs-heading">
         <div className="mb-5 flex justify-center border-b border-[var(--border-subtle)] pb-2.5 text-center">
@@ -522,7 +525,7 @@ export function DesktopHomeView({
             className="inline-flex items-center gap-2 text-2xl font-extrabold text-[var(--text-primary)]"
           >
             <BookOpen className="h-6 w-6 text-red-700 dark:text-rose-400" aria-hidden="true" />
-            <span>{isHi ? 'ब्लॉग / नियम गाइड / YouTube वीडियो' : 'Blog / Rule Guide / YouTube Videos'}</span>
+            <span>{isHi ? 'ब्लॉग एवं नियम गाइड' : 'Blog / Rule Guide'}</span>
           </h2>
         </div>
 
@@ -565,25 +568,19 @@ export function DesktopHomeView({
             <span>{isHi ? 'सभी ब्लॉग देखें' : 'Explore All'}</span>
             <ArrowRight className="h-4 w-4" aria-hidden="true" />
           </a>
-          <a
-            href={toHref(getSubdomainHref('videos'))}
-            onClick={(e) => {
-              if (isPlainLeftClick(e)) {
-                e.preventDefault();
-                triggerHaptic('selection');
-                onSelectSubdomain('videos');
-              }
-            }}
-            className="haptic-tap inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-5 py-2 text-sm font-bold text-red-700 transition-colors hover:border-red-300 hover:bg-red-50/50 dark:border-slate-700 dark:bg-slate-900 dark:text-rose-300"
-          >
-            <PlayCircle className="h-4 w-4" aria-hidden="true" />
-            <span>{isHi ? 'YouTube वीडियो' : 'YouTube Videos'}</span>
-          </a>
         </div>
       </section>
 
       {/* =================================================================
-          7. COMPACT CONTRIBUTOR BANNER
+          7. YOUTUBE CHANNEL VIDEOS — Separate Embedded Section
+         ================================================================= */}
+      <YouTubeChannelSection
+        lang={lang}
+        onSelectVideos={() => onSelectSubdomain('videos')}
+      />
+
+      {/* =================================================================
+          8. COMPACT CONTRIBUTOR BANNER
          ================================================================= */}
       <WriterTelegramBanner lang={lang} onNavigatePath={onNavigatePath} />
     </div>

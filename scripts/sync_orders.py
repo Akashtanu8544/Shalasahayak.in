@@ -1283,10 +1283,21 @@ def format_telegram_html(order: Dict[str, Any], max_total_chars: int = TELEGRAM_
     return body, True
 
 
+def normalize_telegram_chat_id(raw: str) -> str:
+    """Convert t.me/username links into @username format required by Telegram Bot API."""
+    val = (raw or "").strip()
+    if not val:
+        return ""
+    m = re.match(r"^https?://(?:www\.)?t\.me/([A-Za-z0-9_]{4,})/?$", val, re.IGNORECASE)
+    if m:
+        return f"@{m.group(1)}"
+    return val
+
+
 class TelegramBroadcaster:
     def __init__(self, token: str, chat_id: str, client: HttpClient):
         self.token = token.strip()
-        self.chat_id = chat_id.strip()
+        self.chat_id = normalize_telegram_chat_id(chat_id)
         self.client = client
         self._last_sent_at = 0.0
 

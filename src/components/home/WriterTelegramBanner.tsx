@@ -47,10 +47,11 @@ export function WriterTelegramBanner({ lang, onNavigatePath }: WriterTelegramBan
               id="writer-telegram-heading"
               className="mt-0.5 text-base font-bold leading-snug text-[#1f1620] sm:text-lg dark:text-rose-50"
             >
-              {isHi
-                ? 'ShalaSahayak के लिए ब्लॉग लिखना है या कोई सुझाव है?'
-                : 'ShalaSahayak ke liye blog likhna hai ya koi sujhav hai?'}
+              आपका सहयोग हमेशा आमंत्रित है
             </h2>
+            <p className="mt-1 text-xs leading-relaxed text-[#4a353b] sm:text-sm dark:text-rose-200/90">
+              Shalasahayak ke Liye Koi Sujhaav ho ya fir Aap ke pass koi Vichar hamshe shaja kijiye , Achaa lga toh Aapke Naam ke Saath Shalasahayak pr Jod diya Jayega.
+            </p>
           </div>
         </div>
 

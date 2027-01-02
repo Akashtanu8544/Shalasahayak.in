@@ -3,12 +3,10 @@ import {
   ArrowRight,
   Building2,
   Calendar,
-  Clock,
   ExternalLink,
   FileDown,
   FileSpreadsheet,
   FileText,
-  RefreshCw,
   Search,
   Sparkles,
   X,
@@ -17,7 +15,6 @@ import { CIRCULARS } from '../data/circularsAndGuides';
 import type { Language } from '../types/portal';
 import { triggerHaptic } from '../utils/haptics';
 import { getCircularHref, getLocalizedPath, isPlainLeftClick } from '../utils/routes';
-import { TELEGRAM_GROUP_URL } from '../utils/siteConstants';
 import { OfficialPortalLogo } from './OfficialPortalLogo';
 import { Telegram3DIcon } from './SocialShareBar';
 
@@ -26,6 +23,7 @@ export interface OrdersPageProps {
   onNavigatePath: (path: string) => void;
 }
 
+const ORDERS_TELEGRAM_CHANNEL_URL = 'https://t.me/shalasahayakin';
 const IPR_PDF_PATH = '/assets/aistudio/Circular_regarding_On-Line_Submission_of_IPR_cf837775.pdf';
 
 export type OrderPortalId =
@@ -195,27 +193,6 @@ function isSafeHttpUrl(raw?: string | null): raw is string {
   }
 }
 
-function formatUpdatedTimestamp(iso: string | null | undefined, isHi: boolean): string {
-  if (!iso) {
-    return isHi ? 'प्रारंभिक सिंक प्रतीक्षित' : 'Awaiting initial sync';
-  }
-  const date = new Date(iso);
-  if (Number.isNaN(date.getTime())) return iso;
-  try {
-    return new Intl.DateTimeFormat(isHi ? 'hi-IN' : 'en-IN', {
-      timeZone: 'Asia/Kolkata',
-      day: '2-digit',
-      month: 'short',
-      year: 'numeric',
-      hour: '2-digit',
-      minute: '2-digit',
-      hour12: true,
-    }).format(date) + ' IST';
-  } catch {
-    return iso;
-  }
-}
-
 function getFileBadge(fileType?: string): { label: string; className: string; isSpreadsheet: boolean } {
   const ft = (fileType || 'link').toLowerCase();
   if (ft === 'pdf') {
@@ -252,14 +229,12 @@ export function OrdersPage({ lang, onNavigatePath }: OrdersPageProps) {
   const [filter, setFilter] = useState<PortalFilter>('all');
   const [feed, setFeed] = useState<OrdersFeedPayload | null>(null);
   const [loading, setLoading] = useState(true);
-  const [refreshing, setRefreshing] = useState(false);
 
   const toHref = (p: string) => getLocalizedPath(p, lang);
 
-  const loadFeed = useCallback(async (isManual = false) => {
-    if (isManual) setRefreshing(true);
+  const loadFeed = useCallback(async () => {
     try {
-      const resp = await fetch('/data/orders.json', { cache: isManual ? 'reload' : 'no-cache' });
+      const resp = await fetch('/data/orders.json', { cache: 'no-cache' });
       if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
       const payload = (await resp.json()) as OrdersFeedPayload;
       setFeed(payload);
@@ -267,12 +242,11 @@ export function OrdersPage({ lang, onNavigatePath }: OrdersPageProps) {
       setFeed((prev) => prev ?? null);
     } finally {
       setLoading(false);
-      setRefreshing(false);
     }
   }, []);
 
   useEffect(() => {
-    void loadFeed(false);
+    void loadFeed();
   }, [loadFeed]);
 
   const handleLink = (e: React.MouseEvent<HTMLAnchorElement>, href: string) => {
@@ -299,7 +273,6 @@ export function OrdersPage({ lang, onNavigatePath }: OrdersPageProps) {
       return {
         meta,
         status: remote?.status || (loading ? 'loading' : 'pending'),
-        lastSuccessAt: remote?.last_success_at ?? null,
         totalCount: rawOrders.length,
         orders: filteredOrders,
       };
@@ -335,59 +308,40 @@ export function OrdersPage({ lang, onNavigatePath }: OrdersPageProps) {
 
   const showCuratedSection = filter === 'all' || filter === 'curated';
 
-  const lastUpdatedText = formatUpdatedTimestamp(feed?.meta?.last_updated, isHi);
-
   return (
-    <div className="mx-auto w-full max-w-[1440px] px-4 pt-4 pb-14 sm:px-6 lg:px-8">
-      {/* Sync Telemetry & Source Attribution Strip (Light Glassmorphic) */}
-      <section className="rounded-3xl border border-amber-200/80 bg-white/80 p-4 shadow-[0_10px_30px_-18px_rgba(15,23,42,0.18)] backdrop-blur-md sm:p-5 dark:border-amber-800/40 dark:bg-slate-900/75">
-        <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-          <div className="space-y-1">
-            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-medium text-[var(--text-secondary)]">
-              <span className="inline-flex items-center gap-1.5 font-semibold text-amber-800 dark:text-amber-300">
-                <Clock className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>
-                  {isHi ? 'अंतिम अपडेट:' : 'Last updated:'} {lastUpdatedText}
-                </span>
-              </span>
-              <span className="tabular-nums">
+    <div className="mx-auto w-full max-w-[1440px] px-4 pt-4 pb-10 sm:px-6 lg:px-8">
+      {/* Join Telegram Channel Banner (replaces sync strip) */}
+      <section className="rounded-3xl border border-sky-200/90 bg-white/85 p-4 shadow-[0_10px_28px_-18px_rgba(2,132,199,0.28)] backdrop-blur-md sm:px-6 sm:py-4 dark:border-sky-800/50 dark:bg-slate-900/75">
+        <div className="flex flex-col items-center justify-between gap-3 text-center sm:flex-row sm:text-left">
+          <div className="flex items-center gap-3">
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#0088cc]/10 ring-1 ring-[#0088cc]/25">
+              <Telegram3DIcon className="h-6 w-6" />
+            </span>
+            <div>
+              <p className="text-sm font-extrabold text-[var(--text-primary)] sm:text-base">
                 {isHi
-                  ? `${PORTAL_META.length} आधिकारिक पोर्टल · ${totalLiveOrders} लाइव आदेश`
-                  : `${PORTAL_META.length} official portals · ${totalLiveOrders} synced orders`}
-              </span>
+                  ? 'सभी नवीनतम राजकीय आदेशों के लिए Telegram चैनल से जुड़ें'
+                  : 'Join our Telegram Channel for all latest orders & updates'}
+              </p>
+              <p className="text-xs text-[var(--text-secondary)]">
+                {isHi
+                  ? 'नया आदेश जारी होते ही सीधी सूचना व PDF प्राप्त करें · @shalasahayakin'
+                  : 'Instant alerts & PDF copies as soon as new orders are published · @shalasahayakin'}
+              </p>
             </div>
-            <p className="text-xs text-[var(--text-muted)]">
-              {isHi
-                ? 'स्रोत: rajshaladarpan, educationsector, schemes, paymanager, education एवं rajpsp (राजस्थान सरकार)। किसी भी आदेश पर क्लिक करने पर आधिकारिक पोर्टल/दस्तावेज़ नई टैब में खुलेगा।'
-                : 'Sources: rajshaladarpan, educationsector, schemes, paymanager, education & rajpsp (Govt. of Rajasthan). Clicking any headline opens the official portal or document in a new tab.'}
-            </p>
           </div>
 
-          <div className="flex shrink-0 flex-wrap items-center gap-2">
-            <button
-              type="button"
-              onClick={() => {
-                triggerHaptic('selection');
-                void loadFeed(true);
-              }}
-              disabled={refreshing}
-              className="haptic-tap inline-flex h-9.5 items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-white px-3.5 text-xs font-semibold text-[var(--text-primary)] shadow-xs hover:border-amber-400 disabled:opacity-60 dark:bg-slate-800"
-            >
-              <RefreshCw className={`h-3.5 w-3.5 ${refreshing ? 'animate-spin' : ''}`} aria-hidden="true" />
-              <span>{isHi ? 'ताज़ा करें' : 'Refresh'}</span>
-            </button>
-            <a
-              href={TELEGRAM_GROUP_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              onClick={() => triggerHaptic('light')}
-              className="haptic-tap inline-flex h-9.5 items-center gap-1.5 rounded-xl bg-[#0088cc] px-4 text-xs font-semibold text-white shadow-xs hover:bg-[#0077b3]"
-            >
-              <Telegram3DIcon className="h-4 w-4 shrink-0" />
-              <span>{isHi ? 'नए आदेश Telegram पर' : 'Telegram Order Alerts'}</span>
-              <ExternalLink className="h-3 w-3 opacity-80" aria-hidden="true" />
-            </a>
-          </div>
+          <a
+            href={ORDERS_TELEGRAM_CHANNEL_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={() => triggerHaptic('success')}
+            className="haptic-tap inline-flex h-10 shrink-0 items-center gap-2 rounded-xl bg-[#0088cc] px-5 text-xs font-bold text-white shadow-sm hover:bg-[#0077b3] sm:text-sm"
+          >
+            <Telegram3DIcon className="h-4 w-4 shrink-0" />
+            <span>{isHi ? 'Telegram चैनल से जुड़ें' : 'Join Telegram Channel'}</span>
+            <ExternalLink className="h-3.5 w-3.5 opacity-85" aria-hidden="true" />
+          </a>
         </div>
       </section>
 
@@ -481,56 +435,45 @@ export function OrdersPage({ lang, onNavigatePath }: OrdersPageProps) {
         </div>
       </div>
 
-      {/* 6 Separate Portal Order Sections */}
+      {/* All 6 Portals in Single-Column Rows */}
       {visiblePortalGroups.length > 0 && (
-        <div className="mt-6 space-y-6">
+        <div className="mt-5 flex flex-col gap-4">
           {visiblePortalGroups.map(({ meta, orders, totalCount, status }) => (
             <section
               key={meta.id}
               id={`portal-${meta.id}`}
               aria-labelledby={`portal-heading-${meta.id}`}
-              className={`rounded-3xl border ${meta.accentCard} bg-white/85 p-4 shadow-[0_14px_34px_-22px_rgba(15,23,42,0.22)] backdrop-blur-sm sm:p-6 dark:bg-slate-900/75`}
+              className={`rounded-3xl border ${meta.accentCard} bg-white/85 p-4 shadow-[0_12px_28px_-22px_rgba(15,23,42,0.2)] backdrop-blur-sm sm:p-5 dark:bg-slate-900/75`}
             >
-              {/* Portal Section Header */}
-              <div className="flex flex-col gap-3 border-b border-[var(--border-subtle)] pb-4 sm:flex-row sm:items-center sm:justify-between">
-                <div className="flex items-start gap-3">
-                  <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-white p-1.5 shadow-sm ring-1 ring-slate-200/80 dark:bg-slate-800 dark:ring-slate-700">
-                    <OfficialPortalLogo portalId={meta.iconPortalId} className="h-8 w-8" />
+              {/* Clean Portal Header (no external link button) */}
+              <div className="flex items-center justify-between gap-3 border-b border-[var(--border-subtle)] pb-3">
+                <div className="flex min-w-0 items-center gap-3">
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white p-1.5 shadow-xs ring-1 ring-slate-200/80 dark:bg-slate-800 dark:ring-slate-700">
+                    <OfficialPortalLogo portalId={meta.iconPortalId} className="h-7 w-7" />
                   </div>
                   <div className="min-w-0">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <h2
-                        id={`portal-heading-${meta.id}`}
-                        className="text-lg font-extrabold leading-snug text-[var(--text-primary)] sm:text-xl"
-                      >
-                        {isHi ? meta.nameHi : meta.nameEn}
-                      </h2>
-                      <span
-                        className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-bold tabular-nums ring-1 ${meta.accentBadge}`}
-                      >
-                        {totalCount} {isHi ? 'आदेश' : totalCount === 1 ? 'order' : 'orders'}
-                      </span>
-                    </div>
-                    <p className="mt-0.5 text-xs text-[var(--text-secondary)] sm:text-sm">
+                    <h2
+                      id={`portal-heading-${meta.id}`}
+                      className="text-base font-extrabold leading-snug text-[var(--text-primary)] sm:text-lg"
+                    >
+                      {isHi ? meta.nameHi : meta.nameEn}
+                    </h2>
+                    <p className="truncate text-xs text-[var(--text-secondary)]">
                       {isHi ? meta.descriptionHi : meta.descriptionEn}
                     </p>
                   </div>
                 </div>
 
-                <a
-                  href={meta.baseUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="haptic-tap inline-flex h-9.5 shrink-0 items-center justify-center gap-1.5 self-start rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3.5 text-xs font-bold text-[var(--text-primary)] hover:border-amber-500 sm:self-center"
+                <span
+                  className={`inline-flex shrink-0 items-center rounded-full px-2.5 py-0.5 text-[11px] font-bold tabular-nums ring-1 ${meta.accentBadge}`}
                 >
-                  <span>{meta.hostLabel}</span>
-                  <ExternalLink className="h-3.5 w-3.5 shrink-0 opacity-75" aria-hidden="true" />
-                </a>
+                  {totalCount} {isHi ? 'आदेश' : totalCount === 1 ? 'order' : 'orders'}
+                </span>
               </div>
 
-              {/* Orders List */}
+              {/* Single-Column Order Rows */}
               {orders.length > 0 ? (
-                <ul className="mt-4 grid grid-cols-1 gap-3 md:grid-cols-2">
+                <ul className="mt-2 divide-y divide-slate-200/75 dark:divide-slate-700/60">
                   {orders.map((item) => {
                     const safeUrl = isSafeHttpUrl(item.url) ? item.url : meta.baseUrl;
                     const safePdf = isSafeHttpUrl(item.pdf_url) ? item.pdf_url : null;
@@ -539,9 +482,9 @@ export function OrdersPage({ lang, onNavigatePath }: OrdersPageProps) {
                     return (
                       <li
                         key={item.id}
-                        className="flex h-full flex-col justify-between gap-2.5 rounded-2xl border border-slate-200/80 bg-[var(--bg-canvas)]/70 p-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.8)] transition-colors hover:border-amber-400/80 dark:border-slate-700/70 dark:bg-slate-800/60"
+                        className="flex flex-col gap-2 py-3 sm:flex-row sm:items-center sm:justify-between"
                       >
-                        <div className="space-y-1.5">
+                        <div className="min-w-0 flex-1 space-y-1">
                           <div className="flex flex-wrap items-center gap-2 text-[11px]">
                             <span
                               className={`inline-flex items-center gap-1 rounded-md px-2 py-0.5 font-extrabold tracking-wide ring-1 ${badge.className}`}
@@ -574,63 +517,41 @@ export function OrdersPage({ lang, onNavigatePath }: OrdersPageProps) {
                           >
                             <span>{item.title}</span>
                             <ExternalLink
-                              className="ml-1 inline h-3.5 w-3.5 -translate-y-0.5 opacity-55 transition-opacity group-hover:opacity-100"
+                              className="ml-1.5 inline h-3.5 w-3.5 -translate-y-0.5 opacity-50 transition-opacity group-hover:opacity-100"
                               aria-hidden="true"
                             />
                           </a>
                         </div>
 
-                        <div className="flex flex-wrap items-center gap-2 pt-1">
+                        {safePdf && (
                           <a
-                            href={safeUrl}
+                            href={safePdf}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="haptic-tap inline-flex h-8 items-center gap-1.5 rounded-lg bg-white px-3 text-xs font-semibold text-[var(--text-primary)] ring-1 ring-slate-200 hover:ring-amber-400 dark:bg-slate-900 dark:ring-slate-700"
+                            className="haptic-tap inline-flex h-8 shrink-0 items-center gap-1 self-start rounded-lg bg-rose-50 px-3 text-xs font-semibold text-rose-700 ring-1 ring-rose-200 hover:bg-rose-100 sm:self-center dark:bg-rose-950/50 dark:text-rose-300 dark:ring-rose-800/60"
                           >
-                            <span>{isHi ? 'पोर्टल पर खोलें' : 'Open Official Link'}</span>
-                            <ExternalLink className="h-3 w-3" aria-hidden="true" />
+                            <FileDown className="h-3.5 w-3.5" aria-hidden="true" />
+                            <span>PDF</span>
                           </a>
-                          {safePdf && (
-                            <a
-                              href={safePdf}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="haptic-tap inline-flex h-8 items-center gap-1 rounded-lg bg-rose-50 px-3 text-xs font-semibold text-rose-700 ring-1 ring-rose-200 hover:bg-rose-100 dark:bg-rose-950/50 dark:text-rose-300 dark:ring-rose-800/60"
-                            >
-                              <FileDown className="h-3.5 w-3.5" aria-hidden="true" />
-                              <span>PDF</span>
-                            </a>
-                          )}
-                        </div>
+                        )}
                       </li>
                     );
                   })}
                 </ul>
               ) : (
-                <div className="mt-4 flex flex-col items-center justify-between gap-3 rounded-2xl border border-dashed border-slate-300/90 bg-[var(--bg-canvas)]/55 px-4 py-5 text-center sm:flex-row sm:text-left dark:border-slate-700">
-                  <p className="text-xs font-medium text-[var(--text-secondary)] sm:text-sm">
-                    {normalizedQuery
+                <p className="pt-3 text-xs font-medium text-[var(--text-muted)] sm:text-sm">
+                  {normalizedQuery
+                    ? isHi
+                      ? `"${query}" से मेल खाने वाला कोई आदेश इस पोर्टल में नहीं मिला।`
+                      : `No orders matched "${query}" in this portal.`
+                    : status === 'loading'
                       ? isHi
-                        ? `"${query}" से मेल खाने वाला कोई लाइव आदेश इस पोर्टल में नहीं मिला।`
-                        : `No synced orders matched "${query}" on this portal.`
-                      : status === 'loading'
-                        ? isHi
-                          ? 'आदेश लोड हो रहे हैं...'
-                          : 'Loading latest orders...'
-                        : isHi
-                          ? 'स्वचालित सिंक के बाद इस पोर्टल के नए आदेश यहाँ तुरंत दिखेंगे। अभी सीधे आधिकारिक पोर्टल खोलें।'
-                          : 'Latest orders from this portal will appear here automatically after sync. Open the official portal directly meanwhile.'}
-                  </p>
-                  <a
-                    href={meta.baseUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="haptic-tap inline-flex h-9 shrink-0 items-center gap-1.5 rounded-xl bg-[#111827] px-4 text-xs font-bold text-white hover:bg-[#1e293b] dark:bg-[#fde68a] dark:text-[#111827]"
-                  >
-                    <span>{isHi ? 'सीधे पोर्टल देखें' : 'Open Official Portal'}</span>
-                    <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
-                  </a>
-                </div>
+                        ? 'आदेश लोड हो रहे हैं...'
+                        : 'Loading latest orders...'
+                      : isHi
+                        ? 'नए आदेश जारी होते ही यहाँ सूचीबद्ध होंगे। तुरंत सूचना के लिए ऊपर Telegram चैनल से जुड़ें।'
+                        : 'New orders will appear here automatically. Join the Telegram channel above for instant updates.'}
+                </p>
               )}
             </section>
           ))}
@@ -639,7 +560,7 @@ export function OrdersPage({ lang, onNavigatePath }: OrdersPageProps) {
 
       {/* Curated Departmental Circulars & Featured Official PDFs */}
       {showCuratedSection && (
-        <div className="mt-10 space-y-6">
+        <div className="mt-10 space-y-5">
           <div className="flex items-center justify-between border-b border-[var(--border-subtle)] pb-2.5">
             <h2 className="text-xl font-extrabold text-[var(--text-primary)]">
               {isHi ? 'प्रमुख विभागीय परिपत्र एवं व्याख्या गाइड' : 'Featured Official Circulars & Guides'}
@@ -771,6 +692,37 @@ export function OrdersPage({ lang, onNavigatePath }: OrdersPageProps) {
           </button>
         </div>
       )}
+
+      {/* Our Sources Strip (right above Footer) */}
+      <section
+        aria-labelledby="orders-sources-heading"
+        className="mt-10 rounded-3xl border border-[var(--border-subtle)] bg-white/85 px-5 py-4 shadow-[0_10px_24px_-18px_rgba(15,23,42,0.18)] backdrop-blur-sm dark:bg-slate-900/75"
+      >
+        <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+          <h2
+            id="orders-sources-heading"
+            className="shrink-0 text-sm font-extrabold uppercase tracking-wider text-[var(--text-primary)]"
+          >
+            {isHi ? 'हमारे स्रोत (Our Sources)' : 'Our Sources'}
+          </h2>
+          <div className="flex flex-wrap items-center gap-2">
+            {PORTAL_META.map((meta) => (
+              <a
+                key={meta.id}
+                href={meta.baseUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                title={meta.hostLabel}
+                className="haptic-tap inline-flex items-center gap-1.5 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 py-1.5 text-xs font-semibold text-[var(--text-primary)] transition-colors hover:border-amber-500 hover:text-amber-700 dark:hover:text-amber-300"
+              >
+                <OfficialPortalLogo portalId={meta.iconPortalId} className="h-4 w-4 shrink-0" />
+                <span>{isHi ? meta.nameHi : meta.nameEn}</span>
+                <ExternalLink className="h-3 w-3 shrink-0 opacity-60" aria-hidden="true" />
+              </a>
+            ))}
+          </div>
+        </div>
+      </section>
     </div>
   );
 }

@@ -5,7 +5,6 @@ import {
   Calculator,
   FileSpreadsheet,
   FileText,
-  PlayCircle,
   Settings,
   Wrench,
 } from 'lucide-react';
@@ -36,6 +35,7 @@ import { Telegram3DIcon } from '../SocialShareBar';
 import { HomeInlineSearchBox } from './HomeInlineSearchBox';
 import { IconToolCard } from './IconToolCard';
 import { WriterTelegramBanner } from './WriterTelegramBanner';
+import { YouTubeChannelSection } from './YouTubeChannelSection';
 import type { HomeViewSharedProps } from './homeData';
 
 const HERO_SOCIAL_TINT: Record<string, string> = {
@@ -106,6 +106,8 @@ export function MobileHomeView({
 
   return (
     <div className="md:hidden w-full space-y-6 px-4 pt-3.5 pb-8">
+      {/* Tight wrapper to keep minimal gap between Hero Banner and Portal Strip */}
+      <div className="space-y-2">
       {/* 1. Compact Sketch-Matched Hero */}
       <section className={`rj-hero-base ${city.heroClass} rounded-2xl border border-rose-200/80 px-4 py-5 dark:border-rose-900/50`}>
         <div className="flex items-center gap-3.5">
@@ -253,7 +255,7 @@ export function MobileHomeView({
                   className="haptic-tap flex flex-col items-center justify-center gap-1 rounded-xl bg-white px-1 py-2 text-center shadow-xs ring-1 ring-rose-200/80 dark:bg-slate-900 dark:ring-slate-700"
                 >
                   <OfficialPortalLogo portalId={portal.iconPortalId} className="h-6 w-6 shrink-0" />
-                  <span className="w-full text-[9.5px] font-bold leading-tight text-[#1f1620] dark:text-rose-100">
+                  <span className="w-full text-[9.5px] font-normal leading-tight text-[#1f1620] dark:text-rose-100">
                     {shortLabel}
                   </span>
                 </a>
@@ -277,8 +279,8 @@ export function MobileHomeView({
         </div>
       </section>
 
-      {/* 2. Portal Strip (All Portals with Icon + Name) + Search */}
-      <section className="relative z-30 space-y-2.5 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3 shadow-[var(--tile-shadow)]">
+      {/* 2. Portal Strip (All Portals with Icon + Name) */}
+      <section className="relative z-20 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-2.5 shadow-[var(--tile-shadow)]">
         <div className="no-scrollbar flex items-center gap-1.5 overflow-x-auto pb-0.5">
           <a
             href={toHref(getPortalsHref())}
@@ -306,24 +308,26 @@ export function MobileHomeView({
                 className="haptic-tap flex shrink-0 flex-col items-center justify-center gap-1 rounded-xl border border-[var(--border-subtle)] bg-white px-2.5 py-1.5 text-center dark:bg-slate-800"
               >
                 <OfficialPortalLogo portalId={portal.iconPortalId} className="h-5.5 w-5.5 shrink-0" />
-                <span className="whitespace-nowrap text-[9.5px] font-bold leading-none text-[var(--text-primary)]">
+                <span className="whitespace-nowrap text-[9.5px] font-normal leading-none text-[var(--text-primary)]">
                   {shortLabel}
                 </span>
               </a>
             );
           })}
         </div>
-
-        <HomeInlineSearchBox lang={lang} minimal onOpenTool={onOpenTool} onNavigatePath={onNavigatePath} />
       </section>
+      </div>
 
-      {/* 3. Tools (8) */}
+      {/* 3. Tools (8) + Inline Search Beside Name */}
       <section>
-        <div className="mb-3.5 flex justify-center border-b border-[var(--border-subtle)] pb-2 text-center">
-          <h2 className="inline-flex items-center gap-1.5 text-xl font-extrabold text-[var(--text-primary)]">
+        <div className="relative z-30 mb-3.5 flex items-center justify-between gap-2.5 border-b border-[var(--border-subtle)] pb-2.5">
+          <h2 className="inline-flex shrink-0 items-center gap-1.5 text-xl font-extrabold text-[var(--text-primary)]">
             <Wrench className="h-5 w-5 text-rose-600 dark:text-rose-400" aria-hidden="true" />
-            <span>{isHi ? 'प्रमुख टूल्स' : 'Tools'}</span>
+            <span>{isHi ? 'टूल्स' : 'Tools'}</span>
           </h2>
+          <div className="min-w-0 flex-1 max-w-[235px] sm:max-w-[270px]">
+            <HomeInlineSearchBox lang={lang} minimal onOpenTool={onOpenTool} onNavigatePath={onNavigatePath} />
+          </div>
         </div>
         <div className="grid grid-cols-2 gap-3">
           {top8Tools.slice(0, 8).map((tool) => (
@@ -442,12 +446,12 @@ export function MobileHomeView({
         </div>
       </section>
 
-      {/* 6. Blogs / Rule Guide / YouTube Videos (8) */}
+      {/* 6. Blogs / Rule Guide (8) */}
       <section>
         <div className="mb-3.5 flex justify-center border-b border-[var(--border-subtle)] pb-2 text-center">
           <h2 className="inline-flex items-center gap-1.5 text-lg font-extrabold text-[var(--text-primary)]">
             <BookOpen className="h-5 w-5 text-red-700 dark:text-rose-400" aria-hidden="true" />
-            <span>{isHi ? 'ब्लॉग / नियम गाइड / YouTube वीडियो' : 'Blog / Rule Guide / YouTube Videos'}</span>
+            <span>{isHi ? 'ब्लॉग एवं नियम गाइड' : 'Blog / Rule Guide'}</span>
           </h2>
         </div>
         <div className="space-y-2.5">
@@ -490,24 +494,17 @@ export function MobileHomeView({
             <span>{isHi ? 'सभी देखें' : 'Explore All'}</span>
             <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
           </a>
-          <a
-            href={toHref(getSubdomainHref('videos'))}
-            onClick={(e) => {
-              if (isPlainLeftClick(e)) {
-                e.preventDefault();
-                triggerHaptic('selection');
-                onSelectSubdomain('videos');
-              }
-            }}
-            className="haptic-tap inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-4 py-2 text-xs font-bold text-red-700 dark:border-slate-700 dark:bg-slate-900 dark:text-rose-300"
-          >
-            <PlayCircle className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>{isHi ? 'YouTube वीडियो' : 'YouTube Videos'}</span>
-          </a>
         </div>
       </section>
 
-      {/* 7. Compact Contributor Banner */}
+      {/* 7. Separate Embedded YouTube Section */}
+      <YouTubeChannelSection
+        lang={lang}
+        compact
+        onSelectVideos={() => onSelectSubdomain('videos')}
+      />
+
+      {/* 8. Compact Contributor Banner */}
       <WriterTelegramBanner lang={lang} onNavigatePath={onNavigatePath} />
     </div>
   );
