@@ -23,6 +23,16 @@ on:
         required: false
         type: string
         default: ''
+      broadcast_all:
+        description: 'Send all unsent cached orders (oldest -> latest) to Telegram'
+        required: false
+        type: boolean
+        default: false
+      min_year:
+        description: 'Minimum year for broadcast_all backfill (e.g. 2025)'
+        required: false
+        type: string
+        default: '2025'
 
 permissions:
   contents: write
@@ -66,6 +76,8 @@ jobs:
           INPUT_SKIP_TELEGRAM: ${{ inputs.skip_telegram }}
           INPUT_BASELINE: ${{ inputs.baseline }}
           INPUT_ONLY_PORTAL: ${{ inputs.only_portal }}
+          INPUT_BROADCAST_ALL: ${{ inputs.broadcast_all }}
+          INPUT_MIN_YEAR: ${{ inputs.min_year }}
         run: |
           set -- --output public/data/orders.json
           if [ "$INPUT_SKIP_TELEGRAM" = "true" ]; then
@@ -76,6 +88,12 @@ jobs:
           fi
           if [ -n "$INPUT_ONLY_PORTAL" ]; then
             set -- "$@" --only "$INPUT_ONLY_PORTAL"
+          fi
+          if [ "$INPUT_BROADCAST_ALL" = "true" ]; then
+            set -- "$@" --broadcast-all
+            if [ -n "$INPUT_MIN_YEAR" ]; then
+              set -- "$@" --min-year "$INPUT_MIN_YEAR"
+            fi
           fi
           python scripts/sync_orders.py "$@"
 

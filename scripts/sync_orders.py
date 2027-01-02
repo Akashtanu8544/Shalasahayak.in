@@ -1167,6 +1167,23 @@ def sort_orders(orders: Sequence[Dict[str, Any]]) -> List[Dict[str, Any]]:
     )
 
 
+def sort_orders_oldest_first(orders: Sequence[Dict[str, Any]]) -> List[Dict[str, Any]]:
+    """Sort orders strictly from oldest date to latest date for chronological Telegram posting."""
+    return sorted(
+        orders,
+        key=lambda o: (str(o.get("date") or "9999-99-99"), str(o.get("detected_at") or ""), str(o.get("id") or "")),
+    )
+
+
+def order_matches_min_year(order: Dict[str, Any], min_year: Optional[int]) -> bool:
+    if not min_year:
+        return True
+    date_str = str(order.get("date") or "")
+    if len(date_str) >= 4 and date_str[:4].isdigit():
+        return int(date_str[:4]) >= min_year
+    return False
+
+
 def merge_portal_orders(
     existing_orders: Sequence[Dict[str, Any]],
     fetched_orders: Sequence[Dict[str, Any]],
@@ -1414,10 +1431,12 @@ def run_sync(
     dry_run: bool = False,
     skip_telegram: bool = False,
     force_baseline: bool = False,
+    broadcast_all: bool = False,
+    min_year: Optional[int] = None,
 ) -> int:
     cache, existed = load_existing_cache(output_path)
     was_baseline_initialized = bool(cache.get("meta", {}).get("baseline_initialized"))
-    is_baseline_run = force_baseline or not existed or not was_baseline_initialized
+    is_baseline_run = force_baseline or (not existed) or (not was_baseline_initialized and not broadcast_all)
 
     allow_insecure = os.getenv("ALLOW_INSECURE_GOV_SSL", "0") == "1"
     client = HttpClient(allow_insecure_ssl=allow_insecure)
@@ -1506,34 +1525,87 @@ def run_sync(
     save_cache_atomic(output_path, cache)
     logger.info("Saved %s (%d combined orders across %d portals).", output_path, len(combined), len(PORTALS))
 
-    # Telegram Broadcasting (strictly new orders, skipped on baseline run)
+    # Telegram Broadcasting — ALWAYS oldest → latest so channel reads chronologically
+    sent_ids_list = list(cache.get("meta", {}).get("telegram_sent_ids") or [])
+    sent_ids_set = set(sent_ids_list)
+    portal_by_id = {p.id: p for p in PORTALS}
+
+    if broadcast_all:
+        effective_min_year = min_year if min_year is not None else 2025
+        # Collect unsent orders across target portals matching min_year, deduped by canonical URL
+        raw_candidates: List[Dict[str, Any]] = []
+        for portal in target_portals:
+            for item in cache["portals"][portal.id].get("orders", []):
+                if item.get("id") in sent_ids_set or item.get("telegram_sent") is True:
+                    continue
+                if order_matches_min_year(item, effective_min_year):
+                    raw_candidates.append(item)
+        ordered_candidates = sort_orders_oldest_first(dedupe_orders(raw_candidates))
+        broadcast_queue: List[Tuple[PortalConfig, Dict[str, Any]]] = [
+            (portal_by_id[o["portal_id"]], o)
+            for o in ordered_candidates
+            if o.get("portal_id") in portal_by_id
+        ]
+        logger.info(
+            "Backfill mode (--broadcast-all, min_year=%d): %d unsent orders queued oldest->latest.",
+            effective_min_year,
+            len(broadcast_queue),
+        )
+    else:
+        ordered_new = sort_orders_oldest_first(
+            dedupe_orders([o for _, o in all_new_orders if o.get("id") not in sent_ids_set])
+        )
+        broadcast_queue = [
+            (portal_by_id[o["portal_id"]], o)
+            for o in ordered_new
+            if o.get("portal_id") in portal_by_id
+        ]
+
     if skip_telegram:
         logger.info("Telegram broadcast skipped (--skip-telegram).")
         return 0
-    if is_baseline_run:
-        logger.info("Initial baseline run — skipping Telegram broadcast for %d orders to prevent flooding.", len(all_new_orders))
+    if is_baseline_run and not broadcast_all:
+        logger.info("Initial baseline run — skipping Telegram broadcast for %d orders to prevent flooding.", len(broadcast_queue))
         return 0
-    if not all_new_orders:
-        logger.info("No newly detected orders to broadcast.")
+    if not broadcast_queue:
+        logger.info("No unsent orders to broadcast.")
         return 0
 
     token = os.getenv("TELEGRAM_BOT_TOKEN", "").strip()
     chat_id = os.getenv("TELEGRAM_CHAT_ID", "").strip()
     if not token or not chat_id:
-        logger.warning("TELEGRAM_BOT_TOKEN or TELEGRAM_CHAT_ID missing; skipping broadcast of %d new orders.", len(all_new_orders))
+        logger.warning("TELEGRAM_BOT_TOKEN or TELEGRAM_CHAT_ID missing; skipping broadcast of %d orders.", len(broadcast_queue))
         return 0
 
     broadcaster = TelegramBroadcaster(token=token, chat_id=chat_id, client=client)
+    cap = len(broadcast_queue) if broadcast_all else MAX_NEW_BROADCAST_PER_RUN
     sent = 0
-    for portal, order in all_new_orders[:MAX_NEW_BROADCAST_PER_RUN]:
+    for portal, order in broadcast_queue[:cap]:
         try:
             mode = broadcaster.broadcast_order(order, verify_ssl=portal.verify_ssl)
             sent += 1
-            logger.info("Broadcast [%s] order=%s via %s", portal.id, order["id"], mode)
+            oid = order["id"]
+            if oid not in sent_ids_set:
+                sent_ids_set.add(oid)
+                sent_ids_list.append(oid)
+            order["telegram_sent"] = True
+            logger.info("Broadcast [%s] date=%s order=%s via %s", portal.id, order.get("date"), oid, mode)
         except Exception as exc:
             logger.error("Failed to broadcast order=%s: %s", order.get("id"), exc)
 
-    logger.info("Telegram broadcast finished: sent=%d / %d", sent, len(all_new_orders))
+    # Persist updated telegram_sent_ids so reruns never double-post
+    if sent > 0:
+        cache["meta"]["telegram_sent_ids"] = sent_ids_list[-2000:]
+        for p_cfg in PORTALS:
+            for item in cache["portals"][p_cfg.id].get("orders", []):
+                if item.get("id") in sent_ids_set:
+                    item["telegram_sent"] = True
+        for item in cache.get("orders", []):
+            if item.get("id") in sent_ids_set:
+                item["telegram_sent"] = True
+        save_cache_atomic(output_path, cache)
+
+    logger.info("Telegram broadcast finished: sent=%d / %d (oldest->latest)", sent, len(broadcast_queue))
     return 0
 
 
@@ -1613,7 +1685,19 @@ def run_self_test() -> int:
     parsed_json = _parse_json_payload(PORTALS[2], json_sample, PORTALS[2].base_url)
     assert len(parsed_json) == 1 and parsed_json[0]["order_no"] == "SCH/2026/101"
 
-    print("SELF-TEST PASSED: 6 portals, canonical dedup, empty-scrape guard, HTML escape, caption/msg caps, HTML & JSON adapters.")
+    # 8. Telegram chat URL normalization + oldest->latest broadcast sort
+    assert normalize_telegram_chat_id("https://t.me/shalasahayakin") == "@shalasahayakin"
+    assert normalize_telegram_chat_id("@shalasahayakin") == "@shalasahayakin"
+    ordered_test = sort_orders_oldest_first([
+        {"id": "new", "date": "2026-12-30"},
+        {"id": "old", "date": "2025-03-10"},
+        {"id": "mid", "date": "2026-01-15"},
+    ])
+    assert [x["id"] for x in ordered_test] == ["old", "mid", "new"], "Broadcast sort must be oldest->latest!"
+    assert order_matches_min_year({"date": "2025-02-01"}, 2025) is True
+    assert order_matches_min_year({"date": "2024-12-31"}, 2025) is False
+
+    print("SELF-TEST PASSED: 6 portals, canonical dedup, empty-scrape guard, HTML escape, caption/msg caps, HTML & JSON adapters, oldest->latest TG sort.")
     return 0
 
 
@@ -1626,6 +1710,8 @@ def parse_args(argv: Optional[Sequence[str]] = None) -> argparse.Namespace:
     parser.add_argument("--dry-run", action="store_true", help="Fetch and merge in memory without writing JSON or sending Telegram messages")
     parser.add_argument("--skip-telegram", action="store_true", help="Write public/data/orders.json without broadcasting to Telegram")
     parser.add_argument("--baseline", action="store_true", help="Force baseline run (saves orders silently without Telegram broadcast)")
+    parser.add_argument("--broadcast-all", action="store_true", help="Broadcast all unsent cached orders from oldest to latest (use with --min-year)")
+    parser.add_argument("--min-year", type=int, default=None, help="Filter Telegram --broadcast-all to orders on/after this year (e.g. 2025)")
     parser.add_argument("--self-test", action="store_true", help="Run built-in unit checks with zero network calls")
     return parser.parse_args(argv)
 
@@ -1640,6 +1726,8 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         dry_run=args.dry_run,
         skip_telegram=args.skip_telegram,
         force_baseline=args.baseline,
+        broadcast_all=args.broadcast_all,
+        min_year=args.min_year,
     )
 
 

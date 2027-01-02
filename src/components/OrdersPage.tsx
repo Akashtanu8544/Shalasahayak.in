@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   ArrowRight,
+  ArrowUpDown,
   Building2,
   Calendar,
   ExternalLink,
@@ -227,6 +228,9 @@ export function OrdersPage({ lang, onNavigatePath }: OrdersPageProps) {
   const isHi = lang === 'hi';
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState<PortalFilter>('all');
+  const [yearFilter, setYearFilter] = useState<string>('all');
+  const [sortOrder, setSortOrder] = useState<'newest' | 'oldest'>('newest');
+  const [expandedPortals, setExpandedPortals] = useState<Record<string, boolean>>({});
   const [feed, setFeed] = useState<OrdersFeedPayload | null>(null);
   const [loading, setLoading] = useState(true);
 
@@ -259,16 +263,36 @@ export function OrdersPage({ lang, onNavigatePath }: OrdersPageProps) {
 
   const normalizedQuery = query.trim().toLowerCase();
 
+  const availableYears = useMemo(() => {
+    const yrs = new Set<string>();
+    for (const meta of PORTAL_META) {
+      const remote = feed?.portals?.[meta.id];
+      const rawOrders = Array.isArray(remote?.orders) ? remote.orders : [];
+      for (const o of rawOrders) {
+        const y = (o.date || '').slice(0, 4);
+        if (/^20\d{2}$/.test(y)) yrs.add(y);
+      }
+    }
+    return Array.from(yrs).sort((a, b) => b.localeCompare(a));
+  }, [feed]);
+
   const portalGroups = useMemo(() => {
     return PORTAL_META.map((meta) => {
       const remote = feed?.portals?.[meta.id];
       const rawOrders = Array.isArray(remote?.orders) ? remote.orders : [];
-      const filteredOrders = normalizedQuery
-        ? rawOrders.filter((o) =>
-            [o.title, o.order_no || '', o.date || '', o.portal_name_hi, o.portal_name_en]
-              .some((f) => f.toLowerCase().includes(normalizedQuery))
-          )
-        : rawOrders;
+      const filteredOrders = rawOrders
+        .filter((o) => {
+          if (yearFilter !== 'all' && !(o.date || '').startsWith(yearFilter)) return false;
+          if (!normalizedQuery) return true;
+          return [o.title, o.order_no || '', o.date || '', o.portal_name_hi, o.portal_name_en].some((f) =>
+            f.toLowerCase().includes(normalizedQuery)
+          );
+        })
+        .sort((a, b) => {
+          const da = a.date || (sortOrder === 'oldest' ? '9999-99-99' : '');
+          const db = b.date || (sortOrder === 'oldest' ? '9999-99-99' : '');
+          return sortOrder === 'newest' ? db.localeCompare(da) : da.localeCompare(db);
+        });
 
       return {
         meta,
@@ -277,10 +301,10 @@ export function OrdersPage({ lang, onNavigatePath }: OrdersPageProps) {
         orders: filteredOrders,
       };
     });
-  }, [feed, loading, normalizedQuery]);
+  }, [feed, loading, normalizedQuery, sortOrder, yearFilter]);
 
   const totalLiveOrders = useMemo(
-    () => portalGroups.reduce((acc, g) => acc + g.totalCount, 0),
+    () => portalGroups.reduce((acc, g) => acc + g.orders.length, 0),
     [portalGroups]
   );
 
@@ -433,6 +457,68 @@ export function OrdersPage({ lang, onNavigatePath }: OrdersPageProps) {
             )}
           </div>
         </div>
+
+        {/* Compact Year Filter & Sort Row */}
+        {availableYears.length > 0 && (
+          <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 border-t border-slate-200/70 pt-2.5 dark:border-slate-700/60">
+            <div className="flex flex-wrap items-center gap-1.5">
+              <span className="mr-1 text-[11px] font-semibold text-[var(--text-muted)]">
+                {isHi ? 'वर्ष:' : 'Year:'}
+              </span>
+              <button
+                type="button"
+                onClick={() => {
+                  triggerHaptic('selection');
+                  setYearFilter('all');
+                }}
+                className={`haptic-tap h-7 rounded-full px-3 text-[11px] font-semibold transition-colors ${
+                  yearFilter === 'all'
+                    ? 'bg-amber-600 text-white'
+                    : 'border border-[var(--border-subtle)] bg-white/90 text-[var(--text-primary)] hover:border-amber-400 dark:bg-slate-800'
+                }`}
+              >
+                {isHi ? 'सभी वर्ष' : 'All Years'}
+              </button>
+              {availableYears.map((yr) => (
+                <button
+                  key={yr}
+                  type="button"
+                  onClick={() => {
+                    triggerHaptic('selection');
+                    setYearFilter(yr);
+                  }}
+                  className={`haptic-tap h-7 rounded-full px-3 text-[11px] font-semibold tabular-nums transition-colors ${
+                    yearFilter === yr
+                      ? 'bg-amber-600 text-white'
+                      : 'border border-[var(--border-subtle)] bg-white/90 text-[var(--text-primary)] hover:border-amber-400 dark:bg-slate-800'
+                  }`}
+                >
+                  {yr}
+                </button>
+              ))}
+            </div>
+
+            <button
+              type="button"
+              onClick={() => {
+                triggerHaptic('selection');
+                setSortOrder((prev) => (prev === 'newest' ? 'oldest' : 'newest'));
+              }}
+              className="haptic-tap inline-flex h-7 items-center gap-1.5 rounded-full border border-[var(--border-subtle)] bg-white/90 px-3 text-[11px] font-semibold text-[var(--text-primary)] hover:border-amber-400 dark:bg-slate-800"
+            >
+              <ArrowUpDown className="h-3 w-3 text-amber-600 dark:text-amber-400" aria-hidden="true" />
+              <span>
+                {sortOrder === 'newest'
+                  ? isHi
+                    ? 'नवीनतम पहले'
+                    : 'Newest first'
+                  : isHi
+                    ? 'पुराने पहले'
+                    : 'Oldest first'}
+              </span>
+            </button>
+          </div>
+        )}
       </div>
 
       {/* All 6 Portals in Single-Column Rows */}
@@ -467,14 +553,18 @@ export function OrdersPage({ lang, onNavigatePath }: OrdersPageProps) {
                 <span
                   className={`inline-flex shrink-0 items-center rounded-full px-2.5 py-0.5 text-[11px] font-bold tabular-nums ring-1 ${meta.accentBadge}`}
                 >
-                  {totalCount} {isHi ? 'आदेश' : totalCount === 1 ? 'order' : 'orders'}
+                  {orders.length} {isHi ? 'आदेश' : orders.length === 1 ? 'order' : 'orders'}
                 </span>
               </div>
 
               {/* Single-Column Order Rows */}
               {orders.length > 0 ? (
+                <>
                 <ul className="mt-2 divide-y divide-slate-200/75 dark:divide-slate-700/60">
-                  {orders.map((item) => {
+                  {(expandedPortals[meta.id] || filter !== 'all' || Boolean(normalizedQuery) || yearFilter !== 'all'
+                    ? orders
+                    : orders.slice(0, 12)
+                  ).map((item) => {
                     const safeUrl = isSafeHttpUrl(item.url) ? item.url : meta.baseUrl;
                     const safePdf = isSafeHttpUrl(item.pdf_url) ? item.pdf_url : null;
                     const badge = getFileBadge(item.file_type);
@@ -538,12 +628,35 @@ export function OrdersPage({ lang, onNavigatePath }: OrdersPageProps) {
                     );
                   })}
                 </ul>
+                {filter === 'all' && !normalizedQuery && yearFilter === 'all' && orders.length > 12 && (
+                  <div className="mt-2 flex justify-center border-t border-slate-200/60 pt-2.5 dark:border-slate-700/50">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        triggerHaptic('selection');
+                        setExpandedPortals((prev) => ({ ...prev, [meta.id]: !prev[meta.id] }));
+                      }}
+                      className="haptic-tap rounded-full border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-4 py-1.5 text-xs font-semibold text-[var(--text-primary)] hover:border-amber-500"
+                    >
+                      {expandedPortals[meta.id]
+                        ? isHi
+                          ? 'कम दिखाएँ'
+                          : 'Show less'
+                        : isHi
+                          ? `और ${orders.length - 12} पुराने आदेश देखें`
+                          : `Show ${orders.length - 12} earlier orders`}
+                    </button>
+                  </div>
+                )}
+                </>
               ) : (
                 <p className="pt-3 text-xs font-medium text-[var(--text-muted)] sm:text-sm">
-                  {normalizedQuery
+                  {normalizedQuery || yearFilter !== 'all'
                     ? isHi
-                      ? `"${query}" से मेल खाने वाला कोई आदेश इस पोर्टल में नहीं मिला।`
-                      : `No orders matched "${query}" in this portal.`
+                      ? totalCount > 0
+                        ? 'चुने गए वर्ष या खोज से मेल खाने वाला कोई आदेश इस पोर्टल में नहीं मिला।'
+                        : `"${query}" से मेल खाने वाला कोई आदेश इस पोर्टल में नहीं मिला।`
+                      : 'No orders matched your current year or search filter in this portal.'
                     : status === 'loading'
                       ? isHi
                         ? 'आदेश लोड हो रहे हैं...'
