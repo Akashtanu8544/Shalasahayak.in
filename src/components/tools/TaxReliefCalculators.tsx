@@ -1068,8 +1068,8 @@ export function Ga55OldVsNewTaxCalculator({ lang, onBack, onNavigatePath }: TaxT
             <div className="mt-3 flex flex-wrap gap-x-5 gap-y-2.5">
               {[
                 {
-                  href: '/utility/form-10e-income-tax-relief-section-89-1',
-                  label: isHi ? 'फॉर्म 10E धारा 89(1) कैलकुलेटर खोलें' : 'Calculate Form 10E Sec 89(1) Relief',
+                  href: '/blog/ifms-3-ga-55-download-income-tax-form-10e-guide',
+                  label: isHi ? 'फॉर्म 10E धारा 89(1) गाइड पढ़ें' : 'Form 10E Sec 89(1) Relief Guide',
                 },
                 {
                   href: '/compare/old-tax-regime-vs-new-tax-regime-rajasthan-teachers',

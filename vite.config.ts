@@ -37,14 +37,17 @@ import {
   getComparisonHref,
   getLegacyHtmlRedirectTarget,
   getLegalHref,
-  getLocalizedPath,
   getPillarHref,
   getRoutePath,
   getTopicalMapHref,
   getWorkspaceHref,
   isKnownIndexablePath,
   isNoindexRoute,
+  LEGACY_EXACT_PATH_REDIRECTS,
+  NOINDEX_COMPARISON_SLUGS,
+  NOINDEX_SUBDOMAIN_IDS,
   NOINDEX_SUITE_SLUGS,
+  NOINDEX_WORKSPACE_IDS,
   type AppRoute,
 } from './src/utils/routes';
 import {
@@ -254,34 +257,10 @@ function getInfographicMap(): Map<string, string> {
  * at build time so search engines and AI crawlers see clean H1s, unique legal templates,
  * editorial author bylines, circular sources, full guide sections, and zero duplicate Quick Answer echoes.
  */
-function localizeInternalHrefsForHindi(html: string): string {
-  return html.replace(/href="(\/[^"]*)"/g, (full, rawHref: string) => {
-    if (
-      rawHref === '/hi' ||
-      rawHref.startsWith('/hi/') ||
-      rawHref === '/en' ||
-      rawHref.startsWith('/en/') ||
-      rawHref.startsWith('/assets/') ||
-      rawHref.startsWith('/api/') ||
-      rawHref.startsWith('/src/') ||
-      /\.(xml|txt|json|webmanifest|pdf|png|jpe?g|webp|svg|ico|css|js)$/i.test(
-        rawHref.split(/[?#]/)[0] || '',
-      )
-    ) {
-      return full;
-    }
-    const [pathAndQuery, hash] = rawHref.split('#');
-    const [onlyPath, query] = (pathAndQuery || '/').split('?');
-    const localized = getLocalizedPath(onlyPath || '/', 'hi');
-    const rebuilt = `${localized}${query ? `?${query}` : ''}${hash ? `#${hash}` : ''}`;
-    return `href="${rebuilt}"`;
-  });
-}
-
 function buildPrerenderedRootHtml(
   route: AppRoute,
   crumbs: Array<{name: string; path: string}>,
-  lang: 'en' | 'hi' = 'en',
+  lang: 'en' | 'hi' = 'hi',
 ): string {
   const isHi = lang === 'hi';
   const rich = getPageRichContent(route);
@@ -289,11 +268,10 @@ function buildPrerenderedRootHtml(
   const linkCtx = isLegal ? null : getInternalLinkContextForRoute(route, 6);
   const diagram = resolveWorkflowDiagram(route, linkCtx?.pillar.slug);
   const basePath = getRoutePath(route);
-  const altLangPath = isHi ? getLocalizedPath(basePath, 'en') : getLocalizedPath(basePath, 'hi');
   const isToolPage = isStandaloneToolRoute(route);
   const diagramSrc = isToolPage ? getInfographicPath(basePath) : diagram.src;
   const diagramAlt = isToolPage
-    ? `${rich.blogHeadline[lang]} — ShalaSahayak.in Visual Infographic (${isHi ? 'हिंदी व अंग्रेजी' : 'Bilingual EN/HI'})`
+    ? `${rich.blogHeadline[lang]} — शाला सहायक (ShalaSahayak.in)`
     : diagram.alt;
   const diagramW = isToolPage ? 1200 : 960;
   const diagramH = isToolPage ? 630 : 280;
@@ -305,16 +283,15 @@ function buildPrerenderedRootHtml(
 
   const headerHtml = [
     '<header style="border-bottom:1px solid #d1d5db;padding-bottom:0.75rem;margin-bottom:1.25rem;display:flex;flex-wrap:wrap;gap:0.75rem;align-items:center;justify-content:space-between;">',
-    `<a href="${isHi ? '/hi' : '/'}" style="display:inline-flex;align-items:center;gap:0.5rem;font-weight:700;font-size:1.1rem;color:#4338ca;text-decoration:none;"><img src="${BRAND_LOGO_PATH}" width="28" height="28" alt="ShalaSahayak" style="border-radius:6px;object-fit:contain;background:#fff;" /><span>ShalaSahayak.in (शाला सहायक)</span></a>`,
+    `<a href="/" style="display:inline-flex;align-items:center;gap:0.5rem;font-weight:700;font-size:1.1rem;color:#4338ca;text-decoration:none;"><img src="${BRAND_LOGO_PATH}" width="28" height="28" alt="शाला सहायक" style="border-radius:6px;object-fit:contain;background:#fff;" /><span>शाला सहायक · ShalaSahayak.in</span></a>`,
     `<nav aria-label="Primary Navigation" style="display:flex;flex-wrap:wrap;gap:0.75rem;font-size:0.875rem;">` +
       `<a href="${escapeHtml(getWorkspaceHref('eighth-cpc'))}">${isHi ? '8वां वेतन कैलकुलेटर' : '8th CPC Calculator'}</a>` +
       `<a href="${escapeHtml(getWorkspaceHref('da-orders-ifms'))}">${isHi ? 'DA 60-63% व IFMS 3.0' : 'DA 60-63% &amp; IFMS 3.0'}</a>` +
       `<a href="${escapeHtml(getWorkspaceHref('service-forms-kit'))}">${isHi ? 'MACP व 9-18-27 प्रपत्र' : 'MACP &amp; 9-18-27 Forms'}</a>` +
       `<a href="${escapeHtml(getWorkspaceHref('timetable'))}">${isHi ? 'समय-सारणी' : 'Timetable Maker'}</a>` +
       `<a href="/blogs">${isHi ? 'ब्लॉग व नियम गाइड' : 'Blogs &amp; Rule Guides'}</a>` +
-      `<a href="${escapeHtml(getWorkspaceHref('employee-suite'))}">${isHi ? '67+ कार्मिक टूल्स' : '67+ Employee Suite'}</a>` +
+      `<a href="/orders">${isHi ? 'शिक्षा विभाग आदेश' : 'Orders Hub'}</a>` +
       `<a href="${escapeHtml(getTopicalMapHref())}">${isHi ? 'टॉपिकल मैप' : 'Topical Map'}</a>` +
-      `<a href="${escapeHtml(altLangPath)}" data-lang-switch="true" style="font-weight:700;color:#4338ca;">${isHi ? 'English' : 'हिंदी'}</a>` +
       '</nav>',
     '</header>',
     `<nav aria-label="Breadcrumb" style="font-size:0.85rem;margin-bottom:1rem;">${crumbs
@@ -412,7 +389,7 @@ function buildPrerenderedRootHtml(
     ];
 
     const legalOut = [
-      '<div class="ss-prerender" style="max-width:960px;margin:0 auto;padding:1.5rem 1rem;font-family:\'Plus Jakarta Sans\',system-ui,sans-serif;line-height:1.65;">',
+      '<div class="ss-prerender" style="max-width:960px;margin:0 auto;padding:1.5rem 1rem;font-family:\'Anek Devanagari\',system-ui,sans-serif;line-height:1.65;">',
       ...headerHtml,
       '<main>',
       '<article>',
@@ -429,7 +406,7 @@ function buildPrerenderedRootHtml(
       ...footerHtml,
       '</div>',
     ].join('\n');
-    return isHi ? localizeInternalHrefsForHindi(legalOut) : legalOut;
+    return legalOut;
   }
 
   // 1b. Dedicated Rule-Cited Editorial Blog Article Template (/blog/:slug)
@@ -481,7 +458,7 @@ function buildPrerenderedRootHtml(
     ];
 
     const blogOut = [
-      '<div class="ss-prerender" style="max-width:960px;margin:0 auto;padding:1.5rem 1rem;font-family:\'Plus Jakarta Sans\',system-ui,sans-serif;line-height:1.65;">',
+      '<div class="ss-prerender" style="max-width:960px;margin:0 auto;padding:1.5rem 1rem;font-family:\'Anek Devanagari\',system-ui,sans-serif;line-height:1.65;">',
       ...headerHtml,
       '<main>',
       '<article>',
@@ -536,7 +513,7 @@ function buildPrerenderedRootHtml(
       ...footerHtml,
       '</div>',
     ].join('\n');
-    return isHi ? localizeInternalHrefsForHindi(blogOut) : blogOut;
+    return blogOut;
   }
 
   // 1c. Dedicated Editorial Blog Hub Template (/blogs)
@@ -557,7 +534,7 @@ function buildPrerenderedRootHtml(
       ];
     });
     const blogsHubOut = [
-      '<div class="ss-prerender" style="max-width:960px;margin:0 auto;padding:1.5rem 1rem;font-family:\'Plus Jakarta Sans\',system-ui,sans-serif;line-height:1.65;">',
+      '<div class="ss-prerender" style="max-width:960px;margin:0 auto;padding:1.5rem 1rem;font-family:\'Anek Devanagari\',system-ui,sans-serif;line-height:1.65;">',
       ...headerHtml,
       '<main>',
       '<article>',
@@ -594,7 +571,7 @@ function buildPrerenderedRootHtml(
       ...footerHtml,
       '</div>',
     ].join('\n');
-    return isHi ? localizeInternalHrefsForHindi(blogsHubOut) : blogsHubOut;
+    return blogsHubOut;
   }
 
   const h1Text =
@@ -824,36 +801,41 @@ function buildPrerenderedRootHtml(
             ),
             '</ul>',
             '</section>',
-            '<section aria-label="Essential Forms, Circulars and Video Tutorials">',
-            '<h2>Key School Forms, Departmental Circulars &amp; Video Tutorials</h2>',
+            '<section aria-label="Essential Portals, Forms and Circulars">',
+            '<h2>Key Rajasthan Portals, School Forms &amp; Departmental Orders</h2>',
             '<ul>',
+            '<li><a href="/orders">Rajasthan Education Department Orders Hub (2025–2027)</a></li>',
             '<li><a href="/apps">ShalaSahayak Mobile App (PWA Download) &amp; Play Store Coming Soon</a></li>',
             '<li><a href="/portals">All Rajasthan Official Portals Launcher (ShalaDarpan, SSO, IFMS 3.0)</a></li>',
-            '<li><a href="/youtube-tutorial-videos">Rajasthan Teacher Video Tutorials &amp; Step-by-Step Guides</a></li>',
+            '<li><a href="/shaladarpan-staff-login">ShalaDarpan Staff Window Login (SD1–SD5 Links &amp; CL/PL)</a></li>',
+            '<li><a href="/shaladarpan-school-login">ShalaDarpan School Login (All 5 Server Links)</a></li>',
+            '<li><a href="/shaladarpan-beneficiary-portal-login">SD BSP Beneficiary &amp; Lado Protsahan Portal Login</a></li>',
+            '<li><a href="/ifms-3-login">IFMS 3.0 Rajasthan Login &amp; Salary Slip PDF</a></li>',
+            '<li><a href="/rajkaj-login">RajKaj V2 SSO Login: IPR 2027 &amp; APAR</a></li>',
+            '<li><a href="/shivira-calendar">Shivira Panchang 2026-27 Academic Calendar &amp; Holidays PDF</a></li>',
+            '<li><a href="/mdm-pm-poshan-calculator">PM POSHAN MDM Cooking Cost &amp; Ration Calculator</a></li>',
             '<li><a href="/ccl-account-ledger-maker">CCL (730-Day Child Care Leave) Running Ledger Maker</a></li>',
             '<li><a href="/ga-90-absentee-statement-maker">GA-90 Monthly Absentee Statement Generator</a></li>',
             '<li><a href="/utility/pdf-macp-acp-application-ddo-checklist">MACP / ACP Application &amp; DDO Checklist PDF</a></li>',
             '<li><a href="/utility/docx-probation-confirmation-pay-fixation-proposal">Probation Confirmation &amp; Pay Fixation Proposal DOCX</a></li>',
             '<li><a href="/utility/docx-ddo-sanction-increment-relieving-templates">DDO Sanction, Increment &amp; Relieving Order Templates</a></li>',
             '<li><a href="/utility/docx-employee-leave-option-form-noc-formats">Employee Leave, Option Form &amp; NOC Templates</a></li>',
-            '<li><a href="/utility/2-year-probation-confirmation-pay-fitting-rules">2-Year Probation Confirmation &amp; Pay Fitting Rules</a></li>',
+            '<li><a href="/utility/pay-fixation-confirmation-probation-trainee">2-Year Probation Confirmation &amp; Pay Fixation Calculator</a></li>',
             '<li><a href="/utility/macp-9-18-27-years-financial-upgradation-guide">MACP 9-18-27 Financial Upgradation Guide</a></li>',
             '<li><a href="/utility/income-tax-fy-2026-27-new-vs-old-regime-guide">Income Tax FY 2026-27 New vs Old Regime Guide</a></li>',
             '<li><a href="/circular/circ-mdm-rates-2025">PM POSHAN Mid-Day Meal Conversion Cost Rates Circular</a></li>',
             '<li><a href="/circular/circ-ifms-ddo-verify">IFMS 3.0 Monthly DDO Verification Circular</a></li>',
             '<li><a href="/circular/circ-udise-apaar-sync">UDISE+ &amp; APAAR / PEN Sync Circular</a></li>',
-            '<li><a href="/videos">Video Guides &amp; Rajasthan Education Tutorials Hub</a></li>',
             '<li><a href="/leave-sanction-office-order-maker">Leave Sanction Office Order Maker (CL / PL / Medical)</a></li>',
             '<li><a href="/life-non-employment-certificate-maker">Life &amp; Non-Employment Certificate Maker</a></li>',
             '<li><a href="/ga-141-continuous-service-certificate">GA-141 Continuous Service Certificate Generator</a></li>',
             '<li><a href="/suggestions">Teacher Suggestions &amp; New Tool Requests</a></li>',
             '<li><a href="/rajasthan-hra-rate-checker">Rajasthan HRA Rate Checker (10% &amp; 20% Cities)</a></li>',
-            '<li><a href="/utility/pay-fixation-confirmation-probation-trainee">2-Year Probation Confirmation &amp; Pay Fixation Calculator</a></li>',
             '<li><a href="/utility/sna-single-nodal-account-tracker">SNA Single Nodal Account &amp; Grant Compliance Tracker</a></li>',
             '<li><a href="/utility/ifms-3-shala-darpan-monthly-ddo-compliance-guide">IFMS 3.0 &amp; ShalaDarpan Monthly DDO Compliance Guide</a></li>',
             '<li><a href="/guide/ga-55-download-income-tax-fy-2026-27-old-vs-new-regime">GA-55 Download &amp; Income Tax FY 2026-27 Old vs New Regime Guide</a></li>',
             '<li><a href="/guide/rajasthan-service-rules-rsr-1951-retirement-ops-leave-guide">Rajasthan Service Rules (RSR) 1951 Retirement, OPS &amp; Leave Guide</a></li>',
-            '<li><a href="/cluster-map">SEO Cluster Map &amp; Trending Keyword Auto-Adder Tool</a></li>',
+            '<li><a href="/contributor">ShalaSahayak Educator Contributor Program</a></li>',
             '</ul>',
             '</section>',
           ]
@@ -955,9 +937,8 @@ function buildPrerenderedRootHtml(
     ];
   })();
 
-  return isHi ? localizeInternalHrefsForHindi(
-    [
-      '<div class="ss-prerender" style="max-width:960px;margin:0 auto;padding:1.5rem 1rem;font-family:\'Plus Jakarta Sans\',system-ui,sans-serif;line-height:1.65;">',
+  return isHi ? [
+    '<div class="ss-prerender" style="max-width:960px;margin:0 auto;padding:1.5rem 1rem;font-family:\'Anek Devanagari\',system-ui,sans-serif;line-height:1.65;">',
       ...headerHtml,
       '<main>',
       '<article>',
@@ -1006,9 +987,8 @@ function buildPrerenderedRootHtml(
       '</main>',
       ...footerHtml,
       '</div>',
-    ].join('\n'),
-  ) : [
-    '<div class="ss-prerender" style="max-width:960px;margin:0 auto;padding:1.5rem 1rem;font-family:\'Plus Jakarta Sans\',system-ui,sans-serif;line-height:1.65;">',
+    ].join('\n') : [
+    '<div class="ss-prerender" style="max-width:960px;margin:0 auto;padding:1.5rem 1rem;font-family:\'Anek Devanagari\',system-ui,sans-serif;line-height:1.65;">',
     ...headerHtml,
     '<main>',
     '<article>',
@@ -1065,21 +1045,14 @@ function buildPrerenderedRootHtml(
 function buildStaticHtmlForRoute(
   templateHtml: string,
   route: AppRoute,
-  lang: 'en' | 'hi' = 'en',
+  lang: 'en' | 'hi' = 'hi',
 ): string {
   const isHi = lang === 'hi';
   const baseRoutePath = getRoutePath(route);
-  const enPath = getLocalizedPath(baseRoutePath, 'en');
-  const hiPath = getLocalizedPath(baseRoutePath, 'hi');
-  const enCanonicalUrl = `${SITE_ORIGIN}${enPath}`;
-  const hiCanonicalUrl = `${SITE_ORIGIN}${hiPath}`;
-  const canonicalUrl = isHi ? hiCanonicalUrl : enCanonicalUrl;
+  const canonicalUrl = `${SITE_ORIGIN}${baseRoutePath}`;
   const routePath = baseRoutePath;
   const rich = getPageRichContent(route);
-  const crumbs = getRouteBreadcrumb(route, lang).map((c) => ({
-    ...c,
-    path: getLocalizedPath(c.path, lang),
-  }));
+  const crumbs = getRouteBreadcrumb(route, lang);
   const isLegal = route.kind === 'legal';
   const noindex = isNoindexRoute(route);
   const linkCtx = isLegal ? null : getInternalLinkContextForRoute(route, 6);
@@ -1098,8 +1071,8 @@ function buildStaticHtmlForRoute(
     `<meta property="og:locale" content="${isHi ? 'hi_IN' : 'en_IN'}" />`,
   );
   html = html.replace(
-    /<meta\s+property="og:locale:alternate"\s+content="[^"]*"\s*\/>/i,
-    `<meta property="og:locale:alternate" content="${isHi ? 'en_IN' : 'hi_IN'}" />`,
+    /\s*<meta\s+property="og:locale:alternate"\s+content="[^"]*"\s*\/>/gi,
+    '',
   );
 
   // Keep Organization + WebSite JSON-LD on homepage ONLY; inner pages link via @id
@@ -1346,15 +1319,7 @@ function buildStaticHtmlForRoute(
             };
 
   const extraHeadTags: string[] = [];
-
-  if (!noindex) {
-    extraHeadTags.push(
-      `<meta name="keywords" content="${escapeHtml(keywordsStr)}" />`,
-      `<link rel="alternate" hreflang="en-IN" href="${escapeHtml(enCanonicalUrl)}" />`,
-      `<link rel="alternate" hreflang="hi-IN" href="${escapeHtml(hiCanonicalUrl)}" />`,
-      `<link rel="alternate" hreflang="x-default" href="${escapeHtml(enCanonicalUrl)}" />`,
-    );
-  }
+  // Single clean Hindi-first canonical URL strategy: no duplicate /hi or /en hreflang alternates.
 
   // Only emit OpenGraph article:* meta tags on pages with og:type="article"
   if (ogType === 'article' && linkCtx && !noindex) {
@@ -1449,9 +1414,9 @@ function buildStaticHtmlForRoute(
       itemListElement: spokes.map((spoke, idx) => ({
         '@type': 'ListItem',
         position: idx + 1,
-        name: spoke.title.en,
+        name: spoke.title[lang],
         url: `${SITE_ORIGIN}${spoke.href}`,
-        description: spoke.description.en,
+        description: spoke.description[lang],
       })),
     };
     extraHeadTags.push(
@@ -1466,9 +1431,9 @@ function buildStaticHtmlForRoute(
       itemListElement: PILLAR_TOPICS.map((pillar, idx) => ({
         '@type': 'ListItem',
         position: idx + 1,
-        name: pillar.title.en,
+        name: pillar.title[lang],
         url: `${SITE_ORIGIN}${getPillarHref(pillar.slug)}`,
-        description: pillar.heroSummary.en,
+        description: pillar.heroSummary[lang],
       })),
     };
     extraHeadTags.push(
@@ -1477,14 +1442,14 @@ function buildStaticHtmlForRoute(
   } else if (!noindex && route.kind === 'cluster-map') {
     const combinedItems = [
       ...PILLAR_TOPICS.map((pillar) => ({
-        name: pillar.title.en,
+        name: pillar.title[lang],
         url: `${SITE_ORIGIN}${getPillarHref(pillar.slug)}`,
-        description: pillar.heroSummary.en,
+        description: pillar.heroSummary[lang],
       })),
       ...COMPARISON_PAGES.map((comp) => ({
-        name: comp.title.en,
+        name: comp.title[lang],
         url: `${SITE_ORIGIN}${getComparisonHref(comp.slug)}`,
-        description: comp.seoDescription.en,
+        description: comp.seoDescription[lang],
       })),
     ];
     const itemListSchema = {
@@ -1557,9 +1522,9 @@ function buildStaticHtmlForRoute(
  */
 function buildStatic404Html(templateHtml: string): string {
   let html = templateHtml;
-  const title = '404 — Page Not Found | ShalaSahayak';
+  const title = '404 — पृष्ठ उपलब्ध नहीं है | शाला सहायक';
   const description =
-    'The requested ShalaSahayak page could not be found. Browse Rajasthan teacher calculators, DA arrear sheets, IFMS 3.0 tools, and Shivira guides.';
+    'आप जो पृष्ठ खोज रहे हैं वह उपलब्ध नहीं है। शाला सहायक पर राजस्थान शिक्षक कैलकुलेटर, DA एरियर, IFMS 3.0 व शिविरा टूल्स देखें।';
 
   html = html.replace(/<title>[\s\S]*?<\/title>/i, `<title>${escapeHtml(title)}</title>`);
   html = html.replace(
@@ -1596,16 +1561,16 @@ function buildStatic404Html(templateHtml: string): string {
   );
 
   const notFoundBody = [
-    '<main style="max-width:720px;margin:4rem auto;padding:2rem;font-family:\'Plus Jakarta Sans\',system-ui,sans-serif;line-height:1.6;">',
-    `<p style="display:flex;align-items:center;gap:0.5rem;font-weight:700;color:#4338ca;letter-spacing:0.06em;text-transform:uppercase;font-size:0.8rem;"><img src="${BRAND_LOGO_PATH}" width="24" height="24" alt="ShalaSahayak" style="border-radius:5px;object-fit:contain;background:#fff;" /><span>HTTP 404 · ShalaSahayak.in</span></p>`,
-    '<h1 style="font-size:1.85rem;font-weight:700;margin:0.5rem 0 1rem;">Page Not Found (पृष्ठ उपलब्ध नहीं है)</h1>',
-    '<p>The page you requested does not exist or has moved to a clean extensionless URL. Use the links below to continue to ShalaSahayak Rajasthan Education tools.</p>',
+    '<main style="max-width:720px;margin:4rem auto;padding:2rem;font-family:\'Anek Devanagari\',system-ui,sans-serif;line-height:1.6;">',
+    `<p style="display:flex;align-items:center;gap:0.5rem;font-weight:700;color:#4338ca;letter-spacing:0.06em;text-transform:uppercase;font-size:0.8rem;"><img src="${BRAND_LOGO_PATH}" width="24" height="24" alt="शाला सहायक" style="border-radius:5px;object-fit:contain;background:#fff;" /><span>HTTP 404 · ShalaSahayak.in</span></p>`,
+    '<h1 style="font-size:1.85rem;font-weight:700;margin:0.5rem 0 1rem;">पृष्ठ उपलब्ध नहीं है (404)</h1>',
+    '<p>यह पृष्ठ हटाया जा चुका है या नए स्वच्छ URL पर स्थानांतरित कर दिया गया है। नीचे दिए गए लिंक से शाला सहायक टूल्स पर जाएँ।</p>',
     '<ul style="margin-top:1.25rem;line-height:2;">',
-    '<li><a href="/">ShalaSahayak Main Hub (मुख्य केंद्र)</a></li>',
-    `<li><a href="${escapeHtml(getWorkspaceHref('eighth-cpc'))}">8th Pay Commission Salary Calculator</a></li>`,
-    `<li><a href="${escapeHtml(getWorkspaceHref('da-orders-ifms'))}">DA Order (60%→63%) &amp; IFMS 3.0 Salary Slip Guide</a></li>`,
-    `<li><a href="${escapeHtml(getWorkspaceHref('employee-suite'))}">67+ Rajasthan Employee &amp; School Utility Suite</a></li>`,
-    `<li><a href="${escapeHtml(getTopicalMapHref())}">Topical Authority Map (All 7 Pillars)</a></li>`,
+    '<li><a href="/">शाला सहायक मुख्य केंद्र</a></li>',
+    `<li><a href="${escapeHtml(getWorkspaceHref('eighth-cpc'))}">8वां वेतन आयोग सैलरी कैलकुलेटर</a></li>`,
+    `<li><a href="${escapeHtml(getWorkspaceHref('da-orders-ifms'))}">DA आदेश (60%→63%) व IFMS 3.0 वेतन पर्ची गाइड</a></li>`,
+    `<li><a href="/orders">राजस्थान शिक्षा विभाग आदेश हब</a></li>`,
+    `<li><a href="${escapeHtml(getTopicalMapHref())}">टॉपिकल अथॉरिटी मैप (सभी 7 पिलर)</a></li>`,
     '</ul>',
     '</main>',
   ].join('\n');
@@ -1813,33 +1778,41 @@ function shalasahayakStaticHtmlPlugin(): Plugin {
 
       const templateHtml = fs.readFileSync(indexHtmlPath, 'utf-8');
       const indexableRoutes = getAllIndexableRoutes();
-      const noindexRoutes: AppRoute[] = Array.from(NOINDEX_SUITE_SLUGS).map((slug) => ({
-        kind: 'suite-tool',
-        slug,
-      }));
+      const seenKeys = new Set(indexableRoutes.map((r) => getRoutePath(r)));
+      const noindexCandidates: AppRoute[] = [
+        { kind: 'topical-map' },
+        { kind: 'cluster-map' },
+        { kind: 'profile' },
+        ...Array.from(NOINDEX_SUBDOMAIN_IDS)
+          .filter((id): id is Exclude<typeof id, 'main'> => id !== 'main')
+          .map((id): AppRoute => ({ kind: 'subdomain', id })),
+        ...Array.from(NOINDEX_WORKSPACE_IDS)
+          .filter((id) => id !== 'blogs-hub')
+          .map((id): AppRoute => ({ kind: 'workspace', id })),
+        ...Array.from(NOINDEX_COMPARISON_SLUGS).map((slug): AppRoute => ({ kind: 'comparison', slug })),
+        ...Array.from(NOINDEX_SUITE_SLUGS).map((slug): AppRoute => ({ kind: 'suite-tool', slug })),
+      ];
+      const noindexRoutes: AppRoute[] = noindexCandidates.filter((r) => {
+        const p = getRoutePath(r);
+        if (seenKeys.has(p) || LEGACY_EXACT_PATH_REDIRECTS[p]) return false;
+        seenKeys.add(p);
+        return true;
+      });
       const allRoutesToRender: AppRoute[] = [...indexableRoutes, ...noindexRoutes];
 
       for (const route of allRoutesToRender) {
         const routePath = getRoutePath(route);
-        const enHtml = buildStaticHtmlForRoute(templateHtml, route, 'en');
         const hiHtml = buildStaticHtmlForRoute(templateHtml, route, 'hi');
 
         if (routePath === '/') {
-          // Canonical English root
-          fs.writeFileSync(indexHtmlPath, enHtml, 'utf-8');
-          // Dedicated Hindi canonical landing page (/hi)
-          fs.writeFileSync(path.join(distDir, 'hi.html'), hiHtml, 'utf-8');
+          // Single canonical Hindi-first root landing page (/)
+          fs.writeFileSync(indexHtmlPath, hiHtml, 'utf-8');
         } else {
           const cleanRel = routePath.replace(/^\//, '');
-          // Canonical English page (/<route>)
-          const outEnPath = path.join(distDir, `${cleanRel}.html`);
-          fs.mkdirSync(path.dirname(outEnPath), {recursive: true});
-          fs.writeFileSync(outEnPath, enHtml, 'utf-8');
-
-          // Dedicated Hindi canonical page (/hi/<route>)
-          const outHiPath = path.join(distDir, 'hi', `${cleanRel}.html`);
-          fs.mkdirSync(path.dirname(outHiPath), {recursive: true});
-          fs.writeFileSync(outHiPath, hiHtml, 'utf-8');
+          // Single canonical Hindi-first clean directory page (/<route>)
+          const outPath = path.join(distDir, `${cleanRel}.html`);
+          fs.mkdirSync(path.dirname(outPath), {recursive: true});
+          fs.writeFileSync(outPath, hiHtml, 'utf-8');
         }
       }
 

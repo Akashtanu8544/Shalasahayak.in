@@ -197,21 +197,17 @@ const BlogsEditorialHub = lazy(() =>
 );
 
 /**
- * First load defaults to English ('en') to match pre-rendered en-IN SSR HTML, titles,
- * meta descriptions, and JSON-LD 1:1 for crawlers. Users can toggle Hindi ('hi') anytime.
+ * First load defaults to Hindi ('hi') to match pre-rendered hi-IN SSR HTML, titles,
+ * meta descriptions, and JSON-LD 1:1 on clean root URLs. Users can toggle English anytime.
  */
 function readInitialLanguage(): Language {
-  if (typeof window !== 'undefined') {
-    const { lang: urlLang } = extractLocaleFromPath(window.location.pathname);
-    if (urlLang === 'hi' || urlLang === 'en') return urlLang;
-  }
   try {
     const saved = localStorage.getItem('shalasahayak_lang');
     if (saved === 'hi' || saved === 'en') return saved;
   } catch {
     // Ignore storage access restrictions
   }
-  return 'en';
+  return 'hi';
 }
 
 function readInitialTheme(): ThemeMode {
@@ -282,8 +278,7 @@ function AppShell() {
         recordToolUse(`calc:${nextRoute.id}`);
       }
 
-      const baseNextPath = getRoutePath(nextRoute);
-      const nextPath = lang === 'hi' ? getLocalizedPath(baseNextPath, 'hi') : baseNextPath;
+      const nextPath = getRoutePath(nextRoute);
       setRoute(nextRoute);
       setUrlSearchQuery('');
       if (typeof window !== 'undefined' && (window.location.pathname !== nextPath || window.location.search)) {
@@ -301,11 +296,10 @@ function AppShell() {
   const handleSwitchLanguage = useCallback(
     (nextLang: Language) => {
       setLang(nextLang);
-      const basePath = getRoutePath(route);
-      const nextPath = getLocalizedPath(basePath, nextLang);
+      const nextPath = getRoutePath(route);
       if (typeof window !== 'undefined' && window.location.pathname !== nextPath) {
         try {
-          window.history.pushState({ route, lang: nextLang }, '', `${nextPath}${window.location.search}`);
+          window.history.replaceState({ route, lang: nextLang }, '', `${nextPath}${window.location.search}`);
         } catch {
           // Ignore sandboxed history restrictions
         }
@@ -319,34 +313,11 @@ function AppShell() {
       const hashIdx = href.indexOf('#');
       const pathPart = hashIdx >= 0 ? href.slice(0, hashIdx) || '/' : href;
       const hashId = hashIdx >= 0 ? href.slice(hashIdx + 1) : '';
-      const { lang: targetLocale } = extractLocaleFromPath(pathPart);
       const parsed = parseLocationToRoute(pathPart);
-      if (targetLocale === 'hi' || targetLocale === 'en') {
-        setLang(targetLocale);
-        const targetPath = getLocalizedPath(getRoutePath(parsed), targetLocale);
-        setRoute(parsed);
-        setUrlSearchQuery('');
-        if (typeof window !== 'undefined') {
-          try {
-            window.history.pushState({ route: parsed, lang: targetLocale }, '', hashId ? `${targetPath}#${hashId}` : targetPath);
-          } catch {
-            // Ignore sandboxed history restrictions
-          }
-        }
-        if (hashId) {
-          window.setTimeout(() => {
-            document.getElementById(hashId)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-          }, 120);
-        } else {
-          window.scrollTo({ top: 0, behavior: 'smooth' });
-        }
-        return;
-      }
       navigateToRoute(parsed);
       if (hashId && typeof window !== 'undefined') {
         try {
-          const curPath =
-            lang === 'hi' ? getLocalizedPath(getRoutePath(parsed), 'hi') : getRoutePath(parsed);
+          const curPath = getRoutePath(parsed);
           window.history.replaceState({ route: parsed, lang }, '', `${curPath}#${hashId}`);
         } catch {
           // Ignore sandboxed history restrictions
@@ -362,16 +333,11 @@ function AppShell() {
     [lang, navigateToRoute]
   );
 
-  // Normalize legacy .html, /en/* aliases, or deduplicated /utility/* address bar paths while preserving /hi
+  // Normalize legacy .html, /hi/*, /en/* aliases, or deduplicated /utility/* paths to clean root URLs
   useEffect(() => {
     if (typeof window === 'undefined') return;
     if (route.kind !== 'not-found') {
-      const canonicalBase = getRoutePath(route);
-      const { lang: prefixLang } = extractLocaleFromPath(window.location.pathname);
-      const desiredPath =
-        prefixLang === 'hi'
-          ? getLocalizedPath(canonicalBase, 'hi')
-          : canonicalBase;
+      const desiredPath = getRoutePath(route);
       if (window.location.pathname !== desiredPath) {
         try {
           window.history.replaceState({ route, lang }, '', `${desiredPath}${window.location.search}`);

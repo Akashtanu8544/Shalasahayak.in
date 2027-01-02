@@ -1,5 +1,5 @@
 import type { Language } from '../types/portal';
-import { extractLocaleFromPath, getLocalizedPath } from './routes';
+import { extractLocaleFromPath } from './routes';
 import { BRAND_LOGO_PATH, SOCIAL_PROFILES } from './siteConstants';
 
 export interface PageSeoMetadata {
@@ -61,16 +61,16 @@ function buildOrganizationSchema(): Record<string, unknown> {
     '@context': 'https://schema.org',
     '@type': 'Organization',
     '@id': ORG_ID,
-    name: 'ShalaSahayak',
-    alternateName: 'शाला सहायक',
+    name: 'शाला सहायक (ShalaSahayak)',
+    alternateName: 'ShalaSahayak',
     description:
-      'Independent bilingual Rajasthan Education Department utility portal providing 100% browser-side 7th/8th CPC salary, DA arrear (60%–63%), IFMS 3.0, ShalaDarpan, RBSE exam, Shivira, and MDM calculators and official formats.',
+      'राजस्थान शिक्षा विभाग के शिक्षकों, प्रधानाचार्यों, PEEO, DDO व कार्मिकों हेतु 100% निःशुल्क ब्राउज़र-आधारित पोर्टल — 7वां/8वां वेतन, DA एरियर (60%–63%), IFMS 3.0, शाला दर्पण, RBSE परीक्षा, शिविरा एवं MDM कैलकुलेटर व प्रपत्र।',
     url: `${SITE_ORIGIN}/`,
     sameAs: SOCIAL_PROFILES.map((profile) => profile.url),
     mainEntityOfPage: `${SITE_ORIGIN}/about-us#editorial-desk`,
     publishingPrinciples: `${SITE_ORIGIN}/disclaimer`,
     correctionsPolicy: `${SITE_ORIGIN}/contact-us`,
-    knowsLanguage: ['en-IN', 'hi-IN'],
+    knowsLanguage: ['hi-IN', 'en-IN'],
     logo: {
       '@type': 'ImageObject',
       url: LOGO_URL,
@@ -108,7 +108,7 @@ function buildOrganizationSchema(): Record<string, unknown> {
 }
 
 /**
- * Builds clean top-level WebSite JSON-LD for the homepage ONLY (without broken SearchAction).
+ * Builds clean top-level WebSite JSON-LD for the homepage ONLY (with live /?q= SearchAction).
  */
 function buildWebSiteSchema(): Record<string, unknown> {
   return {
@@ -116,11 +116,11 @@ function buildWebSiteSchema(): Record<string, unknown> {
     '@type': 'WebSite',
     '@id': WEBSITE_ID,
     url: `${SITE_ORIGIN}/`,
-    name: 'ShalaSahayak',
-    alternateName: 'शाला सहायक',
+    name: 'शाला सहायक (ShalaSahayak)',
+    alternateName: 'ShalaSahayak',
     description:
-      'Independent bilingual utility hub for Rajasthan Education Department teachers, Principals, PEEOs, DDOs, and staff.',
-    inLanguage: ['en-IN', 'hi-IN'],
+      'राजस्थान शिक्षा विभाग के शिक्षकों, प्रधानाचार्यों, PEEO, DDO और कार्मिकों के लिए स्वतंत्र हिंदी-प्रथम डिजिटल उपयोगिता केंद्र।',
+    inLanguage: 'hi-IN',
     publisher: {
       '@id': ORG_ID,
     },
@@ -165,11 +165,7 @@ export function syncPageSeo(meta: PageSeoMetadata, lang: Language): void {
 
   const rawCleanPath = meta.path === '/' ? '/' : meta.path.replace(/\.html$/i, '');
   const basePath = extractLocaleFromPath(rawCleanPath).strippedPath || '/';
-  const enPath = basePath;
-  const hiPath = getLocalizedPath(basePath, 'hi');
-  const enUrl = `${SITE_ORIGIN}${enPath}`;
-  const hiUrl = `${SITE_ORIGIN}${hiPath}`;
-  const liveUrl = lang === 'hi' ? hiUrl : enUrl;
+  const liveUrl = `${SITE_ORIGIN}${basePath}`;
   const ogType = meta.schemaType === 'Article' ? 'article' : 'website';
   const effectiveRobotsMode =
     meta.robotsMode ?? (meta.noindex ? 'noindex-nofollow' : 'index');
@@ -192,7 +188,7 @@ export function syncPageSeo(meta: PageSeoMetadata, lang: Language): void {
   setMeta('meta[property="og:url"]', liveUrl);
   setMeta('meta[property="og:type"]', ogType);
   setMeta('meta[property="og:locale"]', lang === 'hi' ? 'hi_IN' : 'en_IN');
-  setMeta('meta[property="og:locale:alternate"]', lang === 'hi' ? 'en_IN' : 'hi_IN');
+  removeMeta('meta[property="og:locale:alternate"]');
   setMeta('meta[property="og:image"]', OG_IMAGE_URL);
   setMeta('meta[property="og:image:type"]', 'image/jpeg');
   setMeta('meta[property="og:image:width"]', '1200');
@@ -227,30 +223,11 @@ export function syncPageSeo(meta: PageSeoMetadata, lang: Language): void {
     canonicalEl.href = liveUrl;
   }
 
-  // Reciprocal bilingual hreflang tags (en-IN, hi-IN, x-default)
-  const upsertHreflang = (hreflang: string, href: string | null) => {
-    const selector = `link[rel="alternate"][hreflang="${hreflang}"]`;
-    let el = document.querySelector<HTMLLinkElement>(selector);
-    if (!href) {
-      if (el) el.remove();
-      return;
-    }
-    if (!el) {
-      el = document.createElement('link');
-      el.rel = 'alternate';
-      el.hreflang = hreflang;
-      document.head.appendChild(el);
-    }
-    el.href = href;
-  };
-  if (isNoindex) {
-    upsertHreflang('en-IN', null);
-    upsertHreflang('hi-IN', null);
-    upsertHreflang('x-default', null);
-  } else {
-    upsertHreflang('en-IN', enUrl);
-    upsertHreflang('hi-IN', hiUrl);
-    upsertHreflang('x-default', enUrl);
+  // Single clean canonical URL strategy (no separate /hi or /en duplicate directories).
+  // Remove any stale hreflang alternate links if present in the DOM.
+  for (const hreflang of ['en-IN', 'hi-IN', 'x-default']) {
+    const el = document.querySelector<HTMLLinkElement>(`link[rel="alternate"][hreflang="${hreflang}"]`);
+    if (el) el.remove();
   }
 
   // Remove any legacy deprecated script IDs if present

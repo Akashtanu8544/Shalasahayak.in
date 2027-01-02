@@ -172,15 +172,15 @@ export default {
     // 4b. Dedicated single-page Contributor Info & Invite route (/contributor)
     if (
       isReadRequest &&
-      (url.pathname === '/contributor' ||
-        url.pathname === '/contributors' ||
-        url.pathname === '/hi/contributor' ||
-        url.pathname === '/en/contributor' ||
+      (url.pathname === '/contributors' ||
         url.pathname === '/hi/contributors' ||
-        url.pathname === '/en/contributors')
+        url.pathname === '/hi/contributor' ||
+        url.pathname === '/en/contributor')
     ) {
-      const targetUrl = new URL('/contributor.html', url.origin);
-      const res = await env.ASSETS.fetch(new Request(targetUrl.toString(), request));
+      return Response.redirect(`${url.origin}/contributor${url.search}`, 301);
+    }
+    if (isReadRequest && url.pathname === '/contributor') {
+      const res = await env.ASSETS.fetch(new Request(new URL('/contributor.html', url.origin).toString(), request));
       if (res.status === 200) {
         const headers = new Headers(res.headers);
         headers.set('Content-Type', 'text/html; charset=utf-8');

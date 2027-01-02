@@ -406,8 +406,8 @@ export const COMPARISON_PAGES: ComparisonPageData[] = [
       helper: { en: 'Instant side-by-side Old vs New Regime tax saving calculation with PDF export.', hi: 'PDF डाउनलोड के साथ पुराने बनाम नए रिजीम की तुरंत कर-बचत गणना।' },
     },
     secondaryCta: {
-      label: { en: 'Calculate Form 10E & Section 89(1) Arrear Relief', hi: 'फॉर्म 10E एवं धारा 89(1) एरियर राहत गणना करें' },
-      href: '/utility/form-10e-income-tax-relief-section-89-1',
+      label: { en: 'Read Form 10E & Section 89(1) Arrear Relief Guide', hi: 'फॉर्म 10E एवं धारा 89(1) एरियर राहत गाइड पढ़ें' },
+      href: '/blog/ifms-3-ga-55-download-income-tax-form-10e-guide',
     },
     aggregateRating: { ratingValue: '4.9', reviewCount: 245 },
     citations: [

@@ -168,13 +168,11 @@ export const SERVING_EMPLOYEE_GROUPS: ServingFilterGroup[] = [
       '/guide/da-order-60-to-63-rajasthan-arrear-calculation-guide',
       '/utility/da-arrear-calculator-60-to-63',
       '/utility/da-arrear-sheet-50-to-63',
-      '/utility/excel-da-arrear-60-to-63-xlsx',
       '/utility/63-percent-da-arrear-calculation-bill-guide',
       '/da-order-rajasthan-ifms-salary-slip',
       '/surrender-arrear-difference-sheet',
       '/auto-fixation-arrear-calculator',
       '/pl-surrender-order-maker',
-      '/utility/excel-multi-month-salary-surrender-arrear-xlsx',
       '/utility/school-salary-arrear-order-format-1',
     ],
     matchKeywords: [

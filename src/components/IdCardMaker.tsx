@@ -783,7 +783,7 @@ export function IdCardMaker({ lang }: IdCardMakerProps) {
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const theme = CARD_THEMES[data.themeId];
-  const shareUrl = `${DEFAULT_SITE_ORIGIN}${isHi ? '/hi' : ''}/employee-id-card-maker`;
+  const shareUrl = `${DEFAULT_SITE_ORIGIN}/employee-id-card-maker`;
 
   useEffect(() => {
     try {

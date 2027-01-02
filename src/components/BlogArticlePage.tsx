@@ -160,7 +160,7 @@ export function BlogArticlePage({ slug, lang, onNavigatePath }: BlogArticlePageP
       return;
     }
 
-    const canonicalUrl = `${DEFAULT_SITE_ORIGIN}${isHi ? '/hi' : ''}/blog/${post.slug}`;
+    const canonicalUrl = `${DEFAULT_SITE_ORIGIN}/blog/${post.slug}`;
     const faqSchema = {
       '@context': 'https://schema.org',
       '@type': 'FAQPage',

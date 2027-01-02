@@ -508,28 +508,19 @@ export function extractLocaleFromPath(pathname: string): {
 }
 
 /**
- * Returns the canonical URL path for a given base path and language.
- * English uses clean root paths (`/`, `/slug`) to preserve existing search rankings;
- * Hindi uses dedicated `/hi` prefix (`/hi`, `/hi/slug`).
+ * Returns the canonical clean extensionless root URL path (`/`, `/slug`).
+ * ShalaSahayak serves Hindi by default on clean root directories without `/hi` or `/en` prefixes.
  */
-export function getLocalizedPath(basePath: string, lang: 'en' | 'hi'): string {
-  const clean = normalizePath(extractLocaleFromPath(basePath).strippedPath);
-  if (lang === 'hi') {
-    return clean === '/' ? '/hi' : `/hi${clean}`;
-  }
-  return clean;
+export function getLocalizedPath(basePath: string, _lang?: 'en' | 'hi'): string {
+  return normalizePath(extractLocaleFromPath(basePath).strippedPath);
 }
 
 /**
- * Returns the explicit prefixed URL path (`/en`, `/en/slug` or `/hi`, `/hi/slug`)
- * for interactive language switcher navigation and user-facing language links.
+ * Returns the canonical clean root URL path (no `/hi` or `/en` URL prefix).
+ * Language switching happens in-place via UI state persisted in localStorage.
  */
-export function getExplicitLocalePath(basePath: string, lang: 'en' | 'hi'): string {
-  const clean = normalizePath(extractLocaleFromPath(basePath).strippedPath);
-  if (lang === 'hi') {
-    return clean === '/' ? '/hi' : `/hi${clean}`;
-  }
-  return clean === '/' ? '/en' : `/en${clean}`;
+export function getExplicitLocalePath(basePath: string, _lang?: 'en' | 'hi'): string {
+  return normalizePath(extractLocaleFromPath(basePath).strippedPath);
 }
 
 /**
@@ -793,12 +784,14 @@ export function getLegacyHtmlRedirectTarget(pathname: string): string | null {
   if (isHtmlRequest && cleaned.toLowerCase() === '/index.html') {
     return '/';
   }
-  if (norm in LEGACY_EXACT_PATH_REDIRECTS) {
-    const dest = LEGACY_EXACT_PATH_REDIRECTS[norm];
-    return prefixLang === 'hi' ? getLocalizedPath(dest, 'hi') : dest;
+  if (norm === '/contributors' || norm === '/contributor') {
+    return prefixLang || isHtmlRequest || norm === '/contributors' ? '/contributor' : null;
   }
-  // Permanently consolidate duplicate /en and /en/* alias URLs to canonical root paths
-  if (prefixLang === 'en') {
+  if (norm in LEGACY_EXACT_PATH_REDIRECTS) {
+    return LEGACY_EXACT_PATH_REDIRECTS[norm];
+  }
+  // Permanently consolidate all /hi, /hi/*, /en, and /en/* URLs to clean canonical root directories
+  if (prefixLang === 'hi' || prefixLang === 'en') {
     const route = parseLocationToRoute(norm);
     if (route.kind === 'not-found') return norm;
     return getRoutePath(route);
@@ -806,8 +799,7 @@ export function getLegacyHtmlRedirectTarget(pathname: string): string | null {
   if (isHtmlRequest) {
     const route = parseLocationToRoute(cleaned);
     if (route.kind === 'not-found') return null;
-    const target = getRoutePath(route);
-    return prefixLang === 'hi' ? getLocalizedPath(target, 'hi') : target;
+    return getRoutePath(route);
   }
   if (norm.startsWith('/comparison/')) {
     const slug = norm.replace(/^\/comparison\//, '') as ComparisonSlug;

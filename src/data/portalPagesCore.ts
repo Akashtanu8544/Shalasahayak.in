@@ -1544,7 +1544,7 @@ export const PORTAL_PAGES_CORE: PortalGuidePage[] = [
     ],
     pairedTools: [
       { href: '/compare/ifms-3-vs-paymanager-rajasthan', label: { en: 'IFMS 3.0 vs PayManager', hi: 'IFMS 3.0 बनाम पे-मैनेजर' } },
-      { href: '/utility/form-10e-income-tax-relief-section-89-1', label: { en: 'Form 10E Relief Calculator', hi: 'Form 10E आयकर कैलकुलेटर' } },
+      { href: '/blog/ifms-3-ga-55-download-income-tax-form-10e-guide', label: { en: 'Form 10E Relief Guide', hi: 'Form 10E आयकर राहत गाइड' } },
     ],
   },
 ];

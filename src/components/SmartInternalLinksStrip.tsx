@@ -7,7 +7,6 @@ import { getInternalLinkContextForRoute } from '../data/topicalMap';
 import type { Language } from '../types/portal';
 import {
   getClusterMapHref,
-  getExplicitLocalePath,
   getLocalizedPath,
   getRoutePath,
   getTopicalMapHref,
@@ -78,7 +77,6 @@ export function SmartInternalLinksStrip({
   };
 
   const altLang: Language = isHi ? 'en' : 'hi';
-  const altLangHref = getExplicitLocalePath(basePath, altLang);
 
   return (
     <div className="mx-auto mt-7 w-full max-w-[1440px] space-y-4 px-4 pb-2 sm:mt-8 sm:px-6 lg:px-8">
@@ -116,19 +114,16 @@ export function SmartInternalLinksStrip({
                   {linkContext.pillar.shortTitle[lang]} →
                 </a>
               )}
-              <a
-                href={altLangHref}
-                onClick={(e) => {
-                  if (isPlainLeftClick(e) && onSwitchLanguage) {
-                    e.preventDefault();
-                    onSwitchLanguage(altLang);
-                  }
-                }}
-                className="inline-flex items-center gap-1 text-[var(--text-secondary)] hover:text-[var(--accent-primary)]"
-              >
-                <Languages className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>{isHi ? 'Read in English (/en)' : 'हिंदी में पढ़ें (/hi)'}</span>
-              </a>
+              {onSwitchLanguage && (
+                <button
+                  type="button"
+                  onClick={() => onSwitchLanguage(altLang)}
+                  className="inline-flex cursor-pointer items-center gap-1 text-[var(--text-secondary)] hover:text-[var(--accent-primary)]"
+                >
+                  <Languages className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>{isHi ? 'Read in English' : 'हिंदी में पढ़ें'}</span>
+                </button>
+              )}
             </div>
           </div>
 

@@ -743,8 +743,12 @@ async function startServer() {
   // 2c. Single-page Contributor Info & Google Form Invite Page (/contributor)
   // =========================================================================
   app.get(
-    ['/contributor', '/contributors', '/hi/contributor', '/en/contributor', '/hi/contributors', '/en/contributors'],
+    ['/contributors', '/hi/contributors', '/hi/contributor', '/en/contributor'],
     (_req: express.Request, res: express.Response) => {
+      res.redirect(301, '/contributor');
+    }
+  );
+  app.get('/contributor', (_req: express.Request, res: express.Response) => {
     const prodFile = path.resolve(ROOT_DIR, 'dist', 'contributor.html');
     const pubFile = path.resolve(ROOT_DIR, 'public', 'contributor.html');
     const target = fs.existsSync(prodFile) ? prodFile : pubFile;
@@ -772,7 +776,8 @@ async function startServer() {
     }
     if (req.path.length > 1 && req.path.endsWith('/')) {
       const stripped = req.path.replace(/\/+$/, '') || '/';
-      res.redirect(301, `${stripped}${qs}`);
+      const canonical = getLegacyHtmlRedirectTarget(stripped) ?? stripped;
+      res.redirect(301, `${canonical}${qs}`);
       return;
     }
     const redirectTarget = getLegacyHtmlRedirectTarget(req.path);
@@ -795,7 +800,7 @@ async function startServer() {
       res
         .setHeader('Content-Type', 'text/html; charset=utf-8')
         .send(
-          '<!doctype html><html lang="en"><head><meta charset="utf-8" /><title>404 — Page Not Found | ShalaSahayak</title><meta name="robots" content="noindex, nofollow" /></head><body><main style="max-width:680px;margin:4rem auto;font-family:sans-serif;padding:1.5rem"><h1>404 — Page Not Found</h1><p>The requested page does not exist on ShalaSahayak.in.</p><p><a href="/">Return to ShalaSahayak Main Hub</a></p></main></body></html>'
+          '<!doctype html><html lang="hi-IN"><head><meta charset="utf-8" /><title>404 — पृष्ठ नहीं मिला | शाला सहायक</title><meta name="robots" content="noindex, nofollow" /></head><body><main style="max-width:680px;margin:4rem auto;font-family:sans-serif;padding:1.5rem"><h1>404 — पृष्ठ नहीं मिला</h1><p>यह पृष्ठ ShalaSahayak.in पर उपलब्ध नहीं है।</p><p><a href="/">शाला सहायक मुख्य पृष्ठ पर लौटें</a></p></main></body></html>'
         );
       return;
     }

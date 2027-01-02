@@ -5,7 +5,11 @@
 
 /index.html                                                /                                            301
 /en                                                        /                                            301
+/en/                                                       /                                            301
 /en/*                                                      /:splat                                      301
+/hi                                                        /                                            301
+/hi/                                                       /                                            301
+/hi/*                                                      /:splat                                      301
 
 /legal/privacy                                             /privacy-policy                              301
 /legal/terms                                               /terms-of-use                                301
@@ -73,6 +77,38 @@
 /blog/rajasthan-sso-login-id-sipf-ifms-portal-guide        /rajasthan-sso-login                         301
 /blog/ifms-3-rajasthan-login-salary-slip-tax-declaration-guide /ifms-3-login                            301
 /orders.html                                               /orders                                      301
-/hi/orders.html                                            /hi/orders                                   301
+/hi/orders.html                                            /orders                                      301
 /en/orders                                                 /orders                                      301
-
+/contributors                                              /contributor                                 301
+/hi/contributors                                           /contributor                                 301
+/contributor.html                                          /contributor                                 301
+/hi/contributor.html                                       /contributor                                 301
+/macp-calculators                                          /utility/macp-acp-9-18-27-pay-matrix-calculator 301
+/macp-calculator                                           /utility/macp-acp-9-18-27-pay-matrix-calculator 301
+/salary-calculator                                         /rajasthan-7th-pay-salary-calculator         301
+/da-calculator                                             /utility/da-arrear-calculator-60-to-63        301
+/da-arrear-calculator                                      /utility/da-arrear-calculator-60-to-63        301
+/mdm-calculator                                            /mdm-pm-poshan-calculator                    301
+/8th-cpc-calculator                                        /8th-pay-commission-salary-calculator        301
+/8th-pay-calculator                                        /8th-pay-commission-salary-calculator        301
+/age-calculator                                            /service-age-retirement-calculator           301
+/retirement-calculator                                     /service-age-retirement-calculator           301
+/grade-calculator                                          /exam-percentage-cce-grade-calculator        301
+/percentage-calculator                                     /exam-percentage-cce-grade-calculator        301
+/rte-calculator                                            /rte-admission-age-calculator                301
+/pension-calculator                                        /rajasthan-pension-gratuity-calculator       301
+/hra-calculator                                            /rajasthan-hra-rate-checker                  301
+/promotion-calculator                                      /promotion-pay-fixation-calculator           301
+/fixation-calculator                                       /auto-fixation-arrear-calculator             301
+/seating-plan                                              /board-exam-seating-arrangement              301
+/timetable                                                 /school-timetable-maker                      301
+/increment-maker                                           /peeo-annual-increment-maker                 301
+/calculator                                                /calculators                                 301
+/tools                                                     /formats                                     301
+/suggestion                                                /suggestions                                 301
+/utility/2-year-probation-confirmation-pay-fitting-rules   /utility/pay-fixation-confirmation-probation-trainee 301
+/utility/excel-da-arrear-60-to-63-xlsx                     /utility/da-arrear-calculator-60-to-63        301
+/utility/excel-macp-9-18-27-pay-fixation-xlsx              /utility/macp-acp-9-18-27-pay-matrix-calculator 301
+/utility/excel-multi-month-salary-surrender-arrear-xlsx    /surrender-arrear-difference-sheet           301
+/utility/school-timetable-2-advanced-multi-faculty         /school-timetable-maker                      301
+/utility/form-10e-income-tax-relief-section-89-1           /blog/ifms-3-ga-55-download-income-tax-form-10e-guide 301

@@ -7,6 +7,7 @@ import {
   getSuiteToolSubdomain,
   SUITE_TOOLS,
 } from './employeeSuiteCatalog';
+import { getPortalPageHref, PORTAL_GUIDE_PAGES } from './portalPages';
 import { CALCULATORS } from './portalsAndTools';
 import { getSubdomainById, SUBDOMAINS } from './subdomains';
 import type {
@@ -17,6 +18,9 @@ import type {
   WorkspaceToolId,
 } from '../types/portal';
 import {
+  APPS_PATH,
+  ORDERS_PATH,
+  PORTALS_PATH,
   getBlogHref,
   getCalculatorHref,
   getCircularHref,
@@ -1166,6 +1170,84 @@ export function getAllSpokesByPillar(): Record<PillarSlug, ClusterSpokeLink[]> {
       description: { en: post.metaDescriptionEn, hi: post.metaDescriptionHi },
       badge: 'BLOG',
       searchIntent: 'informational',
+    });
+  }
+
+  // 9. Core Platform Hubs (/portals, /apps, /orders) & All 16 Dedicated Rajasthan Portal Guide Pages
+  map['shaladarpan-udise-digital-school-tools'].push(
+    {
+      id: 'hub-portals',
+      href: PORTALS_PATH,
+      type: 'desk',
+      subClusterId: 'sd-modules',
+      title: { en: 'All Rajasthan Official Portals Launcher', hi: 'राजस्थान आधिकारिक पोर्टल लॉन्चर' },
+      description: {
+        en: 'One-tap mobile launcher for ShalaDarpan (SD1–SD5), Staff Window, Beneficiary, SSO, IFMS 3.0, PayManager, UDISE+ & RGHS.',
+        hi: 'शाला दर्पण (SD1–SD5), स्टाफ विंडो, बेनिफिशियरी, SSO, IFMS 3.0, पे-मैनेजर, UDISE+ व RGHS हेतु एक-टैप लॉन्चर।',
+      },
+      badge: 'HUB',
+      searchIntent: 'navigational',
+    },
+    {
+      id: 'hub-apps',
+      href: APPS_PATH,
+      type: 'workspace',
+      subClusterId: 'font-pdf-image',
+      title: { en: 'ShalaSahayak Mobile App (PWA Install)', hi: 'शाला सहायक मोबाइल ऐप (PWA इंस्टॉल)' },
+      description: {
+        en: 'Install ShalaSahayak offline-ready progressive web app on Android, iOS or desktop for instant calculator & MDM access.',
+        hi: 'तुरंत कैलकुलेटर व MDM उपयोग के लिए Android, iOS या डेस्कटॉप पर शाला सहायक PWA ऐप इंस्टॉल करें।',
+      },
+      badge: 'APP',
+      searchIntent: 'transactional',
+    },
+    {
+      id: 'hub-orders',
+      href: ORDERS_PATH,
+      type: 'circular',
+      subClusterId: 'sd-modules',
+      title: { en: 'Rajasthan Education Orders Hub (2025–2027)', hi: 'राजस्थान शिक्षा विभाग आदेश केंद्र (2025–2027)' },
+      description: {
+        en: 'Latest official circulars and orders aggregated from ShalaDarpan, Education Sector, Schemes, PayManager, DSE & RajPSP.',
+        hi: 'शाला दर्पण, एजुकेशन सेक्टर, विभागीय योजनाएं, पे-मैनेजर, शिक्षा विभाग व RajPSP के नवीनतम आदेश।',
+      },
+      badge: 'ORDERS',
+      searchIntent: 'informational',
+    }
+  );
+
+  const PORTAL_GUIDE_PILLAR_MAP: Record<string, { pillar: PillarSlug; subClusterId: string }> = {
+    'shaladarpan-school-login': { pillar: 'shaladarpan-udise-digital-school-tools', subClusterId: 'sd-modules' },
+    'shaladarpan-staff-login': { pillar: 'shaladarpan-udise-digital-school-tools', subClusterId: 'sd-modules' },
+    'shaladarpan-beneficiary-portal-login': { pillar: 'shaladarpan-udise-digital-school-tools', subClusterId: 'sd-modules' },
+    'rajasthan-school-search': { pillar: 'shaladarpan-udise-digital-school-tools', subClusterId: 'sd-modules' },
+    'shaladarpan-student-portal-login': { pillar: 'shaladarpan-udise-digital-school-tools', subClusterId: 'sd-modules' },
+    'udise-plus-login': { pillar: 'shaladarpan-udise-digital-school-tools', subClusterId: 'sd-modules' },
+    'rajpsp-private-school-login': { pillar: 'shaladarpan-udise-digital-school-tools', subClusterId: 'sd-modules' },
+    'gyan-sankalp-portal': { pillar: 'shaladarpan-udise-digital-school-tools', subClusterId: 'sd-modules' },
+    'diksha-rajasthan-portal': { pillar: 'shaladarpan-udise-digital-school-tools', subClusterId: 'sd-modules' },
+    'rajasthan-sso-login': { pillar: 'ifms-ddo-salary-audit-accounts', subClusterId: 'sna-compliance' },
+    'ifms-3-login': { pillar: 'ifms-ddo-salary-audit-accounts', subClusterId: 'sna-compliance' },
+    'paymanager-login': { pillar: 'ifms-ddo-salary-audit-accounts', subClusterId: 'sna-compliance' },
+    'rghs-login': { pillar: 'ifms-ddo-salary-audit-accounts', subClusterId: 'salary-audits' },
+    'rajkaj-login': { pillar: 'ifms-ddo-salary-audit-accounts', subClusterId: 'sna-compliance' },
+    'pm-poshan-mdm-portal': { pillar: 'student-welfare-mdm-schemes-rsr-rules', subClusterId: 'mdm-poshan' },
+    'rbse-board-login': { pillar: 'rbse-board-local-exam-management', subClusterId: 'grading-prep' },
+  };
+  for (const pg of PORTAL_GUIDE_PAGES) {
+    const dest = PORTAL_GUIDE_PILLAR_MAP[pg.slug] ?? {
+      pillar: 'shaladarpan-udise-digital-school-tools' as PillarSlug,
+      subClusterId: 'sd-modules',
+    };
+    map[dest.pillar].push({
+      id: `pg-${pg.slug}`,
+      href: getPortalPageHref(pg.slug),
+      type: 'guide',
+      subClusterId: dest.subClusterId,
+      title: pg.shortLabel,
+      description: { en: pg.metaDescriptionEn, hi: pg.metaDescriptionHi },
+      badge: 'PORTAL',
+      searchIntent: 'navigational',
     });
   }
 

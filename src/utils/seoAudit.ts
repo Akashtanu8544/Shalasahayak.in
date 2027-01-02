@@ -309,7 +309,7 @@ export function buildPillarLinkMatrix(): PillarLinkMatrixCell[] {
 export function computeLiveSeoAudit(allRoutes: AppRoute[]): LiveSeoAuditSummary {
   const paths = allRoutes.map((r) => getRoutePath(r));
   const coverage = computeTopicalCoverage(paths);
-  const validIsoCodes = ['en-IN', 'hi-IN', 'x-default'];
+  const validIsoCodes = ['hi-IN'];
   const allIsoValid = validIsoCodes.every((code) => VALID_HREFLANG_RE.test(code));
 
   let totalTitleLen = 0;
@@ -343,16 +343,16 @@ export function computeLiveSeoAudit(allRoutes: AppRoute[]): LiveSeoAuditSummary 
     taxonomyBreakdown[tax] += 1;
     intentBreakdown[intent] += 1;
 
-    totalTitleLen += rich.seoTitle.en.length;
-    totalDescLen += rich.seoDescription.en.length;
+    totalTitleLen += rich.seoTitle.hi.length;
+    totalDescLen += rich.seoDescription.hi.length;
 
     const textBlob = [
-      rich.blogHeadline.en,
-      ...rich.overviewParagraphs.en,
-      ...rich.prerequisites.en,
-      ...rich.steps.map((s) => `${s.heading.en} ${s.body.en}`),
-      ...rich.rulesAndNotes.en,
-      ...rich.faqs.map((f) => `${f.question.en} ${f.answer.en}`),
+      rich.blogHeadline.hi,
+      ...rich.overviewParagraphs.hi,
+      ...rich.prerequisites.hi,
+      ...rich.steps.map((s) => `${s.heading.hi} ${s.body.hi}`),
+      ...rich.rulesAndNotes.hi,
+      ...rich.faqs.map((f) => `${f.question.hi} ${f.answer.hi}`),
     ].join(' ');
     const words = textBlob.trim().split(/\s+/).filter(Boolean).length;
     totalWords += words;

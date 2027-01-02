@@ -21,7 +21,6 @@ import {
   getCalculatorHref,
   getClusterMapHref,
   getLegalHref,
-  getLocalizedPath,
   getPillarHref,
   getRoutePath,
   getTopicalMapHref,
@@ -171,19 +170,12 @@ export function buildSitemapXml(origin = DEFAULT_SITE_ORIGIN): string {
   for (const route of routes) {
     if (urls.length >= MAX_URLS_PER_SITEMAP) break;
     const basePath = getRoutePath(route);
-    const enLoc = encodeSitemapUrl(origin, getLocalizedPath(basePath, 'en'));
-    const hiLoc = encodeSitemapUrl(origin, getLocalizedPath(basePath, 'hi'));
+    const loc = encodeSitemapUrl(origin, basePath);
+    if (seenLocs.has(loc)) continue;
+    seenLocs.add(loc);
+
     const rich = getPageRichContent(route);
     const lastmod = normalizeW3cDate(rich.updatedISO, todayISO);
-    const escapedEn = escapeXml(enLoc);
-    const escapedHi = escapeXml(hiLoc);
-
-    const alternateLinks = [
-      `    <xhtml:link rel="alternate" hreflang="en-IN" href="${escapedEn}" />`,
-      `    <xhtml:link rel="alternate" hreflang="hi-IN" href="${escapedHi}" />`,
-      `    <xhtml:link rel="alternate" hreflang="x-default" href="${escapedEn}" />`,
-    ];
-
     const infographicXml = isStandaloneToolRoute(route)
       ? [
           '    <image:image>',
@@ -192,74 +184,41 @@ export function buildSitemapXml(origin = DEFAULT_SITE_ORIGIN): string {
         ]
       : [];
 
-    if (!seenLocs.has(enLoc)) {
-      seenLocs.add(enLoc);
-      urls.push(
-        [
-          '  <url>',
-          `    <loc>${escapedEn}</loc>`,
-          `    <lastmod>${escapeXml(lastmod)}</lastmod>`,
-          ...alternateLinks,
-          '    <image:image>',
-          `      <image:loc>${escapeXml(ogImageUrl)}</image:loc>`,
-          '    </image:image>',
-          ...infographicXml,
-          '  </url>',
-        ].join('\n')
-      );
-    }
-
-    if (urls.length < MAX_URLS_PER_SITEMAP && !seenLocs.has(hiLoc)) {
-      seenLocs.add(hiLoc);
-      urls.push(
-        [
-          '  <url>',
-          `    <loc>${escapedHi}</loc>`,
-          `    <lastmod>${escapeXml(lastmod)}</lastmod>`,
-          ...alternateLinks,
-          '    <image:image>',
-          `      <image:loc>${escapeXml(ogImageUrl)}</image:loc>`,
-          '    </image:image>',
-          ...infographicXml,
-          '  </url>',
-        ].join('\n')
-      );
-    }
+    urls.push(
+      [
+        '  <url>',
+        `    <loc>${escapeXml(loc)}</loc>`,
+        `    <lastmod>${escapeXml(lastmod)}</lastmod>`,
+        '    <image:image>',
+        `      <image:loc>${escapeXml(ogImageUrl)}</image:loc>`,
+        '    </image:image>',
+        ...infographicXml,
+        '  </url>',
+      ].join('\n')
+    );
   }
 
-  // Standalone Contributor Program page (/contributor & /hi/contributor)
-  const contributorEnLoc = encodeSitemapUrl(origin, '/contributor');
-  const contributorHiLoc = encodeSitemapUrl(origin, '/hi/contributor');
+  // Standalone Contributor Program page (/contributor)
+  const contributorLoc = encodeSitemapUrl(origin, '/contributor');
   const contributorOgUrl = encodeSitemapUrl(origin, '/assets/contributor-og-1200x630.jpg');
-  const escapedContribEn = escapeXml(contributorEnLoc);
-  const escapedContribHi = escapeXml(contributorHiLoc);
-  const contribAlternates = [
-    `    <xhtml:link rel="alternate" hreflang="en-IN" href="${escapedContribEn}" />`,
-    `    <xhtml:link rel="alternate" hreflang="hi-IN" href="${escapedContribHi}" />`,
-    `    <xhtml:link rel="alternate" hreflang="x-default" href="${escapedContribEn}" />`,
-  ];
-  for (const loc of [contributorEnLoc, contributorHiLoc]) {
-    if (urls.length < MAX_URLS_PER_SITEMAP && !seenLocs.has(loc)) {
-      seenLocs.add(loc);
-      urls.push(
-        [
-          '  <url>',
-          `    <loc>${escapeXml(loc)}</loc>`,
-          `    <lastmod>${escapeXml(todayISO)}</lastmod>`,
-          ...contribAlternates,
-          '    <image:image>',
-          `      <image:loc>${escapeXml(contributorOgUrl)}</image:loc>`,
-          '    </image:image>',
-          '  </url>',
-        ].join('\n')
-      );
-    }
+  if (urls.length < MAX_URLS_PER_SITEMAP && !seenLocs.has(contributorLoc)) {
+    seenLocs.add(contributorLoc);
+    urls.push(
+      [
+        '  <url>',
+        `    <loc>${escapeXml(contributorLoc)}</loc>`,
+        `    <lastmod>${escapeXml(todayISO)}</lastmod>`,
+        '    <image:image>',
+        `      <image:loc>${escapeXml(contributorOgUrl)}</image:loc>`,
+        '    </image:image>',
+        '  </url>',
+      ].join('\n')
+    );
   }
 
   return [
     '<?xml version="1.0" encoding="UTF-8"?>',
     '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"',
-    '        xmlns:xhtml="http://www.w3.org/1999/xhtml"',
     '        xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">',
     ...urls,
     '</urlset>',
@@ -414,30 +373,36 @@ export function buildRobotsTxt(origin = DEFAULT_SITE_ORIGIN): string {
 
 export function buildRssXml(origin = DEFAULT_SITE_ORIGIN): string {
   const base = origin.replace(/\/+$/, '');
-  const routes = getAllIndexableRoutes().filter(
-    (r) =>
-      r.kind === 'pillar' ||
-      r.kind === 'blog' ||
-      r.kind === 'portal-guide' ||
-      r.kind === 'guide' ||
-      r.kind === 'circular' ||
-      r.kind === 'workspace' ||
-      r.kind === 'suite-tool' ||
-      r.kind === 'calculator'
-  );
+  const routes = getAllIndexableRoutes()
+    .filter(
+      (r) =>
+        r.kind === 'orders' ||
+        r.kind === 'pillar' ||
+        r.kind === 'blog' ||
+        r.kind === 'portal-guide' ||
+        r.kind === 'guide' ||
+        r.kind === 'circular' ||
+        r.kind === 'workspace' ||
+        r.kind === 'suite-tool' ||
+        r.kind === 'calculator'
+    )
+    .map((route) => {
+      const rich = getPageRichContent(route);
+      return { route, rich, iso: normalizeW3cDate(rich.updatedISO, '2026-12-14') };
+    })
+    .sort((a, b) => (b.iso > a.iso ? 1 : b.iso < a.iso ? -1 : 0));
   const buildDate = new Date().toUTCString();
 
-  const items = routes.map((route) => {
+  const items = routes.map(({ route, rich, iso }) => {
     const path = getRoutePath(route);
     const link = `${base}${path}`;
-    const rich = getPageRichContent(route);
-    const pubDate = new Date(`${rich.updatedISO || '2026-12-14'}T00:00:00Z`).toUTCString();
+    const pubDate = new Date(`${iso.slice(0, 10)}T00:00:00Z`).toUTCString();
     return [
       '    <item>',
-      `      <title>${escapeXml(rich.seoTitle.en)}</title>`,
+      `      <title>${escapeXml(rich.seoTitle.hi)}</title>`,
       `      <link>${escapeXml(link)}</link>`,
       `      <guid isPermaLink="true">${escapeXml(link)}</guid>`,
-      `      <description>${escapeXml(rich.seoDescription.en)}</description>`,
+      `      <description>${escapeXml(rich.seoDescription.hi)}</description>`,
       `      <pubDate>${escapeXml(pubDate)}</pubDate>`,
       '    </item>',
     ].join('\n');
@@ -447,11 +412,11 @@ export function buildRssXml(origin = DEFAULT_SITE_ORIGIN): string {
     '<?xml version="1.0" encoding="UTF-8"?>',
     '<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">',
     '  <channel>',
-    '    <title>ShalaSahayak — Rajasthan School Portals, Pillars, Tools, Circulars &amp; Guides</title>',
+    '    <title>शाला सहायक (ShalaSahayak) — राजस्थान शिक्षा पोर्टल, आदेश, कैलकुलेटर व गाइड</title>',
     `    <link>${escapeXml(`${base}/`)}</link>`,
     `    <atom:link href="${escapeXml(`${base}/rss.xml`)}" rel="self" type="application/rss+xml" />`,
-    '    <description>Latest Rajasthan Education Department calculators, 7th &amp; 8th CPC DA arrear sheets, PEEO PDF makers, circulars, and bilingual guides.</description>',
-    '    <language>en-in</language>',
+    '    <description>राजस्थान शिक्षा विभाग के नवीनतम आदेश, 7वां/8वां वेतन व DA एरियर कैलकुलेटर, PEEO PDF प्रपत्र और हिंदी-प्रथम नियम गाइड।</description>',
+    '    <language>hi-in</language>',
     `    <lastBuildDate>${escapeXml(buildDate)}</lastBuildDate>`,
     ...items,
     '  </channel>',
@@ -481,12 +446,13 @@ export function buildLlmsTxt(origin = DEFAULT_SITE_ORIGIN): string {
     '## Discovery & Machine-Readable Endpoints',
     '',
     `- [Topical Authority Map & Coverage Hub](${base}${getTopicalMapHref()}): Complete 7-Pillar visual map, cluster breakdown, and route coverage audit.`,
-    `- [Standalone Installable Rajasthan Portals App (/portals)](${base}/portals): One-tap mobile launcher for ShalaDarpan (SD1–SD4), Staff Window, Beneficiary, SSO, IFMS 3.0, PayManager, UDISE+ & RGHS.`,
+    `- [Standalone Installable Rajasthan Portals App (/portals)](${base}/portals): One-tap mobile launcher for ShalaDarpan (SD1–SD5), Staff Window, Beneficiary, SSO, IFMS 3.0, PayManager, UDISE+ & RGHS.`,
+    `- [Rajasthan Education Orders Hub (/orders)](${base}/orders): Live official orders & circulars from ShalaDarpan, Education Sector, Schemes, PayManager, DSE & RajPSP (2025–2027).`,
     `- [Interactive Cluster Map & Live SEO/GEO Audit](${base}${getClusterMapHref()}): Visual Hub-and-Spoke SVG graph, 84+ expanded keyword clusters, and 7x7 internal link matrix.`,
     `- [Full AI Knowledge Digest (llms-full.txt)](${base}/llms-full.txt): Complete answer-first pillar summaries, Rajasthan rule references, and FAQs.`,
     `- [Structured JSON Catalog (ai-catalog.json)](${base}/ai-catalog.json): Machine-readable Pillar-Cluster graph with search intents and URLs.`,
-    `- [XML Sitemap](${base}/sitemap.xml): All ${allRoutes.length} indexable extensionless canonical URLs.`,
-    `- [RSS Feed](${base}/rss.xml): Latest circulars, guides, and utility updates.`,
+    `- [XML Sitemap](${base}/sitemap.xml): All ${allRoutes.length + 1} clean extensionless Hindi-first canonical URLs (no /hi or /en duplicates).`,
+    `- [RSS Feed](${base}/rss.xml): Latest orders, circulars, guides, and utility updates in Hindi (sorted newest-first).`,
     `- [Contributor Program (/contributor)](${base}/contributor): Educator invitation page to suggest practical daily school tools for lifetime 100% revenue share.`,
     '',
     '## Authority Pillars (Topical Hubs)',
@@ -752,14 +718,15 @@ export function buildAiCatalogJson(origin = DEFAULT_SITE_ORIGIN): string {
     schemaVersion: '2.0',
     generatedISO: new Date().toISOString().slice(0, 10),
     site: {
-      name: 'ShalaSahayak',
-      alternateName: 'शाला सहायक',
+      name: 'शाला सहायक (ShalaSahayak)',
+      alternateName: 'ShalaSahayak',
       origin: base,
-      languages: ['en-IN', 'hi-IN'],
+      defaultLanguage: 'hi-IN',
+      languages: ['hi-IN', 'en-IN'],
       region: 'Rajasthan, India',
       privacyModel: '100% client-side browser computation (zero PII server uploads)',
       description:
-        'Independent bilingual utility portal for Rajasthan Government teachers, school heads, PEEOs, DDOs, and state employees.',
+        'राजस्थान शिक्षा विभाग के शिक्षकों, प्रधानाचार्यों, PEEO, DDO एवं कार्मिकों हेतु स्वतंत्र हिंदी-प्रथम डिजिटल उपयोगिता पोर्टल।',
     },
     entityGraph: {
       organizationId: `${base}/#organization`,
@@ -841,9 +808,9 @@ export function buildAiCatalogJson(origin = DEFAULT_SITE_ORIGIN): string {
       return {
         url: `${base}${routePath}`,
         kind: route.kind,
-        title: rich.seoTitle.en,
-        description: rich.seoDescription.en,
-        directAnswer: buildDirectAnswerText(rich, 'en'),
+        title: rich.seoTitle.hi,
+        description: rich.seoDescription.hi,
+        directAnswer: buildDirectAnswerText(rich, 'hi'),
         schemaType: rich.schemaType,
         faqCount: rich.faqs.length,
         updatedISO: rich.updatedISO,

@@ -104,7 +104,7 @@
   Cache-Control: public, max-age=300, s-maxage=86400, stale-while-revalidate=604800
   Link: </llms.txt>; rel="alternate"; type="text/plain", </ai-catalog.json>; rel="alternate"; type="application/json", </sitemap.xml>; rel="sitemap"; type="application/xml"
 
-/hi/orders
+/contributor
   Content-Type: text/html; charset=utf-8
   Cache-Control: public, max-age=300, s-maxage=86400, stale-while-revalidate=604800
   Link: </llms.txt>; rel="alternate"; type="text/plain", </ai-catalog.json>; rel="alternate"; type="application/json", </sitemap.xml>; rel="sitemap"; type="application/xml"

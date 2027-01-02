@@ -215,7 +215,7 @@ export const BLOG_POSTS_PART_1: BlogPost[] = [
     },
     relatedTools: [
       { href: '/utility/ga-55-income-tax-calculator-old-vs-new-regime', titleEn: 'GA-55 Income Tax Calculator (FY 2026-27)', titleHi: 'GA-55 आयकर कैलकुलेटर (FY 2026-27)', noteEn: 'Budget 2025/26 slabs + ₹75k Std Deduction', noteHi: '₹75,000 मानक कटौती व 12L रिबेट सहित' },
-      { href: '/utility/form-10e-income-tax-relief-section-89-1', titleEn: 'Form 10E & Section 89(1) Arrear Relief Calculator', titleHi: 'फॉर्म 10E एवं धारा 89(1) राहत कैलकुलेटर', noteEn: 'Multi-FY Table-A Annexure-I worksheet', noteHi: 'पूर्व वित्तीय वर्षों का Table-A विभाजन' },
+      { href: '/auto-fixation-arrear-calculator', titleEn: 'Auto Fixation & Arrear Calculator', titleHi: 'स्वचालित स्थिरीकरण व एरियर कैलकुलेटर', noteEn: 'Year-wise arrear totals for Form 10E filing', noteHi: 'फॉर्म 10E हेतु वर्षवार एरियर विभाजन' },
       { href: '/compare/old-tax-regime-vs-new-tax-regime-rajasthan-teachers', titleEn: 'Old vs New Tax Regime Comparison Matrix', titleHi: 'ओल्ड बनाम न्यू रिजीम विस्तृत तुलना', noteEn: 'Break-even deduction chart for L-10 to L-16', noteHi: 'L-10 से L-16 के लिए ब्रेक-ईवन तालिका' },
       { href: '/utility/da-arrear-calculator-60-to-63', titleEn: 'DA Arrear Calculator', titleHi: 'DA एरियर कैलकुलेटर', noteEn: 'Verify arrear totals before filling Form 10E', noteHi: 'फॉर्म 10E हेतु एरियर राशि सत्यापित करें' },
     ],

@@ -41,6 +41,8 @@ import {
   getSuiteToolHref,
   getTopicalMapHref,
   getWorkspaceHref,
+  LEGACY_EXACT_PATH_REDIRECTS,
+  NOINDEX_SUITE_SLUGS,
   WORKSPACE_PARENT_SUBDOMAIN,
   type AppRoute,
 } from '../utils/routes';
@@ -4808,7 +4810,8 @@ function buildSuiteToolContent(slug: string): PageRichContent {
     (t) =>
       t.sectionId === tool.sectionId &&
       t.slug !== tool.slug &&
-      !OFF_TOPIC_NOINDEX_SLUGS.has(t.slug)
+      !OFF_TOPIC_NOINDEX_SLUGS.has(t.slug) &&
+      !NOINDEX_SUITE_SLUGS.has(t.slug)
   ).slice(0, 3);
 
   const isDigitalFileTool =
@@ -5358,11 +5361,11 @@ function buildTopicalMapContent(): PageRichContent {
     })),
     rulesAndNotes: {
       en: [
-        'Every URL listed in the Topical Map is pre-rendered with unique canonical tags, bilingual hreflang, Open Graph metadata, and Schema.org JSON-LD.',
+        'Every URL listed in the Topical Map is pre-rendered with a unique clean canonical URL (Hindi-first hi-IN), Open Graph metadata, and Schema.org JSON-LD.',
         'Machine-readable AI discovery endpoints (/llms.txt, /llms-full.txt, /ai-catalog.json) stay automatically synchronized with the live portal catalog.',
       ],
       hi: [
-        'टॉपिकल मैप में सूचीबद्ध प्रत्येक URL में विशिष्ट कैनोनिकल टैग, द्विभाषी hreflang, Open Graph और Schema.org JSON-LD शामिल हैं।',
+        'टॉपिकल मैप में सूचीबद्ध प्रत्येक URL में विशिष्ट स्वच्छ कैनोनिकल टैग (हिंदी-प्रथम hi-IN), Open Graph और Schema.org JSON-LD शामिल हैं।',
         'AI डिस्कवरी फ़ाइलें (/llms.txt, /llms-full.txt, /ai-catalog.json) लाइव पोर्टल कैटलॉग के साथ स्वतः सिंक रहती हैं।',
       ],
     },
@@ -5520,11 +5523,11 @@ function buildClusterMapContent(): PageRichContent {
     overviewParagraphs: {
       en: [
         'This interactive /cluster-map hub visualizes ShalaSahayak.in’s Hub-and-Spoke architecture across 7 Authority Pillars, 4 fair Comparison pages, and 120+ Rajasthan school and employee utilities.',
-        'Every route is continuously audited for Sitemaps.org compliance (<50k URLs, zero deprecated priority/changefreq tags), reciprocal en-IN/hi-IN/x-default hreflang, HTTPS canonical alignment, Schema.org JSON-LD, thin-content prevention, and AI/GEO citability.',
+        'Every route is continuously audited for Sitemaps.org compliance (<50k URLs, zero deprecated priority/changefreq tags), single clean HTTPS Hindi-first canonical alignment, Schema.org JSON-LD, thin-content prevention, and AI/GEO citability.',
       ],
       hi: [
         'यह इंटरैक्टिव /cluster-map पृष्ठ शाला सहायक के 7 पिलर, 4 तुलना पृष्ठ और 120+ राजस्थान शिक्षा टूल्स की हब-एंड-स्पोक संरचना दर्शाता है।',
-        'प्रत्येक पृष्ठ की Sitemaps.org शुद्धता, पारस्परिक en-IN/hi-IN/x-default hreflang, HTTPS कैनोनिकल, Schema.org JSON-LD और GEO साइटेबिलिटी हेतु नियमित जांच होती है।',
+        'प्रत्येक पृष्ठ की Sitemaps.org शुद्धता, एकल स्वच्छ HTTPS हिंदी-प्रथम कैनोनिकल, Schema.org JSON-LD और GEO साइटेबिलिटी हेतु नियमित जांच होती है।',
       ],
     },
     prerequisites: {
@@ -5550,11 +5553,11 @@ function buildClusterMapContent(): PageRichContent {
     rulesAndNotes: {
       en: [
         'All XML sitemaps exclude deprecated <priority> and <changefreq> tags and enforce strict RFC 3986 percent-encoding.',
-        'Every page ships reciprocal en-IN / hi-IN / x-default hreflang links aligned with its clean extensionless HTTPS canonical URL.',
+        'Every page ships a single clean extensionless Hindi-first HTTPS canonical URL without duplicate /hi or /en directories.',
       ],
       hi: [
         'सभी XML साइटमैप में पुराने <priority> व <changefreq> टैग हटा दिए गए हैं और RFC 3986 URL एन्कोडिंग लागू है।',
-        'प्रत्येक पृष्ठ पर पारस्परिक en-IN / hi-IN / x-default hreflang और HTTPS कैनोनिकल संरेखित हैं।',
+        'प्रत्येक पृष्ठ पर बिना /hi या /en डुप्लीकेट के एकल स्वच्छ हिंदी-प्रथम HTTPS कैनोनिकल संरेखित है।',
       ],
     },
     faqs: [
@@ -6036,6 +6039,7 @@ const SEO_TITLE_OVERRIDES: Record<string, string> = {
   '/pillar/shaladarpan-udise-digital-school-tools': 'ShalaDarpan, UDISE+ & PDF Tools | ShalaSahayak',
   '/pillar/student-welfare-mdm-schemes-rsr-rules': 'MDM, Student Schemes & RSR 1951 Hub | ShalaSahayak',
   '/guide/shivira-panchang-monthly-school-planning': 'Shivira Panchang Monthly Plan PDF | ShalaSahayak',
+  '/guide/shivira-panchang-2026-27-december-sheetkalin-avkash-guide': 'Shivira Panchang 2026-27: Dec–Jan Holidays PDF | ShalaSahayak',
   '/guide/rajasthan-service-rules-rsr-1951-retirement-ops-leave-guide': 'Rajasthan Service Rules RSR 1951 PDF | ShalaSahayak',
   '/guide/staff-window-online-cl-pl-leave': 'ShalaDarpan Staff Window Login & CL/PL | ShalaSahayak',
   '/circular/circ-shivira-december-2026': 'Shivira Dec 2026–Jan 2027 Break PDF | ShalaSahayak',
@@ -6067,6 +6071,7 @@ const SEO_TITLE_OVERRIDES: Record<string, string> = {
 
 const SEO_TITLE_OVERRIDES_HI: Record<string, string> = {
   '/guide/staff-window-online-cl-pl-leave': 'शाला दर्पण स्टाफ विंडो लॉगिन व CL/PL | शाला सहायक',
+  '/guide/shivira-panchang-2026-27-december-sheetkalin-avkash-guide': 'शिविरा पंचांग 2026-27: दिसंबर-जनवरी अवकाश PDF | शाला सहायक',
   '/circular/circ-shivira-december-2026': 'शिविरा दिसंबर 2026 व जनवरी 2027 PDF | शाला सहायक',
   '/utility/ifms-3-shala-darpan-monthly-ddo-compliance-guide': 'IFMS 3.0 लॉगिन, सैलरी स्लिप व DDO | शाला सहायक',
   '/lado-scholarship-auto-script': 'SD BSP बेनिफिशियरी व लाडो पोर्टल | शाला सहायक',
@@ -6487,10 +6492,18 @@ export function buildDirectAnswerText(rich: PageRichContent, lang: Language): st
 }
 
 function finalizeSeoContent(raw: PageRichContent, route: AppRoute): PageRichContent {
-  const normalizedLinks = raw.relatedLinks.map((link) => ({
-    ...link,
-    href: link.href.replace(/\.html$/i, ''),
-  }));
+  const seenLinkHrefs = new Set<string>();
+  const normalizedLinks = raw.relatedLinks
+    .map((link) => {
+      const stripped = link.href.replace(/\.html$/i, '');
+      const canonicalHref = LEGACY_EXACT_PATH_REDIRECTS[stripped] ?? stripped;
+      return { ...link, href: canonicalHref };
+    })
+    .filter((link) => {
+      if (seenLinkHrefs.has(link.href)) return false;
+      seenLinkHrefs.add(link.href);
+      return true;
+    });
 
   if (route.kind === 'hub') {
     return {
